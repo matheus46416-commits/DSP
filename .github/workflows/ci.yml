@@ -1,7 +1,7 @@
 name: DSP CI
 
 on:
-  workflow_dispatch:  # só roda quando você clicar manualmente
+  workflow_dispatch:
   release:
     types: [published]
 
@@ -13,8 +13,8 @@ jobs:
       - name: Download Release Asset
         uses: robinraju/release-downloader@v1.11
         with:
-          tag: refatoramentoPart2          # <-- coloque aqui a tag que você usou no Release
-          fileName: "*.zip"
+          tag: fase2
+          fileName: "DSP-Arquitetura-Fase-2.zip"
           out-file-path: .
           extract: true
 
@@ -35,7 +35,6 @@ jobs:
 
       - name: Configure
         run: |
-          # Ajusta conforme a estrutura que aparecer no passo "Show structure"
           if [ -d DSP ]; then
             cd DSP
           fi
