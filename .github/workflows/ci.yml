@@ -1,5 +1,5 @@
 
-name: DSP CI - Fase 6.4
+name: DSP CI - Fase 7
 
 on:
   workflow_dispatch:
@@ -8,21 +8,17 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  linux:
     runs-on: ubuntu-24.04
 
     env:
-      RELEASE_TAG: fase-6-4
-      ZIP_NAME: DSP-Arquitetura-Fase-6-4.zip
+      RELEASE_TAG: fase-7
+      ZIP_NAME: DSP-Arquitetura-Fase-7.zip
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
 
-    defaults:
-      run:
-        shell: bash
-
     steps:
-      - name: Download and extract exact release
+      - name: Download exact release
         run: |
           mkdir -p release-download source
 
@@ -35,27 +31,6 @@ jobs:
 
           unzip -q "release-download/$ZIP_NAME" -d source
 
-      - name: Verify Phase 6.4
-        working-directory: source/DSP
-        run: |
-          test -f src/SimulationPolicies.cpp
-          test -f tests/simulation_policy_tests.cpp
-          grep -n 'add_test(NAME simulation-policies' CMakeLists.txt
-
-          test -f src/ServiceCombat.cpp
-          test -f src/ServiceSimulation.cpp
-          test -f tests/simulation_coordination_tests.cpp
-          grep -n 'add_test(NAME simulation-coordination' CMakeLists.txt
-
-          test -f src/OverlayRendering.cpp
-          test -f src/OverlayMotionTraits.h
-          test -f tests/persistence_restore_tests.cpp
-          test -f tests/rendering_smoke_tests.cpp
-
-          grep -n 'restoreSnapshots' src/ServicePersistence.cpp
-          grep -n 'add_test(NAME persistence-restore' CMakeLists.txt
-          grep -n 'add_test(NAME rendering-smoke' CMakeLists.txt
-
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -64,17 +39,20 @@ jobs:
             qt6-base-dev qt6-base-private-dev \
             libqt6opengl6-dev libgl1-mesa-dev \
             libgl1-mesa-dri libassimp-dev libglm-dev \
-            xvfb xauth
+            xvfb xauth python3
 
       - name: Configure and build
         working-directory: source/DSP
         run: |
+          python3 tools/verify_baseline.py
+          python3 tools/validate_assets.py
+
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Debug
 
           cmake --build build -j2
 
-      - name: Verify all 12 required tests
+      - name: Verify all 14 required tests
         working-directory: source/DSP
         run: |
           ctest --test-dir build -N | tee test-list.txt
@@ -91,29 +69,126 @@ jobs:
             persistence-restore \
             rendering-smoke \
             simulation-coordination \
-            simulation-policies
+            simulation-policies \
+            stability-stress \
+            asset-integrity
           do
             grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || {
               echo "ERRO: teste ausente: $test"
               exit 1
             }
-            echo "CONFIRMADO: $test"
           done
 
-      - name: Run all tests - Fase 6.4
+      - name: Run all tests - Fase 7
         working-directory: source/DSP
         run: |
           xvfb-run -a ctest --test-dir build \
             --output-on-failure \
             --no-tests=error
 
-      - name: Upload test logs
+      - name: Sanitizers - core stress
+        working-directory: source/DSP
+        run: |
+          cmake -S . -B build-san -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
+            -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
+
+          cmake --build build-san \
+            --target dsp-stability-stress-tests -j2
+
+          ASAN_OPTIONS=detect_leaks=1 \
+          UBSAN_OPTIONS=halt_on_error=1 \
+          ctest --test-dir build-san \
+            -R '^stability-stress$' \
+            --output-on-failure \
+            --no-tests=error
+
+      - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-test-logs-fase-6-4
+          name: dsp-linux-fase-7
+          path: |
+            source/DSP/build/Testing/Temporary/*.log
+            source/DSP/build-san/Testing/Temporary/*.log
+            source/DSP/test-list.txt
+
+  windows:
+    runs-on: windows-2022
+
+    env:
+      RELEASE_TAG: fase-7
+      ZIP_NAME: DSP-Arquitetura-Fase-7.zip
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Download exact release
+        shell: pwsh
+        run: |
+          gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --pattern $env:ZIP_NAME
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          Get-FileHash $env:ZIP_NAME
+
+          Expand-Archive $env:ZIP_NAME -DestinationPath source
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          vcpkg install assimp:x64-windows glm:x64-windows
+
+      - name: Configure and build
+        working-directory: source/DSP
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          cmake --build build --config Debug --parallel 2
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Run non-GUI tests
+        working-directory: source/DSP
+        shell: pwsh
+        run: |
+          $tests = 'core|animation-sampling|interactions|progression|rule-migration|critical-interactions|simulation-policies|stability-stress|asset-integrity'
+
+          $listing = ctest --test-dir build -C Debug -N
+
+          $listing | Set-Content test-list.txt
+
+          foreach ($test in $tests.Split('|')) {
+            if (-not ($listing -match "Test\s+#\d+: $test$")) {
+              throw "Missing test: $test"
+            }
+          }
+
+          ctest --test-dir build -C Debug -R "^($tests)$" --output-on-failure --no-tests=error
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsp-windows-fase-7
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
-          if-no-files-found: warn
-          retention-days: 30
