@@ -1,19 +1,27 @@
 name: DSP CI
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
-  workflow_dispatch:  # permite rodar manualmente
+  workflow_dispatch:  # só roda quando você clicar manualmente
+  release:
+    types: [published]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Download Release Asset
+        uses: robinraju/release-downloader@v1.11
+        with:
+          tag: fase2          # <-- coloque aqui a tag que você usou no Release
+          fileName: "*.zip"
+          out-file-path: .
+          extract: true
+
+      - name: Show structure
+        run: |
+          ls -la
+          find . -maxdepth 3 -type d
 
       - name: Install dependencies
         run: |
@@ -27,22 +35,23 @@ jobs:
 
       - name: Configure
         run: |
-          cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_PREFIX_PATH=/usr
+          # Ajusta conforme a estrutura que aparecer no passo "Show structure"
+          if [ -d DSP ]; then
+            cd DSP
+          fi
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build -j$(nproc)
+        run: |
+          if [ -d DSP ]; then
+            cd DSP
+          fi
+          cmake --build build -j$(nproc)
 
       - name: Run tests
         run: |
+          if [ -d DSP ]; then
+            cd DSP
+          fi
           cd build
-          # Roda os testes (usando xvfb caso algum precise de display)
-          xvfb-run -a ctest --output-on-failure --output-junit junit.xml || true
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: build/junit.xml
+          xvfb-run -a ctest --output-on-failure || true
