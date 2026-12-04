@@ -1,3 +1,4 @@
+
 name: DSP CI
 
 on:
@@ -14,7 +15,7 @@ jobs:
         uses: robinraju/release-downloader@v1.11
         with:
           tag: fase2
-          fileName: "DSP-Arquitetura-Fase-2.zip"
+          fileName: "*.zip"
           out-file-path: .
           extract: true
 
@@ -31,7 +32,7 @@ jobs:
             qt6-base-dev qt6-base-private-dev \
             libqt6opengl6-dev libgl1-mesa-dev \
             libassimp-dev libglm-dev \
-            xvfb
+            xvfb xauth
 
       - name: Configure
         run: |
@@ -47,10 +48,28 @@ jobs:
           fi
           cmake --build build -j$(nproc)
 
+      - name: List tests
+        run: |
+          if [ -d DSP ]; then
+            cd DSP
+          fi
+          ctest --test-dir build -N
+
       - name: Run tests
         run: |
           if [ -d DSP ]; then
             cd DSP
           fi
-          cd build
-          xvfb-run -a ctest --output-on-failure || true
+          xvfb-run -a ctest --test-dir build \
+            --output-on-failure \
+            --no-tests=error
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsp-test-logs
+          path: |
+            **/build/Testing/Temporary/*.log
+          if-no-files-found: warn
+          retention-days: 30
