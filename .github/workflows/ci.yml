@@ -1,5 +1,5 @@
 
-name: DSP CI - Fase 7
+name: DSP CI - Fase 7.1
 
 on:
   workflow_dispatch:
@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
 
     env:
-      RELEASE_TAG: fase-7
-      ZIP_NAME: DSP-Arquitetura-Fase-7.zip
+      RELEASE_TAG: fase-7-1
+      ZIP_NAME: DSP-Arquitetura-Fase-7-1.zip
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
 
@@ -79,14 +79,14 @@ jobs:
             }
           done
 
-      - name: Run all tests - Fase 7
+      - name: Run all tests - Fase 7.1
         working-directory: source/DSP
         run: |
           xvfb-run -a ctest --test-dir build \
             --output-on-failure \
             --no-tests=error
 
-      - name: Sanitizers - core stress
+      - name: Sanitizers - stress and interactions
         working-directory: source/DSP
         run: |
           cmake -S . -B build-san -G Ninja \
@@ -95,12 +95,12 @@ jobs:
             -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
 
           cmake --build build-san \
-            --target dsp-stability-stress-tests -j2
+            --target dsp-stability-stress-tests dsp-interaction-tests -j2
 
           ASAN_OPTIONS=detect_leaks=1 \
           UBSAN_OPTIONS=halt_on_error=1 \
           ctest --test-dir build-san \
-            -R '^stability-stress$' \
+            -R '^(stability-stress|interactions)$' \
             --output-on-failure \
             --no-tests=error
 
@@ -108,7 +108,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-linux-fase-7
+          name: dsp-linux-fase-7-1
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/build-san/Testing/Temporary/*.log
@@ -118,8 +118,8 @@ jobs:
     runs-on: windows-2022
 
     env:
-      RELEASE_TAG: fase-7
-      ZIP_NAME: DSP-Arquitetura-Fase-7.zip
+      RELEASE_TAG: fase-7-1
+      ZIP_NAME: DSP-Arquitetura-Fase-7-1.zip
       GH_TOKEN: ${{ github.token }}
 
     steps:
@@ -166,7 +166,18 @@ jobs:
             exit $LASTEXITCODE
           }
 
+      - name: Diagnose interactions
+        working-directory: source/DSP
+        shell: pwsh
+        run: |
+          ctest --test-dir build -C Debug -R '^interactions$' -V --no-tests=error
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
       - name: Run non-GUI tests
+        if: success() || failure()
         working-directory: source/DSP
         shell: pwsh
         run: |
@@ -188,7 +199,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-windows-fase-7
+          name: dsp-windows-fase-7-1
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
