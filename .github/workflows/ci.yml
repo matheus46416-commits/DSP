@@ -1,10 +1,8 @@
 
-name: DSP CI - Fase 6
+name: DSP CI - Fase 6 Validacao Completa
 
 on:
   workflow_dispatch:
-  release:
-    types: [published]
 
 permissions:
   contents: read
@@ -13,25 +11,37 @@ jobs:
   build-and-test:
     runs-on: ubuntu-24.04
 
-    steps:
-      - name: Download Release Fase 6
-        uses: robinraju/release-downloader@v1.11
-        with:
-          tag: fase-6
-          fileName: "DSP-Arquitetura-Fase-6.zip"
-          out-file-path: .
-          extract: true
+    env:
+      RELEASE_TAG: fase-6
+      ZIP_NAME: DSP-Arquitetura-Fase-6.zip
+      GH_TOKEN: ${{ github.token }}
 
-      - name: Show structure
+    steps:
+      - name: Download exact release
         run: |
-          ls -la
-          find . -maxdepth 3 -type d
+          mkdir -p release-download
+
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "$ZIP_NAME" \
+            --dir release-download
+
+          test -f "release-download/$ZIP_NAME"
+
+          sha256sum "release-download/$ZIP_NAME"
+
+      - name: Extract source
+        run: |
+          mkdir -p source
+
+          unzip -q "release-download/$ZIP_NAME" -d source
+
+          find source -maxdepth 3 -type d
 
       - name: Verify Phase 6
+        working-directory: source/DSP
         run: |
-          if [ -d DSP ]; then
-            cd DSP
-          fi
+          echo "VALIDANDO FASE 6"
 
           for file in \
             src/EffectDispatcher.cpp \
@@ -48,9 +58,7 @@ jobs:
             echo "CONFIRMADO: $file"
           done
 
-          grep -n "module-boundaries" CMakeLists.txt
-
-          echo "FASE 6 CONFIRMADA"
+          grep -n "add_test(NAME module-boundaries" CMakeLists.txt
 
       - name: Install dependencies
         run: |
@@ -63,28 +71,19 @@ jobs:
             xvfb xauth
 
       - name: Configure
+        working-directory: source/DSP
         run: |
-          if [ -d DSP ]; then
-            cd DSP
-          fi
-
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
+        working-directory: source/DSP
         run: |
-          if [ -d DSP ]; then
-            cd DSP
-          fi
-
           cmake --build build -j$(nproc)
 
       - name: Verify all 8 required tests
+        working-directory: source/DSP
         run: |
-          if [ -d DSP ]; then
-            cd DSP
-          fi
-
           ctest --test-dir build -N | tee test-list.txt
 
           for test in \
@@ -98,32 +97,26 @@ jobs:
             module-boundaries
           do
             if ! grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt; then
-              echo "ERRO: Teste ausente: ${test}"
+              echo "ERRO: Teste obrigatorio ausente: ${test}"
               exit 1
             fi
 
             echo "CONFIRMADO: ${test}"
           done
 
-          echo "TODOS OS 8 TESTES ENCONTRADOS"
+          echo "TODOS OS 8 TESTES CONFIRMADOS"
 
-      - name: Run module boundaries test
+      - name: Run eighth test
+        working-directory: source/DSP
         run: |
-          if [ -d DSP ]; then
-            cd DSP
-          fi
-
           xvfb-run -a ctest --test-dir build \
             -R '^module-boundaries$' \
             --output-on-failure \
             --no-tests=error
 
-      - name: Run all tests - Fase 6
+      - name: Run all 8 tests
+        working-directory: source/DSP
         run: |
-          if [ -d DSP ]; then
-            cd DSP
-          fi
-
           xvfb-run -a ctest --test-dir build \
             --output-on-failure \
             --no-tests=error
@@ -134,7 +127,7 @@ jobs:
         with:
           name: dsp-test-logs-fase-6
           path: |
-            **/build/Testing/Temporary/*.log
-            **/test-list.txt
+            source/DSP/build/Testing/Temporary/*.log
+            source/DSP/test-list.txt
           if-no-files-found: warn
           retention-days: 30
