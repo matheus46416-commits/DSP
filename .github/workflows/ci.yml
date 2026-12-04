@@ -13,7 +13,7 @@ jobs:
       - name: Download Release Asset
         uses: robinraju/release-downloader@v1.11
         with:
-          tag: fase2          # <-- coloque aqui a tag que você usou no Release
+          tag: refatoramentoPart2          # <-- coloque aqui a tag que você usou no Release
           fileName: "*.zip"
           out-file-path: .
           extract: true
