@@ -1,5 +1,5 @@
 
-name: DSP CI
+name: DSP CI - Fase 5
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Download Release Asset
+      - name: Download Release Fase 5
         uses: robinraju/release-downloader@v1.11
         with:
           tag: fase-5
@@ -33,8 +33,6 @@ jobs:
             cd DSP
           fi
 
-          echo "Verificando arquivos da Fase 5..."
-
           test -f src/EffectDispatcher.cpp
           test -f tests/effect_dispatch_tests.cpp
           test -f tests/critical_interaction_tests.cpp
@@ -42,7 +40,7 @@ jobs:
           grep -n "effect-dispatch" CMakeLists.txt
           grep -n "critical-interactions" CMakeLists.txt
 
-          echo "Arquivos da Fase 5 encontrados."
+          echo "FASE 5 CONFIRMADA"
 
       - name: Install dependencies
         run: |
@@ -71,15 +69,7 @@ jobs:
 
           cmake --build build -j$(nproc)
 
-      - name: List tests
-        run: |
-          if [ -d DSP ]; then
-            cd DSP
-          fi
-
-          ctest --test-dir build -N
-
-      - name: Verify all required tests
+      - name: Verify all 7 required tests
         run: |
           if [ -d DSP ]; then
             cd DSP
@@ -97,16 +87,27 @@ jobs:
             critical-interactions
           do
             if ! grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt; then
-              echo "ERRO: Teste obrigatório ausente: ${test}"
+              echo "ERRO: Teste ausente: ${test}"
               exit 1
             fi
 
-            echo "Teste encontrado: ${test}"
+            echo "CONFIRMADO: ${test}"
           done
 
-          echo "Todos os 7 conjuntos de testes foram encontrados."
+          echo "TODOS OS 7 TESTES ENCONTRADOS"
 
-      - name: Run tests
+      - name: Run critical interactions test
+        run: |
+          if [ -d DSP ]; then
+            cd DSP
+          fi
+
+          xvfb-run -a ctest --test-dir build \
+            -R '^critical-interactions$' \
+            --output-on-failure \
+            --no-tests=error
+
+      - name: Run all tests - Fase 5
         run: |
           if [ -d DSP ]; then
             cd DSP
