@@ -1,5 +1,5 @@
 
-name: DSP CI - Fase 6 Validacao Completa
+name: DSP CI - Fase 6.2
 
 on:
   workflow_dispatch:
@@ -12,53 +12,40 @@ jobs:
     runs-on: ubuntu-24.04
 
     env:
-      RELEASE_TAG: fase-6
-      ZIP_NAME: DSP-Arquitetura-Fase-6.zip
+      RELEASE_TAG: fase-6-2
+      ZIP_NAME: DSP-Arquitetura-Fase-6-2.zip
       GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+
+    defaults:
+      run:
+        shell: bash
 
     steps:
-      - name: Download exact release
+      - name: Download and extract exact release
         run: |
-          mkdir -p release-download
+          mkdir -p release-download source
 
           gh release download "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
             --pattern "$ZIP_NAME" \
             --dir release-download
 
-          test -f "release-download/$ZIP_NAME"
-
           sha256sum "release-download/$ZIP_NAME"
-
-      - name: Extract source
-        run: |
-          mkdir -p source
 
           unzip -q "release-download/$ZIP_NAME" -d source
 
-          find source -maxdepth 3 -type d
-
-      - name: Verify Phase 6
+      - name: Verify Phase 6.2
         working-directory: source/DSP
         run: |
-          echo "VALIDANDO FASE 6"
+          test -f src/OverlayRendering.cpp
+          test -f src/OverlayMotionTraits.h
+          test -f tests/persistence_restore_tests.cpp
+          test -f tests/rendering_smoke_tests.cpp
 
-          for file in \
-            src/EffectDispatcher.cpp \
-            src/ServiceMovement.cpp \
-            src/ServicePersistence.cpp \
-            src/ServiceBattlePresentation.cpp \
-            src/OverlayInput.cpp \
-            src/OverlayGeometry.h \
-            tests/effect_dispatch_tests.cpp \
-            tests/critical_interaction_tests.cpp \
-            tests/module_boundary_tests.cpp
-          do
-            test -f "$file"
-            echo "CONFIRMADO: $file"
-          done
-
-          grep -n "add_test(NAME module-boundaries" CMakeLists.txt
+          grep -n 'restoreSnapshots' src/ServicePersistence.cpp
+          grep -n 'add_test(NAME persistence-restore' CMakeLists.txt
+          grep -n 'add_test(NAME rendering-smoke' CMakeLists.txt
 
       - name: Install dependencies
         run: |
@@ -67,21 +54,18 @@ jobs:
             build-essential cmake ninja-build \
             qt6-base-dev qt6-base-private-dev \
             libqt6opengl6-dev libgl1-mesa-dev \
-            libassimp-dev libglm-dev \
+            libgl1-mesa-dri libassimp-dev libglm-dev \
             xvfb xauth
 
-      - name: Configure
+      - name: Configure and build
         working-directory: source/DSP
         run: |
           cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_BUILD_TYPE=Debug
 
-      - name: Build
-        working-directory: source/DSP
-        run: |
-          cmake --build build -j$(nproc)
+          cmake --build build -j2
 
-      - name: Verify all 8 required tests
+      - name: Verify all 10 required tests
         working-directory: source/DSP
         run: |
           ctest --test-dir build -N | tee test-list.txt
@@ -94,27 +78,17 @@ jobs:
             rule-migration \
             effect-dispatch \
             critical-interactions \
-            module-boundaries
+            module-boundaries \
+            persistence-restore \
+            rendering-smoke
           do
-            if ! grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt; then
-              echo "ERRO: Teste obrigatorio ausente: ${test}"
+            grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || {
+              echo "ERRO: teste ausente: $test"
               exit 1
-            fi
-
-            echo "CONFIRMADO: ${test}"
+            }
           done
 
-          echo "TODOS OS 8 TESTES CONFIRMADOS"
-
-      - name: Run eighth test
-        working-directory: source/DSP
-        run: |
-          xvfb-run -a ctest --test-dir build \
-            -R '^module-boundaries$' \
-            --output-on-failure \
-            --no-tests=error
-
-      - name: Run all 8 tests
+      - name: Run all tests - Fase 6.2
         working-directory: source/DSP
         run: |
           xvfb-run -a ctest --test-dir build \
@@ -125,7 +99,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-test-logs-fase-6
+          name: dsp-test-logs-fase-6-2
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
