@@ -17,8 +17,8 @@ jobs:
       - name: Download Release Asset
         uses: robinraju/release-downloader@v1.11
         with:
-          tag: fase-4
-          fileName: "DSP-Arquitetura-Fase-4.zip"
+          tag: fase-5
+          fileName: "DSP-Arquitetura-Fase-5.zip"
           out-file-path: .
           extract: true
 
@@ -27,19 +27,22 @@ jobs:
           ls -la
           find . -maxdepth 3 -type d
 
-      - name: Verify Phase 4
+      - name: Verify Phase 5
         run: |
           if [ -d DSP ]; then
             cd DSP
           fi
 
-          echo "Verificando arquivos da Fase 4..."
+          echo "Verificando arquivos da Fase 5..."
 
           test -f src/EffectDispatcher.cpp
           test -f tests/effect_dispatch_tests.cpp
-          grep -n "effect-dispatch" CMakeLists.txt
+          test -f tests/critical_interaction_tests.cpp
 
-          echo "Arquivos da Fase 4 encontrados."
+          grep -n "effect-dispatch" CMakeLists.txt
+          grep -n "critical-interactions" CMakeLists.txt
+
+          echo "Arquivos da Fase 5 encontrados."
 
       - name: Install dependencies
         run: |
@@ -56,6 +59,7 @@ jobs:
           if [ -d DSP ]; then
             cd DSP
           fi
+
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release
 
@@ -64,6 +68,7 @@ jobs:
           if [ -d DSP ]; then
             cd DSP
           fi
+
           cmake --build build -j$(nproc)
 
       - name: List tests
@@ -71,26 +76,42 @@ jobs:
           if [ -d DSP ]; then
             cd DSP
           fi
+
           ctest --test-dir build -N
 
-      - name: Verify effect-dispatch test
+      - name: Verify all required tests
         run: |
           if [ -d DSP ]; then
             cd DSP
           fi
 
-          ctest --test-dir build -N \
-            -R '^effect-dispatch$' | tee test-list.txt
+          ctest --test-dir build -N | tee test-list.txt
 
-          grep -Eq 'Test +#[0-9]+: effect-dispatch' test-list.txt
+          for test in \
+            core \
+            animation-sampling \
+            interactions \
+            progression \
+            rule-migration \
+            effect-dispatch \
+            critical-interactions
+          do
+            if ! grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt; then
+              echo "ERRO: Teste obrigatório ausente: ${test}"
+              exit 1
+            fi
 
-          echo "Teste effect-dispatch encontrado."
+            echo "Teste encontrado: ${test}"
+          done
+
+          echo "Todos os 7 conjuntos de testes foram encontrados."
 
       - name: Run tests
         run: |
           if [ -d DSP ]; then
             cd DSP
           fi
+
           xvfb-run -a ctest --test-dir build \
             --output-on-failure \
             --no-tests=error
@@ -99,7 +120,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-test-logs
+          name: dsp-test-logs-fase-5
           path: |
             **/build/Testing/Temporary/*.log
             **/test-list.txt
