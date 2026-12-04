@@ -1,5 +1,5 @@
 
-name: DSP CI - Fase 5
+name: DSP CI - Fase 6
 
 on:
   workflow_dispatch:
@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Download Release Fase 5
+      - name: Download Release Fase 6
         uses: robinraju/release-downloader@v1.11
         with:
-          tag: fase-5
-          fileName: "DSP-Arquitetura-Fase-5.zip"
+          tag: fase-6
+          fileName: "DSP-Arquitetura-Fase-6.zip"
           out-file-path: .
           extract: true
 
@@ -27,20 +27,30 @@ jobs:
           ls -la
           find . -maxdepth 3 -type d
 
-      - name: Verify Phase 5
+      - name: Verify Phase 6
         run: |
           if [ -d DSP ]; then
             cd DSP
           fi
 
-          test -f src/EffectDispatcher.cpp
-          test -f tests/effect_dispatch_tests.cpp
-          test -f tests/critical_interaction_tests.cpp
+          for file in \
+            src/EffectDispatcher.cpp \
+            src/ServiceMovement.cpp \
+            src/ServicePersistence.cpp \
+            src/ServiceBattlePresentation.cpp \
+            src/OverlayInput.cpp \
+            src/OverlayGeometry.h \
+            tests/effect_dispatch_tests.cpp \
+            tests/critical_interaction_tests.cpp \
+            tests/module_boundary_tests.cpp
+          do
+            test -f "$file"
+            echo "CONFIRMADO: $file"
+          done
 
-          grep -n "effect-dispatch" CMakeLists.txt
-          grep -n "critical-interactions" CMakeLists.txt
+          grep -n "module-boundaries" CMakeLists.txt
 
-          echo "FASE 5 CONFIRMADA"
+          echo "FASE 6 CONFIRMADA"
 
       - name: Install dependencies
         run: |
@@ -69,7 +79,7 @@ jobs:
 
           cmake --build build -j$(nproc)
 
-      - name: Verify all 7 required tests
+      - name: Verify all 8 required tests
         run: |
           if [ -d DSP ]; then
             cd DSP
@@ -84,7 +94,8 @@ jobs:
             progression \
             rule-migration \
             effect-dispatch \
-            critical-interactions
+            critical-interactions \
+            module-boundaries
           do
             if ! grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt; then
               echo "ERRO: Teste ausente: ${test}"
@@ -94,20 +105,20 @@ jobs:
             echo "CONFIRMADO: ${test}"
           done
 
-          echo "TODOS OS 7 TESTES ENCONTRADOS"
+          echo "TODOS OS 8 TESTES ENCONTRADOS"
 
-      - name: Run critical interactions test
+      - name: Run module boundaries test
         run: |
           if [ -d DSP ]; then
             cd DSP
           fi
 
           xvfb-run -a ctest --test-dir build \
-            -R '^critical-interactions$' \
+            -R '^module-boundaries$' \
             --output-on-failure \
             --no-tests=error
 
-      - name: Run all tests - Fase 5
+      - name: Run all tests - Fase 6
         run: |
           if [ -d DSP ]; then
             cd DSP
@@ -121,7 +132,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-test-logs-fase-5
+          name: dsp-test-logs-fase-6
           path: |
             **/build/Testing/Temporary/*.log
             **/test-list.txt
