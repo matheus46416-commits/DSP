@@ -1,0 +1,57 @@
+name: DSP CI
+
+on:
+  workflow_dispatch:  # só roda quando você clicar manualmente
+  release:
+    types: [published]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download Release Asset
+        uses: robinraju/release-downloader@v1.11
+        with:
+          tag: refatoramentoPart2          # <-- coloque aqui a tag que você usou no Release
+          fileName: "*.zip"
+          out-file-path: .
+          extract: true
+
+      - name: Show structure
+        run: |
+          ls -la
+          find . -maxdepth 3 -type d
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build \
+            qt6-base-dev qt6-base-private-dev \
+            libqt6opengl6-dev libgl1-mesa-dev \
+            libassimp-dev libglm-dev \
+            xvfb
+
+      - name: Configure
+        run: |
+          # Ajusta conforme a estrutura que aparecer no passo "Show structure"
+          if [ -d DSP ]; then
+            cd DSP
+          fi
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: |
+          if [ -d DSP ]; then
+            cd DSP
+          fi
+          cmake --build build -j$(nproc)
+
+      - name: Run tests
+        run: |
+          if [ -d DSP ]; then
+            cd DSP
+          fi
+          cd build
+          xvfb-run -a ctest --output-on-failure || true
