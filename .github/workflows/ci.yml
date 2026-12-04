@@ -1,5 +1,5 @@
 
-name: DSP CI - Fase 6.2
+name: DSP CI - Fase 6.3
 
 on:
   workflow_dispatch:
@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
 
     env:
-      RELEASE_TAG: fase-6-2
-      ZIP_NAME: DSP-Arquitetura-Fase-6-2.zip
+      RELEASE_TAG: fase-6-3
+      ZIP_NAME: DSP-Arquitetura-Fase-6-3.zip
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
 
@@ -35,9 +35,15 @@ jobs:
 
           unzip -q "release-download/$ZIP_NAME" -d source
 
-      - name: Verify Phase 6.2
+      - name: Verify Phase 6.3
         working-directory: source/DSP
         run: |
+          test -f src/ServiceCombat.cpp
+          test -f src/ServiceSimulation.cpp
+          test -f tests/simulation_coordination_tests.cpp
+
+          grep -n 'add_test(NAME simulation-coordination' CMakeLists.txt
+
           test -f src/OverlayRendering.cpp
           test -f src/OverlayMotionTraits.h
           test -f tests/persistence_restore_tests.cpp
@@ -65,7 +71,7 @@ jobs:
 
           cmake --build build -j2
 
-      - name: Verify all 10 required tests
+      - name: Verify all 11 required tests
         working-directory: source/DSP
         run: |
           ctest --test-dir build -N | tee test-list.txt
@@ -80,7 +86,8 @@ jobs:
             critical-interactions \
             module-boundaries \
             persistence-restore \
-            rendering-smoke
+            rendering-smoke \
+            simulation-coordination
           do
             grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || {
               echo "ERRO: teste ausente: $test"
@@ -88,7 +95,7 @@ jobs:
             }
           done
 
-      - name: Run all tests - Fase 6.2
+      - name: Run all tests - Fase 6.3
         working-directory: source/DSP
         run: |
           xvfb-run -a ctest --test-dir build \
@@ -99,7 +106,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-test-logs-fase-6-2
+          name: dsp-test-logs-fase-6-3
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
