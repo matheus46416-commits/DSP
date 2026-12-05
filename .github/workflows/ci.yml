@@ -1,4 +1,4 @@
-name: DSP CI - Fase 8.9
+name: DSP CI - Fase 8.10
 on:
   workflow_dispatch:
 permissions:
@@ -7,8 +7,8 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     env:
-      RELEASE_TAG: fase-8-9
-      ZIP_NAME: DSP-Arquitetura-Fase-8-9.zip
+      RELEASE_TAG: fase-8-10
+      ZIP_NAME: DSP-Arquitetura-Fase-8-10.zip
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
@@ -36,7 +36,7 @@ jobs:
           for test in core animation-sampling interactions progression rule-migration effect-dispatch critical-interactions module-boundaries persistence-restore rendering-smoke simulation-coordination simulation-policies stability-stress asset-integrity external-rules character-definitions sprite-actions move-timing catalog-audit; do
             grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || { echo "ERRO: teste ausente: $test"; exit 1; }
           done
-      - name: Run all tests - Fase 8.9
+      - name: Run all tests - Fase 8.10
         working-directory: source/DSP
         run: xvfb-run -a ctest --test-dir build --output-on-failure --no-tests=error
       - name: Sanitizers - stress and interactions
@@ -45,11 +45,23 @@ jobs:
           cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
           cmake --build build-san --target dsp-stability-stress-tests dsp-interaction-tests dsp-external-rule-tests dsp-rule-migration-tests dsp-move-timing-tests -j2
           ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build-san -R '^(stability-stress|interactions|external-rules|rule-migration|move-timing)$' --output-on-failure --no-tests=error
+      - name: Package Linux and test installed catalog
+        working-directory: source/DSP
+        run: |
+          python3 portable/package_linux_ci.py build/DSP staging/DSP-Linux-x64
+          xvfb-run -a python3 tools/portable_smoke.py staging/DSP-Linux-x64
+          tar -czf DSP-Linux-x64.tar.gz -C staging DSP-Linux-x64
+      - name: Upload Linux portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: DSP-Linux-x64
+          path: source/DSP/DSP-Linux-x64.tar.gz
+          if-no-files-found: error
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-linux-fase-8-9
+          name: dsp-linux-fase-8-10
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/build-san/Testing/Temporary/*.log
@@ -57,8 +69,8 @@ jobs:
   windows:
     runs-on: windows-2022
     env:
-      RELEASE_TAG: fase-8-9
-      ZIP_NAME: DSP-Arquitetura-Fase-8-9.zip
+      RELEASE_TAG: fase-8-10
+      ZIP_NAME: DSP-Arquitetura-Fase-8-10.zip
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Download exact release
@@ -104,11 +116,28 @@ jobs:
             if (-not ($listing -match "Test\s+#\d+: $test$")) { throw "Missing test: $test" }
           }
           ctest --test-dir build -C Debug -R "^($tests)$" --output-on-failure --no-tests=error
+      - name: Package Windows portable
+        working-directory: source/DSP
+        shell: pwsh
+        run: |
+          cmake --install build --config Debug --prefix staging/DSP-Windows-x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $root = 'staging/DSP-Windows-x64/bin'
+          if (-not (Test-Path "$root/DSP.exe")) { throw 'Missing DSP.exe' }
+          if (-not (Test-Path "$root/catalog/characters/Pixie.json")) { throw 'Missing catalog' }
+          if (-not (Get-ChildItem $root -Recurse -Filter qwindowsd.dll)) { throw 'Missing Qt platform plugin' }
+          Compress-Archive -Path staging/DSP-Windows-x64 -DestinationPath DSP-Windows-x64.zip
+      - name: Upload Windows portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: DSP-Windows-x64
+          path: source/DSP/DSP-Windows-x64.zip
+          if-no-files-found: error
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-windows-fase-8-9
+          name: dsp-windows-fase-8-10
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
