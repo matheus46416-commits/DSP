@@ -1,4 +1,4 @@
-name: DSP CI - Fase 8.6.2
+name: DSP CI - Fase 8.9
 on:
   workflow_dispatch:
 permissions:
@@ -7,8 +7,8 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     env:
-      RELEASE_TAG: fase-8-6-2
-      ZIP_NAME: DSP-Arquitetura-Fase-8-6-2.zip
+      RELEASE_TAG: fase-8-9
+      ZIP_NAME: DSP-Arquitetura-Fase-8-9.zip
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
@@ -29,14 +29,14 @@ jobs:
           python3 tools/validate_assets.py
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
           cmake --build build -j2
-      - name: Verify all 18 required tests
+      - name: Verify all 19 required tests
         working-directory: source/DSP
         run: |
           ctest --test-dir build -N | tee test-list.txt
-          for test in core animation-sampling interactions progression rule-migration effect-dispatch critical-interactions module-boundaries persistence-restore rendering-smoke simulation-coordination simulation-policies stability-stress asset-integrity external-rules character-definitions sprite-actions move-timing; do
+          for test in core animation-sampling interactions progression rule-migration effect-dispatch critical-interactions module-boundaries persistence-restore rendering-smoke simulation-coordination simulation-policies stability-stress asset-integrity external-rules character-definitions sprite-actions move-timing catalog-audit; do
             grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || { echo "ERRO: teste ausente: $test"; exit 1; }
           done
-      - name: Run all tests - Fase 8.6.2
+      - name: Run all tests - Fase 8.9
         working-directory: source/DSP
         run: xvfb-run -a ctest --test-dir build --output-on-failure --no-tests=error
       - name: Sanitizers - stress and interactions
@@ -49,7 +49,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-linux-fase-8-6-2
+          name: dsp-linux-fase-8-9
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/build-san/Testing/Temporary/*.log
@@ -57,8 +57,8 @@ jobs:
   windows:
     runs-on: windows-2022
     env:
-      RELEASE_TAG: fase-8-6-2
-      ZIP_NAME: DSP-Arquitetura-Fase-8-6-2.zip
+      RELEASE_TAG: fase-8-9
+      ZIP_NAME: DSP-Arquitetura-Fase-8-9.zip
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Download exact release
@@ -97,7 +97,7 @@ jobs:
         working-directory: source/DSP
         shell: pwsh
         run: |
-          $tests = 'core|animation-sampling|interactions|progression|rule-migration|critical-interactions|simulation-policies|stability-stress|asset-integrity|external-rules|character-definitions|sprite-actions|move-timing'
+          $tests = 'core|animation-sampling|interactions|progression|rule-migration|critical-interactions|simulation-policies|stability-stress|asset-integrity|external-rules|character-definitions|sprite-actions|move-timing|catalog-audit'
           $listing = ctest --test-dir build -C Debug -N
           $listing | Set-Content test-list.txt
           foreach ($test in $tests.Split('|')) {
@@ -108,7 +108,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-windows-fase-8-6-2
+          name: dsp-windows-fase-8-9
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
