@@ -1,4 +1,4 @@
-name: DSP CI - Fase 8 - personagens
+name: DSP CI - Fase 8.4
 on:
   workflow_dispatch:
 permissions:
@@ -7,8 +7,8 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     env:
-      RELEASE_TAG: fase-8-personagens
-      ZIP_NAME: DSP-Arquitetura-Fase-8-personagens.zip
+      RELEASE_TAG: fase-8-4
+      ZIP_NAME: DSP-Arquitetura-Fase-8-4.zip
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
@@ -36,20 +36,20 @@ jobs:
           for test in core animation-sampling interactions progression rule-migration effect-dispatch critical-interactions module-boundaries persistence-restore rendering-smoke simulation-coordination simulation-policies stability-stress asset-integrity external-rules character-definitions; do
             grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || { echo "ERRO: teste ausente: $test"; exit 1; }
           done
-      - name: Run all tests - Fase 8 - personagens
+      - name: Run all tests - Fase 8.4
         working-directory: source/DSP
         run: xvfb-run -a ctest --test-dir build --output-on-failure --no-tests=error
       - name: Sanitizers - stress and interactions
         working-directory: source/DSP
         run: |
           cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
-          cmake --build build-san --target dsp-stability-stress-tests dsp-interaction-tests dsp-external-rule-tests -j2
-          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build-san -R '^(stability-stress|interactions|external-rules)$' --output-on-failure --no-tests=error
+          cmake --build build-san --target dsp-stability-stress-tests dsp-interaction-tests dsp-external-rule-tests dsp-rule-migration-tests -j2
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build-san -R '^(stability-stress|interactions|external-rules|rule-migration)$' --output-on-failure --no-tests=error
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-linux-fase-8-personagens
+          name: dsp-linux-fase-8-4
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/build-san/Testing/Temporary/*.log
@@ -57,8 +57,8 @@ jobs:
   windows:
     runs-on: windows-2022
     env:
-      RELEASE_TAG: fase-8-personagens
-      ZIP_NAME: DSP-Arquitetura-Fase-8-personagens.zip
+      RELEASE_TAG: fase-8-4
+      ZIP_NAME: DSP-Arquitetura-Fase-8-4.zip
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Download exact release
@@ -108,7 +108,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-windows-fase-8-personagens
+          name: dsp-windows-fase-8-4
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
