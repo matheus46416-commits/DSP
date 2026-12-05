@@ -1,205 +1,114 @@
-
-name: DSP CI - Fase 7.1
-
+name: DSP CI - Fase 8 - personagens
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   linux:
     runs-on: ubuntu-24.04
-
     env:
-      RELEASE_TAG: fase-7-1
-      ZIP_NAME: DSP-Arquitetura-Fase-7-1.zip
+      RELEASE_TAG: fase-8-personagens
+      ZIP_NAME: DSP-Arquitetura-Fase-8-personagens.zip
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
-
     steps:
       - name: Download exact release
         run: |
           mkdir -p release-download source
-
-          gh release download "$RELEASE_TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern "$ZIP_NAME" \
-            --dir release-download
-
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ZIP_NAME" --dir release-download
           sha256sum "release-download/$ZIP_NAME"
-
           unzip -q "release-download/$ZIP_NAME" -d source
-
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            build-essential cmake ninja-build \
-            qt6-base-dev qt6-base-private-dev \
-            libqt6opengl6-dev libgl1-mesa-dev \
-            libgl1-mesa-dri libassimp-dev libglm-dev \
-            xvfb xauth python3
-
+          sudo apt-get install -y build-essential cmake ninja-build qt6-base-dev qt6-base-private-dev libqt6opengl6-dev libgl1-mesa-dev libgl1-mesa-dri libassimp-dev libglm-dev xvfb xauth python3
       - name: Configure and build
         working-directory: source/DSP
         run: |
           python3 tools/verify_baseline.py
           python3 tools/validate_assets.py
-
-          cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Debug
-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
           cmake --build build -j2
-
-      - name: Verify all 14 required tests
+      - name: Verify all 16 required tests
         working-directory: source/DSP
         run: |
           ctest --test-dir build -N | tee test-list.txt
-
-          for test in \
-            core \
-            animation-sampling \
-            interactions \
-            progression \
-            rule-migration \
-            effect-dispatch \
-            critical-interactions \
-            module-boundaries \
-            persistence-restore \
-            rendering-smoke \
-            simulation-coordination \
-            simulation-policies \
-            stability-stress \
-            asset-integrity
-          do
-            grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || {
-              echo "ERRO: teste ausente: $test"
-              exit 1
-            }
+          for test in core animation-sampling interactions progression rule-migration effect-dispatch critical-interactions module-boundaries persistence-restore rendering-smoke simulation-coordination simulation-policies stability-stress asset-integrity external-rules character-definitions; do
+            grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || { echo "ERRO: teste ausente: $test"; exit 1; }
           done
-
-      - name: Run all tests - Fase 7.1
+      - name: Run all tests - Fase 8 - personagens
         working-directory: source/DSP
-        run: |
-          xvfb-run -a ctest --test-dir build \
-            --output-on-failure \
-            --no-tests=error
-
+        run: xvfb-run -a ctest --test-dir build --output-on-failure --no-tests=error
       - name: Sanitizers - stress and interactions
         working-directory: source/DSP
         run: |
-          cmake -S . -B build-san -G Ninja \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
-            -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
-
-          cmake --build build-san \
-            --target dsp-stability-stress-tests dsp-interaction-tests -j2
-
-          ASAN_OPTIONS=detect_leaks=1 \
-          UBSAN_OPTIONS=halt_on_error=1 \
-          ctest --test-dir build-san \
-            -R '^(stability-stress|interactions)$' \
-            --output-on-failure \
-            --no-tests=error
-
+          cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
+          cmake --build build-san --target dsp-stability-stress-tests dsp-interaction-tests dsp-external-rule-tests -j2
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build-san -R '^(stability-stress|interactions|external-rules)$' --output-on-failure --no-tests=error
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-linux-fase-7-1
+          name: dsp-linux-fase-8-personagens
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/build-san/Testing/Temporary/*.log
             source/DSP/test-list.txt
-
   windows:
     runs-on: windows-2022
-
     env:
-      RELEASE_TAG: fase-7-1
-      ZIP_NAME: DSP-Arquitetura-Fase-7-1.zip
+      RELEASE_TAG: fase-8-personagens
+      ZIP_NAME: DSP-Arquitetura-Fase-8-personagens.zip
       GH_TOKEN: ${{ github.token }}
-
     steps:
       - name: Download exact release
         shell: pwsh
         run: |
           gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --pattern $env:ZIP_NAME
-
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
-
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-FileHash $env:ZIP_NAME
-
           Expand-Archive $env:ZIP_NAME -DestinationPath source
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
           arch: win64_msvc2022_64
-
       - name: Install dependencies
         shell: pwsh
-        run: |
-          vcpkg install assimp:x64-windows glm:x64-windows
-
+        run: vcpkg install assimp:x64-windows glm:x64-windows
       - name: Configure and build
         working-directory: source/DSP
         shell: pwsh
         run: |
           cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
-
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
-
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build --config Debug --parallel 2
-
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
-
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Diagnose interactions
         working-directory: source/DSP
         shell: pwsh
         run: |
           ctest --test-dir build -C Debug -R '^interactions$' -V --no-tests=error
-
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
-
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Run non-GUI tests
         if: success() || failure()
         working-directory: source/DSP
         shell: pwsh
         run: |
-          $tests = 'core|animation-sampling|interactions|progression|rule-migration|critical-interactions|simulation-policies|stability-stress|asset-integrity'
-
+          $tests = 'core|animation-sampling|interactions|progression|rule-migration|critical-interactions|simulation-policies|stability-stress|asset-integrity|external-rules|character-definitions'
           $listing = ctest --test-dir build -C Debug -N
-
           $listing | Set-Content test-list.txt
-
           foreach ($test in $tests.Split('|')) {
-            if (-not ($listing -match "Test\s+#\d+: $test$")) {
-              throw "Missing test: $test"
-            }
+            if (-not ($listing -match "Test\s+#\d+: $test$")) { throw "Missing test: $test" }
           }
-
           ctest --test-dir build -C Debug -R "^($tests)$" --output-on-failure --no-tests=error
-
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-windows-fase-7-1
+          name: dsp-windows-fase-8-personagens
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
