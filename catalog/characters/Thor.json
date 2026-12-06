@@ -1,0 +1,147 @@
+{
+  "id": "Thor",
+  "lore": "O poderoso deus nórdico do trovão, da tempestade e da força, filho de Odin. Empunhando seu martelo mágico Mjölnir, ele protege Asgard e Midgard contra os gigantes, muitas vezes alinhando-se às forças da Ordem como um executor implacável.",
+  "name": "Thor",
+  "race": "Kishin",
+  "minLevel": 32,
+  "baseStats": {
+    "hp": 420,
+    "sp": 180,
+    "str": 28,
+    "mag": 20,
+    "vit": 24,
+    "agi": 16,
+    "luk": 14
+  },
+  "affinities": {
+    "elec": "repel",
+    "expel": "repel",
+    "curse": "null",
+    "ailments": "null"
+  },
+  "description": "Guerreiro do trovão armado com um martelo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 32
+    },
+    {
+      "name": "zionga",
+      "unlockLevel": 32
+    },
+    {
+      "name": "mazio",
+      "unlockLevel": 36
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 42
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 48
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 52
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 58
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 58
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 6,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 25
+    },
+    "mazio": {
+      "element": "elec",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 10
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    }
+  },
+  "model": "models/Thor/model.DAE",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory"
+  ],
+  "clipPath": "animations/thor.json",
+  "renderSize": 3.3,
+  "viewportScale": 2.1,
+  "airborne": false,
+  "interaction": {
+    "right": [
+      144,
+      146,
+      151,
+      107
+    ],
+    "left": [
+      109,
+      144,
+      113,
+      112
+    ],
+    "size": [
+      18,
+      22
+    ],
+    "joint": "node-Bone8"
+  },
+  "version": 1,
+  "portrait": "catalog/portraits/Thor.png",
+  "visual": {}
+}

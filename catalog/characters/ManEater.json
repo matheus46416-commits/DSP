@@ -1,0 +1,75 @@
+{
+  "id": "ManEater",
+  "lore": "O cadáver reanimado de uma mulher consumida por uma obsessão doentia pela beleza e juventude, que devora a carne e a vitalidade dos homens na tentativa fútil de preservar seu corpo em decomposição.",
+  "name": "Man-Eater",
+  "race": "Foul",
+  "minLevel": 20,
+  "baseStats": {
+    "hp": 190,
+    "sp": 75,
+    "str": 13,
+    "mag": 5,
+    "vit": 12,
+    "agi": 6,
+    "luk": 6
+  },
+  "affinities": {
+    "fire": "weak",
+    "bless": "weak",
+    "poison": "null"
+  },
+  "description": "Planta carnívora.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 20
+    },
+    {
+      "name": "poison bite",
+      "unlockLevel": 20
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 24
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "poison bite": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "status": "poison",
+      "chance": 35
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    }
+  },
+  "model": "models/SMT2/ManEater/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.798,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

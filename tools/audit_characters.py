@@ -1,0 +1,96 @@
+"""Regression audit for the shipped roster, not a restriction on runtime customization."""
+import json
+from pathlib import Path
+from collections import Counter
+import struct
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+def asset(name):
+    require(isinstance(name, str) and bool(name), 'Empty asset path')
+    path = ROOT / name
+    require(path.resolve().is_relative_to(ROOT.resolve()) and path.is_file(), f'Missing/invalid asset: {name}')
+    # Check exact casing even on case-insensitive filesystems.
+    current = ROOT
+    for part in Path(name).parts:
+        require(part in {p.name for p in current.iterdir()}, f'Incorrect path case: {name}')
+        current /= part
+    return path
+
+def png(path):
+    with path.open('rb') as stream:
+        header = stream.read(24)
+    require(len(header) == 24 and header[:8] == b'\x89PNG\r\n\x1a\n' and header[12:16] == b'IHDR', f'Invalid PNG header: {path}')
+    require(all(struct.unpack('>II', header[16:24])), f'Invalid PNG dimensions: {path}')
+
+def main():
+    originals = read(ROOT / 'catalog/demons.json')['demons']
+    baseline = {d['id']: d for d in originals}
+    require(len(originals) == len(baseline) == 126, 'Unexpected original roster')
+    paths = sorted((ROOT / 'catalog/characters').glob('*.json'))
+    require(len(paths) == len(baseline), 'Unexpected individual roster size')
+    counts = Counter()
+    seen = set()
+    for path in paths:
+        d = read(path)
+        ident = d['id']
+        require(path.stem == ident and ident in baseline and ident.casefold() not in seen, f'Invalid ID: {ident}')
+        seen.add(ident.casefold())
+        require(d['version'] == 1, f'Invalid version: {ident}')
+        for key, value in baseline[ident].items():
+            require(d.get(key) == value, f'Original field changed: {ident}.{key}')
+        require(d['name'] and d['race'] and d['description'], f'Missing identity: {ident}')
+        if not d.get('lore'):
+            counts['missing_lore'] += 1
+            print(f'INFO: {ident}: no original lore; description preserved')
+        stats = d['baseStats']
+        require(all(type(stats[k]) is int and stats[k] >= 0 for k in ('hp','sp','str','mag','vit','agi','luk')), f'Invalid stats: {ident}')
+        require(stats['hp'] > 0 and 1 <= d['minLevel'] <= 99, f'Invalid HP/level: {ident}')
+        names = [s['name'] for s in d['skills']]
+        require(len(names) == len(set(names)), f'Duplicate skill: {ident}')
+        for skill in d['skills']:
+            require(1 <= skill['unlockLevel'] <= 99 and isinstance(d['skillDetails'].get(skill['name']), dict), f'Invalid skill: {ident}')
+            counts['skills'] += 1
+        require(set(d['affinities'].values()) <= {'weak','null','resist','drain','repel'}, f'Invalid affinity: {ident}')
+        model = asset(d['model'])
+        if d.get('portrait'):
+            portrait = asset(d['portrait'])
+            if portrait.suffix.lower() == '.png': png(portrait)
+            counts['portraits'] += 1
+        if model.suffix.lower() == '.png':
+            counts['2d'] += 1
+            png(model)
+            for action in ('idle','attack','hurt','exorcise','victory','walk','run','fly','float','fall'):
+                frames = sorted(model.parent.glob(action + '-*.png'))
+                if action in ('idle','attack','hurt','exorcise'):
+                    require(frames, f'Missing required frames: {ident}.{action}')
+                if action == 'victory' and not frames: counts['victory_fallback'] += 1
+                for frame in frames: png(frame); counts['frames'] += 1
+            manifest = model.parent / 'move-sprites.json'
+            if manifest.is_file():
+                for move, variant in read(manifest).items():
+                    frames = sorted(model.parent.glob('move-' + variant + '-*.png'))
+                    require(frames, f'Missing move frames: {ident}.{move}')
+                    for frame in frames: png(frame); counts['frames'] += 1
+        else:
+            counts['3d'] += 1
+            clips = read(asset(d.get('clipPath') or 'animations/clips.json'))
+            require(isinstance(clips, dict) and clips, f'Empty clips: {ident}')
+        for stage in d.get('gearProgression', []):
+            for key in ('model','texture','skin'):
+                if stage.get(key): asset(stage[key])
+        if d.get('externalInteraction'):
+            rule = d['externalInteraction']
+            require(rule['version'] == 1 and rule['species'] == ident, f'Invalid external interaction: {ident}')
+            counts['external_rules'] += 1
+    print('Roster audit PASS:', len(paths), 'characters;', dict(sorted(counts.items())))
+
+if __name__ == '__main__':
+    main()

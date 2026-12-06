@@ -1,0 +1,86 @@
+{
+  "id": "Zombieman",
+  "lore": "Os cadáveres reanimados dos primeiros soldados que sucumbiram à praga infernal. Com cabelos esverdeados de mofo, roupas rasgadas e ferimentos abertos que nunca cicatrizam, eles caminham em um transe cadavérico, gemendo de agonia enquanto disparam seus rifles mecanicamente contra qualquer sinal de vida, presos para sempre entre a morte e o inferno.",
+  "name": "Zombieman",
+  "race": "Foul",
+  "minLevel": 3,
+  "baseStats": {
+    "hp": 48,
+    "sp": 12,
+    "str": 6,
+    "mag": 2,
+    "vit": 5,
+    "agi": 4,
+    "luk": 3
+  },
+  "affinities": {
+    "fire": "weak",
+    "bless": "weak",
+    "curse": "null",
+    "poison": "null"
+  },
+  "description": "Zumbi armado com pistola do Doom.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 3
+    },
+    {
+      "name": "tiro de pistola",
+      "unlockLevel": 3
+    },
+    {
+      "name": "poison bite",
+      "unlockLevel": 8
+    },
+    {
+      "name": "needle shot",
+      "unlockLevel": 12
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "tiro de pistola": {
+      "element": "physical",
+      "power": 1.15,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "poison bite": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "status": "poison",
+      "chance": 35
+    },
+    "needle shot": {
+      "element": "physical",
+      "power": 1.1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 4
+    }
+  },
+  "model": "models/Doom/Zombieman/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

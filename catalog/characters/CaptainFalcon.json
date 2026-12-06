@@ -1,0 +1,89 @@
+{
+  "id": "CaptainFalcon",
+  "lore": "Um caçador de recompensas implacável que arrisca a própria vida em corridas mortais de alta velocidade onde um único erro significa a desintegração instantânea em chamas. Ocultando seu rosto por trás de um capacete frio, ele canaliza uma energia ígnea mística em seus punhos para obliterar criminosos espaciais, vivendo no limite tênue entre a glória e a morte violenta.",
+  "name": "Captain Falcon",
+  "race": "Humano",
+  "minLevel": 34,
+  "baseStats": {
+    "hp": 300,
+    "sp": 125,
+    "str": 21,
+    "mag": 8,
+    "vit": 15,
+    "agi": 22,
+    "luk": 11
+  },
+  "affinities": {
+    "ice": "weak"
+  },
+  "description": "O piloto lendário.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 34
+    },
+    {
+      "name": "falcon punch",
+      "unlockLevel": 34
+    },
+    {
+      "name": "falcon kick",
+      "unlockLevel": 38
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 36
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 40
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "falcon punch": {
+      "element": "physical",
+      "power": 2.8,
+      "physical": true,
+      "hpPercent": 10
+    },
+    "falcon kick": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true,
+      "secondaryElement": "fire"
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/CaptainFalcon/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.164,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

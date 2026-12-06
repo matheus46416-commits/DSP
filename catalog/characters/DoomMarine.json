@@ -1,0 +1,138 @@
+{
+  "id": "DoomMarine",
+  "lore": "Um guerreiro mortal que atravessou os portões do próprio inferno e recusou-se a morrer, alimentado por uma raiva tão pura e absoluta que até os senhores do abismo aprenderam a temê-lo. Preso em uma cruzada eterna para vingar tudo o que perdeu, ele vaga pelas dimensões profanas rasgando hordas demoníacas com as próprias mãos. Sua armadura verde está marcada pelo sangue seco de incontáveis eras, e sua mente silenciosa conhece apenas um propósito: estripar e lacerar até que não reste nada.",
+  "name": "Doom Guy",
+  "race": "Humano (Marine)",
+  "minLevel": 40,
+  "baseStats": {
+    "hp": 680,
+    "sp": 140,
+    "str": 34,
+    "mag": 12,
+    "vit": 30,
+    "agi": 24,
+    "luk": 18
+  },
+  "affinities": {
+    "physical": "resist",
+    "fire": "resist",
+    "elec": "resist",
+    "ice": "resist",
+    "force": "resist",
+    "curse": "resist",
+    "poison": "null",
+    "bless": "weak",
+    "panic": "null",
+    "fear": "null",
+    "sleep": "null"
+  },
+  "description": "O Doom Slayer.",
+  "skills": [
+    {
+      "name": "disparo duplo",
+      "unlockLevel": 40
+    },
+    {
+      "name": "rajada de metralhadora",
+      "unlockLevel": 42
+    },
+    {
+      "name": "motosserra",
+      "unlockLevel": 45
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 48
+    },
+    {
+      "name": "lanca-foguetes",
+      "unlockLevel": 55
+    },
+    {
+      "name": "bfg 9000",
+      "unlockLevel": 70
+    },
+    {
+      "name": "rip and tear",
+      "unlockLevel": 40
+    },
+    {
+      "name": "pulso de ferro",
+      "unlockLevel": 40
+    }
+  ],
+  "skillDetails": {
+    "disparo duplo": {
+      "element": "physical",
+      "power": 0.78,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hits": 2,
+      "maxHits": 3
+    },
+    "rajada de metralhadora": {
+      "element": "physical",
+      "power": 0.55,
+      "cost": 0,
+      "target": "random",
+      "physical": true,
+      "hits": 3,
+      "maxHits": 5
+    },
+    "motosserra": {
+      "element": "physical",
+      "power": 1.7,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "deathChance": 30,
+      "deathBelowRatio": 0.35
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "lanca-foguetes": {
+      "element": "fire",
+      "power": 2.4,
+      "cost": 16,
+      "target": "enemy",
+      "splashRadius": 180
+    },
+    "bfg 9000": {
+      "element": "almighty",
+      "power": 3.5,
+      "cost": 60,
+      "target": "enemies"
+    },
+    "rip and tear": {
+      "effect": "passive",
+      "healOnDefeat": 0.08
+    },
+    "pulso de ferro": {
+      "effect": "passive",
+      "immunities": [
+        "panic",
+        "fear",
+        "sleep"
+      ]
+    }
+  },
+  "model": "models/Doom/DoomMarine/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

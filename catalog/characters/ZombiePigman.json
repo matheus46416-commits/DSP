@@ -1,0 +1,97 @@
+{
+  "id": "ZombiePigman",
+  "lore": "Outrora guerreiros orgulhosos que caminharam sobre a terra na era dos gigantes, cegos pela soberba de erguerem sua própria glória acima do próprio D'us vivo. Como castigo por sua blasfêmia imperdoável, foram arremessados nas profundezas do fogo eterno e amaldiçoados com formas grotescas — aberrações meio humanas, meio suínas e meio esqueletos, com a carne apodrecida derretendo perpetuamente até expor seus ossos esverdeados — para que jamais esqueçam que não passam de pó miserável. Vagam em um transe melancólico pelas paisagens infernais segurando espadas de ouro manchadas de sangue seco, unidos por uma mente coletiva de dor e humilhação; ferir um único membro desperta a fúria compartilhada e implacável de toda a legião amaldiçoada.",
+  "name": "Zombie Pigman",
+  "race": "Foul",
+  "minLevel": 28,
+  "baseStats": {
+    "hp": 300,
+    "sp": 130,
+    "str": 20,
+    "mag": 12,
+    "vit": 18,
+    "agi": 15,
+    "luk": 13
+  },
+  "affinities": {
+    "ice": "weak",
+    "bless": "weak",
+    "fire": "null",
+    "curse": "null"
+  },
+  "description": "Piglin zumbificado do Nether.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 28
+    },
+    {
+      "name": "corte de ouro",
+      "unlockLevel": 28
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 34
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 38
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 42
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "corte de ouro": {
+      "element": "physical",
+      "power": 1.65,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 4
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 10
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    }
+  },
+  "model": "models/Minecraft/ZombiePigman/zombie_pigman.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.871,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/ZombiePigman.png",
+  "visual": {}
+}

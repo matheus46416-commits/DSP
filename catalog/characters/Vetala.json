@@ -1,0 +1,83 @@
+{
+  "id": "Vetala",
+  "lore": "Um espírito vampírico do folclore hindu que possui cadáveres abandonados em cemitérios. Ele utiliza esses corpos em decomposição para assombrar os vivos e enlouquecer aqueles que perturbam os mortos.",
+  "name": "Vetala",
+  "race": "Haunt",
+  "minLevel": 22,
+  "baseStats": {
+    "hp": 200,
+    "sp": 110,
+    "str": 10,
+    "mag": 14,
+    "vit": 11,
+    "agi": 8,
+    "luk": 8
+  },
+  "affinities": {
+    "fire": "weak",
+    "bless": "weak",
+    "curse": "null",
+    "poison": "null"
+  },
+  "description": "Espírito vampírico.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 22
+    },
+    {
+      "name": "mamudo",
+      "unlockLevel": 22
+    },
+    {
+      "name": "tentarafoo",
+      "unlockLevel": 26
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 30
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mamudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 12,
+      "chance": 25
+    },
+    "tentarafoo": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 15,
+      "status": "panic",
+      "chance": 45
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 12,
+      "status": "sleep",
+      "chance": 45
+    }
+  },
+  "model": "models/SMT2/Vetala/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.104,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

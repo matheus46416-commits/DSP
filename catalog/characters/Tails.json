@@ -1,0 +1,79 @@
+{
+  "id": "Tails",
+  "lore": "Uma criatura nascida com uma mutação genética que lhe deu duas caudas, rejeitada e atormentada por sua própria espécie até encontrar abrigo ao lado do herói azul. Apesar de sua mente genial capaz de construir máquinas de guerra, ele vive sob a sombra constante da dependência emocional, temendo o dia em que ficará sozinho novamente em um mundo hostil.",
+  "name": "Tails",
+  "race": "Fairy",
+  "minLevel": 18,
+  "baseStats": {
+    "hp": 155,
+    "sp": 90,
+    "str": 6,
+    "mag": 11,
+    "vit": 8,
+    "agi": 13,
+    "luk": 10
+  },
+  "affinities": {
+    "fire": "weak"
+  },
+  "description": "Raposa de duas caudas.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 18
+    },
+    {
+      "name": "zio",
+      "unlockLevel": 18
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 22
+    },
+    {
+      "name": "giro de caudas",
+      "unlockLevel": 20
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zio": {
+      "element": "elec",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "allies",
+      "stage": "defense",
+      "delta": 1
+    },
+    "giro de caudas": {
+      "element": "physical",
+      "power": 0.9,
+      "physical": true,
+      "hits": 2,
+      "hpPercent": 5
+    }
+  },
+  "model": "models/Roster2D/Tails/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

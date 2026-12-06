@@ -1,0 +1,89 @@
+{
+  "id": "ToonLink",
+  "lore": "Um garoto forçado a abandonar sua vila pacífica e navegar por um oceano morto que esconde os cadáveres submersos de um reino esquecido. Sob sua aparência inocente esconde-se uma determinação implacável, empunhando uma lâmina sagrada para selar o fantasma de um tirano que se recusa a aceitar que seu mundo já foi afogado pelos próprios deuses.",
+  "name": "Toon Link",
+  "race": "Humano",
+  "minLevel": 24,
+  "baseStats": {
+    "hp": 220,
+    "sp": 100,
+    "str": 12,
+    "mag": 9,
+    "vit": 11,
+    "agi": 16,
+    "luk": 11
+  },
+  "affinities": {
+    "bless": "resist"
+  },
+  "description": "Link estilo cartoon.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 24
+    },
+    {
+      "name": "espada mestre",
+      "unlockLevel": 24
+    },
+    {
+      "name": "bumerangue",
+      "unlockLevel": 26
+    },
+    {
+      "name": "bomba",
+      "unlockLevel": 28
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 30
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "espada mestre": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true,
+      "secondaryElement": "bless"
+    },
+    "bumerangue": {
+      "element": "physical",
+      "power": 0.8,
+      "physical": true,
+      "hits": 1,
+      "maxHits": 2,
+      "hpPercent": 4
+    },
+    "bomba": {
+      "element": "fire",
+      "power": 1.65,
+      "cost": 9
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/ToonLink/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.036,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

@@ -1,0 +1,83 @@
+{
+  "id": "Yaka",
+  "lore": "Espíritos da natureza e da terra na mitologia hindu e budista (Yakshas). Embora frequentemente associados à guarda de tesouros ocultos, muitos assumem formas grotescas e devoram viajantes perdidos nas florestas.",
+  "name": "Yaka",
+  "race": "Haunt",
+  "minLevel": 15,
+  "baseStats": {
+    "hp": 140,
+    "sp": 75,
+    "str": 8,
+    "mag": 10,
+    "vit": 8,
+    "agi": 5,
+    "luk": 6
+  },
+  "affinities": {
+    "ice": "weak",
+    "bless": "weak"
+  },
+  "description": "Espírito maligno.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 15
+    },
+    {
+      "name": "poison bite",
+      "unlockLevel": 15
+    },
+    {
+      "name": "sukunda",
+      "unlockLevel": 18
+    },
+    {
+      "name": "mudo",
+      "unlockLevel": 22
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "poison bite": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "status": "poison",
+      "chance": 35
+    },
+    "sukunda": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -1
+    },
+    "mudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "cost": 6,
+      "chance": 25
+    }
+  },
+  "model": "models/SMT2/Yaka/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

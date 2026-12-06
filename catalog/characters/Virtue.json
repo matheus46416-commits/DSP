@@ -1,0 +1,93 @@
+{
+  "id": "Virtue",
+  "lore": "O quinto coro da hierarquia angelical. Eles governam os movimentos dos corpos celestes e realizam milagres na Terra para fortalecer a fé dos mortais que seguem a Ordem.",
+  "name": "Virtue",
+  "race": "Divine",
+  "minLevel": 38,
+  "baseStats": {
+    "hp": 320,
+    "sp": 160,
+    "str": 12,
+    "mag": 16,
+    "vit": 16,
+    "agi": 8,
+    "luk": 7
+  },
+  "affinities": {
+    "force": "weak",
+    "death": "weak",
+    "bless": "repel"
+  },
+  "description": "Virtude.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 38
+    },
+    {
+      "name": "mahama",
+      "unlockLevel": 38
+    },
+    {
+      "name": "arid needle",
+      "unlockLevel": 40
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 48
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 45
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mahama": {
+      "effect": "death",
+      "cost": 12,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 30
+    },
+    "arid needle": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "cost": 25,
+      "target": "allies",
+      "barrier": "magic"
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Virtue/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.869,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

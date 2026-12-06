@@ -1,0 +1,79 @@
+{
+  "id": "Baphomet",
+  "lore": "Uma divindade pagã com cabeça de bode e torso humano, venerada em rituais ocultistas e posteriormente demonizada como um símbolo de heresia. Representa a união profana dos opostos e os segredos proibidos da alquimia negra.",
+  "name": "Baphomet",
+  "race": "Vile",
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 280,
+    "sp": 140,
+    "str": 8,
+    "mag": 16,
+    "vit": 16,
+    "agi": 9,
+    "luk": 10
+  },
+  "affinities": {
+    "bless": "weak"
+  },
+  "description": "Ídolo da bruxaria.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mamudo",
+      "unlockLevel": 34
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 36
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "mamudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 12,
+      "chance": 25
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 12,
+      "status": "sleep",
+      "chance": 45
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Baphomet/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.076,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

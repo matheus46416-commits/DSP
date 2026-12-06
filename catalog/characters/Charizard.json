@@ -1,0 +1,92 @@
+{
+  "id": "Charizard",
+  "lore": "Uma fera dracônica orgulhosa cujo temperamento violento exige batalhas mortais contra oponentes cada vez mais fortes. A chama que queima na ponta de sua cauda é a manifestação física de sua própria força vital; se o fogo se apagar, sua vida termina instantaneamente. Quando enfurecido, suas chamas tornam-se tão intensas que derretem rochas maciças e incineram florestas inteiras sem remorso.",
+  "name": "Charizard",
+  "race": "Drake",
+  "minLevel": 32,
+  "baseStats": {
+    "hp": 280,
+    "sp": 150,
+    "str": 19,
+    "mag": 17,
+    "vit": 14,
+    "agi": 15,
+    "luk": 9
+  },
+  "affinities": {
+    "elec": "weak",
+    "ice": "weak",
+    "fire": "resist"
+  },
+  "description": "Pokémon dragão de fogo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 32
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 32
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 36
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 38
+    },
+    {
+      "name": "lanca-chamas",
+      "unlockLevel": 42
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 10
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "lanca-chamas": {
+      "element": "fire",
+      "power": 1.65,
+      "cost": 10,
+      "status": "burn",
+      "chance": 35
+    }
+  },
+  "model": "models/Roster2D/Charizard/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.869,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

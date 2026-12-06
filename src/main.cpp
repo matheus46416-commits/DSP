@@ -1,0 +1,224 @@
+#include "OverlayWidget.h"
+#include "Service.h"
+#include <QApplication>
+#include <QFontDatabase>
+#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QImage>
+#include <QIcon>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLocalSocket>
+#include <QProcess>
+#include <QScreen>
+#include <QSurfaceFormat>
+#include <QThread>
+#include <QTimer>
+#include <iostream>
+#include <cstdio>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+namespace {
+void formatGL() {
+    QSurfaceFormat f;
+    f.setRenderableType(QSurfaceFormat::OpenGL);
+    f.setProfile(QSurfaceFormat::CoreProfile);
+    f.setVersion(3, 3);
+    f.setAlphaBufferSize(8);
+    f.setDepthBufferSize(24);
+    f.setSwapInterval(0);
+    QSurfaceFormat::setDefaultFormat(f);
+}
+dsp::CommandResult request(const QStringList &args, bool start) {
+    QLocalSocket socket;
+    socket.connectToServer(dsp::Service::endpoint());
+    if (!socket.waitForConnected(200)) {
+        if (!start)
+            return {false, "DSP indisponível"};
+        QDir().mkpath(dsp::Service::dataPath());
+        QProcess daemon;
+#ifdef Q_OS_WIN
+        daemon.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *args) {
+            args->flags &= ~CREATE_NEW_CONSOLE;
+            args->flags |= CREATE_NO_WINDOW;
+        });
+#endif
+        daemon.setProgram(QCoreApplication::applicationFilePath());
+        daemon.setArguments({"--daemon"});
+        daemon.setStandardInputFile(QProcess::nullDevice());
+        daemon.setStandardOutputFile(dsp::Service::dataPath() + "/daemon.log", QIODevice::Append);
+        daemon.setStandardErrorFile(dsp::Service::dataPath() + "/daemon.log", QIODevice::Append);
+        if (!daemon.startDetached())
+            return {false, "Não foi possível iniciar DSP"};
+        bool connected = false;
+        for (int i = 0; i < 80; ++i) {
+            socket.abort();
+            socket.connectToServer(dsp::Service::endpoint());
+            if (socket.waitForConnected(100)) {
+                connected = true;
+                break;
+            }
+            QThread::msleep(100);
+        }
+        if (!connected)
+            return {false, "Renderizador não iniciou. Verifique sessão X11/Windows e " +
+                               dsp::Service::dataPath() + "/daemon.log"};
+    }
+    const auto command = QJsonDocument(QJsonArray::fromStringList(args)).toJson(QJsonDocument::Compact) + '\n';
+    if (socket.write(command) != command.size() ||
+        (socket.bytesToWrite() && !socket.waitForBytesWritten(3000)))
+        return {false, "Falha enviando comando"};
+    QByteArray response;
+    QElapsedTimer deadline;
+    deadline.start();
+    while (!response.contains('\n')) {
+        response += socket.readAll();
+        if (response.contains('\n'))
+            break;
+        if (socket.state() == QLocalSocket::UnconnectedState)
+            return {false, "O renderizador encerrou a conexão antes de responder (consulte daemon.log)"};
+        const auto remaining = 10000 - deadline.elapsed();
+        if (remaining <= 0)
+            return {false, "Tempo de espera da resposta local esgotado (consulte daemon.log)"};
+        socket.waitForReadyRead(int(remaining));
+    }
+    QJsonParseError e;
+    const auto doc = QJsonDocument::fromJson(response.left(response.indexOf('\n')), &e);
+    if (e.error || !doc.isObject())
+        return {false, "Resposta local inválida/incompleta"};
+    auto j = doc.object();
+    return {j["ok"].toBool(), j["text"].toString()};
+}
+} // namespace
+int main(int argc, char **argv) {
+    QStringList args;
+    for (int i = 1; i < argc; ++i)
+        args << QString::fromLocal8Bit(argv[i]);
+    bool daemon = args.value(0) == "--daemon",
+         capture = args.value(0) == "--capture-frame" || args.value(0) == "--capture-animation";
+    if (daemon || capture) {
+        formatGL();
+        QApplication app(argc, argv);
+        app.setStyle("Fusion");
+        const int pixelFont = QFontDatabase::addApplicationFont(":/vfx/arena/dsp-pixel.ttf");
+        const auto families = QFontDatabase::applicationFontFamilies(pixelFont);
+        if (!families.isEmpty()) {
+            QFont font(families.first());
+            font.setPixelSize(14);
+            font.setStyleStrategy(QFont::NoAntialias);
+            app.setFont(font);
+        }
+        app.setStyleSheet(QStringLiteral(R"(
+QDialog, QMessageBox, QMenu { background: #020806; color: #43ff9a; font: 13px "DSP Pixel"; }
+QLabel, QCheckBox { color: #43ff9a; }
+QLabel#dspHeader { color: #38d6ff; background: #0a2a22; border: 1px solid #1d6b8a;
+                   padding: 9px; font-weight: bold; }
+QLabel#dspStatus { color: #38d6ff; padding: 4px 8px; }
+QTabWidget::pane { border: 1px solid #1d6b8a; }
+QTabBar::tab { background: #06130e; color: #a5cab9; border: 1px solid #1d6b8a; padding: 9px 16px; }
+QTabBar::tab:selected { background: #43ff9a; color: #020806; font-weight: bold; }
+QListWidget, QPlainTextEdit, QLineEdit, QComboBox {
+    background: #06130e; color: #43ff9a; border: 1px solid #1d6b8a;
+    selection-background-color: #0c3a2a; selection-color: #e0ffed; padding: 5px;
+}
+QListWidget::item { padding: 5px; border-bottom: 1px dotted #165440; }
+QPushButton { background: #020806; color: #43ff9a; border: 1px solid #43ff9a; padding: 6px 10px; }
+QPushButton:hover, QPushButton:focus { background: #43ff9a; color: #020806; }
+QPushButton:disabled { background: #141c18; color: #809388; border-color: #40554a; }
+QPushButton#invoke { background: #43ff9a; color: #020806; font-weight: bold; }
+QPushButton#invoke:hover, QPushButton#invoke:focus { background: #afffd1; }
+QPushButton#teamA, QPushButton#fight { border-color: #ff5a5a; color: #ff8383; }
+QPushButton#teamB { border-color: #ffd24a; color: #ffd24a; }
+QPushButton#fight, QPushButton#teamA:hover, QPushButton#teamA:focus { background: #ff5a5a; color: #020806; }
+QPushButton#fight:hover, QPushButton#fight:focus { background: #ff9393; }
+QPushButton#teamB:hover, QPushButton#teamB:focus { background: #ffd24a; color: #020806; }
+QCheckBox { spacing: 6px; }
+QCheckBox::indicator { width: 12px; height: 12px; border: 1px solid #43ff9a; background: #020806; }
+QCheckBox::indicator:checked { background: #43ff9a; border: 2px solid #1d6b8a; }
+QMenu { border: 1px solid #1d6b8a; padding: 3px; }
+QMenu::item { padding: 5px 24px; }
+QMenu::item:selected { background: #43ff9a; color: #020806; }
+QMenu::separator { height: 1px; background: #1d6b8a; margin: 4px; }
+)"));
+        app.setWindowIcon(QIcon(":/icons/dsp.ico"));
+        app.setDesktopFileName("dsp");
+        args = app.arguments().mid(1);
+        app.setApplicationName("DSP");
+        app.setOrganizationName("DSP");
+        app.setQuitOnLastWindowClosed(false);
+        if (capture) {
+            const bool animation = args[0] == "--capture-animation";
+            if (args.size() != (animation ? 4 : 3)) {
+                std::cerr << "--capture-frame MS PNG / --capture-animation NAME MS PNG\n";
+                return 2;
+            }
+            bool valid;
+            int ms = args[animation ? 2 : 1].toInt(&valid);
+            if (!valid || ms < 0)
+                return 2;
+            OverlayWidget overlay;
+            overlay.setProperty("previewTimeMs", animation ? 2400 : ms);
+            if (animation)
+                overlay.setAnimation(args[1], ms / 1000.);
+            overlay.show();
+            QTimer::singleShot(600, &app, [&] {
+                auto frame = overlay.grabFramebuffer();
+                bool saved = overlay.rendererReady() && !frame.isNull() && frame.save(args.last());
+                app.exit(saved ? 0 : 3);
+            });
+            return app.exec();
+        }
+        dsp::Service service;
+        QString error;
+        if (!service.start(&error)) {
+            std::cerr << error.toStdString() << '\n';
+            return 1;
+        }
+        return app.exec();
+    }
+#ifdef Q_OS_WIN
+    if (!args.isEmpty()) {
+        AttachConsole(ATTACH_PARENT_PROCESS);
+        const auto reopenConsole = [](FILE *stream, DWORD id, const char *name, const char *mode) {
+            if (GetFileType(GetStdHandle(id)) == FILE_TYPE_CHAR)
+                std::freopen(name, mode, stream);
+        };
+        reopenConsole(stdin, STD_INPUT_HANDLE, "CONIN$", "r");
+        reopenConsole(stdout, STD_OUTPUT_HANDLE, "CONOUT$", "w");
+        reopenConsole(stderr, STD_ERROR_HANDLE, "CONOUT$", "w");
+        SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
+    }
+#endif
+    QCoreApplication app(argc, argv);
+    args = app.arguments().mid(1);
+    app.setApplicationName("DSP");
+    app.setOrganizationName("DSP");
+    if (args.value(0) == "--help") {
+        std::cout << "DSP [COMANDO ARGUMENTOS...]\nDSP sem argumentos inicia na bandeja. help lista os "
+                     "comandos.\n--daemon: renderizador persistente; --capture-frame MS PNG: "
+                     "verificação OpenGL.\nDSP_DATA_DIR define uma pasta de dados alternativa. "
+                     "Use Abrir terminal no menu da bandeja para o prompt interativo.\n";
+        return 0;
+    }
+    if (!args.isEmpty()) {
+        auto r = request(args, true);
+        (r.ok ? std::cout : std::cerr) << r.text.toStdString() << '\n';
+        return r.ok ? 0 : 2;
+    }
+    const auto startup = request({"status"}, true);
+    if (!startup.ok) {
+#ifdef Q_OS_WIN
+        MessageBoxW(nullptr, reinterpret_cast<LPCWSTR>(startup.text.utf16()), L"DSP", MB_OK | MB_ICONERROR);
+#else
+        std::cerr << startup.text.toStdString() << '\n';
+#endif
+    }
+    return startup.ok ? 0 : 2;
+}

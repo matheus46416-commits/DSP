@@ -1,0 +1,77 @@
+{
+  "id": "Mario8Bit",
+  "lore": "O fantasma primordial de uma era esquecida, preso em uma existência bidimensional onde a morte é instantânea e a realidade é composta por blocos rígidos e vazios sem fim. Desprovido de profundidade ou expressão, ele avança inexoravelmente da esquerda para a direita em um ciclo eterno de saltos e quedas no abismo, condenado a repetir a mesma jornada para sempre.",
+  "name": "Mario 8-bit",
+  "race": "Humano (Pixel)",
+  "minLevel": 6,
+  "baseStats": {
+    "hp": 80,
+    "sp": 35,
+    "str": 6,
+    "mag": 4,
+    "vit": 6,
+    "agi": 6,
+    "luk": 8
+  },
+  "affinities": {
+    "ice": "weak"
+  },
+  "description": "Mario clássico de 8-bits.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 6
+    },
+    {
+      "name": "pisao",
+      "unlockLevel": 6
+    },
+    {
+      "name": "agi",
+      "unlockLevel": 8
+    },
+    {
+      "name": "super cogumelo",
+      "unlockLevel": 10
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "pisao": {
+      "element": "physical",
+      "power": 1.25,
+      "physical": true,
+      "airborneMultiplier": 2
+    },
+    "agi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "super cogumelo": {
+      "effect": "heal",
+      "target": "self",
+      "heal": 0.45,
+      "cost": 6
+    }
+  },
+  "model": "models/Roster2D/Mario8Bit/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 2.049,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

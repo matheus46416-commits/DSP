@@ -1,0 +1,91 @@
+{
+  "id": "Archangel",
+  "lore": "O oitavo coro da hierarquia angelical. Comandantes das hostes celestiais encarregados de transmitir os decretos divinos mais importantes e liderar as batalhas contra as forças das trevas em nome da lei absoluta.",
+  "name": "Archangel",
+  "race": "Divine",
+  "minLevel": 16,
+  "baseStats": {
+    "hp": 145,
+    "sp": 65,
+    "str": 10,
+    "mag": 6,
+    "vit": 8,
+    "agi": 7,
+    "luk": 6
+  },
+  "affinities": {
+    "ice": "weak",
+    "death": "weak",
+    "bless": "repel"
+  },
+  "description": "Arcanjo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 16
+    },
+    {
+      "name": "mighty gust",
+      "unlockLevel": 16
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 20
+    },
+    {
+      "name": "hama",
+      "unlockLevel": 18
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 22
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mighty gust": {
+      "element": "force",
+      "power": 1.7,
+      "cost": 8,
+      "target": "enemy"
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "hama": {
+      "effect": "death",
+      "cost": 6,
+      "target": "enemy",
+      "element": "bless",
+      "chance": 30
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Archangel/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.049,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

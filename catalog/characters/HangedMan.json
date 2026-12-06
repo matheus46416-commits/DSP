@@ -1,0 +1,82 @@
+{
+  "id": "HangedMan",
+  "lore": "O espírito vingativo de um criminoso ou inocente executado na forca. Preso entre a vida e a morte com a corda ainda apertando seu pescoço, vagueia em busca de arrastar outros para o mesmo fim sufocante.",
+  "name": "Hanged Man",
+  "race": "Haunt",
+  "minLevel": 26,
+  "baseStats": {
+    "hp": 220,
+    "sp": 115,
+    "str": 13,
+    "mag": 11,
+    "vit": 10,
+    "agi": 6,
+    "luk": 8
+  },
+  "affinities": {
+    "fire": "weak",
+    "bless": "weak",
+    "curse": "null"
+  },
+  "description": "Espírito do enforcado.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 26
+    },
+    {
+      "name": "mudo",
+      "unlockLevel": 26
+    },
+    {
+      "name": "sukunda",
+      "unlockLevel": 30
+    },
+    {
+      "name": "tarunda",
+      "unlockLevel": 34
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "cost": 6,
+      "chance": 25
+    },
+    "sukunda": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -1
+    },
+    "tarunda": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "enemies",
+      "stage": "attack",
+      "delta": -1
+    }
+  },
+  "model": "models/SMT2/HangedMan/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

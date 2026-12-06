@@ -1,0 +1,100 @@
+{
+  "id": "Spectre",
+  "lore": "Uma mutação espectral do Pinky que teve sua carne parcialmente dissolvida pelas energias sombrias do plano astral. Seus corpos tornaram-se quase invisíveis, reduzidos a uma distorção ondulante no ar que apenas revela sua presença momentos antes do ataque. Eles caçam na escuridão absoluta, emboscando vítimas desprevenidas que só percebem o horror quando suas mandíbulas invisíveis já se fecharam em torno de suas gargantas.",
+  "name": "Spectre",
+  "race": "Haunt",
+  "minLevel": 18,
+  "baseStats": {
+    "hp": 175,
+    "sp": 25,
+    "str": 19,
+    "mag": 4,
+    "vit": 16,
+    "agi": 17,
+    "luk": 6
+  },
+  "affinities": {
+    "fire": "resist",
+    "elec": "weak",
+    "bless": "weak",
+    "curse": "null"
+  },
+  "description": "Espectro do Doom (versão invisível do Pinky).",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 18
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 18
+    },
+    {
+      "name": "deathbound",
+      "unlockLevel": 22
+    },
+    {
+      "name": "mordida selvagem",
+      "unlockLevel": 20
+    },
+    {
+      "name": "camuflagem",
+      "unlockLevel": 24
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "deathbound": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "random",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 2,
+      "hpPercent": 12
+    },
+    "mordida selvagem": {
+      "element": "physical",
+      "power": 1.65,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "status": "panic",
+      "chance": 28
+    },
+    "camuflagem": {
+      "effect": "stage",
+      "target": "self",
+      "cost": 7,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Doom/Spectre/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

@@ -1,0 +1,94 @@
+{
+  "id": "Blaze",
+  "lore": "Guardiões demoníacos criados por antigos feiticeiros para proteger as fortalezas do submundo contra invasores. Seus corpos são feitos de fumaça negra e fogo eterno, cercados por hastes metálicas incandescentes que giram como engrenagens de tortura. Eles flutuam silenciosamente, emitindo um som metálico de respiração pesada antes de incinerar intrusos com rajadas de chamas puras. Apenas o frio extremo é capaz de extinguir a maldição que os mantém acesos.",
+  "name": "Blaze",
+  "race": "Element",
+  "minLevel": 32,
+  "baseStats": {
+    "hp": 290,
+    "sp": 210,
+    "str": 13,
+    "mag": 21,
+    "vit": 14,
+    "agi": 16,
+    "luk": 12
+  },
+  "affinities": {
+    "ice": "weak",
+    "fire": "drain"
+  },
+  "description": "Princesa de fogo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 32
+    },
+    {
+      "name": "rajada de hastes",
+      "unlockLevel": 32
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 34
+    },
+    {
+      "name": "maragion",
+      "unlockLevel": 40
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 36
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rajada de hastes": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 12,
+      "hits": 3,
+      "target": "random"
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "maragion": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    }
+  },
+  "model": "models/Minecraft/Blaze/blaze.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.85,
+  "airborne": true,
+  "version": 1,
+  "portrait": "catalog/portraits/Blaze.png",
+  "visual": {}
+}

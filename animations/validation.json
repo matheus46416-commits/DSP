@@ -1,0 +1,19 @@
+{
+  "floorMinimumRelativeToRestMeters": {
+    "idle": -2.2351741790771484e-08,
+    "attack": -1.4016404747962952e-07,
+    "hurt": -1.4854595065116882e-07,
+    "victory": -1.2200325727462769e-07,
+    "exorcise": -2.2351741790771484e-08
+  },
+  "baselineMeters": 0.0039530592039227486,
+  "bones": 62,
+  "clips": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "gloveIntersectionSamples": 709
+}

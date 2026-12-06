@@ -1,0 +1,252 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(DemonSummoningProgram VERSION 0.5.0 LANGUAGES CXX)
+
+set(CMAKE_AUTORCC ON)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets Network)
+find_package(assimp REQUIRED)
+find_package(glm REQUIRED)
+
+if (WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(FATAL_ERROR "Jack Frost Shimeji for Windows requires a 64-bit build.")
+endif()
+
+qt_standard_project_setup()
+
+qt_add_executable(jack-frost-shimeji
+    resources.qrc
+    src/main.cpp
+    src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp
+    src/OverlayWidget.h
+    src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp
+    src/EffectDispatcher.cpp
+    src/InteractionManager.cpp
+    src/AnimationLibrary.cpp
+)
+
+target_link_libraries(jack-frost-shimeji PRIVATE
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    Qt6::OpenGL
+    Qt6::OpenGLWidgets
+    assimp::assimp
+    glm::glm
+    Qt6::Network
+    dsp-core
+)
+
+# The application also searches from its current directory.  This fallback makes
+# running a build-tree executable convenient while keeping assets external.
+target_compile_definitions(jack-frost-shimeji PRIVATE
+    JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+# The portable Windows build closes from the right-click menu.
+set_target_properties(jack-frost-shimeji PROPERTIES OUTPUT_NAME DSP)
+if (WIN32)
+    target_link_libraries(jack-frost-shimeji PRIVATE winmm ole32)
+    set_target_properties(jack-frost-shimeji PROPERTIES WIN32_EXECUTABLE TRUE)
+    enable_language(RC)
+    target_sources(jack-frost-shimeji PRIVATE icons/dsp.rc)
+endif()
+target_compile_definitions(jack-frost-shimeji PRIVATE GLM_ENABLE_EXPERIMENTAL)
+
+option(DSP_MANUAL_WINDOWS_DEPLOY "Stage assets and executable; deploy Windows runtime separately" OFF)
+if(WIN32 AND DSP_MANUAL_WINDOWS_DEPLOY)
+    install(TARGETS jack-frost-shimeji RUNTIME DESTINATION bin)
+else()
+    install(TARGETS jack-frost-shimeji
+        RUNTIME_DEPENDENCY_SET jack_frost_runtime_dependencies
+        RUNTIME DESTINATION bin)
+endif()
+install(FILES
+    model.DAE
+    0_p_jackf_00.png
+    1_p_jackf_01.png
+    2_p_jackf_02.png
+    3_p_jackf_03.png
+    4_p_jackf_04.png
+    5_p_jackf_05.png
+    6_p_jackf_06.png
+    DESTINATION bin
+)
+
+# Qt's deploy helper copies the required Qt runtime DLLs and platform plugin
+# when `cmake --install` is used from a Windows build tree.
+if (WIN32 AND NOT DSP_MANUAL_WINDOWS_DEPLOY)
+    # Assimp and its transitive DLLs are copied beside the executable. System
+    # DLLs are deliberately excluded and remain supplied by Windows 11.
+    install(RUNTIME_DEPENDENCY_SET jack_frost_runtime_dependencies
+        DESTINATION bin
+        PRE_EXCLUDE_REGEXES "^api-ms-win-.*" "^ext-ms-win-.*"
+        POST_EXCLUDE_REGEXES ".*[\\\\/]Windows[\\\\/]System32[\\\\/].*"
+    )
+
+    if (COMMAND qt_generate_deploy_app_script)
+        qt_generate_deploy_app_script(
+            TARGET jack-frost-shimeji
+            OUTPUT_SCRIPT jack_frost_deploy_script
+            NO_TRANSLATIONS
+        )
+        install(SCRIPT ${jack_frost_deploy_script})
+    endif()
+endif()
+
+add_library(dsp-core src/Core.cpp src/SimulationPolicies.cpp)
+target_include_directories(dsp-core PUBLIC src)
+target_link_libraries(dsp-core PUBLIC Qt6::Core)
+enable_testing()
+add_executable(dsp-core-tests tests/core_tests.cpp)
+target_link_libraries(dsp-core-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-core-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME core COMMAND dsp-core-tests)
+
+install(DIRECTORY catalog animations models DESTINATION bin PATTERN "*.blend" EXCLUDE)
+install(DIRECTORY licenses DESTINATION .)
+if (UNIX AND NOT APPLE)
+    install(FILES portable/dsp.desktop DESTINATION share/applications)
+    install(FILES icons/dsp.png DESTINATION share/icons/hicolor/16x16/apps)
+endif()
+add_executable(dsp-animation-tests tests/animation_tests.cpp src/AnimationLibrary.cpp)
+target_link_libraries(dsp-animation-tests PRIVATE Qt6::Core glm::glm)
+target_include_directories(dsp-animation-tests PRIVATE src)
+target_compile_definitions(dsp-animation-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME animation-sampling COMMAND dsp-animation-tests)
+option(DSP_BUILD_TOOLS "Build the original model converter for Blender" OFF)
+if(DSP_BUILD_TOOLS)
+    add_executable(dsp-convert-model tools/convert_model.cpp)
+    target_link_libraries(dsp-convert-model PRIVATE assimp::assimp)
+endif()
+
+add_executable(dsp-desktop-tests tests/desktop_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+target_include_directories(dsp-desktop-tests PRIVATE src)
+target_link_libraries(dsp-desktop-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
+if(WIN32)
+    target_link_libraries(dsp-desktop-tests PRIVATE winmm ole32)
+endif()
+target_compile_definitions(dsp-desktop-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+# Desktop tests require a real windowing backend (X11 or Windows); run explicitly.
+
+add_executable(dsp-visual-animation-tests tests/visual_animation_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp resources.qrc)
+target_include_directories(dsp-visual-animation-tests PRIVATE src)
+target_link_libraries(dsp-visual-animation-tests PRIVATE Qt6::Widgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
+target_compile_definitions(dsp-visual-animation-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_executable(dsp-interaction-tests tests/interaction_tests.cpp src/InteractionManager.cpp)
+target_include_directories(dsp-interaction-tests PRIVATE src)
+target_link_libraries(dsp-interaction-tests PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME interactions COMMAND dsp-interaction-tests)
+
+add_executable(dsp-progression-tests tests/progression_tests.cpp)
+target_link_libraries(dsp-progression-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-progression-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME progression COMMAND dsp-progression-tests)
+
+add_executable(dsp-rule-migration-tests tests/rule_migration_tests.cpp src/InteractionManager.cpp)
+target_include_directories(dsp-rule-migration-tests PRIVATE src)
+target_link_libraries(dsp-rule-migration-tests PRIVATE Qt6::Core Qt6::Gui)
+target_compile_definitions(dsp-rule-migration-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME rule-migration COMMAND dsp-rule-migration-tests)
+
+add_executable(dsp-effect-dispatch-tests tests/effect_dispatch_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+target_link_libraries(dsp-effect-dispatch-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
+target_compile_definitions(dsp-effect-dispatch-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+if(WIN32)
+    target_link_libraries(dsp-effect-dispatch-tests PRIVATE winmm ole32)
+endif()
+add_test(NAME effect-dispatch COMMAND dsp-effect-dispatch-tests)
+
+add_executable(dsp-critical-interaction-tests tests/critical_interaction_tests.cpp src/InteractionManager.cpp)
+target_include_directories(dsp-critical-interaction-tests PRIVATE src)
+target_link_libraries(dsp-critical-interaction-tests PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME critical-interactions COMMAND dsp-critical-interaction-tests)
+
+add_executable(dsp-module-boundary-tests tests/module_boundary_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+target_link_libraries(dsp-module-boundary-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
+target_compile_definitions(dsp-module-boundary-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+if(WIN32)
+    target_link_libraries(dsp-module-boundary-tests PRIVATE winmm ole32)
+endif()
+add_test(NAME module-boundaries COMMAND dsp-module-boundary-tests)
+
+
+add_executable(dsp-persistence-restore-tests tests/persistence_restore_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+target_link_libraries(dsp-persistence-restore-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
+target_compile_definitions(dsp-persistence-restore-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+if(WIN32)
+    target_link_libraries(dsp-persistence-restore-tests PRIVATE winmm ole32)
+endif()
+add_test(NAME persistence-restore COMMAND dsp-persistence-restore-tests)
+
+
+add_executable(dsp-rendering-smoke-tests tests/rendering_smoke_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp resources.qrc)
+target_include_directories(dsp-rendering-smoke-tests PRIVATE src)
+target_link_libraries(dsp-rendering-smoke-tests PRIVATE Qt6::Widgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
+target_compile_definitions(dsp-rendering-smoke-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME rendering-smoke COMMAND dsp-rendering-smoke-tests)
+set_tests_properties(rendering-smoke PROPERTIES TIMEOUT 30)
+
+add_executable(dsp-simulation-coordination-tests tests/simulation_coordination_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+target_link_libraries(dsp-simulation-coordination-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
+target_compile_definitions(dsp-simulation-coordination-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+if(WIN32)
+    target_link_libraries(dsp-simulation-coordination-tests PRIVATE winmm ole32)
+endif()
+add_test(NAME simulation-coordination COMMAND dsp-simulation-coordination-tests)
+
+
+
+add_executable(dsp-simulation-policy-tests tests/simulation_policy_tests.cpp)
+target_link_libraries(dsp-simulation-policy-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-simulation-policy-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME simulation-policies COMMAND dsp-simulation-policy-tests)
+
+add_executable(dsp-stability-stress-tests tests/stability_stress_tests.cpp)
+target_link_libraries(dsp-stability-stress-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-stability-stress-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME stability-stress COMMAND dsp-stability-stress-tests)
+set_tests_properties(stability-stress PROPERTIES TIMEOUT 120)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME asset-integrity COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_baseline.py)
+set_tests_properties(asset-integrity PROPERTIES TIMEOUT 120)
+
+install(DIRECTORY rules DESTINATION bin)
+add_executable(dsp-external-rule-tests tests/external_rule_tests.cpp src/InteractionManager.cpp)
+target_include_directories(dsp-external-rule-tests PRIVATE src)
+target_link_libraries(dsp-external-rule-tests PRIVATE Qt6::Core Qt6::Gui)
+target_compile_definitions(dsp-external-rule-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME external-rules COMMAND dsp-external-rule-tests)
+
+add_executable(dsp-character-definition-tests tests/character_definition_tests.cpp)
+target_link_libraries(dsp-character-definition-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-character-definition-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME character-definitions COMMAND dsp-character-definition-tests)
+
+add_executable(dsp-sprite-action-tests tests/sprite_action_tests.cpp)
+target_include_directories(dsp-sprite-action-tests PRIVATE src)
+target_link_libraries(dsp-sprite-action-tests PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME sprite-actions COMMAND dsp-sprite-action-tests)
+
+add_executable(dsp-move-timing-tests tests/move_timing_tests.cpp)
+target_link_libraries(dsp-move-timing-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-move-timing-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME move-timing COMMAND dsp-move-timing-tests)
+
+add_test(NAME catalog-audit COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_characters.py)
+add_test(NAME benchmark-report COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_benchmark_thor.py)
+set_tests_properties(catalog-audit PROPERTIES TIMEOUT 120)
+
+install(DIRECTORY vfx seal icons docs DESTINATION bin)
+install(FILES README.md RELATORIO.md DESTINATION bin)
+
+install(FILES tools/benchmark_thor.py docs/benchmark-desempenho.md DESTINATION bin/docs)
+
+add_executable(dsp-alpha-mask-tests tests/alpha_mask_tests.cpp)
+target_include_directories(dsp-alpha-mask-tests PRIVATE src)
+target_link_libraries(dsp-alpha-mask-tests PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME alpha-mask COMMAND dsp-alpha-mask-tests)

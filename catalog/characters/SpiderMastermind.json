@@ -1,0 +1,106 @@
+{
+  "id": "SpiderMastermind",
+  "lore": "A mente colmeia suprema por trás da invasão demoníaca, um cérebro gigantesco e pulsante com feições humanas grotescamente distorcidas, montado sobre um chassi mecânico de quatro patas armado com uma metralhadora colossal. Sua inteligência maligna orquestra o massacre de mundos inteiros, deleitando-se com o desespero e a agonia das almas que condena à extinção.",
+  "name": "Spider Mastermind",
+  "race": "Fiend",
+  "minLevel": 65,
+  "baseStats": {
+    "hp": 1600,
+    "sp": 380,
+    "str": 28,
+    "mag": 36,
+    "vit": 30,
+    "agi": 22,
+    "luk": 18
+  },
+  "affinities": {
+    "physical": "resist",
+    "elec": "resist",
+    "fire": "resist",
+    "ice": "resist",
+    "bless": "weak",
+    "curse": "null"
+  },
+  "description": "Chefe aracnídeo do Doom.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 65
+    },
+    {
+      "name": "rajada mecanica",
+      "unlockLevel": 65
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 70
+    },
+    {
+      "name": "mamudo",
+      "unlockLevel": 72
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 75
+    },
+    {
+      "name": "charge mental",
+      "unlockLevel": 78
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rajada mecanica": {
+      "element": "physical",
+      "power": 0.55,
+      "cost": 0,
+      "target": "random",
+      "physical": true,
+      "hits": 4,
+      "maxHits": 6
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    },
+    "mamudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 12,
+      "chance": 25
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    },
+    "charge mental": {
+      "effect": "magicFocus",
+      "target": "self",
+      "cost": 5
+    }
+  },
+  "model": "models/Doom/SpiderMastermind/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.922,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

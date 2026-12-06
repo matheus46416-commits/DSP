@@ -1,0 +1,21 @@
+Third-party libraries (unmodified builds):
+Qt 6.8.3: LGPL v3 / GPL v3 or commercial terms as applicable.
+This application uses the LGPL option for Qt Core, Gui, Widgets, OpenGL,
+OpenGLWidgets and the Windows platform plugin. Qt is dynamically linked.
+Matching sources: https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz
+Also: https://github.com/qt/qtbase/tree/v6.8.3
+License texts and bundled third-party notices are included in this directory.
+You may replace compatible Qt DLLs in the folder distribution. Reverse
+engineering for debugging modifications to LGPL libraries is permitted.
+
+Assimp 5.4.3: BSD-3-Clause. Statically linked, COLLADA importer enabled.
+https://github.com/assimp/assimp/tree/v5.4.3
+Zlib (Assimp bundled sources): zlib license; https://zlib.net/zlib_license.html
+GLM 1.0.1: MIT / Happy Bunny license; https://github.com/g-truc/glm
+MinGW-w64 GCC 14.2: GPL v3 with GCC Runtime Library Exception; runtime DLLs.
+https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html
+https://www.mingw-w64.org/
+OpenGL software implementation and d3dcompiler_47.dll are the unmodified
+redistributable files shipped by the official Qt 6.8.3 MinGW distribution.
+Model and image assets: supplied by the user; rights remain with their owners.
+Application modifications and launcher source are included in the source ZIP.

@@ -1,0 +1,84 @@
+{
+  "id": "LostSoul",
+  "lore": "Crânios humanos consumidos pelas chamas eternas do abismo, condenados a vagar sem corpo ou descanso. Alimentados pelo ódio puro de suas vidas passadas e pela agonia incessante do fogo que nunca apaga, esses espíritos atormentados voam em alta velocidade soltando gritos estridentes, tentando cravar seus dentes flamejantes na carne dos vivos para arrastá-los ao mesmo tormento.",
+  "name": "Lost Soul",
+  "race": "Haunt",
+  "minLevel": 10,
+  "baseStats": {
+    "hp": 65,
+    "sp": 25,
+    "str": 11,
+    "mag": 5,
+    "vit": 4,
+    "agi": 13,
+    "luk": 5
+  },
+  "affinities": {
+    "fire": "drain",
+    "physical": "resist",
+    "bless": "weak",
+    "curse": "null",
+    "poison": "null"
+  },
+  "description": "Alma perdida flamejante.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 10
+    },
+    {
+      "name": "investida flamejante",
+      "unlockLevel": 10
+    },
+    {
+      "name": "agi",
+      "unlockLevel": 14
+    },
+    {
+      "name": "mudo",
+      "unlockLevel": 18
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "investida flamejante": {
+      "element": "fire",
+      "power": 1.5,
+      "cost": 0,
+      "target": "enemy",
+      "physicalPower": true,
+      "recoil": 0.2
+    },
+    "agi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "mudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "cost": 6,
+      "chance": 25
+    }
+  },
+  "model": "models/Doom/LostSoul/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.433,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

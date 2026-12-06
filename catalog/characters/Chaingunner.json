@@ -1,0 +1,81 @@
+{
+  "id": "Chaingunner",
+  "lore": "Antigos fuzileiros espaciais cuja mente foi completamente despedaçada pela corrupção demoníaca durante a invasão. Com os olhos injetados de sangue e expressões congeladas em um rictus de loucura homicida, eles carregam metralhadoras rotativas pesadas fundidas aos seus próprios braços. Incapazes de sentir dor ou medo, disparam rajadas intermináveis de chumbo quente enquanto riem maniacamente no meio do fogo cruzado.",
+  "name": "Chaingunner",
+  "race": "Foul",
+  "minLevel": 12,
+  "baseStats": {
+    "hp": 145,
+    "sp": 28,
+    "str": 15,
+    "mag": 4,
+    "vit": 11,
+    "agi": 8,
+    "luk": 5
+  },
+  "affinities": {
+    "fire": "weak",
+    "bless": "weak",
+    "curse": "null",
+    "poison": "null"
+  },
+  "description": "Zumbi com metralhadora.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 12
+    },
+    {
+      "name": "rajada de metralhadora",
+      "unlockLevel": 12
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 18
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 22
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rajada de metralhadora": {
+      "element": "physical",
+      "power": 0.55,
+      "cost": 0,
+      "target": "random",
+      "physical": true,
+      "hits": 3,
+      "maxHits": 5
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    }
+  },
+  "model": "models/Doom/Chaingunner/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

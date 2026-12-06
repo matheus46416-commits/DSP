@@ -1,0 +1,92 @@
+{
+  "id": "MetaKnight",
+  "lore": "Um espadachim solitário e misterioso que oculta seu rosto sob uma máscara metálica fria, envergonhado de sua própria semelhança com o ser que protege. Guiado por um código de honra rígido e implacável, ele não hesita em tentar conquistar um reino inteiro com sua nave de guerra para erradicar a preguiça e preparar o mundo para os horrores cósmicos que espreitam nas estrelas.",
+  "name": "Meta Knight",
+  "race": "Fallen",
+  "minLevel": 44,
+  "baseStats": {
+    "hp": 340,
+    "sp": 155,
+    "str": 21,
+    "mag": 8,
+    "vit": 13,
+    "agi": 25,
+    "luk": 10
+  },
+  "affinities": {
+    "bless": "weak",
+    "physical": "resist"
+  },
+  "description": "Espadachim mascarado.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 44
+    },
+    {
+      "name": "hassohappa",
+      "unlockLevel": 44
+    },
+    {
+      "name": "tornado mach",
+      "unlockLevel": 48
+    },
+    {
+      "name": "capa dimensional",
+      "unlockLevel": 46
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 50
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "hassohappa": {
+      "element": "physical",
+      "power": 1.75,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
+    },
+    "tornado mach": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true,
+      "target": "enemies"
+    },
+    "capa dimensional": {
+      "effect": "stage",
+      "target": "self",
+      "cost": 8,
+      "stage": "evasion",
+      "delta": 1
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/MetaKnight/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

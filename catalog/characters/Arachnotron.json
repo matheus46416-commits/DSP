@@ -1,0 +1,96 @@
+{
+  "id": "Arachnotron",
+  "lore": "Clones degenerados e menores gerados a partir do material genético da própria Spider Mastermind. Seus cérebros grotescos e inchados são enxertados em chassis cibernéticos aracnídeos para compensar a fragilidade de seus corpos mutilados. Vagando pelos corredores ensanguentados do inferno, eles disparam rajadas contínuas de plasma superaquecido com precisão fria, obedecendo cegamente aos impulsos telepáticos de sua matriarca monstruosa.",
+  "name": "Arachnotron",
+  "race": "Wilder",
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 450,
+    "sp": 140,
+    "str": 16,
+    "mag": 26,
+    "vit": 18,
+    "agi": 16,
+    "luk": 11
+  },
+  "affinities": {
+    "elec": "drain",
+    "fire": "weak",
+    "bless": "weak"
+  },
+  "description": "Aranha cibernética.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "plasma continuo",
+      "unlockLevel": 30
+    },
+    {
+      "name": "zionga",
+      "unlockLevel": 34
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 40
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 45
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "plasma continuo": {
+      "element": "elec",
+      "power": 0.72,
+      "cost": 14,
+      "target": "random",
+      "hits": 3,
+      "maxHits": 4
+    },
+    "zionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 6,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 25
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Doom/Arachnotron/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 2.105,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

@@ -1,0 +1,89 @@
+{
+  "id": "Sariel",
+  "lore": "Um dos sete arcanjos, cujo nome significa \"Mandamento de Deus\". Ele vigia os espíritos dos homens que pecam e atua como um anjo da morte que separa a alma do corpo com precisão implacável.",
+  "name": "Sariel",
+  "race": "Seraph",
+  "minLevel": 62,
+  "baseStats": {
+    "hp": 480,
+    "sp": 260,
+    "str": 16,
+    "mag": 26,
+    "vit": 18,
+    "agi": 19,
+    "luk": 16
+  },
+  "affinities": {
+    "bless": "null",
+    "curse": "null",
+    "mind": "null"
+  },
+  "description": "Anjo da morte.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 62
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 62
+    },
+    {
+      "name": "hamaon",
+      "unlockLevel": 62
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 68
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 65
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "hamaon": {
+      "effect": "death",
+      "cost": 12,
+      "target": "enemy",
+      "element": "bless",
+      "chance": 60
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Sariel/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.883,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

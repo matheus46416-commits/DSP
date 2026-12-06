@@ -1,0 +1,94 @@
+{
+  "id": "Revenant",
+  "lore": "Os restos esqueléticos de demônios caídos, ressuscitados através de rituais profanos e presos a armaduras cibernéticas que mantêm seus ossos unidos à força. Seus corpos exalam um cheiro de carne queimada e ozônio, e seus gritos agudos ecoam como o lamento de almas torturadas. Equipados com lançadores de mísseis guiados nos ombros, eles perseguem suas presas implacavelmente até reduzirem seus corpos a cinzas.",
+  "name": "Revenant",
+  "race": "Haunt",
+  "minLevel": 28,
+  "baseStats": {
+    "hp": 310,
+    "sp": 90,
+    "str": 24,
+    "mag": 16,
+    "vit": 15,
+    "agi": 18,
+    "luk": 9
+  },
+  "affinities": {
+    "physical": "resist",
+    "bless": "weak",
+    "fire": "weak",
+    "curse": "null",
+    "poison": "null"
+  },
+  "description": "Esqueleto com lançadores de mísseis.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 28
+    },
+    {
+      "name": "missil teleguiado",
+      "unlockLevel": 28
+    },
+    {
+      "name": "soco esqueletico",
+      "unlockLevel": 32
+    },
+    {
+      "name": "mudo",
+      "unlockLevel": 36
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 42
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "missil teleguiado": {
+      "element": "fire",
+      "power": 1.6,
+      "cost": 8,
+      "target": "enemy",
+      "ignoreEvasion": true
+    },
+    "soco esqueletico": {
+      "element": "physical",
+      "power": 0.8,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hits": 2
+    },
+    "mudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "cost": 6,
+      "chance": 25
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    }
+  },
+  "model": "models/Doom/Revenant/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.931,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

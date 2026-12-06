@@ -1,0 +1,91 @@
+{
+  "id": "Knuckles",
+  "lore": "O último sobrevivente de uma civilização antiga que foi exterminada pela própria ganância ao tentar usurpar o poder das esmeraldas sagradas. Condenado a passar a eternidade isolado em um altar flutuante, ele guarda uma relíquia colossal cujas energias poderiam despedaçar o mundo, carregando sozinho o peso dos pecados de seus ancestrais mortos.",
+  "name": "Knuckles",
+  "race": "Wilder",
+  "minLevel": 28,
+  "baseStats": {
+    "hp": 270,
+    "sp": 110,
+    "str": 21,
+    "mag": 7,
+    "vit": 17,
+    "agi": 15,
+    "luk": 9
+  },
+  "affinities": {
+    "ice": "weak"
+  },
+  "description": "Equidna guardião.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 28
+    },
+    {
+      "name": "soco giratorio",
+      "unlockLevel": 28
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 32
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 34
+    },
+    {
+      "name": "planar",
+      "unlockLevel": 36
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "soco giratorio": {
+      "element": "physical",
+      "power": 0.9,
+      "physical": true,
+      "hits": 2,
+      "hpPercent": 5
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "planar": {
+      "effect": "stage",
+      "target": "self",
+      "cost": 8,
+      "stage": "evasion",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/Knuckles/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

@@ -1,0 +1,110 @@
+{
+  "id": "Mario",
+  "lore": "Um homem comum que atravessou um portal subterrâneo para um reino bizarro, tornando-se um avatar implacável de conquista. Sob seu sorriso congelado e bigode espesso, ele esmaga criaturas vivas sob seus pés sem hesitação, consome fungos alucinógenos para alterar seu corpo e atravessa castelos em chamas em uma cruzada interminável que nunca traz paz verdadeira ao reino.",
+  "name": "Mario",
+  "race": "Humano",
+  "minLevel": 20,
+  "baseStats": {
+    "hp": 220,
+    "sp": 110,
+    "str": 14,
+    "mag": 12,
+    "vit": 13,
+    "agi": 13,
+    "luk": 12
+  },
+  "affinities": {
+    "ice": "weak",
+    "fire": "resist"
+  },
+  "description": "O encanador herói.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 20
+    },
+    {
+      "name": "bola de fogo",
+      "unlockLevel": 20
+    },
+    {
+      "name": "pisao",
+      "unlockLevel": 22
+    },
+    {
+      "name": "super cogumelo",
+      "unlockLevel": 25
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 30
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 35
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 35
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bola de fogo": {
+      "element": "fire",
+      "power": 1.5,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "pisao": {
+      "element": "physical",
+      "power": 1.3,
+      "physical": true,
+      "airborneMultiplier": 2
+    },
+    "super cogumelo": {
+      "effect": "heal",
+      "target": "self",
+      "heal": 0.45,
+      "cost": 6
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/Mario/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.036,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

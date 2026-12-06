@@ -1,0 +1,90 @@
+{
+  "id": "Ganondorf",
+  "lore": "A reencarnação mortal do ódio primordial de um deus demônio, nascido uma vez a cada século para mergulhar o mundo em trevas. Consumido por uma ambição insaciável pelo poder divino da Triforce, ele corrompeu sua própria alma com magia negra, transformando-se no Rei do Mal. Mesmo selado além do tempo ou atravessado por lâminas sagradas, sua malícia recusa-se a morrer, ressurgindo repetidamente para arrastar reinos inteiros à ruína e ao desespero.",
+  "name": "Ganondorf",
+  "race": "Tyrant",
+  "minLevel": 60,
+  "baseStats": {
+    "hp": 500,
+    "sp": 260,
+    "str": 28,
+    "mag": 26,
+    "vit": 22,
+    "agi": 13,
+    "luk": 13
+  },
+  "affinities": {
+    "bless": "weak",
+    "physical": "resist",
+    "curse": "resist"
+  },
+  "description": "O Rei do Mal.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 60
+    },
+    {
+      "name": "soco do mago",
+      "unlockLevel": 60
+    },
+    {
+      "name": "eigaon",
+      "unlockLevel": 62
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 68
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 64
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "soco do mago": {
+      "element": "physical",
+      "power": 2.8,
+      "physical": true,
+      "hpPercent": 10
+    },
+    "eigaon": {
+      "element": "curse",
+      "power": 2,
+      "cost": 10
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/Ganondorf/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.411,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

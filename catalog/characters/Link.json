@@ -1,0 +1,95 @@
+{
+  "id": "Link",
+  "lore": "O portador silencioso do espírito do herói, condenado a renascer era após era sempre que a escuridão ameaça consumir o mundo. Despojado de infância ou paz, ele é arrastado por forças além de sua compreensão para enfrentar horrores indescritíveis e carregar o peso de civilizações inteiras em seus ombros. Cada encarnação luta e sangra em silêncio, sabendo que sua vitória apenas adiará o inevitável retorno do mal.",
+  "name": "Link",
+  "race": "Humano",
+  "minLevel": 24,
+  "baseStats": {
+    "hp": 240,
+    "sp": 120,
+    "str": 16,
+    "mag": 10,
+    "vit": 14,
+    "agi": 16,
+    "luk": 12
+  },
+  "affinities": {
+    "bless": "resist"
+  },
+  "description": "O Herói do Tempo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 24
+    },
+    {
+      "name": "espada mestre",
+      "unlockLevel": 24
+    },
+    {
+      "name": "giro de espada",
+      "unlockLevel": 28
+    },
+    {
+      "name": "arco",
+      "unlockLevel": 30
+    },
+    {
+      "name": "bomba",
+      "unlockLevel": 32
+    },
+    {
+      "name": "dia",
+      "unlockLevel": 35
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "espada mestre": {
+      "element": "physical",
+      "power": 1.7,
+      "physical": true,
+      "secondaryElement": "bless"
+    },
+    "giro de espada": {
+      "element": "physical",
+      "power": 1.5,
+      "physical": true,
+      "target": "enemies"
+    },
+    "arco": {
+      "element": "physical",
+      "power": 1.4,
+      "physical": true
+    },
+    "bomba": {
+      "element": "fire",
+      "power": 1.65,
+      "cost": 9
+    },
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    }
+  },
+  "model": "models/Roster2D/Link/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.269,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

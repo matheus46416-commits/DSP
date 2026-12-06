@@ -1,0 +1,104 @@
+{
+  "id": "Eggmobile",
+  "lore": "Uma cápsula metálica flutuante que serve como o trono móvel de um cientista enlouquecido pela obsessão de mecanizar toda a vida orgânica. Equipada com armas ocultas e garras de aço frio, essa máquina sinistra paira sobre florestas devastadas, simbolizando a tirania industrial que arranca animais de seus corpos para aprisioná-los como baterias vivas dentro de carcaças de metal.",
+  "name": "Eggmobile",
+  "race": "Machine",
+  "minLevel": 42,
+  "baseStats": {
+    "hp": 420,
+    "sp": 220,
+    "str": 18,
+    "mag": 22,
+    "vit": 20,
+    "agi": 18,
+    "luk": 14
+  },
+  "affinities": {
+    "force": "weak",
+    "elec": "drain"
+  },
+  "description": "Máquina do Dr. Eggman.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 42
+    },
+    {
+      "name": "raio de plasma",
+      "unlockLevel": 42
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 46
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 50
+    },
+    {
+      "name": "maragion",
+      "unlockLevel": 48
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 52
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "raio de plasma": {
+      "element": "elec",
+      "power": 2.3,
+      "cost": 18
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    },
+    "maragion": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    }
+  },
+  "model": "models/Minecraft/Eggmobile/eggmobile.geo.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.85,
+  "airborne": true,
+  "version": 1,
+  "portrait": "catalog/portraits/Eggmobile.png",
+  "visual": {}
+}

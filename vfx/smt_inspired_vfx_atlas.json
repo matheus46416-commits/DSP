@@ -1,0 +1,172 @@
+{
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames_per_row": 8,
+  "suggested_fps": 12,
+  "rows": [
+    {
+      "row": 0,
+      "id": "fire",
+      "name": "Fogo",
+      "skills": "Agi / Agilao / Agidyne / Maragi..."
+    },
+    {
+      "row": 1,
+      "id": "ice",
+      "name": "Gelo",
+      "skills": "Bufu / Bufula / Bufudyne / Mabufu..."
+    },
+    {
+      "row": 2,
+      "id": "elec",
+      "name": "Eletrico",
+      "skills": "Zio / Zionga / Ziodyne / Mazio..."
+    },
+    {
+      "row": 3,
+      "id": "force",
+      "name": "Vento/Forca",
+      "skills": "Zan / Zanma / Garu / Garula..."
+    },
+    {
+      "row": 4,
+      "id": "nuclear",
+      "name": "Nuclear",
+      "skills": "Frei / Freila / Freidyne / Mafrei..."
+    },
+    {
+      "row": 5,
+      "id": "psychic",
+      "name": "Psiquico",
+      "skills": "Psi / Psio / Psiodyne / Mapsi..."
+    },
+    {
+      "row": 6,
+      "id": "light",
+      "name": "Luz",
+      "skills": "Hama / Hamaon / Kouha / Kougaon"
+    },
+    {
+      "row": 7,
+      "id": "dark",
+      "name": "Trevas",
+      "skills": "Mudo / Mudoon / Eiha / Eigaon"
+    },
+    {
+      "row": 8,
+      "id": "almighty",
+      "name": "Almighty",
+      "skills": "Megido / Megidola / Megidolaon"
+    },
+    {
+      "row": 9,
+      "id": "slash",
+      "name": "Corte",
+      "skills": "Lunge / Fatal Sword / Hassou Tobi"
+    },
+    {
+      "row": 10,
+      "id": "pierce",
+      "name": "Perfuracao",
+      "skills": "Fatal Sting / Deathbound"
+    },
+    {
+      "row": 11,
+      "id": "impact",
+      "name": "Impacto",
+      "skills": "Gram Slash / Heat Wave / Mortal Jihad"
+    },
+    {
+      "row": 12,
+      "id": "heal",
+      "name": "Cura",
+      "skills": "Dia / Media / Diarama / Diarahan"
+    },
+    {
+      "row": 13,
+      "id": "revive",
+      "name": "Reviver",
+      "skills": "Recarm / Samarecarm"
+    },
+    {
+      "row": 14,
+      "id": "tarukaja",
+      "name": "Buff Ataque",
+      "skills": "Tarukaja"
+    },
+    {
+      "row": 15,
+      "id": "rakukaja",
+      "name": "Buff Defesa",
+      "skills": "Rakukaja"
+    },
+    {
+      "row": 16,
+      "id": "sukukaja",
+      "name": "Buff Agilidade",
+      "skills": "Sukukaja"
+    },
+    {
+      "row": 17,
+      "id": "tarunda",
+      "name": "Debuff Ataque",
+      "skills": "Tarunda"
+    },
+    {
+      "row": 18,
+      "id": "rakunda",
+      "name": "Debuff Defesa",
+      "skills": "Rakunda"
+    },
+    {
+      "row": 19,
+      "id": "sukunda",
+      "name": "Debuff Agilidade",
+      "skills": "Sukunda"
+    },
+    {
+      "row": 20,
+      "id": "barrier",
+      "name": "Barreira",
+      "skills": "Tetrakarn / Makarakarn / Tetraja"
+    },
+    {
+      "row": 21,
+      "id": "cleanse",
+      "name": "Cura de Status",
+      "skills": "Patra / Me Patra / Posumudi"
+    },
+    {
+      "row": 22,
+      "id": "sleep",
+      "name": "Sono",
+      "skills": "Dormina"
+    },
+    {
+      "row": 23,
+      "id": "confuse",
+      "name": "Confusao",
+      "skills": "Pulinpa"
+    },
+    {
+      "row": 24,
+      "id": "charm",
+      "name": "Charme",
+      "skills": "Marin Karin"
+    },
+    {
+      "row": 25,
+      "id": "silence",
+      "name": "Silencio",
+      "skills": "Makajam"
+    },
+    {
+      "row": 26,
+      "id": "summon",
+      "name": "Invocacao",
+      "skills": "Sabbatma"
+    }
+  ]
+}

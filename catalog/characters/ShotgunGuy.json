@@ -1,0 +1,84 @@
+{
+  "id": "ShotgunGuy",
+  "lore": "Soldados humanos corrompidos pela influência maligna do inferno, cujas almas foram devoradas e substituídas por uma sede insaciável de sangue. Vestindo armaduras negras manchadas de vísceras, eles vagam pelos corredores escuros com olhares vazios e passos arrastados, prontos para descarregar suas escopetas à queima-roupa no rosto de seus antigos companheiros.",
+  "name": "Shotgun Guy",
+  "race": "Foul",
+  "minLevel": 6,
+  "baseStats": {
+    "hp": 72,
+    "sp": 14,
+    "str": 9,
+    "mag": 3,
+    "vit": 7,
+    "agi": 5,
+    "luk": 4
+  },
+  "affinities": {
+    "fire": "weak",
+    "bless": "weak",
+    "curse": "null",
+    "poison": "null"
+  },
+  "description": "Zumbi com shotgun.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 6
+    },
+    {
+      "name": "disparo duplo",
+      "unlockLevel": 6
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 12
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 18
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "disparo duplo": {
+      "element": "physical",
+      "power": 0.78,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hits": 2,
+      "maxHits": 3
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    }
+  },
+  "model": "models/Doom/ShotgunGuy/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

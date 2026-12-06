@@ -1,0 +1,82 @@
+{
+  "id": "Depth",
+  "lore": "Uma entidade abissal nascida das pressões esmagadoras e da escuridão absoluta das profundezas oceânicas, incorporando o medo primordial do desconhecido submerso.",
+  "name": "Depth",
+  "race": "Haunt",
+  "minLevel": 28,
+  "baseStats": {
+    "hp": 240,
+    "sp": 130,
+    "str": 11,
+    "mag": 14,
+    "vit": 11,
+    "agi": 7,
+    "luk": 7
+  },
+  "affinities": {
+    "elec": "weak",
+    "bless": "weak",
+    "ice": "drain"
+  },
+  "description": "Espírito das profundezas.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 28
+    },
+    {
+      "name": "bufula",
+      "unlockLevel": 28
+    },
+    {
+      "name": "mabufu",
+      "unlockLevel": 32
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 38
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "mabufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 10
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 15,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    }
+  },
+  "model": "models/SMT2/Depth/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

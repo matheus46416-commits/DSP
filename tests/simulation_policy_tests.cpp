@@ -1,0 +1,34 @@
+#include "SimulationPolicies.h"
+#include <QCoreApplication>
+#include <cstdio>
+#include <cstdlib>
+using namespace dsp;
+static void check(bool ok, const char *message) {
+    if (!ok) { std::fprintf(stderr, "FAIL: %s\n", message); std::exit(1); }
+}
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    double elapsed = .2;
+    check(!simulation::turnDue(false, false, .2, elapsed) && elapsed == .2, "inactive");
+    check(!simulation::turnDue(true, true, .2, elapsed) && elapsed == .2, "busy");
+    check(simulation::turnDue(true, false, .2, elapsed) && elapsed == 0., "due");
+    check(!simulation::turnDue(true, false, .2, elapsed) && elapsed == .2, "waiting");
+    QStringList messages;
+    QJsonArray reminders{QJsonObject{{"due", 10}, {"text", "first"}}, QJsonObject{{"due", 30}, {"text", "future"}}, QJsonObject{{"due", 20}, {"text", "second"}}};
+    int calls = 0;
+    auto remaining = simulation::expireReminders(reminders, [&] { ++calls; return qint64(20); }, [&](const QString &s) { messages << s; });
+    check(calls == 3 && messages == QStringList{"first", "second"}, "clock and notification order");
+    check(remaining && remaining->size() == 1 && remaining->at(0) == reminders.at(1), "future preserved");
+    check(!simulation::expireReminders(*remaining, [] { return qint64(20); }, [&](const QString &) { check(false, "unexpected notification"); }), "unchanged");
+    DemonCatalog catalog;
+    check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "catalog");
+    DemonManager manager(catalog);
+    auto a = manager.summon("JackFrost", {}), b = manager.summon("JackFrost", {});
+    check(!a.isEmpty() && !b.isEmpty(), "summon");
+    for (auto &unit : manager.instances) { --unit.stats.hp; unit.recoveryElapsed = 29.9; }
+    int hpA = manager.instances[a].stats.hp, hpB = manager.instances[b].stats.hp;
+    QStringList recovered;
+    simulation::recover(manager, catalog, .2, [&](const QString &id) { return id == b; }, [&](const QString &id) { recovered << id; });
+    check(recovered == QStringList{a} && manager.instances[a].stats.hp == hpA + 1, "recovery notification");
+    check(manager.instances[b].stats.hp == hpB && manager.instances[b].recoveryElapsed == 0., "battle blocks recovery");
+}

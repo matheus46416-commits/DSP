@@ -1,0 +1,90 @@
+{
+  "id": "RougeTheBat",
+  "lore": "Uma ladra sedutora e fria que opera nas sombras do submundo governamental, movida por uma obsessão doentia por joias raras e segredos ocultos. Sob seu sorriso provocante esconde-se uma mente calculista que manipula aliados e inimigos sem remorso, navegando entre conspirações militares e armas biológicas apenas para satisfazer sua ganância insaciável.",
+  "name": "Rouge the Bat",
+  "race": "Night",
+  "minLevel": 25,
+  "baseStats": {
+    "hp": 210,
+    "sp": 100,
+    "str": 11,
+    "mag": 8,
+    "vit": 10,
+    "agi": 17,
+    "luk": 12
+  },
+  "affinities": {
+    "bless": "weak"
+  },
+  "description": "Caçadora de tesouros.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 25
+    },
+    {
+      "name": "chute broca",
+      "unlockLevel": 25
+    },
+    {
+      "name": "allure",
+      "unlockLevel": 28
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 30
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 32
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "chute broca": {
+      "element": "physical",
+      "power": 0.9,
+      "physical": true,
+      "hits": 2,
+      "hpPercent": 5
+    },
+    "allure": {
+      "effect": "status",
+      "cost": 8,
+      "target": "enemy",
+      "status": "charm",
+      "chance": 40
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/RougeTheBat/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

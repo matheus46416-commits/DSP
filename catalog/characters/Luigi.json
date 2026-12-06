@@ -1,0 +1,90 @@
+{
+  "id": "Luigi",
+  "lore": "A sombra eterna de um irmão glorificado, assombrado por um pavor paralisante que nunca o abandona. Arrastado contra sua vontade para mansões infestadas por espíritos vingativos e horrores espectrais, ele avança tremendo de terror, sugando almas atormentadas para dentro de um aspirador mecânico enquanto luta para não perder a própria sanidade na escuridão.",
+  "name": "Luigi",
+  "race": "Humano",
+  "minLevel": 22,
+  "baseStats": {
+    "hp": 200,
+    "sp": 100,
+    "str": 10,
+    "mag": 12,
+    "vit": 11,
+    "agi": 12,
+    "luk": 5
+  },
+  "affinities": {
+    "fire": "weak",
+    "elec": "resist"
+  },
+  "description": "O irmão covarde.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 22
+    },
+    {
+      "name": "zio",
+      "unlockLevel": 22
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 28
+    },
+    {
+      "name": "ciclone",
+      "unlockLevel": 30
+    },
+    {
+      "name": "super soco pulo",
+      "unlockLevel": 26
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zio": {
+      "element": "elec",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    },
+    "ciclone": {
+      "element": "force",
+      "power": 1.65,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "super soco pulo": {
+      "element": "physical",
+      "power": 1.5,
+      "physical": true,
+      "baseCritical": 12
+    }
+  },
+  "model": "models/Roster2D/Luigi/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.036,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

@@ -1,0 +1,113 @@
+{
+  "id": "Cerberus",
+  "lore": "O cão monstruoso de três cabeças que guarda os portões do submundo grego. Filho de Tifão e Equidna, ele permite que as almas dos mortos entrem no Hades, mas devora qualquer espírito que tente fugir ou qualquer vivo que ouse invadir o reino dos mortos.",
+  "name": "Cerberus",
+  "race": "Beast",
+  "minLevel": 45,
+  "baseStats": {
+    "hp": 520,
+    "sp": 210,
+    "str": 34,
+    "mag": 18,
+    "vit": 28,
+    "agi": 26,
+    "luk": 16
+  },
+  "affinities": {
+    "fire": "drain",
+    "expel": "repel",
+    "curse": "null",
+    "ice": "weak"
+  },
+  "description": "Cão de três cabeças guardião do submundo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 45
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 45
+    },
+    {
+      "name": "hell claw",
+      "unlockLevel": 48
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 52
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 55
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "hell claw": {
+      "element": "physical",
+      "power": 2,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 14,
+      "critical": 24,
+      "physical": true
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": -2
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    }
+  },
+  "model": "models/Cerberus/model.dae",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory"
+  ],
+  "clipPath": "animations/cerberus.json",
+  "yaw": 90,
+  "viewportScale": 0.879,
+  "airborne": false,
+  "interaction": {
+    "right": [
+      164,
+      224,
+      177,
+      195
+    ],
+    "left": [
+      125,
+      224,
+      111,
+      194
+    ],
+    "size": [
+      14,
+      16
+    ]
+  },
+  "version": 1,
+  "portrait": "catalog/portraits/Cerberus.png",
+  "visual": {}
+}

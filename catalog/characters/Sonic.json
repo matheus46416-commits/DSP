@@ -1,0 +1,91 @@
+{
+  "id": "Sonic",
+  "lore": "Uma força da natureza incontrolável que corre em velocidades capazes de rasgar a barreira do som, desafiando o império mecânico que tenta escravizar o planeta. Sob sua atitude despreocupada esconde-se o fardo de ser o único ser capaz de conter o caos das Esmeraldas, enfrentando divindades ancestrais da destruição que ameaçam afogar o mundo em cataclismos eternos.",
+  "name": "Sonic",
+  "race": "Wilder",
+  "minLevel": 22,
+  "baseStats": {
+    "hp": 210,
+    "sp": 100,
+    "str": 13,
+    "mag": 6,
+    "vit": 11,
+    "agi": 28,
+    "luk": 12
+  },
+  "affinities": {
+    "ice": "weak"
+  },
+  "description": "O ouriço mais rápido vivo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 22
+    },
+    {
+      "name": "spin dash",
+      "unlockLevel": 22
+    },
+    {
+      "name": "ataque teleguiado",
+      "unlockLevel": 26
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 30
+    },
+    {
+      "name": "hassohappa",
+      "unlockLevel": 40
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "spin dash": {
+      "element": "physical",
+      "power": 0.95,
+      "physical": true,
+      "hits": 2,
+      "hpPercent": 5
+    },
+    "ataque teleguiado": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true,
+      "ignoreEvasion": true
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "hassohappa": {
+      "element": "physical",
+      "power": 1.75,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
+    }
+  },
+  "model": "models/Roster2D/Sonic/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.036,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

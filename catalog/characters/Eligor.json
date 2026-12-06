@@ -1,0 +1,82 @@
+{
+  "id": "Eligor",
+  "lore": "Um grande duque do Inferno na Goetia, que aparece como um cavaleiro imponente empunhando uma lança, um estandarte e uma serpente. Ele prevê o desfecho das guerras e incita a sede de sangue entre os soldados.",
+  "name": "Eligor",
+  "race": "Fallen",
+  "minLevel": 26,
+  "baseStats": {
+    "hp": 240,
+    "sp": 100,
+    "str": 13,
+    "mag": 8,
+    "vit": 13,
+    "agi": 6,
+    "luk": 6
+  },
+  "affinities": {
+    "elec": "weak",
+    "physical": "resist",
+    "curse": "null"
+  },
+  "description": "Grande Duque.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 26
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 26
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 30
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 32
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 15,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": -2
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Eligor/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.104,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

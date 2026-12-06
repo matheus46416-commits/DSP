@@ -1,0 +1,49 @@
+{
+  "id": "Slime",
+  "lore": "Uma massa amorfa e gelatinosa nascida da falha na invocação ou fusão demoníaca. Desprovido de inteligência, rasteja lentamente dissolvendo matéria orgânica com seus fluidos ácidos.",
+  "name": "Slime",
+  "race": "Foul",
+  "minLevel": 1,
+  "baseStats": {
+    "hp": 60,
+    "sp": 20,
+    "str": 4,
+    "mag": 3,
+    "vit": 6,
+    "agi": 3,
+    "luk": 2
+  },
+  "affinities": {
+    "physical": "resist"
+  },
+  "description": "Gosma básica.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 1
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "model": "models/Slime/Slime.dae",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory"
+  ],
+  "clipPath": "animations/slime.json",
+  "renderSize": 2.3,
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/Slime.png",
+  "visual": {}
+}

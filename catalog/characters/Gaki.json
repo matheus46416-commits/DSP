@@ -1,0 +1,60 @@
+{
+  "id": "Gaki",
+  "lore": "Espíritos famintos do folclore budista, condenados a renascer com barrigas inchadas e gargantas finas como agulhas devido à sua ganância e gula em vida. Estão em constante agonia por uma fome e sede que jamais podem ser saciadas.",
+  "name": "Gaki",
+  "race": "Haunt",
+  "minLevel": 3,
+  "baseStats": {
+    "hp": 50,
+    "sp": 22,
+    "str": 5,
+    "mag": 4,
+    "vit": 5,
+    "agi": 6,
+    "luk": 4
+  },
+  "affinities": {
+    "fire": "weak",
+    "ice": "weak",
+    "elec": "weak",
+    "force": "weak"
+  },
+  "description": "Espírito faminto.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 3
+    },
+    {
+      "name": "agi",
+      "unlockLevel": 5
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    }
+  },
+  "model": "models/SMT2/Gaki/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

@@ -1,0 +1,103 @@
+{
+  "id": "Samus",
+  "lore": "Uma órfã cujo planeta foi incinerado por piratas espaciais diante de seus olhos, salva apenas por ter sangue alienígena infundido em suas veias. Encerrada dentro de uma armadura biomecânica fria, ela vaga pelos cantos mais hostis e silenciosos da galáxia como uma caçadora solitária, exterminando espécies parasitas inteiras enquanto luta para não sucumbir à mutação que corrói seu próprio DNA.",
+  "name": "Samus",
+  "race": "Humano",
+  "minLevel": 35,
+  "baseStats": {
+    "hp": 320,
+    "sp": 180,
+    "str": 15,
+    "mag": 22,
+    "vit": 16,
+    "agi": 15,
+    "luk": 12
+  },
+  "affinities": {
+    "elec": "weak",
+    "fire": "resist",
+    "ice": "resist"
+  },
+  "description": "Caçadora de recompensas interestelar.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 35
+    },
+    {
+      "name": "misseis",
+      "unlockLevel": 35
+    },
+    {
+      "name": "super missil",
+      "unlockLevel": 40
+    },
+    {
+      "name": "bomba morph",
+      "unlockLevel": 42
+    },
+    {
+      "name": "canhao de plasma",
+      "unlockLevel": 50
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 45
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "misseis": {
+      "element": "physical",
+      "power": 0.8,
+      "physical": true,
+      "hits": 1,
+      "maxHits": 3,
+      "target": "random",
+      "hpPercent": 4
+    },
+    "super missil": {
+      "element": "physical",
+      "power": 2.4,
+      "physical": true,
+      "hpPercent": 10
+    },
+    "bomba morph": {
+      "element": "fire",
+      "power": 1.65,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "canhao de plasma": {
+      "element": "elec",
+      "power": 2.8,
+      "cost": 18,
+      "charge": true
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/Samus/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.036,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

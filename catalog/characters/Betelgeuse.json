@@ -1,0 +1,82 @@
+{
+  "id": "Betelgeuse",
+  "lore": "Um espírito estelar associado ao ombro da constelação de Órion, cujo brilho avermelhado pressagia tanto a glória marcial quanto a destruição ardente para aqueles que buscam ler o destino nos céus.",
+  "name": "Betelgeuse",
+  "race": "Tyrant",
+  "minLevel": 65,
+  "baseStats": {
+    "hp": 520,
+    "sp": 280,
+    "str": 19,
+    "mag": 27,
+    "vit": 21,
+    "agi": 14,
+    "luk": 14
+  },
+  "affinities": {
+    "ice": "weak",
+    "bless": "weak",
+    "fire": "drain"
+  },
+  "description": "Estrela gigante.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 65
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 65
+    },
+    {
+      "name": "prominence",
+      "unlockLevel": 68
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 70
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "prominence": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 22,
+      "target": "random",
+      "hits": 3
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 10
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Betelgeuse/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.842,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

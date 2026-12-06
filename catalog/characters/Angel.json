@@ -1,0 +1,98 @@
+{
+  "id": "Angel",
+  "lore": "O nono e mais baixo coro da hierarquia celestial. Servos diretos da vontade divina que atuam como mensageiros e guardiões dos humanos, embora sua devoção cega à Ordem os torne implacáveis contra qualquer desvio espiritual.",
+  "name": "Angel",
+  "race": "Divine",
+  "minLevel": 10,
+  "baseStats": {
+    "hp": 100,
+    "sp": 50,
+    "str": 4,
+    "mag": 7,
+    "vit": 7,
+    "agi": 7,
+    "luk": 6
+  },
+  "affinities": {
+    "force": "weak",
+    "death": "weak",
+    "bless": "repel"
+  },
+  "description": "Anjo básico.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 10
+    },
+    {
+      "name": "dia",
+      "unlockLevel": 10
+    },
+    {
+      "name": "hama",
+      "unlockLevel": 12
+    },
+    {
+      "name": "patra",
+      "unlockLevel": 14
+    },
+    {
+      "name": "petradi",
+      "unlockLevel": 16
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    },
+    "hama": {
+      "effect": "death",
+      "cost": 6,
+      "target": "enemy",
+      "element": "bless",
+      "chance": 30
+    },
+    "patra": {
+      "effect": "cleanse",
+      "cost": 4,
+      "target": "ally",
+      "statuses": [
+        "panic",
+        "fear",
+        "sleep",
+        "charm",
+        "mute"
+      ]
+    },
+    "petradi": {
+      "effect": "cleanse",
+      "cost": 6,
+      "target": "ally",
+      "statuses": [
+        "stone"
+      ]
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Angel/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.869,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

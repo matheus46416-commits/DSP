@@ -1,0 +1,95 @@
+{
+  "id": "Creeper",
+  "lore": "Uma aberração botânica nascida de um experimento alquímico que deu terrivelmente errado. Seu corpo é composto por musgo seco e tecidos inflamáveis que escondem um núcleo de pólvora viva. Incapaz de emitir qualquer som além de um silvo agoniante segundos antes da detonação, o Creeper vive em constante agonia interna. A explosão que oblitera tudo ao seu redor é, na verdade, o único meio que essa criatura miserável encontra para libertar a pressão insuportável dentro de si.",
+  "name": "Creeper",
+  "race": "Foul",
+  "minLevel": 18,
+  "baseStats": {
+    "hp": 195,
+    "sp": 110,
+    "str": 16,
+    "mag": 12,
+    "vit": 11,
+    "agi": 13,
+    "luk": 9
+  },
+  "affinities": {
+    "fire": "weak",
+    "elec": "drain"
+  },
+  "description": "Mobilidade silenciosa e explosão devastadora.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 18
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 18
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 24
+    },
+    {
+      "name": "detonacao",
+      "unlockLevel": 30
+    },
+    {
+      "name": "charged state",
+      "unlockLevel": 40
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": -2
+    },
+    "detonacao": {
+      "element": "almighty",
+      "power": 4.0,
+      "cost": 12,
+      "target": "enemies",
+      "sacrifice": true
+    },
+    "charged state": {
+      "effect": "passive",
+      "elecChargeBoost": true
+    }
+  },
+  "model": "models/Minecraft/Creeper/Creeper.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.85,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/Creeper.png",
+  "visual": {}
+}

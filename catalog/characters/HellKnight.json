@@ -1,0 +1,95 @@
+{
+  "id": "HellKnight",
+  "lore": "Guerreiros brutais que servem como a vanguarda de choque das legiões infernais, compartilhando a mesma linhagem sanguínea dos Barões do Inferno, mas desprovidos de sua armadura natural e status nobre. Seus rostos pálidos e sem olhos parecem crânios esticados sobre músculos tensos. Movidos por um instinto selvagem de destruição, eles avançam rugindo contra o inimigo para esmagar ossos sob seus cascos pesados.",
+  "name": "Hell Knight",
+  "race": "Brute",
+  "minLevel": 32,
+  "baseStats": {
+    "hp": 540,
+    "sp": 100,
+    "str": 27,
+    "mag": 22,
+    "vit": 22,
+    "agi": 14,
+    "luk": 10
+  },
+  "affinities": {
+    "physical": "resist",
+    "fire": "null",
+    "bless": "weak",
+    "curse": "resist"
+  },
+  "description": "Cavaleiro do Inferno.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 32
+    },
+    {
+      "name": "bola verde venenosa",
+      "unlockLevel": 32
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 36
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 40
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 45
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bola verde venenosa": {
+      "element": "force",
+      "power": 1.65,
+      "cost": 9,
+      "target": "enemy",
+      "status": "poison",
+      "chance": 40
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    }
+  },
+  "model": "models/Doom/HellKnight/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.756,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

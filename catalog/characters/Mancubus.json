@@ -1,0 +1,96 @@
+{
+  "id": "Mancubus",
+  "lore": "Aberrações grotescas de gordura pálida e carne flácida que exalam um odor insuportável de podridão e enxofre. Seus corpos deformados foram equipados com canhões lança-chamas pesados enxertados diretamente em seus antebraços, enquanto tubos enferrujados bombeiam fluidos tóxicos para dentro de seus órgãos. Eles avançam pesadamente, grunhindo de dor e gula, ansiosos para carbonizar e devorar qualquer ser vivo.",
+  "name": "Mancubus",
+  "race": "Foul",
+  "minLevel": 26,
+  "baseStats": {
+    "hp": 720,
+    "sp": 90,
+    "str": 16,
+    "mag": 18,
+    "vit": 28,
+    "agi": 5,
+    "luk": 9
+  },
+  "affinities": {
+    "fire": "drain",
+    "ice": "weak",
+    "bless": "weak",
+    "poison": "null"
+  },
+  "description": "Demônio obeso lançador de chamas.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 26
+    },
+    {
+      "name": "lanca-chamas duplo",
+      "unlockLevel": 26
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 30
+    },
+    {
+      "name": "poison breath",
+      "unlockLevel": 35
+    },
+    {
+      "name": "tentarafoo",
+      "unlockLevel": 42
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "lanca-chamas duplo": {
+      "element": "fire",
+      "power": 0.85,
+      "cost": 12,
+      "target": "enemies",
+      "hits": 2,
+      "maxHits": 3
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 10
+    },
+    "poison breath": {
+      "effect": "status",
+      "status": "poison",
+      "chance": 35,
+      "target": "enemies",
+      "cost": 10
+    },
+    "tentarafoo": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 15,
+      "status": "panic",
+      "chance": 45
+    }
+  },
+  "model": "models/Doom/Mancubus/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.015,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

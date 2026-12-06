@@ -1,0 +1,102 @@
+{
+  "id": "Bowser",
+  "lore": "O tirano monstruoso dos Koopas, consumido por uma obsessão doentia por poder e pela posse de uma princesa que nunca o amará. Sua carapaça espinhosa e seu sopro de fogo infernal já reduziram reinos inteiros a cinzas. Mesmo quando sua carne é derretida em poços de lava fervente, seu ódio o mantém vivo na forma de um esqueleto amaldiçoado que se recusa a descansar.",
+  "name": "Bowser",
+  "race": "Tyrant",
+  "minLevel": 50,
+  "baseStats": {
+    "hp": 620,
+    "sp": 200,
+    "str": 32,
+    "mag": 18,
+    "vit": 30,
+    "agi": 12,
+    "luk": 12
+  },
+  "affinities": {
+    "ice": "weak",
+    "physical": "resist",
+    "fire": "resist"
+  },
+  "description": "O Rei dos Koopas.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 50
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 50
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 52
+    },
+    {
+      "name": "casco giratorio",
+      "unlockLevel": 55
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 60
+    },
+    {
+      "name": "terremoto koopa",
+      "unlockLevel": 68
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "casco giratorio": {
+      "element": "physical",
+      "power": 0.95,
+      "physical": true,
+      "hits": 2,
+      "hpPercent": 5
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "terremoto koopa": {
+      "element": "force",
+      "power": 1.9,
+      "cost": 18,
+      "target": "enemies"
+    }
+  },
+  "model": "models/Roster2D/Bowser/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 2.45,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

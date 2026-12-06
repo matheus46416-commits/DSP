@@ -1,0 +1,104 @@
+{
+  "id": "Alice",
+  "lore": "O espírito de uma jovem garota de cabelos loiros que morreu de forma trágica, mas cujo poder mágico era tão imenso que sua alma recusou-se a partir. Presa em uma eterna infância sombria, ela exige que os vivos \"morram por ela\" como uma brincadeira inocente e macabra.",
+  "name": "Alice",
+  "race": "Night",
+  "minLevel": 48,
+  "baseStats": {
+    "hp": 360,
+    "sp": 280,
+    "str": 8,
+    "mag": 34,
+    "vit": 14,
+    "agi": 22,
+    "luk": 26
+  },
+  "affinities": {
+    "bless": "weak",
+    "curse": "null",
+    "mind": "null"
+  },
+  "description": "A menina fantasma.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 48
+    },
+    {
+      "name": "mudoon",
+      "unlockLevel": 48
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 52
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 55
+    },
+    {
+      "name": "marin karin",
+      "unlockLevel": 58
+    },
+    {
+      "name": "die for me",
+      "unlockLevel": 70
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "cost": 12,
+      "chance": 55
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 12,
+      "status": "sleep",
+      "chance": 45
+    },
+    "marin karin": {
+      "effect": "status",
+      "status": "charm",
+      "target": "enemy",
+      "chance": 60,
+      "cost": 8
+    },
+    "die for me": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 40,
+      "chance": 45
+    }
+  },
+  "model": "models/Roster2D/Alice/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.036,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

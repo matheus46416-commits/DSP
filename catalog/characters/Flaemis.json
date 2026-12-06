@@ -1,0 +1,98 @@
+{
+  "id": "Flaemis",
+  "lore": "Um elemental nascido das chamas puras de mana. Dança errantemente sem mente ou propósito, servindo como um catalisador ardente para elevar ou transformar outras entidades demoníacas.",
+  "name": "Flaemis",
+  "race": "Element",
+  "minLevel": 17,
+  "baseStats": {
+    "hp": 140,
+    "sp": 90,
+    "str": 9,
+    "mag": 12,
+    "vit": 6,
+    "agi": 6,
+    "luk": 7
+  },
+  "affinities": {
+    "ice": "weak",
+    "bless": "null",
+    "curse": "null",
+    "fire": "drain"
+  },
+  "description": "Elemental de fogo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 17
+    },
+    {
+      "name": "media",
+      "unlockLevel": 17
+    },
+    {
+      "name": "maragi",
+      "unlockLevel": 20
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 24
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 22
+    },
+    {
+      "name": "bright might",
+      "unlockLevel": 28
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "media": {
+      "effect": "heal",
+      "cost": 8,
+      "target": "allies",
+      "heal": 0.22
+    },
+    "maragi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 8,
+      "target": "enemies"
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "bright might": {
+      "effect": "passive"
+    }
+  },
+  "model": "models/SMT2/Flaemis/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.869,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

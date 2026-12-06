@@ -1,0 +1,959 @@
+{
+  "note": {
+    "source": "misc/vfx/particle/particles.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/note-00.png",
+        "crop": [
+          0,
+          32,
+          8,
+          8
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "snowflake": {
+    "source": "misc/vfx/particle/particles.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/snowflake-00.png",
+        "crop": [
+          0,
+          0,
+          8,
+          8
+        ]
+      },
+      {
+        "file": "vfx/sprites/snowflake-01.png",
+        "crop": [
+          8,
+          0,
+          8,
+          8
+        ]
+      },
+      {
+        "file": "vfx/sprites/snowflake-02.png",
+        "crop": [
+          16,
+          0,
+          8,
+          8
+        ]
+      },
+      {
+        "file": "vfx/sprites/snowflake-03.png",
+        "crop": [
+          24,
+          0,
+          8,
+          8
+        ]
+      },
+      {
+        "file": "vfx/sprites/snowflake-04.png",
+        "crop": [
+          32,
+          0,
+          8,
+          8
+        ]
+      },
+      {
+        "file": "vfx/sprites/snowflake-05.png",
+        "crop": [
+          40,
+          0,
+          8,
+          8
+        ]
+      },
+      {
+        "file": "vfx/sprites/snowflake-06.png",
+        "crop": [
+          48,
+          0,
+          8,
+          8
+        ]
+      },
+      {
+        "file": "vfx/sprites/snowflake-07.png",
+        "crop": [
+          56,
+          0,
+          8,
+          8
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "soul": {
+    "source": "misc/vfx/vfx/minecraftParticles.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/soul-00.png",
+        "crop": [
+          79,
+          0,
+          13,
+          13
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "smoke": {
+    "source": "misc/vfx/vfx/minecraftParticles2.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/smoke-00.png",
+        "crop": [
+          160,
+          96,
+          16,
+          15
+        ]
+      },
+      {
+        "file": "vfx/sprites/smoke-01.png",
+        "crop": [
+          160,
+          112,
+          16,
+          15
+        ]
+      },
+      {
+        "file": "vfx/sprites/smoke-02.png",
+        "crop": [
+          160,
+          128,
+          16,
+          15
+        ]
+      },
+      {
+        "file": "vfx/sprites/smoke-03.png",
+        "crop": [
+          160,
+          144,
+          16,
+          15
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "tear": {
+    "source": "misc/vfx/items/ghast_tear.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/tear-00.png",
+        "crop": [
+          0,
+          0,
+          16,
+          16
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "fireball": {
+    "source": "misc/vfx/items/fireball.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/fireball-00.png",
+        "crop": [
+          0,
+          0,
+          16,
+          16
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "sweat": {
+    "source": "misc/vfx/vfx/PlayStation 2 - Persona 3 - Miscellaneous - Overworld Emotions.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/sweat-00.png",
+        "crop": [
+          64,
+          64,
+          32,
+          32
+        ]
+      }
+    ],
+    "scale": 1,
+    "filter": "nearest"
+  },
+  "bear-lavanda-float": {
+    "source": "misc/vfx/ursinho_fantasma_lavanda.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/bear-lavanda-float-00.png",
+        "crop": [
+          0,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-float-01.png",
+        "crop": [
+          16,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-float-02.png",
+        "crop": [
+          32,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-float-03.png",
+        "crop": [
+          48,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-float-04.png",
+        "crop": [
+          64,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-float-05.png",
+        "crop": [
+          80,
+          0,
+          16,
+          20
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "bear-lavanda-fade": {
+    "source": "misc/vfx/ursinho_fantasma_lavanda.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/bear-lavanda-fade-00.png",
+        "crop": [
+          0,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-fade-01.png",
+        "crop": [
+          16,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-fade-02.png",
+        "crop": [
+          32,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-fade-03.png",
+        "crop": [
+          48,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-fade-04.png",
+        "crop": [
+          64,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-lavanda-fade-05.png",
+        "crop": [
+          80,
+          20,
+          16,
+          20
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "bear-rosa-float": {
+    "source": "misc/vfx/ursinho_fantasma_rosa.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/bear-rosa-float-00.png",
+        "crop": [
+          0,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-float-01.png",
+        "crop": [
+          16,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-float-02.png",
+        "crop": [
+          32,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-float-03.png",
+        "crop": [
+          48,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-float-04.png",
+        "crop": [
+          64,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-float-05.png",
+        "crop": [
+          80,
+          0,
+          16,
+          20
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "bear-rosa-fade": {
+    "source": "misc/vfx/ursinho_fantasma_rosa.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/bear-rosa-fade-00.png",
+        "crop": [
+          0,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-fade-01.png",
+        "crop": [
+          16,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-fade-02.png",
+        "crop": [
+          32,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-fade-03.png",
+        "crop": [
+          48,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-fade-04.png",
+        "crop": [
+          64,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-rosa-fade-05.png",
+        "crop": [
+          80,
+          20,
+          16,
+          20
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "bear-escuro-float": {
+    "source": "misc/vfx/ursinho_fantasma_escuro.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/bear-escuro-float-00.png",
+        "crop": [
+          0,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-float-01.png",
+        "crop": [
+          16,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-float-02.png",
+        "crop": [
+          32,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-float-03.png",
+        "crop": [
+          48,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-float-04.png",
+        "crop": [
+          64,
+          0,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-float-05.png",
+        "crop": [
+          80,
+          0,
+          16,
+          20
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "bear-escuro-fade": {
+    "source": "misc/vfx/ursinho_fantasma_escuro.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/bear-escuro-fade-00.png",
+        "crop": [
+          0,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-fade-01.png",
+        "crop": [
+          16,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-fade-02.png",
+        "crop": [
+          32,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-fade-03.png",
+        "crop": [
+          48,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-fade-04.png",
+        "crop": [
+          64,
+          20,
+          16,
+          20
+        ]
+      },
+      {
+        "file": "vfx/sprites/bear-escuro-fade-05.png",
+        "crop": [
+          80,
+          20,
+          16,
+          20
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  },
+  "flash": {
+    "source": "misc/vfx/vfx/PlayStation 2 - Persona 4 - System Images - Effects/Effects/BTLEFF.BIN_26.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/flash-00.png",
+        "crop": [
+          0,
+          0,
+          32,
+          32
+        ]
+      }
+    ],
+    "scale": 1,
+    "filter": "nearest"
+  },
+  "star": {
+    "source": "misc/vfx/vfx/PlayStation 2 - Persona 4 - System Images - Effects/Effects/BTLEFF.BIN_27.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/star-00.png",
+        "crop": [
+          0,
+          0,
+          32,
+          32
+        ]
+      }
+    ],
+    "scale": 1,
+    "filter": "nearest"
+  },
+  "big-star": {
+    "source": "misc/vfx/vfx/PlayStation 2 - Persona 4 - System Images - Effects/Effects/BTLEFF.BIN_16.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/big-star-00.png",
+        "crop": [
+          0,
+          0,
+          64,
+          64
+        ]
+      }
+    ],
+    "scale": 1,
+    "filter": "nearest"
+  },
+  "fire": {
+    "source": "vfx/smt_inspired_vfx_spritesheet.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/fire-00.png",
+        "crop": [
+          0,
+          0,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/fire-01.png",
+        "crop": [
+          128,
+          0,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/fire-02.png",
+        "crop": [
+          256,
+          0,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/fire-03.png",
+        "crop": [
+          384,
+          0,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/fire-04.png",
+        "crop": [
+          512,
+          0,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/fire-05.png",
+        "crop": [
+          640,
+          0,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/fire-06.png",
+        "crop": [
+          768,
+          0,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/fire-07.png",
+        "crop": [
+          896,
+          0,
+          128,
+          128
+        ]
+      }
+    ],
+    "scale": 1,
+    "filter": "smooth"
+  },
+  "ice": {
+    "source": "vfx/smt_inspired_vfx_spritesheet.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/ice-00.png",
+        "crop": [
+          0,
+          128,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/ice-01.png",
+        "crop": [
+          128,
+          128,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/ice-02.png",
+        "crop": [
+          256,
+          128,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/ice-03.png",
+        "crop": [
+          384,
+          128,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/ice-04.png",
+        "crop": [
+          512,
+          128,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/ice-05.png",
+        "crop": [
+          640,
+          128,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/ice-06.png",
+        "crop": [
+          768,
+          128,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/ice-07.png",
+        "crop": [
+          896,
+          128,
+          128,
+          128
+        ]
+      }
+    ],
+    "scale": 1,
+    "filter": "smooth"
+  },
+  "psychic": {
+    "source": "vfx/smt_inspired_vfx_spritesheet.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/psychic-00.png",
+        "crop": [
+          0,
+          640,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/psychic-01.png",
+        "crop": [
+          128,
+          640,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/psychic-02.png",
+        "crop": [
+          256,
+          640,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/psychic-03.png",
+        "crop": [
+          384,
+          640,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/psychic-04.png",
+        "crop": [
+          512,
+          640,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/psychic-05.png",
+        "crop": [
+          640,
+          640,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/psychic-06.png",
+        "crop": [
+          768,
+          640,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/psychic-07.png",
+        "crop": [
+          896,
+          640,
+          128,
+          128
+        ]
+      }
+    ],
+    "scale": 1,
+    "filter": "smooth"
+  },
+  "barrier": {
+    "source": "vfx/smt_inspired_vfx_spritesheet.png",
+    "frames": [
+      {
+        "file": "vfx/sprites/barrier-00.png",
+        "crop": [
+          0,
+          2560,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/barrier-01.png",
+        "crop": [
+          128,
+          2560,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/barrier-02.png",
+        "crop": [
+          256,
+          2560,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/barrier-03.png",
+        "crop": [
+          384,
+          2560,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/barrier-04.png",
+        "crop": [
+          512,
+          2560,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/barrier-05.png",
+        "crop": [
+          640,
+          2560,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/barrier-06.png",
+        "crop": [
+          768,
+          2560,
+          128,
+          128
+        ]
+      },
+      {
+        "file": "vfx/sprites/barrier-07.png",
+        "crop": [
+          896,
+          2560,
+          128,
+          128
+        ]
+      }
+    ],
+    "scale": 1,
+    "filter": "smooth"
+  },
+  "caco-fireball": {
+    "source": "docs/referencias/doom/91724.webp",
+    "frames": [
+      {
+        "file": "vfx/sprites/caco-fireball-00.png",
+        "crop": [
+          1,
+          89,
+          16,
+          16
+        ]
+      },
+      {
+        "file": "vfx/sprites/caco-fireball-01.png",
+        "crop": [
+          18,
+          90,
+          15,
+          15
+        ]
+      }
+    ],
+    "scale": 2,
+    "filter": "nearest"
+  }
+}

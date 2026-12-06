@@ -1,0 +1,1001 @@
+#include "AlphaMask.h"
+#include "MoveTiming.h"
+#include <QCursor>
+#include <QJsonDocument>
+#include "OverlayWidget.h"
+#include "OverlayGeometry.h"
+#include "OverlayMotionTraits.h"
+
+#include <QApplication>
+#include <QContextMenuEvent>
+#include <QCoreApplication>
+#include <QDebug>
+#include <QDir>
+#include <QFileInfo>
+#include <QImage>
+#include <QJsonArray>
+#include <QInputDialog>
+#include <QLineEdit>
+#include <QMenu>
+#include <QMouseEvent>
+#include <QOpenGLShaderProgram>
+#include <QPainter>
+#include <QPolygon>
+#include <QRegion>
+#include <QResizeEvent>
+#include <QScreen>
+#include <QShowEvent>
+#include <QSurfaceFormat>
+#include <QTimer>
+#include <glm/gtc/constants.hpp>
+
+#include <assimp/Importer.hpp>
+#include <assimp/config.h>
+#include <assimp/material.h>
+#include <assimp/postprocess.h>
+#include <assimp/scene.h>
+
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <limits>
+#include <span>
+#include <optional>
+#include <string_view>
+
+namespace {
+
+glm::mat4 rotateAt(glm::vec3 pivot, float angle, glm::vec3 axis) {
+    const glm::mat4 identity(1.F);
+    return glm::translate(identity, pivot) * glm::rotate(identity, angle, axis) *
+           glm::translate(identity, -pivot);
+}
+
+glm::mat4 toGlm(const aiMatrix4x4 &matrix) {
+    glm::mat4 result(1.0F);
+    result[0][0] = matrix.a1;
+    result[1][0] = matrix.a2;
+    result[2][0] = matrix.a3;
+    result[3][0] = matrix.a4;
+    result[0][1] = matrix.b1;
+    result[1][1] = matrix.b2;
+    result[2][1] = matrix.b3;
+    result[3][1] = matrix.b4;
+    result[0][2] = matrix.c1;
+    result[1][2] = matrix.c2;
+    result[2][2] = matrix.c3;
+    result[3][2] = matrix.c4;
+    result[0][3] = matrix.d1;
+    result[1][3] = matrix.d2;
+    result[2][3] = matrix.d3;
+    result[3][3] = matrix.d4;
+    return result;
+}
+
+aiMatrix4x4 sceneTransform(const aiNode *node) {
+    aiMatrix4x4 transform;
+    for (; node; node = node->mParent)
+        transform = node->mTransformation * transform;
+    return transform;
+}
+
+void applyStaticSkin(const aiScene &scene, const aiNode &node) {
+    for (unsigned int meshIndex : std::span(node.mMeshes, node.mNumMeshes)) {
+        auto &mesh = *scene.mMeshes[meshIndex];
+        if (!mesh.HasBones())
+            continue;
+
+        // Flattening node transforms alone loses the pose of COLLADA skin controllers.
+        const aiMatrix4x4 toLocal = sceneTransform(&node).Inverse();
+        std::vector<aiVector3D> positions(mesh.mNumVertices), normals(mesh.mNumVertices);
+        std::vector<float> weights(mesh.mNumVertices);
+        for (const aiBone *bone : std::span(mesh.mBones, mesh.mNumBones)) {
+            const aiNode *joint = scene.mRootNode->FindNode(bone->mName);
+            if (!joint)
+                continue;
+            const auto skin = toLocal * sceneTransform(joint) * bone->mOffsetMatrix;
+            const auto normalTransform = aiMatrix3x3(skin).Inverse().Transpose();
+            for (const auto &influence : std::span(bone->mWeights, bone->mNumWeights)) {
+                const unsigned int index = influence.mVertexId;
+                positions[index] += (skin * mesh.mVertices[index]) * influence.mWeight;
+                if (mesh.HasNormals())
+                    normals[index] += (normalTransform * mesh.mNormals[index]) * influence.mWeight;
+                weights[index] += influence.mWeight;
+            }
+        }
+        for (unsigned int i = 0; i < mesh.mNumVertices; ++i) {
+            if (weights[i] > 0) {
+                mesh.mVertices[i] = positions[i] / weights[i];
+                if (mesh.HasNormals() && normals[i].SquareLength() > 0)
+                    mesh.mNormals[i] = normals[i].Normalize();
+            }
+        }
+    }
+    for (const aiNode *child : std::span(node.mChildren, node.mNumChildren))
+        applyStaticSkin(scene, *child);
+}
+
+} // namespace
+
+OverlayWidget::OverlayWidget(QWidget *parent)
+    : QOpenGLWidget(parent), m_importer(std::make_unique<Assimp::Importer>()) {
+    setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool);
+#ifdef Q_OS_LINUX
+    setWindowFlag(Qt::WindowDoesNotAcceptFocus);
+#endif
+    setAttribute(Qt::WA_ShowWithoutActivating);
+    setAttribute(Qt::WA_TranslucentBackground);
+    setAttribute(Qt::WA_NoSystemBackground);
+    setAutoFillBackground(false);
+    setFocusPolicy(Qt::NoFocus);
+    setUpdateBehavior(QOpenGLWidget::NoPartialUpdate);
+    // A compact initial size keeps the demon unobtrusive while preserving a
+    // readable silhouette on ordinary desktop resolutions.
+    setFixedSize(OverlaySize);
+    setMask(QRegion(QRect(-1, -1, 1, 1)));
+    setMouseTracking(true);
+
+    m_renderTimer = new QTimer(this);
+    m_renderTimer->setTimerType(Qt::PreciseTimer);
+    m_renderTimer->setInterval(1000 / 30);
+    connect(m_renderTimer, &QTimer::timeout, this, QOverload<>::of(&OverlayWidget::update));
+}
+
+OverlayWidget::~OverlayWidget() {
+    if (context()) {
+        makeCurrent();
+        destroyGlResources();
+        doneCurrent();
+    }
+}
+
+void OverlayWidget::setVitals(int hp, int maxHp, int sp, int maxSp) {
+    const QString hpText = QString("HP %1/%2").arg(hp).arg(maxHp);
+    const QString spText = QString("SP %1/%2").arg(sp).arg(maxSp);
+    if (hpText != m_hpText || spText != m_spText) {
+        m_hpText = hpText;
+        m_spText = spText;
+        updateInputMask();
+    }
+}
+
+void OverlayWidget::showBattleEffect(const QString &effect) {
+    static const auto rows = [] {
+        QMap<QString, int> result;
+        QFile manifest(":/vfx/smt_inspired_vfx_atlas.json");
+        if (manifest.open(QIODevice::ReadOnly))
+            for (const auto &value : QJsonDocument::fromJson(manifest.readAll()).object()["rows"].toArray()) {
+                const auto row = value.toObject();
+                result.insert(row["id"].toString(), row["row"].toInt());
+            }
+        return result;
+    }();
+    m_battleEffectRow = rows.value(effect, rows.value("impact", 11));
+    m_battleEffectBody = m_modelPath.endsWith(".png", Qt::CaseInsensitive) ? QRectF() :
+        QRectF(visualShape().boundingRect().intersected(rect()));
+    m_battleEffectClock.restart();
+    update();
+}
+
+void OverlayWidget::showImpact(int damage, bool missed, const QString &indicator) {
+    m_impactIndicator = indicator;
+    m_impactText = damage ? QString::number(damage) : missed && indicator.isEmpty() ? QStringLiteral("MISS") : QString();
+    m_impactColor = missed ? QColor("#bdbdbd") : QColor("#ff4747");
+    m_impactClock.restart();
+    updateInputMask();
+}
+
+void OverlayWidget::setInteractionAnchors(const QJsonObject &anchors) {
+    const auto read = [&](const QString &key, InteractionAnchor &anchor) {
+        const auto values = anchors[key].toArray();
+        if (values.size() == 4)
+            anchor = {{values[0].toDouble(), values[1].toDouble()},
+                      {values[2].toDouble(), values[3].toDouble()}};
+    };
+    read("right", m_rightAnchor);
+    read("left", m_leftAnchor);
+    const auto size = anchors["size"].toArray();
+    if (size.size() == 2)
+        m_chestSize = {size[0].toDouble(), size[1].toDouble()};
+    m_chestJoint = anchors["joint"].toString();
+}
+
+void OverlayWidget::showMoveName(const QString &name) {
+    m_moveSprite = m_moveSprites.value(name);
+    const auto timing = dsp::moveTiming(m_customMoveAnimations.value(name), m_customSpriteActions);
+    m_moveDuration = timing ? timing->duration : 1.2;
+    const auto displayName = name == "physical" ? QStringLiteral("ATTACK") : name;
+    m_moveName = displayName.toUpper().normalized(QString::NormalizationForm_C);
+    m_moveClock.restart();
+    updateInputMask();
+}
+
+void OverlayWidget::setTeam(int team) {
+    if (m_team == team)
+        return;
+    m_team = team;
+    if (!team) {
+        m_moveClock.invalidate();
+        m_moveSprite.clear();
+    }
+    updateInputMask();
+}
+
+void OverlayWidget::setCombatStatus(const QString &status) {
+    const bool pause = status == "freeze" || status == "stone" || status == "sleep";
+    const auto now = m_clock.isValid() ? m_clock.elapsed() : 0;
+    if (pause && !m_posePaused)
+        m_pauseStarted = now;
+    else if (!pause && m_posePaused)
+        m_pausedTime += now - m_pauseStarted;
+    m_posePaused = pause;
+    m_combatStatus = status;
+}
+
+void OverlayWidget::contextMenuEvent(QContextMenuEvent *event) {
+    if (event->reason() != QContextMenuEvent::Mouse) {
+        event->ignore();
+        return;
+    }
+    if (!battleReport.isEmpty()) {
+        if (onAction)
+            onAction("dismiss-report");
+        event->accept();
+        return;
+    }
+    if (m_levelBlocked) {
+        event->accept();
+        return;
+    }
+    if (event->reason() == QContextMenuEvent::Mouse && !acceptsVisualInput(event->pos())) {
+        event->ignore();
+        return;
+    }
+    QMenu menu;
+    QAction *replay = menu.addAction(QStringLiteral("Repetir invocação"));
+    QMap<QAction *, QString> actions;
+    for (const QString &name : {"attack", "hurt", "victory", "exorcise", "ask"})
+        if (!m_staticModel || name == "ask" || name == "exorcise")
+            actions[menu.addAction(name == "ask" ? QStringLiteral("Pesquisar pergunta no navegador")
+                                             : name)] = name;
+    actions[menu.addAction(m_wanderIndividual ? "Pausar passeio" : "Ativar passeio")] = "wander-toggle";
+    menu.addSeparator();
+    if (m_manualTurn)
+        actions[menu.addAction("Escolher movimento")] = "manual-move";
+    if (!m_menuBattle) {
+        if (m_modelPath == "models/Snowman/boneco.glb") {
+            auto *gestures = menu.addMenu("Boneco de Neve");
+            actions[gestures->addAction("Dançar")] = "snow-dance";
+            actions[gestures->addAction("Acenar")] = "snow-wave";
+            actions[gestures->addAction("Sentar")] = "snow-sit";
+        }
+        if (m_modelPath.startsWith("models/Crash/")) {
+            auto *crash = menu.addMenu("Crash Bandicoot");
+            const QList<QPair<QString, QString>> commands{
+                {"Girar","spin"}, {"Pular","jump"}, {"Acenar","wave"}, {"Andar","walk"},
+                {"Correr","run"}, {"Sentar","sit"}, {"Dormir","sleep"}, {"Ficar parado","stand"},
+                {"Vem cá!","come"}, {"Alternar seguir cursor","follow"},
+                {"Alternar autonomia","autonomous"}, {"Alternar posição na barra","floor"},
+                {"Esconder","hide"}};
+            for (const auto &[label, command] : commands)
+                actions[crash->addAction(label)] = "crash-" + command;
+            auto *skins = crash->addMenu("Aparência");
+            for (const auto &skin : {"Original", "Crash2", "Bluey", "Greeny", "Reddy"})
+                actions[skins->addAction(skin)] = "crash-skin-" + QString(skin).toLower();
+            auto *sizes = crash->addMenu("Tamanho");
+            const QStringList sizesText{"Pequeno", "Médio", "Grande", "Gigante"};
+            for (int i = 0; i < sizesText.size(); ++i)
+                actions[sizes->addAction(sizesText[i])] = QString("crash-size-%1").arg(i);
+        }
+        auto *tactics = menu.addMenu("Tática");
+        const QStringList labels{"Suporte / cura", "Agir livremente", "Apenas ataque", "Controle manual"};
+        const QStringList keys{"support", "free", "attack", "manual"};
+        for (qsizetype i = 0; i < keys.size(); ++i) {
+            auto *entry = tactics->addAction(labels[i]);
+            entry->setCheckable(true);
+            entry->setChecked(m_tactic == keys[i]);
+            actions[entry] = "tactic-" + keys[i];
+        }
+    }
+    auto *teams = menu.addMenu("Atribuir time");
+    const QStringList teamNames{"Sem time", "Time A", "Time B"};
+    for (int i = 0; i < teamNames.size(); ++i) {
+        auto *entry = teams->addAction(teamNames[i]);
+        entry->setCheckable(true);
+        entry->setChecked(i == m_assignedTeam);
+        actions[entry] = QString("assign-team-%1").arg(i);
+    }
+    actions[menu.addAction("Batalhar")] = "battle-assigned";
+    actions[menu.addAction("Abrir painel do DSP")] = "panel";
+    QAction *quit = menu.addAction(QStringLiteral("Encerrar DSP"));
+    QAction *selected = menu.exec(event->globalPos());
+    if (replay && selected == replay && m_ready && !m_inBattle && m_action == "idle") {
+        m_clock.restart();
+        m_introFinished = false;
+        updateInputMask();
+        update();
+    } else if (selected == quit) {
+        if (onAction)
+            onAction("quit");
+        else
+            QCoreApplication::quit();
+    } else if (actions.contains(selected)) {
+        const QString name = actions[selected];
+        if (name == "ask") {
+            bool ok = false;
+            const auto text = QInputDialog::getText(this, "DSP", "Pesquisar pergunta no navegador",
+                                                    QLineEdit::Normal, {}, &ok);
+            if (ok && !text.isEmpty() && onCommand)
+                qInfo().noquote() << onCommand("ask " + text);
+        } else if (onAction)
+            onAction(name);
+    }
+}
+
+void OverlayWidget::resizeEvent(QResizeEvent *event) {
+    QOpenGLWidget::resizeEvent(event);
+    updateInputMask();
+}
+
+void OverlayWidget::showEvent(QShowEvent *event) {
+    QOpenGLWidget::showEvent(event);
+    m_renderTimer->start(m_modelPath.endsWith(".png", Qt::CaseInsensitive) ? 33 : 25);
+    updateInputMask();
+}
+
+void OverlayWidget::hideEvent(QHideEvent *event) {
+    m_renderTimer->stop();
+    QOpenGLWidget::hideEvent(event);
+}
+
+QString OverlayWidget::assetPath() const {
+    const QString modelName = m_modelPath.isEmpty() ? QStringLiteral("model.DAE") : m_modelPath;
+    const QStringList locations{
+        QDir(QCoreApplication::applicationDirPath()).absoluteFilePath(modelName),
+        QDir::current().absoluteFilePath(modelName),
+        QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).absoluteFilePath(modelName),
+    };
+
+    for (const QString &path : locations) {
+        if (QFileInfo(path).isFile()) {
+            return path;
+        }
+    }
+    return {};
+}
+
+bool OverlayWidget::loadModel() {
+    const QString model = assetPath();
+    if (model.isEmpty()) {
+        qCritical() << "Model not found:" << m_modelPath;
+        return false;
+    }
+
+    unsigned int flags = aiProcess_Triangulate | aiProcess_GenSmoothNormals |
+                         aiProcess_JoinIdenticalVertices | aiProcess_LimitBoneWeights |
+                         aiProcess_ImproveCacheLocality;
+    m_scene = m_importer->ReadFile(model.toUtf8().constData(), flags);
+    if (!m_scene || !m_scene->mRootNode) {
+        qCritical().noquote() << "Assimp could not load" << model << ':'
+                              << m_importer->GetErrorString();
+        return false;
+    }
+
+    // Assimp retains COLLADA's root node as the centimetre-to-metre and
+    // up-axis conversion. Bone offsets are expressed before that conversion,
+    // so it must stay in the final skinning matrices. Cancelling it would
+    // render this model about 39 times too large and entirely outside camera.
+    m_globalInverse = glm::mat4(1.0F);
+    std::fill(m_boneMatrices.begin(), m_boneMatrices.end(), glm::mat4(1.0F));
+
+    Assimp::Importer fittingImporter;
+    const aiScene *fittingScene = m_scene;
+    if (m_staticModel || !m_clipPath.isEmpty()) {
+        auto &importer = m_staticModel || !m_clips.rig().isEmpty() ? *m_importer : fittingImporter;
+        const auto rig = m_clips.rig();
+        if (!rig.isEmpty()) {
+            // Preserve mesh identities for rigid props while flattening model transforms.
+            importer.SetPropertyBool(AI_CONFIG_PP_PTV_KEEP_HIERARCHY, true);
+        } else if (!m_staticModel) {
+            QString fittingModel = model;
+            if (m_modelPath.startsWith("models/Minecraft/Steve/gear-"))
+                fittingModel = QFileInfo(model).dir().absoluteFilePath("../steve.dae");
+            fittingScene = importer.ReadFile(fittingModel.toUtf8().constData(), flags);
+        }
+        if (!fittingScene)
+            return false;
+        applyStaticSkin(*fittingScene, *fittingScene->mRootNode);
+        fittingScene = importer.ApplyPostProcessing(aiProcess_PreTransformVertices);
+        if (!fittingScene)
+            return false;
+        if (m_staticModel || !rig.isEmpty())
+            m_scene = fittingScene;
+        const auto yaw = glm::rotate(glm::mat4(1.0F), glm::radians(m_modelYaw),
+                                     glm::vec3(0, 1, 0));
+        const auto orientation = glm::rotate(yaw, glm::radians(m_modelPitch), glm::vec3(1, 0, 0));
+        glm::vec3 low(std::numeric_limits<float>::max());
+        glm::vec3 high(std::numeric_limits<float>::lowest());
+        for (const aiMesh *mesh : std::span(fittingScene->mMeshes, fittingScene->mNumMeshes)) {
+            for (const aiVector3D &vertex : std::span(mesh->mVertices, mesh->mNumVertices)) {
+                const glm::vec3 point = orientation * glm::vec4(vertex.x, vertex.y, vertex.z, 1);
+                low = glm::min(low, point);
+                high = glm::max(high, point);
+            }
+        }
+        const glm::vec3 size = high - low;
+        const float extent = std::max(size.y, std::hypot(size.x, size.z));
+        if (!std::isfinite(extent) || extent <= 0)
+            return false;
+        const glm::vec3 ground = {(low.x + high.x) / 2, low.y, (low.z + high.z) / 2};
+        const float scale = (m_renderSize > 0 ? m_renderSize : 2.55F) / extent;
+        const auto centered = glm::translate(glm::mat4(1.0F), -ground) * orientation;
+        if (!rig.isEmpty()) {
+            m_rigFit = glm::scale(glm::mat4(1.0F), glm::vec3(1.0F / size.y)) * centered;
+            m_modelFit = glm::scale(glm::mat4(1.0F), glm::vec3(size.y * scale));
+        } else {
+            m_modelFit = glm::scale(glm::mat4(1.0F), glm::vec3(scale)) * centered;
+        }
+    } else if (m_renderSize > 0) {
+        m_modelFit = glm::scale(glm::mat4(1.0F), glm::vec3(m_renderSize));
+    }
+
+    const auto rig = m_clips.rig();
+    if (!rig.isEmpty()) {
+        const auto coordinates = [](const QJsonValue &value) {
+            const auto p = value.toArray();
+            return glm::vec3(p[0].toDouble(), p[1].toDouble(), p[2].toDouble());
+        };
+        for (auto it = rig.constBegin(); it != rig.constEnd(); ++it) {
+            const auto segment = it.value().toArray();
+            if (segment.size() != 2 || segment[0].toArray().size() != 3 ||
+                segment[1].toArray().size() != 3)
+                return false;
+            const auto start = coordinates(segment[0]), end = coordinates(segment[1]);
+            if (glm::dot(end - start, end - start) < 1.e-8F)
+                return false;
+            m_rig.push_back({it.key(), start, end, boneIndex(it.key().toStdString())});
+        }
+        if (m_rig.size() < 2)
+            return false;
+    }
+    std::vector<const aiNode *> owners(m_scene->mNumMeshes);
+    const auto collectOwners = [&](auto &&self, const aiNode *node) -> void {
+        for (auto mesh : std::span(node->mMeshes, node->mNumMeshes))
+            owners[mesh] = node;
+        for (const auto *child : std::span(node->mChildren, node->mNumChildren))
+            self(self, child);
+    };
+    collectOwners(collectOwners, m_scene->mRootNode);
+
+    m_meshes.reserve(m_scene->mNumMeshes);
+    for (unsigned int index = 0; index < m_scene->mNumMeshes; ++index) {
+        if (!createMesh(index, owners[index]))
+            return false;
+    }
+
+    qInfo() << "Loaded" << m_scene->mNumMeshes << "meshes and" << m_bones.size()
+            << "weighted joints from" << model;
+    return true;
+}
+
+void OverlayWidget::weightRigVertex(Vertex &vertex, int rigidJoint) const {
+    if (rigidJoint >= 0) {
+        vertex.boneIds[0] = rigidJoint;
+        vertex.weights.x = 1.0F;
+        return;
+    }
+    // Blend the nearest segments. Equal positions get equal weights on UV seams.
+    std::array<std::pair<float, int>, 3> closest;
+    closest.fill({std::numeric_limits<float>::infinity(), 0});
+    for (const auto &joint : m_rig) {
+        const auto span = joint.end - joint.start;
+        const auto fromStart = vertex.position - joint.start;
+        const auto t = std::clamp(glm::dot(fromStart, span) / glm::dot(span, span), 0.0F, 1.0F);
+        const auto delta = fromStart - t * span;
+        auto candidate = std::pair{glm::dot(delta, delta), joint.index};
+        for (auto &entry : closest) {
+            if (candidate.first < entry.first)
+                std::swap(candidate, entry);
+        }
+    }
+    float total = 0;
+    for (int i = 0; i < static_cast<int>(closest.size()); ++i) {
+        const auto [distance, index] = closest[i];
+        const float softened = distance + .0014F;
+        vertex.boneIds[i] = index;
+        vertex.weights[i] = 1.0F / (softened * softened);
+        total += vertex.weights[i];
+    }
+    vertex.weights /= total;
+}
+
+bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
+    const aiMesh *source = m_scene->mMeshes[meshIndex];
+    std::vector<Vertex> vertices(source->mNumVertices);
+    std::vector<unsigned int> indices;
+    indices.reserve(source->mNumFaces * 3U);
+    int rigidJoint = -1;
+    if (!m_rig.empty()) {
+        const auto binding = m_clips.rigidRigMeshes().value(source->mName.C_Str()).toString();
+        if (!binding.isEmpty()) {
+            const auto joint = m_boneIndices.find(binding.toStdString());
+            if (joint == m_boneIndices.end())
+                return false;
+            rigidJoint = joint->second;
+        }
+    } else if (!m_staticModel && !source->HasBones() && owner) {
+        // Rigid COLLADA parts (such as the wheels) still follow their scene node.
+        rigidJoint = boneIndex(owner->mName.C_Str());
+    }
+
+    for (unsigned int vertexIndex = 0; vertexIndex < source->mNumVertices; ++vertexIndex) {
+        Vertex &vertex = vertices[vertexIndex];
+        const aiVector3D &position = source->mVertices[vertexIndex];
+        vertex.position = {position.x, position.y, position.z};
+
+        if (source->HasNormals()) {
+            const aiVector3D &normal = source->mNormals[vertexIndex];
+            vertex.normal = {normal.x, normal.y, normal.z};
+        }
+        if (!m_rig.empty()) {
+            vertex.position = glm::vec3(m_rigFit * glm::vec4(vertex.position, 1));
+            vertex.normal = glm::mat3(m_rigFit) * vertex.normal;
+            weightRigVertex(vertex, rigidJoint);
+        } else if (rigidJoint >= 0) {
+            vertex.boneIds[0] = rigidJoint;
+            vertex.weights.x = 1.0F;
+        }
+        if (source->HasTextureCoords(0)) {
+            const aiVector3D &uv = source->mTextureCoords[0][vertexIndex];
+            vertex.texCoord = {uv.x, uv.y};
+        }
+    }
+
+    for (unsigned int boneNumber = 0; boneNumber < source->mNumBones; ++boneNumber) {
+        const aiBone *sourceBone = source->mBones[boneNumber];
+        const int index = boneIndex(sourceBone->mName.C_Str());
+        m_bones[index].offset = toGlm(sourceBone->mOffsetMatrix);
+
+        for (unsigned int weightNumber = 0; weightNumber < sourceBone->mNumWeights;
+             ++weightNumber) {
+            const aiVertexWeight &weight = sourceBone->mWeights[weightNumber];
+            Vertex &vertex = vertices[weight.mVertexId];
+            for (int slot = 0; slot < 4; ++slot) {
+                if (vertex.weights[slot] == 0.0F) {
+                    vertex.boneIds[slot] = index;
+                    vertex.weights[slot] = weight.mWeight;
+                    break;
+                }
+            }
+        }
+    }
+
+    for (const aiFace &face : std::span(source->mFaces, source->mNumFaces)) {
+        for (unsigned int index : std::span(face.mIndices, face.mNumIndices)) {
+            indices.push_back(index);
+        }
+    }
+
+    // A mesh with no bones is valid in Assimp. Give it an identity influence.
+    for (Vertex &vertex : vertices) {
+        if (vertex.weights.x == 0.0F && vertex.weights.y == 0.0F && vertex.weights.z == 0.0F &&
+            vertex.weights.w == 0.0F) {
+            vertex.boneIds[0] = MaxBones - 1;
+            vertex.weights.x = 1.0F;
+        }
+    }
+
+    Mesh mesh;
+    mesh.texture = loadTextureForMaterial(source->mMaterialIndex, mesh.translucentOverlay);
+    if (!m_ghastShootingTexture && m_modelPath == "models/Minecraft/Ghast/ghast.obj") {
+        bool overlay = false;
+        m_ghastShootingTexture = loadTextureForMaterial(source->mMaterialIndex, overlay, "ghast_shooting.png");
+    }
+    if (!m_chargedTexture && m_modelPath == "models/Minecraft/Creeper/Creeper.obj") {
+        bool overlay = false;
+        m_chargedTexture = loadTextureForMaterial(source->mMaterialIndex, overlay, "creeper_energy.png");
+    }
+    mesh.indexCount = static_cast<int>(indices.size());
+
+    glGenVertexArrays(1, &mesh.vao);
+    glGenBuffers(1, &mesh.vbo);
+    glGenBuffers(1, &mesh.ebo);
+
+    glBindVertexArray(mesh.vao);
+    glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(vertices.size() * sizeof(Vertex)),
+                 vertices.data(), GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                 static_cast<GLsizeiptr>(indices.size() * sizeof(unsigned int)), indices.data(),
+                 GL_STATIC_DRAW);
+
+    constexpr GLsizei stride = sizeof(Vertex);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride,
+                          reinterpret_cast<void *>(offsetof(Vertex, position)));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride,
+                          reinterpret_cast<void *>(offsetof(Vertex, normal)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
+                          reinterpret_cast<void *>(offsetof(Vertex, texCoord)));
+    glEnableVertexAttribArray(3);
+    glVertexAttribIPointer(3, 4, GL_INT, stride,
+                           reinterpret_cast<void *>(offsetof(Vertex, boneIds)));
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, stride,
+                          reinterpret_cast<void *>(offsetof(Vertex, weights)));
+    glBindVertexArray(0);
+
+    m_meshes.push_back(mesh);
+    return true;
+}
+
+unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
+                                                   bool &translucentOverlay, const QString &overrideImage) {
+    const bool importedMaterials = m_staticModel || m_clips.usesImportedMaterials();
+    const aiMaterial *material = m_scene->mMaterials[materialIndex];
+    aiString importedPath;
+    aiTextureMapMode modes[] = {aiTextureMapMode_Wrap, aiTextureMapMode_Wrap,
+                                aiTextureMapMode_Wrap};
+    const auto getTexture = [&](aiTextureType type) {
+        return material->GetTexture(type, 0, &importedPath, nullptr, nullptr, nullptr, nullptr,
+                                    modes) == aiReturn_SUCCESS;
+    };
+    const bool hasTexture = getTexture(aiTextureType_BASE_COLOR) || getTexture(aiTextureType_DIFFUSE);
+
+    QImage image;
+    if (!hasTexture && m_modelPath == "models/Minecraft/Creeper/Creeper.obj")
+        image.load(resolveTexturePath("creeper.png"));
+    if (hasTexture) {
+        const QString resolved = resolveTexturePath(QString::fromUtf8(importedPath.C_Str()).trimmed());
+        if (const aiTexture *embedded = m_scene->GetEmbeddedTexture(importedPath.C_Str())) {
+            if (embedded->mHeight == 0) {
+                image = QImage::fromData(reinterpret_cast<const uchar *>(embedded->pcData),
+                                         qsizetype(embedded->mWidth));
+            } else {
+                image = QImage(int(embedded->mWidth), int(embedded->mHeight), QImage::Format_RGBA8888);
+                for (unsigned y = 0; y < embedded->mHeight; ++y) {
+                    auto *row = image.scanLine(int(y));
+                    for (unsigned x = 0; x < embedded->mWidth; ++x) {
+                        const auto &texel = embedded->pcData[y * embedded->mWidth + x];
+                        *row++ = texel.r;
+                        *row++ = texel.g;
+                        *row++ = texel.b;
+                        *row++ = texel.a;
+                    }
+                }
+            }
+        } else {
+            image.load(resolved);
+        }
+        if (image.isNull() && m_modelPath == "models/Minecraft/Creeper/Creeper.obj")
+            image.load(resolveTexturePath("creeper.png"));
+        if (image.isNull()) {
+            qWarning().noquote() << "Texture could not be loaded:" << importedPath.C_Str()
+                                 << "(resolved as" << resolved << ')';
+        }
+    }
+
+    if (overrideImage.isEmpty() && !gearTexture.isEmpty()) {
+        QImage replacement(resolveTexturePath(gearTexture));
+        if (!replacement.isNull())
+            image = std::move(replacement);
+    }
+    if (image.isNull()) {
+        image = QImage(1, 1, QImage::Format_RGBA8888);
+        aiColor3D diffuse(1, 1, 1);
+        if (importedMaterials)
+            material->Get(AI_MATKEY_COLOR_DIFFUSE, diffuse);
+        image.fill(QColor::fromRgbF(std::clamp(diffuse.r, 0.f, 1.f),
+                                    std::clamp(diffuse.g, 0.f, 1.f),
+                                    std::clamp(diffuse.b, 0.f, 1.f)));
+    }
+    // Some materials use one color image and a second texture as a cutout mask.
+    aiString opacityPath;
+    if (importedMaterials &&
+        material->GetTexture(aiTextureType_OPACITY, 0, &opacityPath) == aiReturn_SUCCESS &&
+        opacityPath != importedPath) {
+        const QImage mask(resolveTexturePath(QString::fromUtf8(opacityPath.C_Str())));
+        if (!mask.isNull()) {
+            translucentOverlay = true;
+            const QSize size = image.size().expandedTo(mask.size());
+            image = image.scaled(size, Qt::IgnoreAspectRatio, Qt::FastTransformation);
+            const auto format = mask.hasAlphaChannel() ? QImage::Format_Alpha8
+                                                       : QImage::Format_Grayscale8;
+            image.setAlphaChannel(mask.convertToFormat(format).scaled(
+                size, Qt::IgnoreAspectRatio, Qt::FastTransformation));
+        }
+    }
+    if (!overrideImage.isEmpty()) {
+        image = QImage(resolveTexturePath(overrideImage));
+        if (image.isNull())
+            return 0;
+    }
+    image = image.convertToFormat(QImage::Format_RGBA8888);
+    // The Crash GLBs carry atlas UVs in the image's top-left convention.
+    if (!m_modelPath.startsWith("models/Crash/"))
+        image = image.mirrored(false, true);
+
+    unsigned int texture = 0;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    const auto wrapMode = [this](aiTextureMapMode mode) {
+        if ((!m_staticModel && m_clipPath.isEmpty()) || mode == aiTextureMapMode_Clamp)
+            return GL_CLAMP_TO_EDGE;
+        if (mode == aiTextureMapMode_Mirror)
+            return GL_MIRRORED_REPEAT;
+        if (mode == aiTextureMapMode_Decal)
+            return GL_CLAMP_TO_BORDER;
+        return GL_REPEAT;
+    };
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode(modes[0]));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode(modes[1]));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width(), image.height(), 0, GL_RGBA,
+                 GL_UNSIGNED_BYTE, image.constBits());
+    return texture;
+}
+
+QString OverlayWidget::resolveTexturePath(const QString &importedPath) const {
+    const QFileInfo modelInfo(assetPath());
+    const QDir modelDirectory = modelInfo.dir();
+    const QString direct = modelDirectory.absoluteFilePath(importedPath);
+    if (QFileInfo(direct).isFile()) {
+        return direct;
+    }
+
+    // The source DAE refers to ./images/, while the supplied PNG files are
+    // deliberately next to it. Resolve by basename, preserving the original.
+    const QString basename = QFileInfo(importedPath).fileName();
+    const QString besideModel = modelDirectory.absoluteFilePath(basename);
+    if (QFileInfo(besideModel).isFile()) {
+        return besideModel;
+    }
+
+    for (const QFileInfo &candidate : modelDirectory.entryInfoList(QDir::Files)) {
+        if (candidate.fileName().compare(basename, Qt::CaseInsensitive) == 0) {
+            return candidate.absoluteFilePath();
+        }
+    }
+    return besideModel;
+}
+
+int OverlayWidget::boneIndex(const std::string &name) {
+    if (const auto existing = m_boneIndices.find(name); existing != m_boneIndices.end()) {
+        return existing->second;
+    }
+    if (m_bones.size() >= MaxBones - 1) {
+        qFatal("The model has more joints than the shader supports.");
+    }
+    const int newIndex = static_cast<int>(m_bones.size());
+    m_boneIndices.emplace(name, newIndex);
+    m_bones.emplace_back();
+    return newIndex;
+}
+
+void OverlayWidget::updatePose(float seconds) {
+    PerformanceProbe::Sample perf(poseProbe, "pose");
+    // Two-second dance cycle.  sin(phase) is positive during the toe-rise
+    // half and negative during the heel-support half, with smooth neutral
+    // crossings at 0, 1 and 2 seconds.
+    m_phase = m_inBattle ? 0.0F : std::sin(seconds * glm::pi<float>());
+    if (m_action != "idle" && m_clips.contains(activeClip())) {
+        const double fallbackDuration = m_action == "victory"  ? 2.4
+                                : m_action == "hurt"   ? .65
+                                : m_action == "attack" ? 1.2
+                                                       : 1.6;
+        const double duration = m_clips.duration(activeClip(), fallbackDuration);
+        double blend = std::clamp(m_actionTime / .12, 0., 1.);
+        if (m_action != "exorcise")
+            blend = std::min(blend, std::clamp((duration - m_actionTime) / .12, 0., 1.));
+        m_phase *= float(1.0 - blend);
+    }
+    m_mobPoseSeconds = seconds;
+    std::fill(m_boneMatrices.begin(), m_boneMatrices.end(), glm::mat4(1.0F));
+    if (m_rig.empty()) {
+        evaluateNode(m_scene->mRootNode, glm::mat4(1.0F));
+    } else {
+        const bool animated = m_clips.contains(activeClip());
+        const QString clip = animated ? activeClip() : QStringLiteral("idle");
+        const double time = animated && !(m_inBattle && m_action == "idle") ? visualClipTime() : 0;
+        for (const auto &joint : m_rig)
+            m_boneMatrices[joint.index] = m_clips.sample(clip, joint.name, time);
+    }
+}
+
+void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTransform) {
+    const std::string name = node->mName.C_Str();
+    const QString boneName = QString::fromStdString(name);
+    glm::mat4 offset = m_clipPath.isEmpty() ? proceduralOffset(name) : glm::mat4(1.0F);
+    if (m_clips.contains(activeClip()))
+        offset *= m_clips.sample(activeClip(), boneName, m_inBattle && m_action == "idle" && !m_clips.continuousIdle() ? 0 : visualClipTime());
+    else if (!m_clipPath.isEmpty())
+        offset *= m_clips.sample("idle", boneName, 0);
+    if (m_modelPath.startsWith("models/Crash/") && boneName == "head" &&
+        !m_inBattle && (m_action == "idle" || m_action == "walk" || m_action == "run" || m_action == "sit")) {
+        const QPoint p = mapFromGlobal(QCursor::pos()) - QPoint(width() / 2, height() / 2);
+        if (p.manhattanLength() < 225) {
+            offset = glm::rotate(offset, std::clamp(p.x() / 220.F, -.45F, .45F), glm::vec3(0, 1, 0));
+            offset = glm::rotate(offset, std::clamp(p.y() / 260.F, -.3F, .3F), glm::vec3(1, 0, 0));
+        }
+    }
+    const bool idleMob = m_action == "idle" || m_action == "walk" || m_action == "fly";
+    const float pace = float(std::clamp(std::abs(m_wanderVelocity.x()) / 55., 0., 1.));
+    if (endermanHolding && m_modelPath == "models/Minecraft/Enderman/enderman.obj" &&
+        (boneName.startsWith("rightArm") || boneName.startsWith("leftArm"))) {
+        constexpr float liftDegrees = 25.F;
+        const glm::vec3 shoulder(boneName.startsWith("right") ? .3125F : -.3125F, 2.375F, 0.F);
+        offset = rotateAt(shoulder, glm::radians(liftDegrees), glm::vec3(1, 0, 0));
+    }
+    if (m_modelPath == "models/Minecraft/Blaze/blaze.obj" && boneName.startsWith("upperBodyParts")) {
+        bool valid = false;
+        const int rod = boneName.mid(14).toInt(&valid);
+        if (valid && rod >= 0 && rod < 12) {
+            const float speed = rod < 4 ? 2.4F : rod < 6 ? -1.8F : rod < 10 ? 1.4F : -1.2F;
+            offset *= glm::rotate(glm::mat4(1.F), std::fmod(m_mobPoseSeconds * speed, glm::two_pi<float>()),
+                                  glm::vec3(0.F, 1.F, 0.F));
+        }
+    } else if (m_modelPath == "models/Minecraft/IronGolem/irongolem.obj") {
+        if (m_action == "attack" && (name == "arm0" || name == "arm1")) {
+            const float up = float(std::clamp(proceduralTime() / .20, 0., 1.));
+            const float down = float(std::clamp((1.2 - proceduralTime()) / .85, 0., 1.));
+            const float swing = std::min(up, down);
+            const float eased = swing * swing * (3.F - 2.F * swing);
+            const glm::vec3 shoulder(name == "arm0" ? -.6875F : .6875F, 2.09375F, 0.F);
+            offset *= rotateAt(shoulder, glm::radians(-135.F) * eased, glm::vec3(1.F, 0.F, 0.F));
+        }
+    } else if (usesHumanoidMobMotion(m_modelPath)) {
+        const bool steve = m_modelPath.endsWith(".dae");
+        const bool right = name == "rightArm" || name == "rightLeg" || name == "leg0";
+        const bool left = name == "leftArm" || name == "leftLeg" || name == "leg1";
+        if (right || left) {
+            const bool arm = boneName.endsWith("Arm");
+            const glm::vec3 pivot = steve ? glm::vec3(0.F) :
+                glm::vec3((right ? 1.F : -1.F) * (arm ? .375F : .125F), arm ? 1.5F : .75F, 0.F);
+            if (arm && m_modelPath.startsWith("models/Minecraft/MinecraftZombie/")) {
+                const float sway = idleMob ? 5.F * pace * std::sin(m_mobPoseSeconds * 9.F) :
+                    m_action == "attack" ? 16.F * std::sin(glm::pi<float>() *
+                        float(std::clamp(proceduralTime() / 1.2, 0., 1.))) : 0.F;
+                offset *= rotateAt(pivot, glm::radians(90.F + sway), glm::vec3(1, 0, 0));
+            } else if (idleMob) {
+                const float sign = (right == arm) ? -1.F : 1.F;
+                offset *= rotateAt(pivot, glm::radians(32.F) * pace * sign *
+                    std::sin(m_mobPoseSeconds * 9.F), glm::vec3(1, 0, 0));
+            } else if (m_action == "attack" && name == "rightArm") {
+                const float phase = float(std::clamp(proceduralTime() / 1.2, 0., 1.));
+                const float swing = phase < .38F ? phase / .38F : (1.F - phase) / .62F;
+                const float eased = swing * swing * (3.F - 2.F * swing);
+                const glm::vec3 diagonal = glm::normalize(steve ? glm::vec3(1.F, -.24F, 0.F) :
+                                                                 glm::vec3(1.F, 0.F, .24F));
+                offset *= rotateAt(pivot, glm::radians(145.F) * eased, diagonal);
+            }
+        }
+    } else if ((m_modelPath == "models/Minecraft/Spider/spider.obj" ||
+                m_modelPath == "models/Minecraft/CaveSpider/spider.obj") && boneName.startsWith("leg")) {
+        struct Leg { glm::vec3 base; glm::vec3 tip; };
+        static const std::array<Leg, 8> legs{{
+            {{.216F,.563F,.072F},{.754F,.563F,.916F}},
+            {{-.216F,.562F,.072F},{-.754F,.575F,.915F}},
+            {{.193F,.563F,.036F},{1.100F,.563F,.459F}},
+            {{-.195F,.563F,.034F},{-1.082F,.563F,.495F}},
+            {{.188F,.563F,.011F},{1.173F,.563F,-.163F}},
+            {{-.188F,.563F,.008F},{-1.179F,.563F,-.122F}},
+            {{.208F,.563F,-.016F},{.883F,.563F,-.754F}},
+            {{-.208F,.563F,-.016F},{-.883F,.563F,-.754F}},
+        }};
+        bool valid = false;
+        const int index = boneName.mid(3).toInt(&valid);
+        if (valid && index >= 0 && index < int(legs.size())) {
+            const auto &leg = legs[index];
+            const auto axis = glm::normalize(glm::cross(leg.tip - leg.base, glm::vec3(0, -1, 0)));
+            const float stride = m_mobPoseSeconds * 11.F + ((index / 2 + index % 2) % 2) * glm::pi<float>();
+            const float moving = idleMob ? pace : 0.F;
+            offset *= rotateAt(leg.base, glm::radians(31.F - 15.F * moving * std::sin(stride)), axis);
+            offset *= rotateAt(leg.base, glm::radians(13.F) * moving * std::cos(stride), glm::vec3(0, 1, 0));
+        }
+    } else if (idleMob && m_modelPath == "models/Minecraft/EnderDragon/ender_dragon.obj" &&
+               boneName.startsWith("wing")) {
+        const bool left = boneName.startsWith("wing1") || boneName.startsWith("wingtip1");
+        const float side = left ? -1.F : 1.F;
+        const glm::vec3 pivot(left ? -.74F : .75F, left ? 1.17F : 1.19F, 0.F);
+        offset = glm::translate(glm::mat4(1.F), pivot) *
+            glm::rotate(glm::mat4(1.F), side * glm::radians(33.F) *
+                std::sin(m_mobPoseSeconds * 4.5F), glm::vec3(0, 0, 1)) *
+            glm::translate(glm::mat4(1.F), -pivot) * offset;
+    }
+    const glm::mat4 nodeTransform = toGlm(node->mTransformation) * offset;
+    const glm::mat4 globalTransform = parentTransform * nodeTransform;
+    if (boneName == m_chestJoint) {
+        m_chestPose = glm::vec3(globalTransform[3]);
+        m_hasChestPose = true;
+    }
+
+    if (const auto found = m_boneIndices.find(name); found != m_boneIndices.end()) {
+        m_boneMatrices[found->second] =
+            m_globalInverse * globalTransform * m_bones[found->second].offset;
+    }
+
+    for (unsigned int index = 0; index < node->mNumChildren; ++index) {
+        evaluateNode(node->mChildren[index], globalTransform);
+    }
+}
+
+glm::mat4 OverlayWidget::proceduralOffset(const std::string &nodeName) const {
+    glm::mat4 transform(1.0F);
+    const float toeRise = std::max(m_phase, 0.0F);
+    const float heelSupport = std::max(-m_phase, 0.0F);
+    constexpr float ColladaUnitsPerMeter = 1.0F / 0.0254F;
+    const float bodyLift = 0.13F * toeRise;
+
+    // Bone5 is the body root. Its local X axis points upwards after COLLADA's
+    // axis conversion. During the first half of the cycle it raises the body
+    // as a whole; the legs below receive the exact inverse translation.
+    if (nodeName == "node-Bone5") {
+        transform =
+            glm::translate(transform, glm::vec3(bodyLift * ColladaUnitsPerMeter, 0.0F, 0.0F));
+        // In the heel-supported half, lean the complete character backward
+        // around the body root. Bone5's local Y is the character's lateral
+        // axis, so this is a backward pitch, not an independent torso twist.
+        transform =
+            glm::rotate(transform, glm::radians(-7.0F * heelSupport), glm::vec3(0.0F, 1.0F, 0.0F));
+    }
+
+    // The imported rig's two lower-leg chains are Bone7 -> Bone86 -> Bone87
+    // and Bone8 -> Bone82 -> Bone83. Bone7/8 cancel the body translation so
+    // the planted foot does not travel across the desktop.
+    if (nodeName == "node-Bone7" || nodeName == "node-Bone8") {
+        transform =
+            glm::translate(transform, glm::vec3(bodyLift * ColladaUnitsPerMeter, 0.0F, 0.0F));
+    }
+
+    // The local Y axes of the ankles point sideways. Rotating around them is
+    // a true foot pitch: positive heel support lifts the toes, while negative
+    // toe support raises the heels. A small vertical compensation retains the
+    // active contact point instead of making the foot slide.
+    if (nodeName == "node-Bone87" || nodeName == "node-Bone83") {
+        const float footLift = 0.145F * toeRise + 0.105F * heelSupport;
+        transform =
+            glm::translate(transform, glm::vec3(-footLift * ColladaUnitsPerMeter, 0.0F, 0.0F));
+        transform = glm::rotate(transform, glm::radians(-14.0F * toeRise + 11.0F * heelSupport),
+                                glm::vec3(0.0F, 1.0F, 0.0F));
+    }
+
+    return transform;
+}
+
+QRectF OverlayWidget::sealBounds() const {
+    const qreal inset = m_action == "exorcise" ? 8.0 : 0.0;
+    return QRectF(m_visualPadding + inset, m_visualPadding + (height()-2*m_visualPadding) * 0.66, width() - 2*m_visualPadding - 2 * inset, (height()-2*m_visualPadding) * 0.29);
+}
+void OverlayWidget::syncVisibleShape() {
+    PerformanceProbe::Sample perf(maskProbe, "mask", true);
+    m_shapeRefresh.restart();
+    // Read the composed alpha, including animated holes, the seal and HUD.
+    // The GL framebuffer stays rectangular, so the previous native shape
+    // cannot clip new pixels before they are added to the next shape.
+    const qreal dpr = devicePixelRatioF();
+    const QSize pixels = size() * dpr;
+    const int pitch = 4 * pixels.width();
+    m_shapePixels.resize(size_t(pitch) * pixels.height());
+    { PerformanceProbe::Sample read(maskReadProbe, "maskRead", true);
+      glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE,
+                 m_shapePixels.data()); }
+
+    dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
+    dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
+    QRegion visible = m_visibleShape;
+    const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
+    if (m_introFinished && m_action != "exorcise" && hit.isValid())
+        visible += QRegion(hit.toAlignedRect().intersected(rect()));
+    if (visible != mask())
+        setMask(visible);
+    m_shapeDirty = false;
+}
+

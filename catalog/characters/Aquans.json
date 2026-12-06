@@ -1,0 +1,84 @@
+{
+  "id": "Aquans",
+  "lore": "Um elemental formado pela essência primordial da água. Flui silenciosamente sem mente ou desejo próprio, servindo como um recipiente puro de energia mágica utilizado para despertar formas superiores de vida demoníaca.",
+  "name": "Aquans",
+  "race": "Element",
+  "minLevel": 13,
+  "baseStats": {
+    "hp": 115,
+    "sp": 70,
+    "str": 6,
+    "mag": 10,
+    "vit": 6,
+    "agi": 6,
+    "luk": 8
+  },
+  "affinities": {
+    "fire": "weak",
+    "bless": "null",
+    "curse": "null",
+    "ice": "drain"
+  },
+  "description": "Elemental de água.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 13
+    },
+    {
+      "name": "bufu",
+      "unlockLevel": 13
+    },
+    {
+      "name": "mabufu",
+      "unlockLevel": 17
+    },
+    {
+      "name": "dia",
+      "unlockLevel": 15
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 3,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 20
+    },
+    "mabufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 10
+    },
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    }
+  },
+  "model": "models/SMT2/Aquans/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

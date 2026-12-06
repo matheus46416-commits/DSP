@@ -1,0 +1,114 @@
+{
+  "id": "HellBiker",
+  "lore": "Um motociclista possuído por uma fúria demoníaca e obsessão pela velocidade, cuja alma fundiu-se à sua máquina em chamas infernais. Reduzido a um esqueleto ardente, ele rasga as estradas do abismo em busca de oponentes dignos de sua violência.",
+  "name": "Hell Biker",
+  "race": "Fiend",
+  "minLevel": 38,
+  "baseStats": {
+    "hp": 410,
+    "sp": 190,
+    "str": 24,
+    "mag": 18,
+    "vit": 18,
+    "agi": 30,
+    "luk": 15
+  },
+  "affinities": {
+    "fire": "repel",
+    "force": "drain",
+    "expel": "null",
+    "curse": "null",
+    "ailments": "null"
+  },
+  "description": "Motociclista infernal.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 38
+    },
+    {
+      "name": "hell exhaust",
+      "unlockLevel": 38
+    },
+    {
+      "name": "hell spin",
+      "unlockLevel": 42
+    },
+    {
+      "name": "maragion",
+      "unlockLevel": 48
+    },
+    {
+      "name": "tentarafoo",
+      "unlockLevel": 55
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "hell exhaust": {
+      "element": "force",
+      "power": 1.45,
+      "cost": 18,
+      "target": "enemies",
+      "clear": true
+    },
+    "hell spin": {
+      "element": "physical",
+      "power": 1.35,
+      "cost": 0,
+      "target": "enemies",
+      "hpPercent": 15,
+      "physical": true
+    },
+    "maragion": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "tentarafoo": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 15,
+      "status": "panic",
+      "chance": 45
+    }
+  },
+  "model": "models/Hell Biker/model.DAE",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory"
+  ],
+  "clipPath": "animations/hellbiker.json",
+  "viewportScale": 1.091,
+  "airborne": false,
+  "interaction": {
+    "right": [
+      120,
+      211,
+      124,
+      183
+    ],
+    "left": [
+      153,
+      207,
+      160,
+      183
+    ],
+    "size": [
+      13,
+      13
+    ]
+  },
+  "version": 1,
+  "portrait": "catalog/portraits/HellBiker.png",
+  "visual": {}
+}

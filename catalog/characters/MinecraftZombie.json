@@ -1,0 +1,250 @@
+{
+  "id": "MinecraftZombie",
+  "name": "Zombie (Minecraft)",
+  "race": "Undead",
+  "minLevel": 6,
+  "baseStats": {
+    "hp": 110,
+    "sp": 38,
+    "str": 11,
+    "mag": 3,
+    "vit": 12,
+    "agi": 5,
+    "luk": 4
+  },
+  "affinities": {
+    "dark": "null",
+    "curse": "null",
+    "physical": "resist",
+    "ice": "resist",
+    "fire": "weak",
+    "light": "weak"
+  },
+  "description": "Cadáver reanimado que vagueia sem propósito além de consumir os vivos.",
+  "lore": "Os restos apodrecidos dos antigos colonos que sucumbiram a uma praga necromântica desconhecida. Ainda vestindo os farrapos azuis de sua vida passada, sua carne pútrida exala um odor fétido que atrai carniçais. O fogo da luz solar que consome seus corpos não é apenas um fenômeno natural, mas uma punição divina contra sua existência profana. Mesmo enquanto queimam vivos, avançam cegamente, movidos por uma fome insaciável de devorar a carne dos vivos para aliviar o tormento eterno de sua própria decomposição.",
+  "gearProgression": [
+    {
+      "level": 6,
+      "gear": "none",
+      "bonus": {}
+    },
+    {
+      "level": 11,
+      "gear": "rotten_scraps",
+      "bonus": {
+        "str": 1
+      },
+      "visualId": "rotten_scraps",
+      "model": "models/Minecraft/MinecraftZombie/gear-11/steve.dae"
+    },
+    {
+      "level": 16,
+      "gear": "leather_scraps",
+      "bonus": {
+        "vit": 2,
+        "hp": 15
+      },
+      "visualId": "leather_scraps",
+      "model": "models/Minecraft/MinecraftZombie/gear-16/steve.dae"
+    },
+    {
+      "level": 21,
+      "gear": "iron_scraps",
+      "bonus": {
+        "str": 3,
+        "vit": 2
+      },
+      "visualId": "iron_scraps",
+      "model": "models/Minecraft/MinecraftZombie/gear-21/steve.dae"
+    },
+    {
+      "level": 26,
+      "gear": "gold_scraps",
+      "bonus": {
+        "luk": 3
+      },
+      "visualId": "gold_scraps",
+      "model": "models/Minecraft/MinecraftZombie/gear-26/steve.dae"
+    },
+    {
+      "level": 31,
+      "gear": "diamond_shards",
+      "bonus": {
+        "str": 4,
+        "vit": 3,
+        "hp": 30
+      },
+      "visualId": "diamond_shards",
+      "model": "models/Minecraft/MinecraftZombie/gear-31/steve.dae"
+    },
+    {
+      "level": 40,
+      "gear": "full_rotten_iron",
+      "bonus": {
+        "str": 6,
+        "vit": 5
+      },
+      "visualId": "full_rotten_iron",
+      "model": "models/Minecraft/MinecraftZombie/gear-40/steve.dae"
+    },
+    {
+      "level": 50,
+      "gear": "corrupted_diamond",
+      "bonus": {
+        "str": 8,
+        "vit": 7,
+        "hp": 50
+      },
+      "visualId": "corrupted_diamond",
+      "model": "models/Minecraft/MinecraftZombie/gear-50/steve.dae"
+    },
+    {
+      "level": 65,
+      "gear": "undead_champion",
+      "bonus": {
+        "str": 12,
+        "vit": 10,
+        "hp": 80
+      },
+      "visualId": "undead_champion",
+      "model": "models/Minecraft/MinecraftZombie/gear-65/steve.dae"
+    },
+    {
+      "level": 80,
+      "gear": "apocalypse_zombie",
+      "bonus": {
+        "str": 16,
+        "vit": 14,
+        "hp": 120
+      },
+      "visualId": "apocalypse_zombie",
+      "model": "models/Minecraft/MinecraftZombie/gear-80/steve.dae"
+    }
+  ],
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 6
+    },
+    {
+      "name": "bite",
+      "unlockLevel": 6
+    },
+    {
+      "name": "rotten flesh",
+      "unlockLevel": 10
+    },
+    {
+      "name": "infectious",
+      "unlockLevel": 15
+    },
+    {
+      "name": "sun weakness",
+      "unlockLevel": 15
+    },
+    {
+      "name": "mudo",
+      "unlockLevel": 22
+    },
+    {
+      "name": "horda call",
+      "unlockLevel": 30
+    },
+    {
+      "name": "contagio em area",
+      "unlockLevel": 42
+    },
+    {
+      "name": "undead resilience",
+      "unlockLevel": 55
+    },
+    {
+      "name": "apocalipse zumbi",
+      "unlockLevel": 75
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bite": {
+      "element": "physical",
+      "power": 1.35,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "status": "poison",
+      "chance": 32
+    },
+    "rotten flesh": {
+      "effect": "passive",
+      "poisonOnDefeat": 35
+    },
+    "infectious": {
+      "element": "nerve",
+      "cost": 10,
+      "target": "enemy",
+      "status": "infection",
+      "chance": 30
+    },
+    "sun weakness": {
+      "effect": "passive",
+      "lightBurn": true
+    },
+    "mudo": {
+      "effect": "status",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 7,
+      "status": "mute",
+      "chance": 50
+    },
+    "horda call": {
+      "effect": "summon",
+      "cost": 18,
+      "summon": "LostSoul",
+      "count": 1
+    },
+    "contagio em area": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 20,
+      "status": "poison",
+      "chance": 45
+    },
+    "undead resilience": {
+      "effect": "passive",
+      "statusResist": [
+        "poison",
+        "curse"
+      ]
+    },
+    "apocalipse zumbi": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 30,
+      "stage": "attack",
+      "delta": 2
+    }
+  },
+  "model": "models/Minecraft/MinecraftZombie/steve.dae",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.85,
+  "alignment": "Neutral-Chaos",
+  "version": 1,
+  "portrait": "catalog/portraits/MinecraftZombie.png",
+  "visual": {}
+}

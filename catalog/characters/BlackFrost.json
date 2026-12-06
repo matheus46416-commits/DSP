@@ -1,0 +1,138 @@
+{
+  "id": "BlackFrost",
+  "lore": "Um Jack Frost que caiu na escuridão e sucumbiu à própria malícia, esquecendo sua natureza inocente. Consumido pelo desejo de causar dor, ele utiliza magia de gelo negro e chamas infernais enquanto ri cruelmente do sofrimento alheio.",
+  "name": "Black Frost",
+  "race": "Night",
+  "minLevel": 42,
+  "baseStats": {
+    "hp": 480,
+    "sp": 320,
+    "str": 22,
+    "mag": 38,
+    "vit": 20,
+    "agi": 24,
+    "luk": 28
+  },
+  "affinities": {
+    "fire": "repel",
+    "curse": "repel",
+    "ailments": "repel",
+    "ice": "drain",
+    "bless": "null",
+    "physical": "resist"
+  },
+  "description": "Demônio de gelo de chapéu preto.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 42
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 42
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 48
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 55
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 60
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 65
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    }
+  },
+  "model": "models/Black-Frost/dvl_mdl_blackfrost.dae",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/black-frost.json",
+  "renderSize": 2.36,
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/BlackFrost.png",
+  "externalInteraction": {
+    "version": 1,
+    "species": "BlackFrost",
+    "cooldown_ms": 8500,
+    "nearby": 60,
+    "padding": 0,
+    "cursor_near": 32,
+    "behaviors": [
+      {
+        "type": "status",
+        "effect": "freeze",
+        "seconds": 3
+      }
+    ],
+    "after_targets": [
+      {
+        "type": "ice_marker",
+        "color": 4288577791
+      },
+      {
+        "type": "actor_snow",
+        "color": 4288577791
+      }
+    ],
+    "nearest": 100,
+    "exclude_dragging": true
+  },
+  "visual": {}
+}

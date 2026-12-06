@@ -1,0 +1,106 @@
+{
+  "id": "HollowKnight",
+  "lore": "Um receptáculo vazio nascido da união profana entre um deus pálido e o Abismo primordial, criado sem mente, vontade ou voz para servir como uma prisão viva para uma praga de luz cegante. Selado em correntes no fundo de um reino subterrâneo cadáver, seu corpo rachado lentamente cede à infecção que corrói seus sonhos por dentro, condenado a sofrer em silêncio eterno.",
+  "name": "Hollow Knight",
+  "race": "Night",
+  "minLevel": 36,
+  "baseStats": {
+    "hp": 380,
+    "sp": 160,
+    "str": 22,
+    "mag": 18,
+    "vit": 18,
+    "agi": 22,
+    "luk": 12
+  },
+  "affinities": {
+    "curse": "resist",
+    "mind": "null",
+    "nerve": "null",
+    "bless": "weak"
+  },
+  "description": "O Knight silencioso.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 36
+    },
+    {
+      "name": "golpe de ferrao",
+      "unlockLevel": 36
+    },
+    {
+      "name": "alma sombria",
+      "unlockLevel": 40
+    },
+    {
+      "name": "escuridao descendente",
+      "unlockLevel": 48
+    },
+    {
+      "name": "foco",
+      "unlockLevel": 42
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "golpe de ferrao": {
+      "element": "physical",
+      "power": 1.45,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 6
+    },
+    "alma sombria": {
+      "element": "curse",
+      "power": 1.6,
+      "cost": 8,
+      "target": "enemy"
+    },
+    "escuridao descendente": {
+      "element": "curse",
+      "power": 1.65,
+      "cost": 14,
+      "target": "enemies"
+    },
+    "foco": {
+      "effect": "heal",
+      "target": "self",
+      "cost": 6,
+      "heal": 0.4
+    }
+  },
+  "model": "models/HollowKnight/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.4,
+  "airborne": false,
+  "interaction": {
+    "right": [
+      145,
+      242,
+      140,
+      207
+    ],
+    "left": [
+      135,
+      242,
+      140,
+      207
+    ]
+  },
+  "version": 1,
+  "visual": {}
+}

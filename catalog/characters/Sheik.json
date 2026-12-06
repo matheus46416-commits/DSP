@@ -1,0 +1,79 @@
+{
+  "id": "Sheik",
+  "lore": "Uma sombra fantasmagórica nascida do desespero de uma princesa que precisou apagar sua própria identidade para sobreviver à queda de seu reino. Envolta em bandagens e oculta sob o manto de uma tribo extinta, ela observa das ruínas enquanto o mundo apodrece sob o domínio das trevas, aguardando o momento exato para emergir das sombras e guiar o último fio de esperança.",
+  "name": "Sheik",
+  "race": "Humano",
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 250,
+    "sp": 130,
+    "str": 13,
+    "mag": 13,
+    "vit": 11,
+    "agi": 21,
+    "luk": 13
+  },
+  "affinities": {},
+  "description": "A ninja de Hyrule.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "needle shot",
+      "unlockLevel": 30
+    },
+    {
+      "name": "bomba de fumaca",
+      "unlockLevel": 32
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 34
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "needle shot": {
+      "element": "physical",
+      "power": 1.1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 4
+    },
+    "bomba de fumaca": {
+      "effect": "stage",
+      "target": "self",
+      "cost": 8,
+      "stage": "evasion",
+      "delta": 1
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/Sheik/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.036,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}
