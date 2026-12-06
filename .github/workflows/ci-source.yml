@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - dsp/source-migration-9-2-3-1
+      - dsp/async-mask-pbo-9-2-3-1
       - main
     paths-ignore:
       - '**/*.md'
@@ -38,6 +39,9 @@ jobs:
             grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || { echo "Missing test: $test"; exit 1; }
           done
           xvfb-run -a ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Exercise optional PBO readback under virtual GL
+        run: |
+          DSP_ASYNC_MASK_PBO=1 xvfb-run -a ctest --test-dir build -R '^(rendering-smoke|alpha-mask)$' --output-on-failure --no-tests=error
       - name: Sanitizers
         run: |
           cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
