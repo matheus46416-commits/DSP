@@ -1,5 +1,6 @@
 #include "MoveTiming.h"
 #include <QCursor>
+#include <QCache>
 #include <QJsonDocument>
 #include "OverlayWidget.h"
 #include "OverlayGeometry.h"
@@ -180,6 +181,27 @@ void main() {
 }
 )GLSL";
 
+// Loaded sprite sheets are immutable. Share decoded pixels among identical
+// characters, while bounding retained frames to 24 MiB. QImage copies are
+// implicitly shared, so recoloring a frame in paintGL detaches safely.
+QImage sharedSpriteFrame(const QString &path) {
+    static QCache<QString, QImage> cache(24 * 1024); // KiB
+    const QFileInfo info(path);
+    // Modifying a sprite file in the character editor invalidates this key.
+    const QString key = info.absoluteFilePath() + QLatin1Char('#') +
+                        QString::number(info.size()) + QLatin1Char('#') +
+                        QString::number(info.lastModified().toMSecsSinceEpoch());
+    if (const auto *cached = cache.object(key))
+        return *cached;
+    QImage frame(path);
+    if (!frame.isNull()) {
+        const qsizetype cost = (frame.sizeInBytes() + 1023) / 1024;
+        if (cost > 0 && cost <= cache.maxCost())
+            cache.insert(key, new QImage(frame), int(cost));
+    }
+    return frame;
+}
+
 } // namespace
 
 void OverlayWidget::initializeGL() {
@@ -210,7 +232,7 @@ void OverlayWidget::initializeGL() {
                                       QString("fly"), QString("float"), QString("fall")}) {
             auto &frames = m_spriteFrames[action];
             for (const auto &file : folder.entryList({action + "-*.png"}, QDir::Files, QDir::Name)) {
-                QImage frame(folder.filePath(file));
+                QImage frame = sharedSpriteFrame(folder.filePath(file));
                 if (frame.isNull())
                     continue;
                 // The raised weapon extends above the regular Doomguy frames.
@@ -237,7 +259,7 @@ void OverlayWidget::initializeGL() {
                 if (!m_spriteFrames.contains(action)) {
                     QList<QImage> frames;
                     for (const auto &file : folder.entryList({action + "-*.png"}, QDir::Files, QDir::Name)) {
-                        QImage frame(folder.filePath(file));
+                        QImage frame = sharedSpriteFrame(folder.filePath(file));
                         if (!frame.isNull())
                             frames.append(frame);
                     }
