@@ -728,6 +728,11 @@ void OverlayWidget::paintGL() {
                         exorcising, intro, reveal, poseSeconds);
     }
 
+    renderOverlayPass(intro, exorcising, spriteHead, projection, view, model);
+}
+
+void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional<QPointF> spriteHead,
+    const glm::mat4 &projection, const glm::mat4 &view, const glm::mat4 &model) {
     if (m_impactClock.isValid() && m_impactClock.elapsed() >= 1000) {
         m_impactClock.invalidate();
         updateInputMask();
