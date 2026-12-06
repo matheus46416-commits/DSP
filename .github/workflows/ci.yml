@@ -1,4 +1,4 @@
-name: DSP CI - Fase 8.11.1
+name: DSP CI - Fase 8.11.2
 on:
   workflow_dispatch:
 permissions:
@@ -7,8 +7,8 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     env:
-      RELEASE_TAG: fase-8-11-1
-      ZIP_NAME: DSP-Arquitetura-Fase-8-11-1.zip
+      RELEASE_TAG: fase-8-11-2
+      ZIP_NAME: DSP-Arquitetura-Fase-8-11-2.zip
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
@@ -36,7 +36,7 @@ jobs:
           for test in core animation-sampling interactions progression rule-migration effect-dispatch critical-interactions module-boundaries persistence-restore rendering-smoke simulation-coordination simulation-policies stability-stress asset-integrity external-rules character-definitions sprite-actions move-timing catalog-audit; do
             grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || { echo "ERRO: teste ausente: $test"; exit 1; }
           done
-      - name: Run all tests - Fase 8.11.1
+      - name: Run all tests - Fase 8.11.2
         working-directory: source/DSP
         run: xvfb-run -a ctest --test-dir build --output-on-failure --no-tests=error
       - name: Sanitizers - stress and interactions
@@ -61,7 +61,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-linux-fase-8-11-1
+          name: dsp-linux-fase-8-11-2
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/build-san/Testing/Temporary/*.log
@@ -70,8 +70,8 @@ jobs:
   windows:
     runs-on: windows-2022
     env:
-      RELEASE_TAG: fase-8-11-1
-      ZIP_NAME: DSP-Arquitetura-Fase-8-11-1.zip
+      RELEASE_TAG: fase-8-11-2
+      ZIP_NAME: DSP-Arquitetura-Fase-8-11-2.zip
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Download exact release
@@ -149,7 +149,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsp-windows-fase-8-11-1
+          name: dsp-windows-fase-8-11-2
           path: |
             source/DSP/build/Testing/Temporary/*.log
             source/DSP/test-list.txt
