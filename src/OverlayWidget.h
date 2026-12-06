@@ -212,6 +212,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     int m_visualPadding = 0;
     double proceduralTime() const { return dsp::visualMotionTime(m_visual, m_action, m_actionTime); }
     double visualClipTime() const { return m_actionTime * dsp::visualPlaybackRate(m_visual, activeClip()); }
+    std::optional<QPointF> renderSpritePass(QColor tint, const QJsonObject &visualAction,
+        bool intro, bool minecraftDeath, bool exorcising, float motionSeconds,
+        float introDuration, float reveal, float verticalScale, float bob, float roll, float deathAngle);
     void renderModelPass(const glm::mat4 &projection, const glm::mat4 &view,
                          const glm::mat4 &wanderModel, const QColor &tint,
                          bool minecraftDeath, bool exorcising, bool intro,
