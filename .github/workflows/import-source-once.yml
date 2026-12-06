@@ -1,0 +1,56 @@
+name: DSP - Importar fontes aprovados (uma vez)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/import-source-once.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import-approved-source:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout migration branch (not main)
+        uses: actions/checkout@v4
+        with:
+          ref: dsp/source-migration-9-2-3-1
+          persist-credentials: true
+      - name: Download approved source from existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/source-download" "$RUNNER_TEMP/dsp-extract"
+          gh release download fase-9-2-3 --repo "$GITHUB_REPOSITORY" --pattern DSP-Arquitetura-Fase-9-2-3.zip --dir "$RUNNER_TEMP/source-download"
+          echo "998de65ce193d6d6737de09a40f9a8e2eee29d6be7c9a55617690b57387977fe  $RUNNER_TEMP/source-download/DSP-Arquitetura-Fase-9-2-3.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import pathlib, zipfile, os
+          archive = pathlib.Path(os.environ["RUNNER_TEMP"]) / "source-download" / "DSP-Arquitetura-Fase-9-2-3.zip"
+          with zipfile.ZipFile(archive) as z:
+              for m in z.infolist():
+                  path = pathlib.PurePosixPath(m.filename)
+                  if not path.parts or path.parts[0] != "DSP" or ".." in path.parts or path.is_absolute():
+                      raise SystemExit(f"Unsafe archive entry: {m.filename}")
+              z.extractall(pathlib.Path(os.environ["RUNNER_TEMP"]) / "dsp-extract")
+          PY
+      - name: Import full source and preserve workflow
+        run: |
+          set -euo pipefail
+          rsync -a --exclude='.github/' --exclude='__pycache__/' --exclude='*.pyc' "$RUNNER_TEMP/dsp-extract/DSP/" ./
+          test -f CMakeLists.txt
+          test -f catalog/characters/Pixie.json
+          test -f src/OverlayWidget.cpp
+          python3 tools/verify_baseline.py
+          python3 tools/validate_assets.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Import complete approved DSP 9.2.3 source"
+            git push origin HEAD:refs/heads/dsp/source-migration-9-2-3-1
+          fi
