@@ -1,0 +1,95 @@
+{
+  "id": "Cacodemon",
+  "lore": "Massas esféricas e flutuantes de carne carmesim cobertas de escamas duras e chifres retorcidos, nascidas do puro caos do plano astral infernal. Um único olho verde gigante domina sua face grotesca, enquanto uma boca cavernosa revela fileiras de dentes serrilhados e um interior azul-elétrico pulsante. Eles flutuam silenciosamente em busca de presas vivas para devorar, cuspindo relâmpagos esféricos de pura malícia.",
+  "name": "Cacodemon",
+  "race": "Vile",
+  "minLevel": 24,
+  "baseStats": {
+    "hp": 380,
+    "sp": 120,
+    "str": 13,
+    "mag": 20,
+    "vit": 18,
+    "agi": 9,
+    "luk": 8
+  },
+  "affinities": {
+    "fire": "drain",
+    "elec": "weak",
+    "ice": "weak",
+    "bless": "weak",
+    "curse": "resist"
+  },
+  "description": "Demônio flutuante de um olho só.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 24
+    },
+    {
+      "name": "maragi",
+      "unlockLevel": 24
+    },
+    {
+      "name": "bola de plasma infernal",
+      "unlockLevel": 28
+    },
+    {
+      "name": "mordida voraz",
+      "unlockLevel": 32
+    },
+    {
+      "name": "mabufu",
+      "unlockLevel": 38
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "maragi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 8,
+      "target": "enemies"
+    },
+    "bola de plasma infernal": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 7,
+      "target": "enemy"
+    },
+    "mordida voraz": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "mpDrain": 0.33
+    },
+    "mabufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 10
+    }
+  },
+  "model": "models/Doom/Cacodemon/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.776,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

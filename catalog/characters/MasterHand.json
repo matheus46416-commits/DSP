@@ -1,0 +1,114 @@
+{
+  "id": "MasterHand",
+  "lore": "Uma entidade divina desencarnada que habita o vazio entre a imaginação e a realidade, manifestando-se como uma gigantesca luva branca flutuante. Como o arquiteto supremo de um mundo de brinquedos vivos, ela manipula guerreiros de diferentes universos como meras marionetes, forçando-os a lutarem até a exaustão em arenas suspensas no nada apenas para saciar seu tédio criativo.",
+  "name": "Master Hand",
+  "race": "Entity",
+  "minLevel": 70,
+  "baseStats": {
+    "hp": 900,
+    "sp": 320,
+    "str": 38,
+    "mag": 34,
+    "vit": 32,
+    "agi": 20,
+    "luk": 18
+  },
+  "affinities": {
+    "physical": "resist",
+    "fire": "resist",
+    "ice": "resist",
+    "poison": "null",
+    "mind": "null",
+    "nerve": "null"
+  },
+  "description": "A mão que controla o universo Smash.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 70
+    },
+    {
+      "name": "mao esmagadora",
+      "unlockLevel": 70
+    },
+    {
+      "name": "dedos perfurantes",
+      "unlockLevel": 72
+    },
+    {
+      "name": "mazan",
+      "unlockLevel": 75
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 78
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 85
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 88
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mao esmagadora": {
+      "element": "physical",
+      "power": 2.8,
+      "physical": true,
+      "hpPercent": 10
+    },
+    "dedos perfurantes": {
+      "element": "physical",
+      "power": 0.75,
+      "physical": true,
+      "hits": 3,
+      "maxHits": 4,
+      "hpPercent": 4
+    },
+    "mazan": {
+      "element": "force",
+      "power": 1.2,
+      "cost": 10,
+      "target": "enemies"
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    }
+  },
+  "model": "models/Roster2D/MasterHand/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 2.45,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

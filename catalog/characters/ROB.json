@@ -1,0 +1,91 @@
+{
+  "id": "ROB",
+  "lore": "O último sobrevivente mecânico de uma raça robótica extinta após uma catástrofe nuclear que dizimou seu mundo natal. Condenado a existir como um autômato silencioso que gira piões e empilha blocos em um ritual sem sentido, seus olhos vermelhos brilham com o vazio frio de uma máquina que outrora serviu a mestres mortos há muito tempo.",
+  "name": "R.O.B.",
+  "race": "Entity",
+  "minLevel": 25,
+  "baseStats": {
+    "hp": 250,
+    "sp": 100,
+    "str": 13,
+    "mag": 10,
+    "vit": 17,
+    "agi": 10,
+    "luk": 8
+  },
+  "affinities": {
+    "elec": "weak",
+    "physical": "resist",
+    "poison": "null",
+    "mind": "null"
+  },
+  "description": "Robotic Operating Buddy.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 25
+    },
+    {
+      "name": "laser giratorio",
+      "unlockLevel": 25
+    },
+    {
+      "name": "giro de giroscopio",
+      "unlockLevel": 28
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 30
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 35
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "laser giratorio": {
+      "element": "elec",
+      "power": 1.65,
+      "cost": 9
+    },
+    "giro de giroscopio": {
+      "element": "physical",
+      "power": 0.9,
+      "physical": true,
+      "hits": 2,
+      "hpPercent": 5
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "allies",
+      "stage": "defense",
+      "delta": 1
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 25,
+      "target": "allies",
+      "barrier": "physical"
+    }
+  },
+  "model": "models/Roster2D/ROB/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

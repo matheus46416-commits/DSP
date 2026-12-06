@@ -1,0 +1,87 @@
+{
+  "id": "SolidSnake",
+  "lore": "Um clone envelhecido prematuramente a partir do material genético do maior soldado do século XX, criado exclusivamente como uma ferramenta descartável de assassinato. Assombrado pelo transtorno de estresse pós-traumático e pelo sangue de incontáveis inimigos em suas mãos, ele rasteja pelas sombras de campos de batalha modernos, lutando contra os fantasmas de sua própria linhagem amaldiçoada.",
+  "name": "Solid Snake",
+  "race": "Humano",
+  "minLevel": 36,
+  "baseStats": {
+    "hp": 300,
+    "sp": 130,
+    "str": 17,
+    "mag": 8,
+    "vit": 14,
+    "agi": 16,
+    "luk": 12
+  },
+  "affinities": {},
+  "description": "Soldado lendário.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 36
+    },
+    {
+      "name": "granada",
+      "unlockLevel": 36
+    },
+    {
+      "name": "c4",
+      "unlockLevel": 40
+    },
+    {
+      "name": "nikita",
+      "unlockLevel": 42
+    },
+    {
+      "name": "rajada de fuzil",
+      "unlockLevel": 38
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "granada": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true,
+      "target": "enemies"
+    },
+    "c4": {
+      "element": "physical",
+      "power": 2.6,
+      "physical": true,
+      "hpPercent": 10
+    },
+    "nikita": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true
+    },
+    "rajada de fuzil": {
+      "element": "physical",
+      "power": 0.7,
+      "physical": true,
+      "hits": 3,
+      "maxHits": 5,
+      "target": "random",
+      "hpPercent": 4
+    }
+  },
+  "model": "models/Roster2D/SolidSnake/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.374,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

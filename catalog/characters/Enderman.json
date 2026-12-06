@@ -1,0 +1,98 @@
+{
+  "id": "Enderman",
+  "lore": "Descendentes deformados de uma civilização antiga que fugiu para o vazio interdimensional para escapar da extinção. Após milênios consumindo frutos que distorcem a realidade, seus corpos se alongaram de forma antinatural e suas mentes fragmentaram-se. Eles carregam blocos de terra sem propósito aparente, tentando reconstruir o mundo que perderam. O contato visual direto desencadeia neles um terror existencial tão profundo que suas mandíbulas se deslocam em um grito estático e ensurdecedor enquanto dilaceram o observador.",
+  "name": "Enderman",
+  "race": "Haunt",
+  "minLevel": 36,
+  "baseStats": {
+    "hp": 340,
+    "sp": 190,
+    "str": 22,
+    "mag": 18,
+    "vit": 15,
+    "agi": 29,
+    "luk": 14
+  },
+  "affinities": {
+    "ice": "weak",
+    "elec": "weak",
+    "force": "null",
+    "curse": "null"
+  },
+  "description": "Teleportador hostil do End.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 36
+    },
+    {
+      "name": "emboscada dimensional",
+      "unlockLevel": 36
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 40
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 45
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 52
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "emboscada dimensional": {
+      "element": "physical",
+      "power": 2.2,
+      "cost": 0,
+      "physical": true,
+      "critical": 29,
+      "hpPercent": 7
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 15,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    }
+  },
+  "model": "models/Minecraft/Enderman/enderman.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 1.081,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/Enderman.png",
+  "visual": {}
+}

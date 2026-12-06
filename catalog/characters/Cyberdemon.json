@@ -1,0 +1,108 @@
+{
+  "id": "Cyberdemon",
+  "lore": "O ápice da blasfêmia biomecânica criada pelos engenheiros do inferno. Este titã colossal teve metade de seu corpo esmagado em batalhas ancestrais e reconstruído com placas de aço negro, cabos expostos e um lança-foguetes brutal enxertado diretamente no lugar de seu braço esquerdo. O som metálico de seus passos pesados anuncia a morte certa, pois ele não conhece recuo e oblitera tudo em seu caminho sem hesitação.",
+  "name": "Cyberdemon",
+  "race": "Tyrant (Cibernético)",
+  "minLevel": 58,
+  "baseStats": {
+    "hp": 1450,
+    "sp": 280,
+    "str": 42,
+    "mag": 28,
+    "vit": 38,
+    "agi": 18,
+    "luk": 16
+  },
+  "affinities": {
+    "physical": "resist",
+    "fire": "resist",
+    "elec": "null",
+    "ice": "null",
+    "bless": "weak",
+    "force": "weak",
+    "curse": "resist"
+  },
+  "description": "Demônio cibernético armado com foguetes.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 58
+    },
+    {
+      "name": "lanca-foguetes infernal",
+      "unlockLevel": 58
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 62
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 65
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 68
+    },
+    {
+      "name": "charge mental",
+      "unlockLevel": 70
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "lanca-foguetes infernal": {
+      "element": "fire",
+      "power": 1.5,
+      "cost": 16,
+      "target": "random",
+      "hits": 1,
+      "maxHits": 3
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 10
+    },
+    "charge mental": {
+      "effect": "magicFocus",
+      "target": "self",
+      "cost": 5
+    }
+  },
+  "model": "models/Doom/Cyberdemon/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.387,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

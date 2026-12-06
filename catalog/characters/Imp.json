@@ -1,0 +1,92 @@
+{
+  "id": "Imp",
+  "lore": "Criaturas humanoides retorcidas de pele marrom-espinhosa e olhos vermelhos brilhantes que infestam as fendas mais escuras do submundo. Ágeis e sádicos, eles escalam paredes e saltam das sombras para rasgar a garganta de suas vítimas com garras afiadas como navalhas, enquanto conjuram bolas de fogo sulfúrico nas palmas das mãos para queimar os sobreviventes.",
+  "name": "Imp",
+  "race": "Jaki",
+  "minLevel": 8,
+  "baseStats": {
+    "hp": 85,
+    "sp": 36,
+    "str": 9,
+    "mag": 10,
+    "vit": 7,
+    "agi": 11,
+    "luk": 6
+  },
+  "affinities": {
+    "fire": "drain",
+    "ice": "weak",
+    "bless": "weak"
+  },
+  "description": "Demônio clássico do Doom.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 8
+    },
+    {
+      "name": "agi",
+      "unlockLevel": 8
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 14
+    },
+    {
+      "name": "garra rasante",
+      "unlockLevel": 18
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 22
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "garra rasante": {
+      "element": "physical",
+      "power": 1.45,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "ignoreDefense": true
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Doom/Imp/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

@@ -1,0 +1,73 @@
+{
+  "id": "Ghoul",
+  "lore": "Um monstro carniceiro do folclore árabe que habita cemitérios e desertos desolados. Ele profana túmulos para devorar a carne dos cadáveres e assume formas enganosas para atrair viajantes solitários para a morte.",
+  "name": "Ghoul",
+  "race": "Haunt",
+  "minLevel": 17,
+  "baseStats": {
+    "hp": 165,
+    "sp": 70,
+    "str": 12,
+    "mag": 6,
+    "vit": 10,
+    "agi": 5,
+    "luk": 4
+  },
+  "affinities": {
+    "bless": "weak",
+    "curse": "null",
+    "poison": "null"
+  },
+  "description": "Comedor de cadáveres.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 17
+    },
+    {
+      "name": "poison bite",
+      "unlockLevel": 17
+    },
+    {
+      "name": "feral claw",
+      "unlockLevel": 20
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "poison bite": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "status": "poison",
+      "chance": 35
+    },
+    "feral claw": {
+      "element": "physical",
+      "power": 1.1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "model": "models/SMT2/Ghoul/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.925,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

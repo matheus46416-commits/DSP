@@ -1,0 +1,92 @@
+{
+  "id": "Haniel",
+  "lore": "Um dos sete arcanjos e governante dos Principados. Embora associado à graça e à beleza celestial, lidera exércitos angelicais na luta contra o mal com determinação inabalável.",
+  "name": "Haniel",
+  "race": "Seraph",
+  "minLevel": 58,
+  "baseStats": {
+    "hp": 430,
+    "sp": 240,
+    "str": 13,
+    "mag": 25,
+    "vit": 15,
+    "agi": 16,
+    "luk": 20
+  },
+  "affinities": {
+    "ice": "resist",
+    "bless": "null",
+    "curse": "null"
+  },
+  "description": "Anjo da alegria.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 58
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 58
+    },
+    {
+      "name": "mabufula",
+      "unlockLevel": 62
+    },
+    {
+      "name": "mediarahan",
+      "unlockLevel": 68
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 60
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    },
+    "mabufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "mediarahan": {
+      "effect": "heal",
+      "target": "allies",
+      "cost": 35,
+      "heal": 1
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Haniel/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.883,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

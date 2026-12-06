@@ -1,0 +1,82 @@
+{
+  "id": "Legion",
+  "lore": "Um conglomerado grotesco formado por incontáveis espíritos malignos fundidos em uma única massa retorcida de rostos agonizantes. Quando questionado sobre seu nome nas escrituras, respondeu: \"Meu nome é Legião, pois somos muitos.\"",
+  "name": "Legion",
+  "race": "Haunt",
+  "minLevel": 42,
+  "baseStats": {
+    "hp": 380,
+    "sp": 160,
+    "str": 18,
+    "mag": 11,
+    "vit": 20,
+    "agi": 9,
+    "luk": 9
+  },
+  "affinities": {
+    "elec": "weak",
+    "bless": "weak"
+  },
+  "description": "Multidão de espíritos.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 42
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 42
+    },
+    {
+      "name": "mazan",
+      "unlockLevel": 46
+    },
+    {
+      "name": "poison breath",
+      "unlockLevel": 50
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 3,
+      "hpPercent": 8
+    },
+    "mazan": {
+      "element": "force",
+      "power": 1.05,
+      "cost": 8,
+      "target": "enemies"
+    },
+    "poison breath": {
+      "effect": "status",
+      "status": "poison",
+      "chance": 35,
+      "target": "enemies",
+      "cost": 10
+    }
+  },
+  "model": "models/SMT2/Legion/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.982,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

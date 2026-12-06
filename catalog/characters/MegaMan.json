@@ -1,0 +1,87 @@
+{
+  "id": "MegaMan",
+  "lore": "Um robô doméstico criado para a paz que pediu para ser convertido em uma máquina de guerra após testemunhar a traição de seu criador parceiro. Condenado a destruir seus próprios irmãos mecânicos, ele arranca os sistemas de armas dos cadáveres metálicos daqueles que derrota, carregando o peso psicológico de uma guerra interminável entre criadores e criações.",
+  "name": "Mega Man",
+  "race": "Humano (Robô)",
+  "minLevel": 26,
+  "baseStats": {
+    "hp": 240,
+    "sp": 115,
+    "str": 13,
+    "mag": 11,
+    "vit": 13,
+    "agi": 15,
+    "luk": 9
+  },
+  "affinities": {
+    "elec": "weak",
+    "poison": "null"
+  },
+  "description": "O Robô Azul.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 26
+    },
+    {
+      "name": "mega buster",
+      "unlockLevel": 26
+    },
+    {
+      "name": "metal blade",
+      "unlockLevel": 30
+    },
+    {
+      "name": "zio",
+      "unlockLevel": 28
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 32
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mega buster": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true
+    },
+    "metal blade": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true
+    },
+    "zio": {
+      "element": "elec",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Roster2D/MegaMan/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

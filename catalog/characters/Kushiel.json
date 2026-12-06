@@ -1,0 +1,93 @@
+{
+  "id": "Kushiel",
+  "lore": "Um anjo severo que preside sobre o inferno na tradição judaica, cujo nome significa \"Rígido de Deus\". Armado com um chicote de fogo, ele pune as almas dos ímpios sem qualquer traço de piedade.",
+  "name": "Kushiel",
+  "race": "Divine",
+  "minLevel": 42,
+  "baseStats": {
+    "hp": 340,
+    "sp": 160,
+    "str": 19,
+    "mag": 12,
+    "vit": 15,
+    "agi": 10,
+    "luk": 8
+  },
+  "affinities": {
+    "ice": "weak",
+    "death": "weak",
+    "bless": "repel"
+  },
+  "description": "Anjo da disciplina.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 42
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 42
+    },
+    {
+      "name": "violet flash",
+      "unlockLevel": 46
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 48
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 50
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "violet flash": {
+      "element": "bless",
+      "power": 1.5,
+      "cost": 12,
+      "target": "enemies"
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Kushiel/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.09,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

@@ -1,0 +1,97 @@
+{
+  "id": "BaronOfHell",
+  "lore": "Membros da nobreza infernal e guardiões implacáveis dos portões mais profundos do abismo. Com torsos musculosos de pele rosada e pernas de bode cobertas de pelos espessos e sujos de sangue seco, eles rasgam qualquer intruso ao meio com as próprias mãos. Sua fúria é tão intensa que o fogo verde do inferno emana de suas garras, permitindo que lancem esferas de energia corrosiva que derretem carne e aço.",
+  "name": "Baron of Hell",
+  "race": "Tyrant",
+  "minLevel": 38,
+  "baseStats": {
+    "hp": 620,
+    "sp": 140,
+    "str": 28,
+    "mag": 24,
+    "vit": 24,
+    "agi": 15,
+    "luk": 12
+  },
+  "affinities": {
+    "physical": "resist",
+    "fire": "null",
+    "curse": "resist",
+    "bless": "weak",
+    "elec": "weak"
+  },
+  "description": "Barão do Inferno.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 38
+    },
+    {
+      "name": "bola verde venenosa",
+      "unlockLevel": 38
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 42
+    },
+    {
+      "name": "poison bite",
+      "unlockLevel": 45
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 50
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bola verde venenosa": {
+      "element": "force",
+      "power": 1.65,
+      "cost": 9,
+      "target": "enemy",
+      "status": "poison",
+      "chance": 40
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "poison bite": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "status": "poison",
+      "chance": 35
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    }
+  },
+  "model": "models/Doom/BaronOfHell/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.807,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

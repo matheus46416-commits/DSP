@@ -1,0 +1,2257 @@
+#include "BossAudio.h"
+#include "interactions/Sandbag.h"
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <QTextBrowser>
+#include <QSettings>
+#include "interactions/MasterHand.h"
+#include "interactions/Mewtwo.h"
+#include "interactions/IronGolem.h"
+#include "interactions/Alice.h"
+#include "interactions/Ghast.h"
+#include "interactions/Frost.h"
+#include "interactions/Bowser.h"
+#include "interactions/Rescue.h"
+#include "interactions/Slime.h"
+#include "interactions/Cacodemon.h"
+#include <QCache>
+#include <QRadialGradient>
+#include <QMouseEvent>
+#include "interactions/Infection.h"
+#include "interactions/Enderman.h"
+#include "interactions/Snowman.h"
+#include "interactions/Pixie.h"
+#include "interactions/ExternalRules.h"
+#include "interactions/Thor.h"
+#include "Service.h"
+#include "DesktopArena.h"
+#include "StatusPage.h"
+#include <QBuffer>
+#include <QSaveFile>
+#include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QSpinBox>
+#include <QFormLayout>
+#include <QDialog>
+#include <QFontDatabase>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QTabWidget>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QPlainTextEdit>
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QDebug>
+#include <QDesktopServices>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QIcon>
+#include <QLabel>
+#include <QJsonDocument>
+#include <QLocalSocket>
+#include <QMenu>
+#include <QMessageBox>
+#include <QInputDialog>
+#include <QCursor>
+#include <QPainter>
+#include <QPixmap>
+#include <QScreen>
+#include <QShortcut>
+#include <QStandardPaths>
+#include <QStorageInfo>
+#include <QSysInfo>
+#include <QTimer>
+#include <QUrlQuery>
+#include <QUuid>
+#include <algorithm>
+#include <cmath>
+
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
+namespace dsp {
+static QString json(const QJsonValue &v) {
+    return QString::fromUtf8(v.isArray()
+                                 ? QJsonDocument(v.toArray()).toJson(QJsonDocument::Indented)
+                                 : QJsonDocument(v.toObject()).toJson(QJsonDocument::Indented));
+}
+static CommandResult ok(QString s) {
+    return {true, std::move(s)};
+}
+static CommandResult err(QString s) {
+    return {false, std::move(s)};
+}
+QString Service::dataPath() {
+    auto p = qEnvironmentVariable("DSP_DATA_DIR");
+    return p.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                       : QDir(p).absolutePath();
+}
+void Service::logEvent(const QString &message) {
+    QFile file(Service::dataPath() + "/daemon.log");
+    if (file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text))
+        file.write(message.toUtf8() + '\n');
+}
+
+void Service::applyDesktopIllusion() {
+    if (!config.values["allowDesktopActions"].toBool(true))
+        return;
+#ifdef Q_OS_WIN
+    QSettings association("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice",
+                          QSettings::NativeFormat);
+    const auto id = association.value("ProgId").toString();
+    if (!id.isEmpty() && !id.contains('\\') && !id.contains('/')) {
+        QSettings command("HKEY_CLASSES_ROOT\\" + id + "\\shell\\open\\command",QSettings::NativeFormat);
+        const auto args = QProcess::splitCommand(command.value("Default").toString());
+        if (!args.isEmpty()) {
+            const QString exe = args.front();
+            const auto name = QFileInfo(exe).baseName().toLower();
+            const auto url = QMap<QString,QString>{{"chrome","chrome://history"},{"msedge","edge://history"},
+                                                   {"brave","brave://history"}}.value(name);
+            if (!url.isEmpty() && QFileInfo(exe).isAbsolute() && QFileInfo(exe).isFile())
+                QProcess::startDetached(exe, {url});
+            if (url.isEmpty())
+                logEvent("Mewtwo: navegador sem URL de histórico conhecida.");
+        }
+    }
+#else
+    logEvent("Mewtwo: efeito visual executado. Ação de desktop disponível no Windows.");
+#endif
+    return;
+}
+
+QString Service::endpoint() {
+    const auto identity = QDir::homePath() + "|" + dataPath();
+    return "DSP-" + QString(QCryptographicHash::hash(identity.toUtf8(), QCryptographicHash::Sha256)
+                                .toHex()
+                                .left(24));
+}
+
+
+QStringList Service::availableSpecies() const {
+    auto ids = catalog.ids();
+    const auto unlocked = config.values["bossUnlocks"].toArray();
+    for (const auto &id : bossSpecies)
+        if (!unlocked.contains(id))
+            ids.removeAll(id);
+    return ids;
+}
+
+QStringList Service::unlockedBossArenas() const {
+    QStringList arenas;
+    const auto unlocked = config.values["bossUnlocks"].toArray();
+    for (const auto &id : bossSpecies)
+        if (unlocked.contains(id))
+            arenas << "boss-" + id;
+    return arenas;
+}
+
+void Service::finishBossProgress() {
+    if (!encounterBossId.isEmpty()) {
+        if (battle.result() == "Time A venceu") {
+            auto unlocked = config.values["bossUnlocks"].toArray();
+            if (!unlocked.contains(encounterBossSpecies)) {
+                unlocked.append(encounterBossSpecies);
+                config.values["bossUnlocks"] = unlocked;
+                if (auto *entries = panel ? panel->findChild<QListWidget *>("catalogEntries") : nullptr) {
+                    const auto *species = catalog.find(encounterBossSpecies);
+                    auto *item = new QListWidgetItem(species->name + " · " + species->race, entries);
+                    item->setData(Qt::UserRole, species->id);
+                    item->setToolTip(species->description);
+                }
+                logEvent("Chefe desbloqueado: " + encounterBossSpecies);
+                if (encounterBossSpecies == "Herobrine")
+                    playHerobrineTheme();
+            }
+        }
+        if (battle.result() == "Time B venceu") {
+            if (auto boss = manager.instances.find(encounterBossId); boss != manager.instances.end()) {
+                boss->stats.hp = 0;
+                manager.play(encounterBossId, "exorcise");
+                battle.completeLevelUp(encounterBossId);
+            }
+        }
+        config.values["bossStreaks"] = QJsonObject{};
+        return;
+    }
+    const auto old = config.values["bossStreaks"].toObject();
+    QJsonObject next;
+    const auto winners = battle.result() == "Time A venceu" ? encounterFirst :
+                         battle.result() == "Time B venceu" ? encounterSecond : QStringList{};
+    for (const auto &id : winners) {
+        const auto unit = manager.instances.constFind(id);
+        if (unit != manager.instances.cend() && unit->stats.hp > 0 && !battle.wasDefeated(id))
+            next[id] = std::min(20, old.value(id).toInt() + 1);
+    }
+    config.values["bossStreaks"] = next;
+}
+
+Service::Service(QObject *p)
+    : QObject(p), config(dataPath() + "/config.json"), manager(catalog), battle(manager, catalog),
+      lock(dataPath() + "/daemon.lock") {}
+Service::~Service() {
+    interactions.cancelAll(InteractionCancel::Shutdown);
+    for (auto *w : windows)
+        delete w;
+}
+bool Service::start(QString *error) {
+    QDir().mkpath(dataPath());
+    if (!lock.tryLock(0)) {
+        if (error)
+            *error = "DSP já está ativo ou o diretório está bloqueado";
+        return false;
+    }
+    QString catalogPath = QCoreApplication::applicationDirPath() + "/catalog/demons.json";
+    if (!QFileInfo::exists(catalogPath))
+        catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
+    if (!catalog.load(catalogPath, error))
+        return false;
+    if (!config.load(&startupError)) {
+        if (error)
+            *error = startupError;
+        return false;
+    }
+    if (!config.save(error))
+        return false; // Drop retired/unknown settings when upgrading.
+    manager.limit = config.values["limit"].toInt(8);
+    if (!restoreSnapshots(error))
+        return false;
+    manager.findSpawnPosition = [this](const DemonSpecies &species, QPoint preferred) -> std::optional<QPoint> {
+        const auto footprint = OverlayWidget::spawnBounds(species.viewportScale);
+        QList<QRect> occupied;
+        for (const auto &unit : manager.instances) {
+            const auto *definition = catalog.find(unit.species);
+            occupied.append(OverlayWidget::spawnBounds(definition->viewportScale).translated(unit.position));
+        }
+        std::optional<QPoint> best;
+        int distance = 0;
+        for (const auto *screen : QGuiApplication::screens()) {
+            const auto area = spawnZone ? screen->availableGeometry().intersected(*spawnZone) : screen->availableGeometry();
+            const auto consider = [&](QPoint point) {
+                const auto bounds = footprint.translated(point);
+                if (!area.contains(bounds) || std::any_of(occupied.cbegin(), occupied.cend(),
+                    [&](const QRect &other) { return other.intersects(bounds); }))
+                    return;
+                const int score = (point - preferred).manhattanLength();
+                if (!best || score < distance) {
+                    best = point;
+                    distance = score;
+                }
+            };
+            const int left = area.left() - footprint.left();
+            const int right = area.right() - footprint.right();
+            const int top = area.top() - footprint.top();
+            const int bottom = area.bottom() - footprint.bottom();
+            if (left > right || top > bottom)
+                continue;
+            consider(preferred);
+            if (distance == 0 && best)
+                return best;
+            QList<int> xs{left, right}, ys{top, bottom};
+            for (const auto &other : occupied) {
+                if (!other.intersects(area))
+                    continue;
+                xs << other.right() + 1 - footprint.left() << other.left() - 1 - footprint.right();
+                ys << other.bottom() + 1 - footprint.top() << other.top() - 1 - footprint.bottom();
+            }
+            if (left <= right && top <= bottom) {
+                xs << std::clamp(preferred.x(), left, right);
+                ys << std::clamp(preferred.y(), top, bottom);
+            }
+            std::sort(xs.begin(), xs.end());
+            xs.erase(std::unique(xs.begin(), xs.end()), xs.end());
+            std::sort(ys.begin(), ys.end());
+            ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
+            for (int x : xs) {
+                if (x < left || x > right)
+                    continue;
+                for (int y : ys) {
+                    if (y >= top && y <= bottom && (!best || (QPoint(x, y) - preferred).manhattanLength() < distance))
+                        consider({x, y});
+                }
+            }
+        }
+        return best;
+    };
+    server.setSocketOptions(QLocalServer::UserAccessOption);
+    QLocalServer::removeServer(endpoint());
+    if (!server.listen(endpoint())) {
+        if (error)
+            *error = server.errorString();
+        return false;
+    }
+    connect(&server, &QLocalServer::newConnection, this, [this] {
+        while (auto *s = server.nextPendingConnection()) {
+            auto buffer = std::make_shared<QByteArray>();
+            auto done = std::make_shared<bool>(false);
+            QTimer::singleShot(5000, s, [s] { s->disconnectFromServer(); });
+            connect(s, &QLocalSocket::disconnected, s, &QObject::deleteLater);
+            const auto receive = [this, s, buffer, done] {
+                if (*done)
+                    return;
+                buffer->append(s->readAll());
+                if (buffer->size() > 65536) {
+                    *done = true;
+                    s->disconnectFromServer();
+                    return;
+                }
+                if (!buffer->contains('\n'))
+                    return;
+                *done = true;
+                QJsonParseError pe;
+                auto d = QJsonDocument::fromJson(buffer->left(buffer->indexOf('\n')), &pe);
+                CommandResult r = err("Requisição local JSON inválida");
+                if (!pe.error && d.isArray()) {
+                    QStringList args;
+                    bool valid = d.array().size() <= 128;
+                    for (auto v : d.array()) {
+                        valid = valid && v.isString();
+                        args << v.toString();
+                    }
+                    if (valid)
+                        r = execute(args);
+                }
+                s->write(QJsonDocument(QJsonObject{{"ok", r.ok}, {"text", r.text}})
+                             .toJson(QJsonDocument::Compact) +
+                         '\n');
+                s->disconnectFromServer();
+            };
+            connect(s, &QLocalSocket::readyRead, this, receive);
+            // On Windows the named pipe can already contain data when accepted.
+            if (s->bytesAvailable())
+                receive();
+        }
+    });
+    if (QSystemTrayIcon::isSystemTrayAvailable()) {
+        tray = new QSystemTrayIcon(QIcon(":/icons/dsp.ico"), this);
+        auto *menu = new QMenu;
+        menu->addAction("Abrir painel", this, &Service::showPanel);
+        menu->addAction("Abrir terminal", this, [this] {
+            auto *terminal = new QDialog;
+            terminal->setAttribute(Qt::WA_DeleteOnClose);
+            terminal->setWindowTitle("DSP — Terminal");
+            terminal->resize(650, 420);
+            auto *layout = new QVBoxLayout(terminal);
+            auto *output = new QPlainTextEdit(terminal);
+            output->setReadOnly(true);
+            output->setMaximumBlockCount(2000);
+            output->setPlainText("DSP — digite help para ver os comandos.");
+            layout->addWidget(output);
+            auto *input = new QLineEdit(terminal);
+            input->setPlaceholderText("DSP>");
+            layout->addWidget(input);
+            connect(input, &QLineEdit::returnPressed, terminal, [this, input, output] {
+                const auto line = input->text().trimmed();
+                if (line.isEmpty())
+                    return;
+                input->clear();
+                QString error;
+                const auto args = tokenize(line, &error);
+                output->appendPlainText("DSP> " + line);
+                output->appendPlainText(error.isEmpty() ? execute(args).text : error);
+            });
+            terminal->show();
+            input->setFocus();
+        });
+        auto *pause = menu->addAction("Pausar todos");
+        pause->setCheckable(true);
+        connect(pause, &QAction::triggered, this, &Service::setPaused);
+        auto *hide = menu->addAction("Ocultar demônios");
+        hide->setCheckable(true);
+        connect(hide, &QAction::triggered, this, &Service::setDemonsHidden);
+        auto *cancelBattle = menu->addAction("Cancelar batalha", this, [this] {
+            execute({"battle", "cancel"});
+        });
+        connect(menu, &QMenu::aboutToShow, this, [this, pause, hide, cancelBattle] {
+            pause->setChecked(paused);
+            hide->setChecked(demonsHidden);
+            cancelBattle->setEnabled(battle.active());
+        });
+        menu->addAction("Mostrar Crash", this, [this] { execute({"crash", "show"}); });
+        menu->addAction("Encerrar DSP", this, [this] { execute({"quit"}); });
+        tray->setContextMenu(menu);
+        connect(tray, &QObject::destroyed, menu, &QObject::deleteLater);
+        tray->show();
+    }
+    auto *stacking = new QTimer(this);
+    connect(stacking, &QTimer::timeout, this, [this] {
+        if (demonsHidden)
+            return;
+        for (auto *window : windows) {
+            if (!window->isVisible())
+                continue;
+#ifdef Q_OS_WIN
+            SetWindowPos(reinterpret_cast<HWND>(window->winId()), HWND_TOPMOST, 0, 0, 0, 0,
+                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+#endif
+        }
+    });
+    stacking->start(500);
+    configureInteractions();
+    clock.start();
+    randomSchedule.start(0);
+    if (manager.instances.isEmpty()) {
+        const auto pool = availableSpecies();
+        const auto id = summonAtDefaultPosition(pool.at(
+            QRandomGenerator::global()->bounded(int(pool.size()))), error);
+        if (!id.isEmpty())
+            dirty = true;
+    }
+    if (error)
+        error->clear();
+    auto *t = new QTimer(this);
+    connect(t, &QTimer::timeout, this, &Service::tick);
+    t->start(33);
+    auto *persist = new QTimer(this);
+    connect(persist, &QTimer::timeout, this, [this] {
+        if (dirty)
+            save();
+    });
+    persist->start(2000);
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this] { save(); });
+    ready = true;
+    syncWindows();
+    return true;
+}
+void Service::setPaused(bool enabled) {
+    if (paused == enabled)
+        return;
+    if (enabled)
+        pausedAt = clock.elapsed();
+    else
+        pausedDuration += clock.elapsed() - pausedAt;
+    paused = enabled;
+    refreshPanel();
+}
+
+void Service::setDemonsHidden(bool enabled) {
+    demonsHidden = enabled;
+    for (auto *window : windows)
+        window->setVisible(!enabled);
+    syncTurnHud();
+    if (drawOverlay)
+        drawOverlay->setVisible(!enabled);
+}
+
+QString Service::battleReportText() const {
+    QStringList rows{battle.result(), QString("Ações de batalha: %1").arg(battle.turn())};
+    BattleReport total;
+    auto participants = QSet<QString>(battleNames.keyBegin(), battleNames.keyEnd());
+    for (auto it = battle.reports.cbegin(); it != battle.reports.cend(); ++it)
+        participants.insert(it.key());
+    auto ids = participants.values();
+    ids.sort();
+    for (const auto &id : ids) {
+        const auto report = battle.reports.value(id);
+        total.damage += report.damage;
+        total.healing += report.healing;
+        total.revives += report.revives;
+        total.gained += report.gained;
+        total.spent += report.spent;
+        const QString name = battleNames.value(id, "Combatente");
+        rows << QString("%1 · %2 | dano %3 | recebido %4 | cura %5 | revives %6 | ícones +%7 / gastos %8")
+            .arg(name, id).arg(report.damage).arg(report.received).arg(report.healing)
+            .arg(report.revives).arg(report.gained).arg(report.spent);
+    }
+    rows.insert(2, QString("Dano %1 · HP curado %2 · Ressurreições %3 · Ícones convertidos %4 / gastos %5")
+        .arg(total.damage).arg(total.healing).arg(total.revives).arg(total.gained).arg(total.spent));
+    return rows.join('\n');
+}
+
+void Service::refreshPanel() {
+    if (!panel || !panel->isVisible())
+        return;
+    QString status = "Área de trabalho";
+    if (paused)
+        status = "Simulação pausada";
+    else if (battle.active()) {
+        const auto actor = manager.instances.constFind(battle.currentActor());
+        const auto name = actor == manager.instances.cend() ? QStringLiteral("…") :
+            catalog.find(actor->species)->name;
+        status = QString("Time %1 · Vez de %2").arg(battle.activeTeam() ? "B" : "A", name);
+        if (battle.awaitingManual())
+            status += " · Aguardando movimento";
+    } else if (battle.busy())
+        status = "Encerrando batalha";
+    const auto streaks = config.values["bossStreaks"].toObject();
+    int streak = 0;
+    for (auto it = streaks.begin(); it != streaks.end(); ++it)
+        if (manager.instances.contains(it.key()))
+            streak = std::max(streak, it.value().toInt());
+    const auto unlocked = config.values["bossUnlocks"].toArray();
+    manualButton->setEnabled(!paused && battle.awaitingManual());
+    if (!battle.active() && unlocked.size() < 6)
+        status += QString(" · Chefes: %1/6 · Sequência: %2/20").arg(unlocked.size()).arg(streak);
+    if (panelStatus->text() != status)
+        panelStatus->setText(status);
+
+    QStringList rows;
+    for (const auto &unit : std::as_const(manager.instances)) {
+        if (unit.removing || unit.stats.hp <= 0)
+            continue;
+        const auto &id = unit.id;
+        const int team = assignedTeams.value(id);
+        rows << QString("%1 · %2 · Nv. %3 · %4").arg(id, catalog.find(unit.species)->name).arg(unit.stats.level).arg(
+            team == 1 ? "Time A" : team == 2 ? "Time B" : "Sem time");
+    }
+    if (rows == activeRows)
+        return;
+    const auto *selection = activeDemons->currentItem();
+    const auto id = selection ? selection->text().section(" · ", 0, 0) : QString();
+    activeDemons->clear();
+    activeDemons->addItems(rows);
+    for (int i = 0; i < rows.size(); ++i)
+        if (rows[i].section(" · ", 0, 0) == id)
+            activeDemons->setCurrentRow(i);
+    activeRows = rows;
+}
+
+void Service::openDemonStatus(const DemonSpecies &species, const DemonInstance *unit) {
+    const auto fail = [this] {
+        QMessageBox::warning(panel.get(), "Atributos", "Não foi possível abrir a ficha no navegador.");
+    };
+    const QString key = species.id + "|" + (unit ? unit->id : QString());
+    const QString folder = QDir(dataPath()).filePath("fichas/" + QString::fromLatin1(
+        QCryptographicHash::hash(key.toUtf8(), QCryptographicHash::Sha256).toHex()));
+    if (!QDir().mkpath(folder))
+        return fail();
+
+    QImage portrait;
+    if (!species.portrait.isEmpty()) {
+        if (!portrait.load(QDir(QCoreApplication::applicationDirPath()).filePath(species.portrait)))
+            portrait.load(QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath(species.portrait));
+    }
+    if (portrait.isNull() && unit && !species.model.endsWith(".png", Qt::CaseInsensitive)) {
+        if (auto *window = windows.value(unit->id); window && window->isVisible()) {
+            portrait = window->currentSprite;
+            if (portrait.isNull() && window->rendererReady())
+                portrait = window->grabFramebuffer();
+        }
+    }
+    if (portrait.isNull() && species.model.endsWith(".png", Qt::CaseInsensitive)) {
+        const auto idle = species.spriteActions.value("idle").toArray();
+        if (!idle.isEmpty()) {
+            SpriteAction::Frame meta;
+            portrait = SpriteAction::loadFrame(idle.first(), QDir(QCoreApplication::applicationDirPath()), QDir(QStringLiteral(JACKFROST_SOURCE_DIR)), meta);
+        }
+        if (portrait.isNull() && !portrait.load(QDir(QCoreApplication::applicationDirPath()).filePath(species.model)))
+            portrait.load(QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath(species.model));
+    }
+    if (portrait.isNull() && !species.model.endsWith(".png", Qt::CaseInsensitive)) {
+        const QString path = "catalog/portraits/" + species.id + ".png";
+        if (!portrait.load(QDir(QCoreApplication::applicationDirPath()).filePath(path)))
+            portrait.load(QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath(path));
+    }
+    if (portrait.isNull() && !species.model.isEmpty() &&
+        !species.model.endsWith(".png", Qt::CaseInsensitive)) {
+        OverlayWidget preview;
+        preview.setAttribute(Qt::WA_DontShowOnScreen);
+        preview.setProperty("previewTimeMs", 2400);
+        preview.setVisualSettings(species.visual);
+        preview.setModelPath(species.model, species.isStatic(), species.pitch, species.yaw,
+                             species.clipPath, species.renderSize, species.viewportScale);
+        preview.show();
+        if (preview.rendererReady())
+            portrait = preview.grabFramebuffer();
+    }
+    QByteArray png;
+    QBuffer buffer(&png);
+    buffer.open(QIODevice::WriteOnly);
+    if (!portrait.isNull())
+        portrait.save(&buffer, "PNG");
+    const QString image = png.isEmpty() ? QString() :
+        QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64());
+
+    for (const bool lore : {true, false}) {
+        QSaveFile page(QDir(folder).filePath(lore ? "lore.html" : "status.html"));
+        const auto bytes = demonPage(species, unit, image, lore).toUtf8();
+        if (!page.open(QIODevice::WriteOnly) || page.write(bytes) != bytes.size() || !page.commit())
+            return fail();
+    }
+    const auto url = QUrl::fromLocalFile(QDir(folder).filePath("status.html"));
+#ifdef Q_OS_LINUX
+    const auto opener = QStandardPaths::findExecutable("xdg-open");
+    const auto showLocal = [this, url] {
+        auto *dialog = new QDialog(panel.get());
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setWindowTitle("Ficha do demônio");
+        dialog->resize(760, 620);
+        auto *layout = new QVBoxLayout(dialog);
+        auto *view = new QTextBrowser(dialog);
+        view->setSource(url);
+        layout->addWidget(view);
+        dialog->show();
+    };
+    if (opener.isEmpty()) {
+        showLocal();
+        return;
+    }
+    auto *process = new QProcess(this);
+    auto environment = QProcessEnvironment::systemEnvironment();
+    auto libraryPaths = environment.value("LD_LIBRARY_PATH").split(':', Qt::SkipEmptyParts);
+    libraryPaths.removeAll(QDir(QCoreApplication::applicationDirPath()).filePath("lib"));
+    if (libraryPaths.isEmpty())
+        environment.remove("LD_LIBRARY_PATH");
+    else
+        environment.insert("LD_LIBRARY_PATH", libraryPaths.join(':'));
+    environment.remove("QT_PLUGIN_PATH");
+    process->setProcessEnvironment(environment);
+    connect(process, &QProcess::errorOccurred, this,
+            [process, showLocal](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            showLocal();
+            process->deleteLater();
+        }
+    });
+    connect(process, &QProcess::finished, this,
+            [process, showLocal](int code, QProcess::ExitStatus status) {
+        if (code || status != QProcess::NormalExit)
+            showLocal();
+        process->deleteLater();
+    });
+    process->start(opener, {url.toLocalFile()});
+#else
+    if (!QDesktopServices::openUrl(url))
+        fail();
+#endif
+}
+
+void Service::showPanel() {
+    if (!panel) {
+        panel = std::make_unique<QDialog>();
+        panel->setWindowTitle("DSP — Painel");
+        panel->resize(760, 540);
+        auto *layout = new QVBoxLayout(panel.get());
+        auto *heading = new QLabel("DEVIL SUMMONING PROGRAM", panel.get());
+        heading->setObjectName("dspHeader");
+        layout->addWidget(heading);
+        panelStatus = new QLabel(panel.get());
+        panelStatus->setObjectName("dspStatus");
+        layout->addWidget(panelStatus);
+        auto *tabs = new QTabWidget(panel.get());
+        layout->addWidget(tabs);
+        auto *catalogTab = new QWidget(tabs);
+        tabs->addTab(catalogTab, "CATÁLOGO");
+        auto *catalogLayout = new QVBoxLayout(catalogTab);
+        auto *search = new QLineEdit(catalogTab);
+        search->setPlaceholderText("Buscar por nome, raça ou ID");
+        catalogLayout->addWidget(search);
+        auto *entries = new QListWidget(catalogTab);
+        entries->setObjectName("catalogEntries");
+        entries->setSortingEnabled(true);
+        catalogLayout->addWidget(entries);
+        for (const auto &id : availableSpecies()) {
+            const auto *species = catalog.find(id);
+            auto *item = new QListWidgetItem(QString("%1 · %2").arg(species->name, species->race), entries);
+            item->setData(Qt::UserRole, id);
+            item->setToolTip(species->description);
+        }
+        connect(search, &QLineEdit::textChanged, this, [entries](const QString &query) {
+            for (int i = 0; i < entries->count(); ++i) {
+                auto *item = entries->item(i);
+                item->setHidden(!item->text().contains(query.trimmed(), Qt::CaseInsensitive) &&
+                    !item->data(Qt::UserRole).toString().contains(query.trimmed(), Qt::CaseInsensitive));
+            }
+        });
+        auto summon = [this, entries] {
+            const auto *item = entries->currentItem();
+            if (!item || item->isHidden())
+                return;
+            const auto result = execute({"summon", item->data(Qt::UserRole).toString()});
+            if (!result.ok)
+                QMessageBox::information(panel.get(), "Invocar", result.text);
+            refreshPanel();
+        };
+        auto *invoke = new QPushButton("Invocar", catalogTab);
+        invoke->setObjectName("invoke");
+        catalogLayout->addWidget(invoke);
+        connect(invoke, &QPushButton::clicked, this, summon);
+        connect(entries, &QListWidget::itemDoubleClicked, this, summon);
+        auto *catalogStatus = new QPushButton("Ver atributos", catalogTab);
+        catalogStatus->setEnabled(false);
+        catalogLayout->addWidget(catalogStatus);
+        const auto updateCatalogStatus = [entries, catalogStatus] {
+            const auto *item = entries->currentItem();
+            catalogStatus->setEnabled(item && !item->isHidden());
+        };
+        connect(entries, &QListWidget::currentItemChanged, this, updateCatalogStatus);
+        connect(search, &QLineEdit::textChanged, this, updateCatalogStatus);
+        connect(catalogStatus, &QPushButton::clicked, this, [this, entries] {
+            const auto *item = entries->currentItem();
+            if (item && !item->isHidden())
+                if (const auto *species = catalog.find(item->data(Qt::UserRole).toString()))
+                    openDemonStatus(*species);
+        });
+        auto *teamsTab = new QWidget(tabs);
+        tabs->addTab(teamsTab, "ATIVOS");
+        auto *teamsLayout = new QVBoxLayout(teamsTab);
+        activeDemons = new QListWidget(teamsTab);
+        teamsLayout->addWidget(activeDemons);
+        auto *activeStatus = new QPushButton("Ver atributos", teamsTab);
+        activeStatus->setEnabled(false);
+        teamsLayout->addWidget(activeStatus);
+        connect(activeDemons, &QListWidget::currentItemChanged, this,
+                [activeStatus](const QListWidgetItem *item) { activeStatus->setEnabled(item); });
+        connect(activeStatus, &QPushButton::clicked, this, [this] {
+            if (const auto *item = activeDemons->currentItem()) {
+                const auto unit = manager.instances.constFind(item->text().section(" · ", 0, 0));
+                if (unit != manager.instances.cend())
+                    if (const auto *species = catalog.find(unit->species))
+                        openDemonStatus(*species, &unit.value());
+            }
+        });
+        auto *row = new QHBoxLayout;
+        teamsLayout->addLayout(row);
+        const QStringList labels{"Sem time", "Time A", "Time B", "Batalhar"};
+        for (int i = 0; i < labels.size(); ++i) {
+            auto *button = new QPushButton(labels[i], teamsTab);
+            button->setObjectName(QStringList{"noTeam", "teamA", "teamB", "fight"}[i]);
+            row->addWidget(button);
+            connect(button, &QPushButton::clicked, this, [this, i] {
+                const auto *item = activeDemons->currentItem();
+                if (!item && i < 3)
+                    return;
+                const auto id = item ? item->text().section(" · ", 0, 0) : QString();
+                const auto result = handleTeamMenu(id, i < 3 ? QString("assign-team-%1").arg(i) :
+                                                               QString("battle-assigned"));
+                if (!result.ok)
+                    QMessageBox::information(panel.get(), "Times", result.text);
+                refreshPanel();
+            });
+        }
+        auto *dismiss = new QPushButton("Dispensar", teamsTab);
+        row->insertWidget(3, dismiss);
+        connect(dismiss, &QPushButton::clicked, this, [this] {
+            const auto *item = activeDemons->currentItem();
+            if (!item)
+                return;
+            const auto result = execute({"exorcise", item->text().section(" · ", 0, 0)});
+            if (!result.ok)
+                QMessageBox::information(panel.get(), "Dispensar", result.text);
+            refreshPanel();
+        });
+        manualButton = new QPushButton("Escolher movimento", teamsTab);
+        teamsLayout->addWidget(manualButton);
+        connect(manualButton, &QPushButton::clicked, this, [this] {
+            chooseManualMove(battle.currentActor());
+        });
+        auto *report = new QPlainTextEdit(tabs);
+        report->setReadOnly(true);
+        tabs->addTab(report, "RESULTADO");
+        connect(tabs, &QTabWidget::currentChanged, this, [this, tabs, report](int index) {
+            if (tabs->widget(index) == report)
+                report->setPlainText(lastBattleReport.isEmpty() ? QStringLiteral("Nenhuma batalha concluída.") :
+                                                               lastBattleReport);
+        });
+        auto *controls = new QHBoxLayout;
+        layout->addLayout(controls);
+        auto *pause = new QCheckBox("Pausar todos", panel.get());
+        auto *hide = new QCheckBox("Ocultar demônios", panel.get());
+        auto *settings = new QWidget(tabs);
+        tabs->addTab(settings, "INTERAÇÕES");
+        auto *settingsLayout = new QVBoxLayout(settings);
+        auto *form = new QFormLayout;
+        settingsLayout->addLayout(form);
+        auto *intensity = new QComboBox(settings);
+        intensity->addItems({"Baixa", "Média", "Alta"});
+        const QStringList intensityKeys{"low", "medium", "high"};
+        intensity->setCurrentIndex(intensityKeys.indexOf(config.values["interactionIntensity"].toString()));
+        form->addRow("Intensidade visual", intensity);
+        auto *limit = new QSpinBox(settings);
+        limit->setRange(1, 32);
+        limit->setValue(config.values["interactionLimit"].toInt(3));
+        form->addRow("Interações simultâneas", limit);
+        connect(intensity, &QComboBox::currentIndexChanged, this, [this, intensityKeys](int index) {
+            config.values["interactionIntensity"] = intensityKeys.value(index, "medium");
+            dirty = true;
+            save();
+        });
+        connect(limit, &QSpinBox::valueChanged, this, [this](int value) {
+            config.values["interactionLimit"] = value;
+            dirty = true;
+            save();
+        });
+        auto *desktopActions = new QCheckBox("Minimizar janelas por interação", panel.get());
+        desktopActions->setChecked(config.values["allowDesktopActions"].toBool(true));
+        form->addRow(desktopActions);
+        connect(desktopActions, &QCheckBox::clicked, this, [this](bool enabled) {
+            config.values["allowDesktopActions"] = enabled;
+            dirty = true;
+            save();
+        });
+        auto *arenaTab = new QWidget(tabs);
+        tabs->addTab(arenaTab, "CENÁRIOS");
+        auto *arenaLayout = new QVBoxLayout(arenaTab);
+        auto *arenaForm = new QFormLayout;
+        arenaLayout->addLayout(arenaForm);
+        auto *arenaChoice = new QComboBox(arenaTab);
+        for (const auto &[id, name] : DesktopArena::choices())
+            arenaChoice->addItem(name, id);
+        arenaForm->addRow("Cenário", arenaChoice);
+        auto *preview = new QPushButton("Mostrar prévia", arenaTab);
+        auto *closePreview = new QPushButton("Fechar prévia", arenaTab);
+        auto *arenaStatus = new QLabel(arenaTab);
+        arenaStatus->setWordWrap(true);
+        arenaLayout->addWidget(preview);
+        arenaLayout->addWidget(closePreview);
+        arenaLayout->addWidget(arenaStatus);
+        arenaLayout->addStretch();
+        connect(preview, &QPushButton::clicked, this, [this, arenaChoice, arenaStatus] {
+            if (interactionPresentationActive()) {
+                arenaStatus->setText("Aguarde o fim da batalha e do relatório.");
+                return;
+            }
+            auto arena = std::make_unique<DesktopArena>(arenaChoice->currentData().toString());
+            if (!arena->attach()) {
+                arenaStatus->setText("A camada de cenários está indisponível nesta sessão.");
+                return;
+            }
+            arena->setProperty("dspArenaPreview", true);
+            desktopArena = std::move(arena);
+            arenaStatus->setText("Prévia na área de trabalho: " + arenaChoice->currentText());
+        });
+        connect(closePreview, &QPushButton::clicked, this, [this, arenaStatus] {
+            if (desktopArena && desktopArena->property("dspArenaPreview").toBool())
+                desktopArena.reset();
+            arenaStatus->clear();
+        });
+        controls->addWidget(pause);
+        controls->addWidget(hide);
+        connect(pause, &QCheckBox::clicked, this, &Service::setPaused);
+        connect(hide, &QCheckBox::clicked, this, &Service::setDemonsHidden);
+        pause->setObjectName("pauseDemons");
+        hide->setObjectName("hideDemons");
+        report->setObjectName("latestBattle");
+    }
+    panel->findChild<QCheckBox *>("pauseDemons")->setChecked(paused);
+    panel->findChild<QCheckBox *>("hideDemons")->setChecked(demonsHidden);
+    auto *report = panel->findChild<QPlainTextEdit *>("latestBattle");
+    report->setPlainText(lastBattleReport.isEmpty() ? QStringLiteral("Nenhuma batalha concluída.") : lastBattleReport);
+    panel->showNormal();
+    panel->raise();
+    panel->activateWindow();
+    refreshPanel();
+}
+
+void Service::syncWindows() {
+    syncTurnHud();
+    for (auto it = windows.begin(); it != windows.end();) {
+        if (!manager.instances.contains(it.key())) {
+            assignedTeams.remove(it.key());
+            crashMotion.remove(it.key());
+            it.value()->deleteLater();
+            it = windows.erase(it);
+        } else
+            ++it;
+    }
+    for (auto it = manager.instances.begin(); it != manager.instances.end(); ++it) {
+        const auto id = it.key();
+        auto &d = it.value();
+        QString appearance = d.species;
+        if (!interactionPresentationActive()) {
+            for (auto status = interactionStatuses.constFind(id);
+                 status != interactionStatuses.cend() && status.key() == id; ++status)
+                if (status->type == InteractionEffect::Disguise && catalog.find(status->variant))
+                    appearance = status->variant;
+        }
+        const bool crash = d.species == "Crash";
+        const auto prefs = crash ? config.values["crash"].toObject() : QJsonObject{};
+        QString skin = prefs.value("skin").toString("original");
+        if (!QStringList{"original", "crash2", "bluey", "greeny", "reddy"}.contains(skin))
+            skin = "original";
+        const int size = std::clamp(prefs.value("size").toInt(1), 0, 3);
+        const auto *appearanceSpecies = catalog.find(appearance);
+        const auto visual = appearance == d.species ? appearanceSpecies->gearVisual(d.stats.level) : QJsonObject{};
+        const auto model = visual.value("model").toString(appearanceSpecies->model);
+        const auto texture = visual.value("texture").toString(visual.value("skin").toString());
+        const QString gearKey = QString::fromUtf8(QJsonDocument(visual).toJson(QJsonDocument::Compact));
+        const QString appearanceKey = crash ? appearance + skin + QString::number(size) : appearance + gearKey;
+        if (auto *old = windows.value(id); old && old->property("dspAppearance").toString() != appearanceKey &&
+            !old->isDragging()) {
+            old->hide();
+            old->deleteLater();
+            windows.remove(id);
+        }
+        if (!windows.contains(id)) {
+            auto *w = new OverlayWidget;
+            w->setProperty("dspAppearance", appearanceKey);
+            windows[id] = w;
+            const auto *s = catalog.find(appearance);
+            const float crashSizes[] = {.74F, 1.F, 1.22F, 1.42F};
+            w->setModelPath(crash ? "models/Crash/" + skin + ".glb" : model, s->isStatic(),
+                            s->pitch, s->yaw, s->clipPath, s->renderSize * (crash ? crashSizes[size] : 1.F),
+                            s->viewportScale * (crash ? std::max(1.F, crashSizes[size]) : 1.F));
+            w->setVisualSettings(s->visual);
+            w->setSpriteDefinitions(s->spriteActions, s->moveAnimations);
+            w->gearTexture = texture;
+            w->setInteractionAnchors(s->interaction);
+            w->demonName = s->name;
+            w->setWindowTitle("DSP · " + s->name + " · " + id);
+            if (!d.manuallyPlaced)
+                d.position = OverlayWidget::constrainPosition(d.position, nullptr, s->viewportScale);
+            w->move(d.position);
+            if (d.species == "Snowman")
+                w->onClick = [this, id] {
+                    if (mode == "normal" && !wanderBlocked()) {
+                        const QStringList gestures{"jump", "thumbs", "wave"};
+                        manager.play(id, gestures[QRandomGenerator::global()->bounded(3)]);
+                    }
+                };
+            const auto publishInput = [this, id](InteractionEventType type) {
+                if (!interactionPresentationActive())
+                    interactions.publish({type, id, id});
+            };
+            if (d.species != "Snowman")
+                w->onClick = [publishInput] { publishInput(InteractionEventType::Click); };
+            if (crash)
+                w->onClick = [this, id] {
+                    if (mode == "normal")
+                        crashAction(id, manager.instances.value(id).animation.state() == "sleep" ? "stretch" : "spin");
+                };
+            w->onDoubleClick = [publishInput] { publishInput(InteractionEventType::DoubleClick); };
+            w->onDragStart = [publishInput] { publishInput(InteractionEventType::DragStart); };
+            w->onDragEnd = [publishInput] { publishInput(InteractionEventType::DragEnd); };
+            w->onMoved = [this, id, crash](QPoint position) {
+                auto unit = manager.instances.find(id);
+                if (unit == manager.instances.end())
+                    return;
+                unit->position = position;
+                unit->manuallyPlaced = true;
+                unit->pet = {};
+                unit->wanderClip.clear();
+                if (crash) {
+                    auto &motion = crashMotion[id];
+                    motion.arrived = true;
+                    motion.flying = false;
+                    motion.velocity = {};
+                    motion.destination.reset();
+                }
+                dirty = true;
+            };
+            w->onCommand = [this](const QString &line) {
+                QString e;
+                auto args = tokenize(line, &e);
+                return e.isEmpty() ? execute(args).text : e;
+            };
+            w->onAction = [this, id](const QString &a) {
+                if (a.startsWith("crash-")) {
+                    crashAction(id, a.mid(6));
+                    return;
+                }
+                if (a == "dismiss-report") {
+                    const auto pending = battle.postBattlePending();
+                    for (const auto &fighter : pending) {
+                        if (auto *window = windows.value(fighter)) {
+                            window->battleReport.clear();
+                            window->setLevelEffect(0, false, false);
+                        }
+                        battle.completeLevelUp(fighter);
+                    }
+                    reportUntil.clear();
+                    levelEffectStarts.clear();
+                    return;
+                }
+                if (a.startsWith("snow-")) {
+                    if (!wanderBlocked() && manager.instances.value(id).species == "Snowman")
+                        manager.play(id, a.mid(5));
+                    return;
+                }
+                if (a == "manual-move") {
+                    chooseManualMove(id);
+                    return;
+                }
+                if (a.startsWith("tactic-") && !battle.active() && !battle.busy() &&
+                    manager.instances.contains(id)) {
+                    manager.instances[id].tactic = a.mid(7);
+                    dirty = true;
+                    return;
+                }
+                if (a.startsWith("assign-team-") || a == "battle-assigned") {
+                    const auto result = handleTeamMenu(id, a);
+                    if (!result.ok)
+                        QMessageBox::information(nullptr, "DSP", result.text);
+                    return;
+                }
+                if (a == "wander-toggle") {
+                    execute({"wander", id, manager.instances.value(id).wander ? "off" : "on"});
+                    return;
+                }
+                if (a == "panel") {
+                    showPanel();
+                    return;
+                }
+                if (a == "quit") {
+                    execute({"quit"});
+                    return;
+                }
+                if (a == "battle-select") {
+                    if (selected.isEmpty()) {
+                        selected = id;
+                        logEvent("Primeiro combatente selecionado");
+                    } else {
+                        auto r = execute({"battle", selected, id, "auto"});
+                        selected.clear();
+                        logEvent(r.text);
+                    }
+                    return;
+                }
+                auto r = execute({a, id});
+                if (!r.ok)
+                    logEvent(r.text);
+            };
+            // Window-scoped shortcuts only. No global keyboard capture.
+            configureShortcuts(w);
+            if (!demonsHidden)
+                w->show();
+        }
+        auto *w = windows[id];
+        const auto target = manager.instances.constFind(battle.opponent(id));
+        const bool engaged = target != manager.instances.cend() && !target->removing && !d.removing;
+        bool faceRight = true;
+        if (engaged) {
+            const auto *targetWindow = windows.value(target.key());
+            const int targetWidth = targetWindow ? targetWindow->width() : w->width();
+            const int horizontal = target->position.x() + targetWidth / 2 -
+                                   (d.position.x() + w->width() / 2);
+            faceRight = horizontal == 0 ? battle.isFirst(id) : horizontal > 0;
+        }
+        w->setBattleFacing(faceRight, engaged);
+        const auto *definition = catalog.find(d.species);
+        const bool wandering = crash || (config.values["wander"].toBool(true) && d.wander);
+        w->setWanderPose(d.pet.velocity, definition->airborne && wandering &&
+            d.pet.phase != WanderState::Paused, wandering, d.wander);
+        w->setBattleMenu(d.tactic, battle.active() || battle.busy(),
+                         battle.awaitingManual() && battle.currentActor() == id);
+        w->setAssignedTeam(assignedTeams.value(id));
+        w->currentTurn = battle.active() && battle.currentActor() == id;
+        w->setTeam(battle.displayTeam(id));
+        w->setInteractionMode(mode);
+        if (!levelEffectStarts.contains(id))
+            w->setLevelEffect(0, false, battle.postBattlePending().contains(id));
+        float scale = 1.F;
+        if (!battle.active())
+            for (auto it = interactionStatuses.constFind(id);
+                 it != interactionStatuses.cend() && it.key() == id; ++it)
+                if (it.value().type == InteractionEffect::Grow) {
+                    scale = 1.25F;
+                    break;
+                }
+        if (w->interactionScale != scale) {
+            w->setInteractionScale(scale);
+        }
+        QString status = battle.status(id);
+        if (!battle.active())
+            for (auto it = interactionStatuses.constFind(id);
+                 it != interactionStatuses.cend() && it.key() == id; ++it)
+                if (it.value().type == InteractionEffect::Infection) {
+                    status = "infection";
+                    break;
+                }
+        w->setCombatStatus(status);
+        const bool visible = !demonsHidden && status != "absence" &&
+            (!crash || battle.active() || !prefs.value("hidden").toBool());
+        if (w->isVisible() != visible)
+            w->setVisible(visible);
+        w->combatModifiers = battle.combatModifiers(id);
+        const bool locomotion = (d.animation.state() == "idle" || (crash && w->isDragging())) && !wanderBlocked() &&
+            !w->isDragging() && !d.wanderClip.isEmpty() && d.wanderClip != "idle";
+        w->setAnimation(w->heldHurt ? "hurt" : locomotion ? d.wanderClip : d.animation.state(),
+                        w->heldHurt ? 0. : locomotion ? std::fmod(d.age, 1.6) : d.animation.time());
+        w->setEffects(config.values["effects"].toBool());
+        const auto *species = catalog.find(d.species);
+        const int maxHp = d.maxHp(*species);
+        w->chargedCreeper = d.chargedCreeper;
+        w->setVitals(d.stats.hp, maxHp, d.stats.mp, d.maxMp(*species));
+        if (w->pos() != d.position)
+            w->move(d.position);
+    }
+}
+void Service::configureShortcuts(OverlayWidget *w) {
+    for (auto *shortcut : w->findChildren<QShortcut *>())
+        delete shortcut;
+    const auto shortcuts = config.values["shortcuts"].toObject();
+    for (auto it = shortcuts.begin(); it != shortcuts.end(); ++it) {
+        auto seq = QKeySequence::fromString(it.value().toString(), QKeySequence::PortableText);
+        if (seq.isEmpty())
+            continue;
+        auto *shortcut = new QShortcut(seq, w);
+        shortcut->setContext(Qt::WindowShortcut);
+        connect(shortcut, &QShortcut::activated, this,
+                [this, m = it.key()] { execute({"mode", m}); });
+    }
+}
+QString Service::summonAtDefaultPosition(const QString &species, QString *error) {
+    const int slot = manager.instances.size();
+    const auto area = QGuiApplication::primaryScreen()->availableGeometry();
+    const QPoint position(area.left() + 28 + (slot % 4) * 180, area.bottom() - 403 - (slot / 4) * 35);
+    const auto *definition = catalog.find(species);
+    if (definition && !availableSpecies().contains(definition->id)) {
+        if (error)
+            *error = "Derrote o chefe antes de invocá-lo.";
+        return {};
+    }
+    return manager.summon(species, OverlayWidget::constrainPosition(position), error);
+}
+
+CommandResult Service::handleTeamMenu(const QString &id, const QString &action) {
+    if (action != "battle-assigned" && (!manager.instances.contains(id) || manager.instances[id].removing))
+        return err("Este demônio não está mais disponível.");
+    if (battle.active() || battle.busy())
+        return err("Aguarde o fim da batalha ou das animações.");
+    QStringList teams[2];
+    for (auto it = assignedTeams.cbegin(); it != assignedTeams.cend(); ++it) {
+        const auto unit = manager.instances.constFind(it.key());
+        if (unit != manager.instances.cend() && !unit->removing && unit->stats.hp > 0)
+            teams[it.value() - 1].append(it.key());
+    }
+    if (action == "battle-assigned") {
+        QString error;
+        if (teams[0].isEmpty() || teams[1].isEmpty())
+            return err("Atribua pelo menos um demônio a cada time.");
+        if (!startBattle(teams[0], teams[1], &error))
+            return err(error);
+    } else {
+        const int team = action.back().digitValue();
+        if (team < 0 || team > 2)
+            return err("Time inválido.");
+        if (team && !teams[team - 1].contains(id) && teams[team - 1].size() >= 4)
+            return err("Esse time já tem quatro demônios.");
+        if (team)
+            assignedTeams[id] = team;
+        else
+            assignedTeams.remove(id);
+    }
+    syncWindows();
+    return ok("Times atualizados.");
+}
+
+void Service::tickHerobrine(qint64 now) {
+    if (now < nextHerobrineCheck)
+        return;
+    nextHerobrineCheck = now + 60000;
+    if (demonsHidden || interactionPresentationActive() || battle.busy() ||
+        config.values["bossUnlocks"].toArray().contains("Herobrine"))
+        return;
+
+    auto *rng = QRandomGenerator::global();
+    const int sightings = config.values["herobrineSightings"].toInt();
+    if (sightings >= 5) {
+        if (rng->bounded(100) != 0)
+            return;
+        QStringList party;
+        for (const auto &unit : manager.instances) {
+            const auto *window = windows.value(unit.id);
+            if (party.size() == 4)
+                break;
+            if (!unit.removing && unit.stats.hp > 0 && unit.age >= 1.6 &&
+                unit.animation.state() == "idle" && window && window->isVisible() && !window->isDragging())
+                party.append(unit.id);
+        }
+        if (!party.isEmpty() && startBattle(party, {}, nullptr, true)) {
+            logEvent("Herobrine desafiou a equipe.");
+            dirty = true;
+            syncWindows();
+        }
+        return;
+    }
+    if (rng->bounded(100) != 0)
+        return;
+
+    const auto screens = QGuiApplication::screens();
+    if (screens.isEmpty())
+        return;
+    const QImage sprite(":/vfx/arena/herobrine-sighting.png");
+    if (sprite.isNull())
+        return;
+    const auto area = screens.at(rng->bounded(int(screens.size())))->availableGeometry();
+    auto *glimpse = new QLabel(nullptr, Qt::Tool | Qt::FramelessWindowHint |
+        Qt::WindowStaysOnTopHint | Qt::WindowTransparentForInput | Qt::WindowDoesNotAcceptFocus);
+    glimpse->setAttribute(Qt::WA_ShowWithoutActivating);
+    glimpse->setAttribute(Qt::WA_TranslucentBackground);
+    connect(this, &QObject::destroyed, glimpse, &QObject::deleteLater);
+    glimpse->setPixmap(QPixmap::fromImage(sprite));
+    glimpse->resize(sprite.size());
+    glimpse->move(area.left() + rng->bounded(std::max(1, area.width() - sprite.width() + 1)),
+                  area.top() + rng->bounded(std::max(1, area.height() - sprite.height() + 1)));
+    glimpse->show();
+    QTimer::singleShot(33, glimpse, [glimpse] {
+        glimpse->hide();
+        glimpse->deleteLater();
+    });
+    config.values["herobrineSightings"] = sightings + 1;
+    dirty = true;
+}
+
+void Service::randomEncounter(qint64 now) {
+    auto &random = *QRandomGenerator::global();
+    if (paused || battle.active() || battle.busy() || creeperInteraction.anyCharging())
+        return;
+    QStringList group;
+    for (const auto &demon : manager.instances) {
+        const auto *window = windows.value(demon.id);
+        if (demon.removing || demon.stats.hp <= 0)
+            continue;
+        if (demon.age < 1.6 || demon.animation.state() != "idle" || (window && window->isDragging()))
+            return;
+        group.append(demon.id);
+    }
+    const int capacity = std::min(8, int(group.size()) +
+        std::max(0, manager.effectiveLimit() - int(manager.instances.size())));
+    if (group.size() > 8 || capacity < 2 || !randomSchedule.takeDue(now, random))
+        return;
+
+    const int existing = group.size();
+    const int minimum = std::min(capacity, std::max(2, existing + 1));
+    const int count = random.bounded(minimum, capacity + 1);
+    const auto pool = availableSpecies();
+    while (group.size() < count) {
+        const auto id = summonAtDefaultPosition(pool.at(random.bounded(int(pool.size()))));
+        if (id.isEmpty())
+            break;
+        group.append(id);
+    }
+    const int split = (group.size() + 1) / 2;
+    if (group.size() >= 2 && startBattle(group.mid(0, split), group.mid(split))) {
+        dirty = true;
+        logEvent(QString("Random: batalha automática com %1 demônios").arg(group.size()));
+        return;
+    }
+    for (const auto &id : group.mid(existing))
+        manager.instances.remove(id);
+}
+
+void Service::chooseManualMove(const QString &id) {
+    if (paused || battle.currentActor() != id || !battle.awaitingManual())
+        return;
+    const auto moves = battle.manualMoves();
+    QStringList labels;
+    for (const auto &name : moves.keys())
+        labels << (name == "pass" ? QString("Passar a vez") : name == "physical" ? QString("Ataque básico") : name);
+    bool accepted = false;
+    const auto move = QInputDialog::getItem(nullptr, "Controle manual", "Movimento", labels, 0,
+                                            false, &accepted);
+    if (!accepted || paused || battle.currentActor() != id)
+        return;
+    const auto skill = moves.keys().value(labels.indexOf(move));
+    if (skill.isEmpty())
+        return;
+    const auto targets = moves.value(skill);
+    QStringList names;
+    for (const auto &target : targets) {
+        const auto unit = manager.instances.constFind(target);
+        names << (unit == manager.instances.cend() ? QString("Aliado caído") :
+                  catalog.find(unit->species)->name) + " · " + target;
+    }
+    const auto selection = skill == "pass" ? names.value(0) :
+        QInputDialog::getItem(nullptr, "Controle manual", "Alvo", names, 0, false, &accepted);
+    if (!accepted || paused || battle.currentActor() != id || !names.contains(selection))
+        return;
+    const auto result = battle.step(CombatChoice{skill, targets[names.indexOf(selection)]});
+    if (!result.message.isEmpty()) {
+        logEvent(result.message);
+        if (auto *window = windows.value(id); window && skill != "pass")
+            window->showMoveName(result.skill);
+    }
+}
+
+namespace {
+// Só os pixels da bola rebatível recebem cliques; o restante continua vazado.
+class ProjectileInput final : public QWidget {
+    InteractionManager &manager;
+public:
+    explicit ProjectileInput(InteractionManager &manager)
+        : QWidget(nullptr, Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint |
+                           Qt::WindowDoesNotAcceptFocus), manager(manager) {
+        setAttribute(Qt::WA_TranslucentBackground);
+        setAttribute(Qt::WA_ShowWithoutActivating);
+    }
+    void sync(const QRect &desktop) {
+        QRegion hitboxes;
+        for (const auto &shot : manager.projectiles)
+            if (shot.reflectable && shot.remaining > 0.) {
+                const auto center = shot.position.toPoint() - desktop.topLeft();
+                hitboxes += QRect(center - QPoint(4, 4), QSize(9, 9));
+            }
+        if (hitboxes.isEmpty()) {
+            hide();
+            return;
+        }
+        if (geometry() != desktop)
+            setGeometry(desktop);
+        if (mask() != hitboxes)
+            setMask(hitboxes);
+        if (!isVisible())
+            show();
+        raise();
+        update();
+    }
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        for (const auto &area : mask())
+            painter.fillRect(area, QColor("#ff792b"));
+    }
+    void mousePressEvent(QMouseEvent *event) override {
+        if (event->button() == Qt::LeftButton &&
+            manager.reflectAt(event->globalPosition().toPoint())) {
+            event->accept();
+            return;
+        }
+        event->ignore();
+    }
+};
+
+static void paintInteractionSprite(QPainter &painter, const InteractionSprite &sprite,
+                                   QPointF center, double age, double remaining, int size = 0) {
+    static const auto manifest = [] {
+        QFile file(":/vfx/vfx_manifest.json");
+        return file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll()).object() : QJsonObject{};
+    }();
+    const bool ending = !sprite.ending.isEmpty() && remaining < .75;
+    const QString id = ending ? sprite.ending : sprite.id;
+    const auto entry = manifest.value(id).toObject();
+    const auto frames = entry.value("frames").toArray();
+    const int first = std::clamp(sprite.first, 0, int(frames.size()));
+    const int count = std::min(sprite.count, int(frames.size()) - first);
+    if (count <= 0)
+        return;
+    const int tick = std::max(0, int((ending ? .75 - remaining : age) * sprite.fps));
+    const int index = first + (sprite.loop && !ending ? tick % count : std::min(count - 1, tick));
+    const QString file = frames[index].toObject().value("file").toString();
+    const QString key = file + QString::number(sprite.tint);
+    static QCache<QString, QImage> cache(256);
+    const QImage *image = cache.object(key);
+    if (!image) {
+        auto *loaded = new QImage(QImage(":/"+file).convertToFormat(QImage::Format_ARGB32));
+        if (sprite.tint != 0xffffffffu) {
+            const QColor tint = QColor::fromRgba(sprite.tint);
+            for (int y = 0; y < loaded->height(); ++y) {
+                auto *row = reinterpret_cast<QRgb *>(loaded->scanLine(y));
+                for (int x = 0; x < loaded->width(); ++x) {
+                    const QRgb p = row[x];
+                    row[x] = qRgba(qRed(p)*tint.red()/255, qGreen(p)*tint.green()/255,
+                                   qBlue(p)*tint.blue()/255, qAlpha(p)*tint.alpha()/255);
+                }
+            }
+        }
+        cache.insert(key, loaded);
+        image = loaded;
+    }
+    if (image->isNull())
+        return;
+    painter.save();
+    painter.setOpacity(sprite.opacity * (sprite.fade ? std::clamp(remaining * 4., 0., 1.) : 1.));
+    painter.setCompositionMode(sprite.additive ? QPainter::CompositionMode_Plus : QPainter::CompositionMode_SourceOver);
+    const bool smooth = entry.value("filter").toString() == "smooth";
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, smooth);
+    const QSize dimensions = smooth && size > 0 ? image->size().scaled(size,size,Qt::KeepAspectRatio)
+                                                  : image->size() * std::max(1,sprite.scale);
+    painter.translate(center);
+    painter.rotate(sprite.angle * age);
+    painter.drawImage(QRectF(-dimensions.width()/2., -dimensions.height()/2., dimensions.width(), dimensions.height()), *image);
+    painter.restore();
+}
+
+class InteractionOverlay final : public QWidget {
+    PerformanceProbe particleProbe;
+    const InteractionManager &manager;
+public:
+    explicit InteractionOverlay(const InteractionManager &manager)
+        : QWidget(nullptr, Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint |
+                           Qt::WindowTransparentForInput | Qt::WindowDoesNotAcceptFocus),
+          manager(manager) {
+        setAttribute(Qt::WA_TranslucentBackground);
+        setAttribute(Qt::WA_ShowWithoutActivating);
+    }
+protected:
+    void paintEvent(QPaintEvent *) override {
+        PerformanceProbe::Sample perf(particleProbe, "particles", true);
+        QPainter painter(this);
+        for (const auto &shot : manager.projectiles) {
+            if (shot.remaining <= 0)
+                continue;
+            const QPoint center = shot.position.toPoint() - pos();
+            if (!shot.sprite.id.isEmpty()) {
+                paintInteractionSprite(painter, shot.sprite, center, shot.age, shot.remaining);
+                continue;
+            }
+            const QColor tint = QColor::fromRgba(shot.color);
+            QRadialGradient glow(center, 10);
+            glow.setColorAt(0, Qt::white);
+            glow.setColorAt(.45, tint);
+            glow.setColorAt(1, Qt::transparent);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(glow);
+            painter.drawEllipse(center, 10, 10);
+            painter.fillRect(QRect(center - QPoint(1, 1), QSize(3, 3)), Qt::white);
+        }
+        for (const auto &particle : manager.particles) {
+            if (particle.remaining <= 0)
+                continue;
+            const QPoint center = (particle.position + particle.visualOffset).toPoint() - pos();
+            const QColor color = QColor::fromRgba(particle.color);
+            if (!particle.snapshot.isNull()) {
+                painter.save();
+                painter.setOpacity(.55 * std::clamp(particle.remaining / .25,0.,1.));
+                painter.drawImage(center - QPoint(particle.snapshot.width()/2,particle.snapshot.height()/2),
+                                  particle.snapshot);
+                painter.restore();
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::Trail) {
+                painter.save();
+                painter.setOpacity(std::min(1.,particle.remaining*4.));
+                painter.fillRect(QRect(center-QPoint(18,3),QSize(18,2)),color);
+                painter.fillRect(QRect(center-QPoint(12,-5),QSize(10,1)),color);
+                painter.restore();
+                continue;
+            }
+            if (!particle.sprite.id.isEmpty()) {
+                paintInteractionSprite(painter, particle.sprite, center, particle.age, particle.remaining, particle.size);
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::Aura || particle.kind == InteractionParticle::Kind::Smoke ||
+                particle.kind == InteractionParticle::Kind::Flame) {
+                const int radius = particle.size > 0 ? particle.size : 12;
+                QRadialGradient gradient(center, radius);
+                gradient.setColorAt(0, color);
+                gradient.setColorAt(.7, particle.kind == InteractionParticle::Kind::Aura ? QColor(0,0,0,72) : color);
+                gradient.setColorAt(1, Qt::transparent);
+                painter.save();
+                painter.setOpacity(std::min(1., particle.remaining * 3.));
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(gradient);
+                painter.drawEllipse(center, radius, radius);
+                painter.restore();
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::SlimePool) {
+                painter.save();
+                painter.setOpacity(std::min(1., particle.remaining));
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(color);
+                painter.drawEllipse(center, particle.size, 4);
+                painter.fillRect(QRect(center - QPoint(9,2), QSize(14,2)), color.lighter(155));
+                painter.restore();
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::Shockwave) {
+                painter.save();
+                painter.setOpacity(std::min(1., particle.remaining * 3.));
+                painter.setBrush(Qt::NoBrush);
+                painter.setPen(QPen(color, 2));
+                const int radius = 5 + qRound(particle.age * 64);
+                painter.drawEllipse(center, radius, radius / 2);
+                painter.restore();
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::Lightning) {
+                static const QImage lightning(":/vfx/thor-lightning.png");
+                const int height = std::max(1, particle.size);
+                const int top = center.y() - height;
+                const int phase = int((.64 - particle.remaining) * 24.);
+                QPolygonF trunk;
+                for (int i = 0; i <= 16; ++i) {
+                    const int jitter = ((i * 83 + phase * 37) % 61) - 30;
+                    trunk.append(QPointF(center.x() + (i == 0 || i == 16 ? 0 : jitter),
+                                         top + height * i / 16.));
+                }
+                painter.save();
+                painter.setOpacity(std::min(1., particle.remaining * 4.));
+                painter.setRenderHint(QPainter::Antialiasing);
+                for (int i : {4, 8, 12}) {
+                    const int side = i == 8 ? -1 : 1;
+                    const auto fork = trunk[i];
+                    const QPolygonF branch{fork, fork + QPointF(25 * side, height * .045),
+                                           fork + QPointF(15 * side, height * .10),
+                                           fork + QPointF(53 * side, height * .15)};
+                    painter.setPen(QPen(QColor(35, 161, 255, 135), 6));
+                    painter.drawPolyline(branch);
+                    painter.setPen(QPen(QColor("#b3f5ff"), 2));
+                    painter.drawPolyline(branch);
+                }
+                painter.setPen(QPen(QColor(36, 152, 255, 110), 16));
+                painter.drawPolyline(trunk);
+                painter.setPen(QPen(QColor("#64ddff"), 7));
+                painter.drawPolyline(trunk);
+                painter.setPen(QPen(QColor("#f3feff"), 3));
+                painter.drawPolyline(trunk);
+                painter.drawImage(QRect(center - QPoint(32, 40), QSize(64, 64)), lightning);
+                painter.restore();
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::Snow) {
+                painter.fillRect(QRect(center - QPoint(3, 1), QSize(7, 3)), color);
+                painter.fillRect(QRect(center - QPoint(1, 3), QSize(3, 7)), color);
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::SplitCube) {
+                const int size = particle.size;
+                const QRect body(center - QPoint(size / 2, size / 2), QSize(size, size));
+                const int eye = std::max(1, size / 6);
+                painter.fillRect(body, color);
+                painter.fillRect(QRect(body.topLeft(), QSize(size, eye)), color.lighter(145));
+                for (int offset : {size / 4, size * 5 / 8})
+                    painter.fillRect(QRect(body.topLeft() + QPoint(offset, size / 3), QSize(eye, eye)),
+                                     color.darker(260));
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::Crate) {
+                const QRect box(center - QPoint(25, 24), QSize(50, 48));
+                painter.fillRect(box, color);
+                painter.fillRect(QRect(center - QPoint(2, 24), QSize(4, 48)), color.lighter(145));
+                painter.setPen(color.darker(155));
+                painter.drawRect(box.adjusted(0, 0, -1, -1));
+                continue;
+            }
+            if (particle.kind == InteractionParticle::Kind::Alert) {
+                painter.fillRect(QRect(center - QPoint(2, 10), QSize(4, 12)), color);
+                painter.fillRect(QRect(center + QPoint(-2, 5), QSize(4, 4)), color);
+                continue;
+            }
+            const int size = particle.kind == InteractionParticle::Kind::Smoke ? 7 : 3;
+            painter.fillRect(QRect((particle.position + particle.visualOffset).toPoint() - pos(), QSize(size, size)),
+                             QColor::fromRgba(particle.color));
+        }
+    }
+};
+} // namespace
+
+void Service::configureInteractions() {
+    creeperInteraction.touchesCursor = [this](const QString &id, QPoint cursor) {
+        const auto *window = windows.value(id);
+        if (!window || !window->isVisible())
+            return false;
+        const QPoint local = window->mapFromGlobal(cursor);
+        const QRect proximity(local - QPoint(10, 10), QSize(21, 21));
+        const auto mask = window->visualShape().intersected(QRegion(window->rect()));
+        if (!mask.isEmpty())
+            return mask.intersects(proximity);
+        const auto unit = manager.instances.constFind(id);
+        const auto *species = unit == manager.instances.cend() ? nullptr : catalog.find(unit->species);
+        return species && OverlayWidget::spawnBounds(species->viewportScale).intersects(proximity);
+    };
+    creeperInteraction.pose = [this](const QString &id, bool flash, float scale) {
+        if (auto *window = windows.value(id)) {
+            window->creeperFlash = flash;
+            window->creeperScale = scale;
+            window->update();
+        }
+    };
+    creeperInteraction.explode = [this](const InteractionContext &ctx, const InteractionDemon &actor) {
+        const int multiplier = actor.charged ? 2 : 1;
+        const auto band = actor.body.adjusted(0, -10 * multiplier, 0, 10 * multiplier);
+        for (const auto &victim : ctx.demons)
+            if (victim.available && victim.id != actor.id && !victim.body.isEmpty() &&
+                victim.body.bottom() >= band.top() && victim.body.top() <= band.bottom())
+                ctx.applyEffect({InteractionEffect::Damage, victim.id, 100 * multiplier, 300 * multiplier, 0., {}, true});
+
+        const auto intensity = config.values["interactionIntensity"].toString();
+        const int particleCount = multiplier * (intensity == "low" ? 23 : intensity == "high" ? 69 : 46);
+        for (int i = 0; i < particleCount; ++i) {
+            const bool debris = i < 18;
+            const double angle = ctx.randomInclusive(0, 6283) / 1000.;
+            const double speed = ctx.randomInclusive(35, 105);
+            interactions.spawn({debris ? InteractionParticle::Kind::Fragment : InteractionParticle::Kind::Smoke,
+                                actor.body.center(), QPointF(std::cos(angle), std::sin(angle)) * speed,
+                                .95, debris ? 0xffb9a373u : 0xffc7c3b3u});
+        }
+        reactionsAwaitingRemoval.append(actor.id);
+        interactions.publish({InteractionEventType::Explosion, actor.id, {}});
+        DesktopActions::requestMinimizeActiveWindow(config.values["allowDesktopActions"].toBool(true));
+    };
+    interactions.add(creeperInteraction);
+    customInteractions.push_back(std::make_unique<MotionInteraction>(thorInteraction(interactions)));
+    const auto configured = [this](const QString &species, ImmediateInteraction fallback) {
+        const auto *definition = catalog.find(species);
+        if (!definition || definition->externalInteraction.isEmpty()) return fallback;
+        QString error;
+        auto rule = parseExternalRule(QJsonDocument(definition->externalInteraction).toJson(), species, error);
+        if (rule) return composeRule(interactions, std::move(*rule));
+        qWarning() << "External rule fallback:" << species << error;
+        return fallback;
+    };
+    customInteractions.push_back(std::make_unique<ImmediateInteraction>(configured("Snowman", snowmanInteraction(interactions))));
+    customInteractions.push_back(std::make_unique<ImmediateInteraction>(endermanInteraction(interactions)));
+    for (const QString &species : {QString("Pixie"), QString("HighPixie")}) {
+        customInteractions.push_back(std::make_unique<ImmediateInteraction>(configured(species,
+            pixieInteraction(interactions, species, species == "Pixie" ? 20 : 35))));
+    }
+    customInteractions.push_back(std::make_unique<MotionInteraction>(aliceInteraction(interactions)));
+    customInteractions.push_back(std::make_unique<MotionInteraction>(ghastInteraction(interactions)));
+    for (const QString &species : {"JackFrost", "JackFrost2D", "BlackFrost"})
+        customInteractions.push_back(std::make_unique<ImmediateInteraction>(
+            configured(species, frostInteraction(interactions, species, species == "BlackFrost" ? 3. : 2.,
+                             species == "BlackFrost" ? 0xff9e80ff : 0xffaff2ff))));
+    customInteractions.push_back(std::make_unique<MotionInteraction>(bowserInteraction(interactions)));
+    customInteractions.push_back(std::make_unique<MotionInteraction>(rescueInteraction(interactions)));
+    for (const QString &species : {"Slime", "MagmaCube"}) {
+        customInteractions.push_back(std::make_unique<MotionInteraction>(slimeInteraction(interactions, species)));
+        customInteractions.push_back(std::make_unique<MotionInteraction>(slimeSplit(interactions, species)));
+    }
+    customInteractions.push_back(std::make_unique<MotionInteraction>(cacodemonInteraction(interactions)));
+    customInteractions.push_back(std::make_unique<SandbagInteraction>(interactions));
+    customInteractions.push_back(std::make_unique<MotionInteraction>(masterHandInteraction(interactions)));
+    customInteractions.push_back(std::make_unique<MotionInteraction>(mewtwoInteraction(interactions)));
+    customInteractions.push_back(std::make_unique<MotionInteraction>(ironGolemInteraction(interactions)));
+    for (const auto &definition : customInteractions)
+        interactions.add(*definition);
+}
+
+void Service::tick() {
+    if (paused)
+        return;
+    PerformanceProbe::Sample sample(performanceProbe, "simulation");
+    const auto now = simulationTime();
+    const double dt = std::clamp((now - previous) / 1000., 0., .2);
+    previous = now;
+    advanceInstances(dt);
+    advanceBattle();
+    updateBattlePresentation(now);
+    recoverInstances(dt);
+    scheduleBattleTurn(dt);
+    processReminders();
+    tickDesktopInteractions(now, dt);
+    if (!creeperInteraction.anyCharging()) {
+        tickHerobrine(now);
+        randomEncounter(now);
+    }
+    tickWander(dt);
+    syncWindows();
+    refreshPanel();
+}
+void Service::tickDesktopInteractions(qint64 now, double dt) {
+    interactionDemons.clear();
+    for (const auto &unit : std::as_const(manager.instances)) {
+        auto *window = windows.value(unit.id);
+        const auto *species = catalog.find(unit.species);
+        if (!window || !species)
+            continue;
+        bool infected = false, held = false;
+        for (auto it = interactionStatuses.constFind(unit.id);
+             it != interactionStatuses.cend() && it.key() == unit.id; ++it) {
+            infected |= it.value().type == InteractionEffect::Infection && it.value().expires > now;
+            held |= it.value().type == InteractionEffect::Carried || it.value().type == InteractionEffect::Swallowed;
+        }
+        window->swallowed = false;
+        window->gripping = false;
+        window->endermanHolding = false;
+        window->heldHurt = false;
+        window->outsideFrozen = false;
+        const bool performing = !battle.active() && interactions.isActive(unit.id) && !window->isDragging();
+        window->shotPoseLocked = performing && (unit.species == "Ghast" || unit.species == "Cacodemon");
+        window->ghastMouthOpen &= performing && unit.species == "Ghast";
+        const double time = now / 1000.;
+        window->outsideTilt = performing && unit.species == "Alice" ? std::sin(time*8.)*6. :
+                              performing && unit.species == "Sandbag" ? std::sin(time*10.)*6. : 0.;
+        window->outsideLift = performing && unit.species == "Mewtwo" ? 6.*std::sin(time*4.) : 0.;
+        for (auto it = interactionStatuses.constFind(unit.id);
+             it != interactionStatuses.cend() && it.key() == unit.id; ++it) {
+            window->outsideFrozen |= it.value().type == InteractionEffect::Freeze && it.value().expires > now && !battle.active();
+            window->swallowed |= it.value().type == InteractionEffect::Swallowed && it.value().expires > now &&
+                                 !window->isDragging() && !battle.active();
+        }
+        if (window->swallowed)
+            window->setWindowOpacity(.12);
+        else if (window->windowOpacity() < .99)
+            window->setWindowOpacity(1.);
+        interactionDemons.push_back({unit.id, unit.species, window->visualShape().boundingRect().translated(window->pos()),
+                                         window->isDragging(), !held && !unit.removing && unit.stats.hp > 0 && unit.age >= 1.6,
+                                         species->model.startsWith("models/Doom/"),
+                                         unit.stats.hp <= unit.maxHp(*species) / 2, infected, unit.chargedCreeper, held, window->facesRight()});
+        interactionDemons.back().effectOffset = dsp::visualEffectOffset(species->visual);
+        if (species->id == "Ghast")
+            if (const auto mouth = window->ghastMouth())
+                interactionDemons.back().mouth = window->mapToGlobal(*mouth);
+        if (species->id == "Cacodemon" && unit.animation.state() == "attack")
+            if (const auto mouth = window->cacoMouth())
+                interactionDemons.back().mouth = window->mapToGlobal(*mouth);
+    }
+    interactionMonitors.clear();
+    interactionWorkAreas.clear();
+    for (const auto *screen : QGuiApplication::screens()) {
+        interactionMonitors.push_back(screen->geometry());
+        interactionWorkAreas.push_back(screen->availableGeometry());
+    }
+    const auto cursor = QCursor::pos();
+    const double distance = (cursor - interactionCursor).manhattanLength();
+    interactionIdle = distance == 0 ? interactionIdle + dt : 0;
+    interactionCursor = cursor;
+    InteractionContext context{interactionDemons, interactionMonitors, interactionWorkAreas, cursor,
+                               dt > 0 ? distance / dt : 0, interactionIdle, DesktopActions::foregroundWindow(),
+                               {}, [](int lo, int hi) { return QRandomGenerator::global()->bounded(lo, hi + 1); }, {}};
+    if (interactionPresentationActive() || demonsHidden) {
+        interactionStatuses.clear();
+        interactionFallen.clear();
+    }
+    infectionImmunity.removeIf([this, now](auto it) {
+        return it.value() <= now || !manager.instances.contains(it.key());
+    });
+    interactionStatuses.removeIf([this, now](auto it) {
+        if ((it.value().type == InteractionEffect::Carried || it.value().type == InteractionEffect::Swallowed) &&
+            windows.value(it.key()) && windows.value(it.key())->isDragging())
+            return true;
+        if (it.value().type == InteractionEffect::Infection && it.value().expires <= now &&
+            manager.instances.contains(it.key()))
+            infectionImmunity.insert(it.key(), now + 9000);
+        const bool waitingForLanding = it.value().type == InteractionEffect::Carried &&
+            it.value().variant.startsWith("enderman:");
+        return (!waitingForLanding && it.value().expires <= now) || !manager.instances.contains(it.key());
+    });
+    interactionFallen.removeIf([now](auto it) { return it.value().expires <= now; });
+    fallenView.clear();
+    for (auto it = interactionFallen.cbegin(); it != interactionFallen.cend(); ++it)
+        fallenView.push_back({it.key(), it->species, it->center});
+    context.fallen = fallenView;
+    context.applyEffect = [this, &context, now](const EffectRequest &effect) {
+        dispatchInteractionEffect(effect, context, now, logEvent);
+    };
+    const auto intensity = config.values["interactionIntensity"].toString();
+    context.intensity = intensity == "low" ? .5 : intensity == "high" ? 1.5 : 1.;
+    interactions.tick(context, dt, !demonsHidden,
+                      interactionPresentationActive(), config.values["interactionLimit"].toInt(3),
+                      [](const QString &) { return true; });
+    interactionStatuses.removeIf([this, now, dt](auto it) {
+        if (it.value().type != InteractionEffect::Carried ||
+            !it.value().variant.startsWith("enderman:"))
+            return false;
+        const auto carrierId = it.value().variant.mid(9);
+        auto *carrier = windows.value(carrierId);
+        auto *passenger = windows.value(it.key());
+        auto actor = manager.instances.find(carrierId);
+        auto target = manager.instances.find(it.key());
+        if (!carrier || !passenger || actor == manager.instances.end() ||
+            target == manager.instances.end() || actor->removing || target->removing ||
+            actor->stats.hp <= 0 || target->stats.hp <= 0 || carrier->isDragging() ||
+            passenger->isDragging())
+            return true;
+        const QRect body = carrier->visualShape().boundingRect();
+        if (it.value().expires <= now) {
+            const auto *screen = QGuiApplication::screenAt(actor->position + body.center());
+            if (!screen)
+                screen = QGuiApplication::primaryScreen();
+            if (!screen)
+                return true;
+            const int ground = screen->availableGeometry().bottom() - body.bottom();
+            constexpr double descentPixelsPerSecond = 520.;
+            actor->position.setY(std::min(ground, actor->position.y() +
+                std::max(1, qRound(descentPixelsPerSecond * dt))));
+            if (actor->position.y() == ground) {
+                target->position.setY(screen->availableGeometry().bottom() -
+                                      passenger->visualShape().boundingRect().bottom());
+                return true;
+            }
+        }
+        const QPoint grip(body.center().x() + (carrier->facesRight() ? 1 : -1) * body.height() / 10,
+                          body.top() + body.height() * 45 / 100);
+        target->position = actor->position + grip - passenger->visualShape().boundingRect().center();
+        carrier->endermanHolding = true;
+        passenger->heldHurt = true;
+        passenger->raise();
+        return false;
+    });
+    for (auto it = interactionStatuses.cbegin(); it != interactionStatuses.cend(); ++it) {
+        if (it.value().type != InteractionEffect::Carried || it.value().expires <= now ||
+            !interactions.isActive(it.value().variant))
+            continue;
+        if (auto *hand = windows.value(it.value().variant)) {
+            hand->gripping = true;
+            hand->raise();
+        }
+    }
+    for (const auto &target : context.demons) {
+        if (!target.available || target.dragging || target.species == "Slime")
+            continue;
+        bool recentlySlowed = false;
+        for (auto it = interactionStatuses.constFind(target.id);
+             it != interactionStatuses.cend() && it.key() == target.id; ++it)
+            recentlySlowed |= it.value().type == InteractionEffect::Slow && it.value().expires > now + 1750;
+        if (recentlySlowed)
+            continue;
+        const QPoint feet(target.body.center().x(),target.body.bottom());
+        for (const auto &particle : interactions.particles) {
+            if (particle.kind != InteractionParticle::Kind::SlimePool || particle.remaining <= 0)
+                continue;
+            const QPoint gap = feet-particle.position.toPoint();
+            if (std::abs(gap.x()) <= particle.size && std::abs(gap.y()) <= 5) {
+                context.applyEffect({InteractionEffect::Slow,target.id,0,0,2.});
+                break;
+            }
+        }
+    }
+    for (const auto &actor : std::as_const(reactionsAwaitingRemoval)) {
+        const auto unit = manager.instances.constFind(actor);
+        if (unit != manager.instances.cend())
+            interactionFallen.insert(actor, {unit->species, unit->position, now + 8000});
+        if (auto *window = windows.value(actor))
+            window->hide();
+        manager.instances.remove(actor);
+        dirty = true;
+    }
+    reactionsAwaitingRemoval.clear();
+    const bool hasParticles = std::any_of(interactions.particles.begin(), interactions.particles.end(),
+                                         [](const auto &particle) { return particle.remaining > 0; });
+    const bool hasProjectiles = std::any_of(interactions.projectiles.begin(), interactions.projectiles.end(),
+                                          [](const auto &shot) { return shot.remaining > 0; });
+    if (hasParticles || hasProjectiles) {
+        if (!interactionOverlay)
+            interactionOverlay = std::make_unique<InteractionOverlay>(interactions);
+        QRect desktop;
+        for (const auto &area : interactionMonitors)
+            desktop = desktop.united(area);
+        if (interactionOverlay->geometry() != desktop)
+            interactionOverlay->setGeometry(desktop);
+        if (!interactionOverlay->isVisible())
+            interactionOverlay->show();
+        interactionOverlay->update();
+        if (hasProjectiles && !projectileInput)
+            projectileInput = std::make_unique<ProjectileInput>(interactions);
+        if (projectileInput)
+            static_cast<ProjectileInput *>(projectileInput.get())->sync(desktop);
+    } else {
+        if (interactionOverlay)
+            interactionOverlay->hide();
+        if (projectileInput)
+            projectileInput->hide();
+    }
+}
+CommandResult Service::searchInBrowser(const QString &question) {
+    if (question.trimmed().isEmpty())
+        return err("Digite uma pergunta ou termos de pesquisa.");
+    QUrl url("https://duckduckgo.com/");
+    QUrlQuery query;
+    query.addQueryItem("q", question.trimmed());
+    url.setQuery(query);
+    return QDesktopServices::openUrl(url) ? ok("Pesquisa aberta no navegador padrão")
+                                          : err("Não foi possível abrir o navegador padrão");
+}
+CommandResult Service::execute(const QStringList &a) {
+    if (a.isEmpty())
+        return err("Comando vazio. Use help.");
+    const auto cmd = a[0].toLower();
+    auto arg = [&](int i) { return a.value(i); };
+    auto arity = [&](int low, int high) { return a.size() >= low && a.size() <= high; };
+    QString error;
+    if (!battle.postBattlePending().isEmpty() &&
+        (cmd == "mode" || cmd == "ask" || cmd == "search" || cmd == "battle-team" ||
+         (cmd == "battle" && arg(1) != "status") ||
+         (battle.postBattlePending().contains(arg(1)) &&
+          QStringList{"animate", "attack", "hurt", "victory", "idle", "exorcise"}.contains(cmd))))
+        return err("Aguarde o level up terminar");
+    if (cmd == "wander") {
+        if (arity(2, 2) && arg(1) == "status") {
+            const bool global = config.values["wander"].toBool(true);
+            QStringList lines{QString("Wander: %1 | Pausa global: %2")
+                .arg(global ? "on" : "off", wanderBlocked() ? "sim" : "não")};
+            const QStringList states{"resting", "walking", "falling", "paused"};
+            for (const auto &unit : manager.instances) {
+                const auto *definition = catalog.find(unit.species);
+                lines << QString("%1 | %2 | %3 | %4 | %5 | %6 px/s")
+                    .arg(unit.id, unit.species, definition->airborne ? "airborne" : "ground",
+                         states[unit.pet.phase], global && unit.wander ? "on" : "off")
+                    .arg(std::hypot(unit.pet.velocity.x(), unit.pet.velocity.y()), 0, 'f', 1);
+            }
+            return ok(lines.join('\n'));
+        }
+        const auto option = a.last().toLower();
+        if (!arity(2, 3) || (option != "on" && option != "off"))
+            return err("Use wander on|off|status ou wander ID on|off");
+        const bool enabled = option == "on";
+        if (a.size() == 2) {
+            if (!config.set("wander", enabled, &error))
+                return err(error);
+        } else {
+            if (!manager.instances.contains(arg(1)))
+                return err("Instância desconhecida: " + arg(1));
+            auto &unit = manager.instances[arg(1)];
+            unit.wander = enabled;
+            if (enabled)
+                unit.manuallyPlaced = false;
+        }
+        dirty = true;
+        return save(&error) ? ok("Passeio atualizado") : err(error);
+    }
+    if (cmd == "panel" && arity(1, 1)) {
+        showPanel();
+        return ok("Painel do DSP aberto.");
+    }
+    if (cmd == "help")
+        return ok(
+            "DSP — Demon Summoning Program\nhelp | panel | list | list-active | info [ESPÉCIE/ID]\nsummon "
+            "ESPÉCIE [1..8] | summon-random [1..8] | summon-group ESPÉCIE... [vs ESPÉCIE...]\nexorcise ID | "
+            "attack ID | hurt ID | victory ID | idle ID\nanimate ID NOME [VELOCIDADE] [loop]\nmove "
+            "ID X Y | mode normal|hit|exorcise|celebrate|command|battle|move\nbattle-team ID [ID…] vs ID [ID…] | "
+            "battle ID ID [auto] | battle status|stop|cancel | random status | wander on|off|status | wander ID on|off\nfavorites "
+            "[add|remove ESPÉCIE] | config [set CHAVE VALOR_JSON]\nask PERGUNTA | search TERMOS | "
+            "timer SEGUNDOS [TEXTO]\nremind SEGUNDOS/ISO8601 TEXTO | reminders | note add TEXTO | "
+            "notes\nfiles DIRETÓRIO TERMO | open CAMINHO | status | quit\nAs aspas agrupam "
+            "argumentos no prompt; quit encerra também o renderizador. Ctrl+D fecha apenas o "
+            "prompt.");
+    if (cmd == "list" && arity(1, 1))
+        {
+        QJsonArray visible;
+        for (const auto &id : availableSpecies())
+            visible.append(catalog.find(id)->json());
+        return ok(json(visible));
+    }
+    if (cmd == "list-active" && arity(1, 1))
+        return ok(json(manager.json()));
+    if (cmd == "info" && arity(1, 2)) {
+        if (a.size() == 1)
+            {
+        QJsonArray visible;
+        for (const auto &id : availableSpecies())
+            visible.append(catalog.find(id)->json());
+        return ok(json(visible));
+    }
+        if (const auto *s = catalog.find(arg(1)); s && availableSpecies().contains(s->id))
+            return ok(json(s->json()));
+        if (manager.instances.contains(arg(1)))
+            return ok(json(manager.instances[arg(1)].json()));
+        return err("Demônio/instância desconhecido");
+    }
+    if (cmd == "random") {
+        if (!arity(1, 2) || (a.size() == 2 && arg(1) != "status"))
+            return err("Use random status. Os encontros aleatórios ficam sempre ativos.");
+        const auto next = randomSchedule.nextAt();
+        const auto seconds = std::max(0LL, (next - simulationTime() + 999) / 1000);
+        return ok(QString("Modo random ativo. Próximo sorteio em %1 min %2 s")
+                      .arg(seconds / 60).arg(seconds % 60));
+    }
+    if (cmd == "summon" || cmd == "summon-random" || cmd == "summon-group") {
+        QStringList species;
+        int count = 1;
+        qsizetype groupSplit = 0;
+        bool good = true;
+        if (cmd == "summon-group") {
+            if (a.size() < 2)
+                return err("summon-group ESPÉCIE... [vs ESPÉCIE...]");
+            const auto separator = a.indexOf("vs", 1);
+            if (separator >= 0) {
+                if (separator < 2 || separator >= a.size() - 1 || a.indexOf("vs", separator + 1) >= 0)
+                    return err("summon-group ESPÉCIE... vs ESPÉCIE...");
+                groupSplit = separator - 1;
+            }
+            species = a.mid(1);
+            if (groupSplit)
+                species.removeAt(groupSplit);
+        } else {
+            const bool random = cmd == "summon-random";
+            if (!arity(random ? 1 : 2, random ? 2 : 3))
+                return err("summon ESPÉCIE [QUANTIDADE] / summon-random [QUANTIDADE]");
+            if (a.size() > (random ? 1 : 2))
+                count = arg(random ? 1 : 2).toInt(&good);
+            if (!good || count < 1 || count > DemonManager::MaxActive)
+                return err("Quantidade: 1 a 8");
+            for (int i = 0; i < count; ++i)
+                species << (random ? availableSpecies()[QRandomGenerator::global()->bounded(
+                                         availableSpecies().size())]
+                                   : arg(1));
+        }
+        if (manager.instances.size() + species.size() > manager.effectiveLimit())
+            return err("Limite de demônios atingido; nenhum foi criado");
+        for (const auto &s : species)
+            if (const auto *definition = catalog.find(s); !definition || !availableSpecies().contains(definition->id))
+                return err("Espécie indisponível: " + s);
+        QStringList ids;
+        for (const auto &s : species) {
+            const auto id = summonAtDefaultPosition(s, &error);
+            if (id.isEmpty()) {
+                for (const auto &created : ids)
+                    manager.instances.remove(created);
+                return err(error);
+            }
+            ids << id;
+        }
+        if (groupSplit)
+            arrangeTeams(ids.mid(0, groupSplit), ids.mid(groupSplit));
+        dirty = true;
+        syncWindows();
+        return ok("Invocado(s):\n" + ids.join('\n'));
+    }
+    if (cmd == "exorcise" || cmd == "attack" || cmd == "hurt" || cmd == "victory" ||
+        cmd == "idle") {
+        if (!arity(2, 2))
+            return err(cmd + " ID");
+        if (battle.busy())
+            return err("Aguarde o fim das animações");
+        if (battle.active())
+            return err("Aguarde o fim do combate automático");
+        if (!manager.play(arg(1), cmd, &error))
+            return err(error);
+        dirty = true;
+        syncWindows();
+        return ok(cmd + ": " + arg(1));
+    }
+    if (cmd == "animate") {
+        if (!arity(3, 5) || !manager.instances.contains(arg(1)))
+            return err("animate ID NOME [VELOCIDADE] [loop]");
+        auto &d = manager.instances[arg(1)];
+        if (d.removing || battle.active() || battle.busy())
+            return err("Instância ocupada");
+        bool valid = true;
+        double speed = a.size() > 3 ? arg(3).toDouble(&valid) : 1;
+        if (!valid || (a.size() == 5 && arg(4) != "loop") ||
+            !d.animation.play(arg(2), catalog.find(d.species)->animations, true, speed,
+                              a.size() == 5, catalog.find(d.species)->clipDurations.value(arg(2))))
+            return err("Animação, velocidade ou loop inválido");
+        if (arg(2) == "exorcise") {
+            d.animation.play("exorcise", catalog.find(d.species)->animations, true, speed, false,
+                             catalog.find(d.species)->clipDurations.value("exorcise"));
+            d.removing = true;
+        }
+        dirty = true;
+        return ok("Animação iniciada");
+    }
+    if (cmd == "move") {
+        if (!arity(4, 4) || !manager.instances.contains(arg(1)))
+            return err("move ID X Y");
+        bool x, y;
+        auto p = QPoint(arg(2).toInt(&x), arg(3).toInt(&y));
+        if (!x || !y)
+            return err("Coordenadas inteiras obrigatórias");
+        const auto viewportScale = catalog.find(manager.instances[arg(1)].species)->viewportScale;
+        const auto position = OverlayWidget::constrainPosition(p, nullptr, viewportScale);
+        manager.instances[arg(1)].position = position;
+        manager.instances[arg(1)].pet.cooldown = 2.;
+        dirty = true;
+        syncWindows();
+        return ok("Posição atualizada dentro da área de trabalho");
+    }
+    if (cmd == "mode") {
+        if (!arity(2, 2) ||
+            !QStringList{"normal", "hit", "exorcise", "celebrate", "command", "battle", "move"}
+                 .contains(arg(1)))
+            return err("Modo inválido (use help)");
+        mode = arg(1);
+        selected.clear();
+        syncWindows();
+        return ok("Modo: " + mode);
+    }
+    if (cmd == "crash" && arity(2, 2) && arg(1) == "show") {
+        auto prefs = config.values["crash"].toObject();
+        prefs["hidden"] = false;
+        config.values["crash"] = prefs;
+        dirty = true;
+        syncWindows();
+        return ok("Crash visível");
+    }
+    if (cmd == "battle" && arg(1) == "status" && arity(2, 2))
+        return ok(QString("Ativa: %1 | Ação: %2 | Ator: %3 | Inteiros: %4 | Piscando: %5 | Resultado: %6")
+                      .arg(battle.active()).arg(battle.turn()).arg(battle.currentActor())
+                      .arg(battle.fullIcons()).arg(battle.halfIcons()).arg(battle.result()));
+    if (cmd == "battle" && arg(1) == "cancel" && arity(2, 2)) {
+        if (!battle.active())
+            return err("Nenhuma batalha ativa.");
+        battle.cancel();
+        config.values["bossStreaks"] = QJsonObject{};
+        if (!encounterBossId.isEmpty())
+            manager.play(encounterBossId, "exorcise");
+        dirty = true;
+        for (auto &unit : manager.instances) {
+            unit.stats.hp = 0;
+            if (!unit.removing)
+                manager.play(unit.id, "exorcise");
+        }
+        lastBattleReport = "Batalha cancelada. Todos os demônios ativos foram derrotados.";
+        if (panel)
+            panel->findChild<QPlainTextEdit *>("latestBattle")->setPlainText(lastBattleReport);
+        logEvent(lastBattleReport);
+        if (desktopArena)
+            desktopArena->fadeOut();
+        if (paused)
+            setPaused(false);
+        dirty = true;
+        syncWindows();
+        return ok(lastBattleReport);
+    }
+    if (cmd == "battle" && arg(1) == "stop" && arity(2, 2)) {
+        if (!battle.active() && battle.busy())
+            return err("Aguarde o fim das animações");
+        battle.cancel();
+        config.values["bossStreaks"] = QJsonObject{};
+        if (!encounterBossId.isEmpty())
+            manager.play(encounterBossId, "exorcise");
+        dirty = true;
+        if (desktopArena)
+            desktopArena->fadeOut();
+        syncWindows();
+        return ok("Batalha encerrada");
+    }
+    if (cmd == "battle" || cmd == "battle-team") {
+        QStringList teamA, teamB;
+        if (cmd == "battle-team") {
+            const auto separator = a.indexOf("vs", 1);
+            if (separator < 2 || separator >= a.size() - 1)
+                return err("battle-team ID [ID…] vs ID [ID…]");
+            teamA = a.mid(1, separator - 1);
+            teamB = a.mid(separator + 1);
+        } else {
+            if (!arity(3, 4) || (a.size() == 4 && arg(3) != "auto") || arg(1) == "step")
+                return err("Combate automático. Use battle-team ID [ID…] vs ID [ID…]");
+            teamA = {arg(1)};
+            teamB = {arg(2)};
+        }
+        if (!startBattle(teamA, teamB, &error))
+            return err(error);
+        syncWindows();
+        return ok("Batalha automática iniciada");
+    }
+    if (cmd == "favorites") {
+        auto fav = config.values["favorites"].toArray();
+        if (arity(1, 1))
+            return ok(json(fav));
+        if (!arity(3, 3) || (arg(1) != "add" && arg(1) != "remove"))
+            return err("favorites [add|remove ESPÉCIE]");
+        const auto *s = catalog.find(arg(2));
+        if (!s)
+            return err("Espécie desconhecida");
+        if (arg(1) == "add" && !fav.contains(s->id))
+            fav << s->id;
+        else if (arg(1) == "remove")
+            for (int i = fav.size() - 1; i >= 0; --i)
+                if (fav[i] == s->id)
+                    fav.removeAt(i);
+        config.values["favorites"] = fav;
+        dirty = true;
+        return save(&error) ? ok("Favoritos salvos") : err(error);
+    }
+    if (cmd == "config") {
+        if (arity(1, 1))
+            return ok(json(config.values));
+        if (!arity(4, 4) || arg(1) != "set")
+            return err("config set CHAVE VALOR_JSON");
+        QJsonParseError pe;
+        auto doc = QJsonDocument::fromJson(("[" + arg(3) + "]").toUtf8(), &pe);
+        if (pe.error || doc.array().size() != 1)
+            return err("Valor JSON inválido; strings precisam de aspas JSON");
+        if (QStringList{"instances", "reminders", "notes", "favorites", "bossUnlocks", "bossStreaks", "herobrineSightings"}.contains(arg(2)))
+            return err("Use o comando específico para esses dados");
+        if (arg(2) == "limit" && doc.array()[0].toInt() < manager.instances.size())
+            return err("Limite menor que a quantidade ativa");
+        if (arg(2) == "shortcuts") {
+            auto shortcuts = doc.array()[0].toObject();
+            QStringList used;
+            for (auto it = shortcuts.begin(); it != shortcuts.end(); ++it) {
+                auto sequence =
+                    QKeySequence::fromString(it.value().toString(), QKeySequence::PortableText);
+                if (!QStringList{"normal", "hit", "exorcise", "celebrate", "command", "battle",
+                                 "move"}
+                         .contains(it.key()) ||
+                    !it.value().isString() || sequence.isEmpty() ||
+                    used.contains(sequence.toString()))
+                    return err("Atalhos inválidos ou duplicados");
+                used << sequence.toString();
+            }
+        }
+        if (!config.set(arg(2), doc.array()[0], &error))
+            return err(error);
+        if (arg(2) == "shortcuts")
+            for (auto *w : windows)
+                configureShortcuts(w);
+        manager.limit = config.values["limit"].toInt();
+        dirty = true;
+        return save(&error) ? ok("Configuração salva") : err(error);
+    }
+    if (cmd == "search" || cmd == "ask")
+        return searchInBrowser(a.mid(1).join(' '));
+    if (cmd == "timer" || cmd == "remind") {
+        if (a.size() < 2 || (cmd == "remind" && a.size() < 3))
+            return err(cmd + " SEGUNDOS TEXTO (remind também aceita ISO8601)");
+        bool valid;
+        double secs = arg(1).toDouble(&valid);
+        qint64 due = 0;
+        auto now = QDateTime::currentMSecsSinceEpoch();
+        if (valid && std::isfinite(secs) && secs > 0 && secs <= 31536000)
+            due = now + qint64(secs * 1000);
+        else if (!valid && cmd == "remind")
+            due = QDateTime::fromString(arg(1), Qt::ISODate).toMSecsSinceEpoch();
+        if (due <= now || due > now + 31536000000LL)
+            return err("Data/duração inválida (até 1 ano; ISO8601 inclui fuso)");
+        auto array = config.values["reminders"].toArray();
+        if (array.size() >= 100)
+            return err("Limite de 100 lembretes");
+        auto id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        array << QJsonObject{
+            {"id", id},
+            {"due", double(due)},
+            {"text", a.size() > 2 ? a.mid(2).join(' ') : "Hee-ho! Temporizador concluído."}};
+        config.values["reminders"] = array;
+        dirty = true;
+        return save(&error) ? ok("Lembrete salvo: " + id) : err(error);
+    }
+    if (cmd == "reminders" && arity(1, 1))
+        return ok(json(config.values["reminders"]));
+    if (cmd == "note" && a.size() > 2 && arg(1) == "add") {
+        auto notes = config.values["notes"].toArray();
+        notes << QJsonObject{{"text", a.mid(2).join(' ')},
+                             {"created", QDateTime::currentDateTimeUtc().toString(Qt::ISODate)}};
+        config.values["notes"] = notes;
+        dirty = true;
+        return save(&error) ? ok("Anotação salva") : err(error);
+    }
+    if (cmd == "notes" && arity(1, 1))
+        return ok(json(config.values["notes"]));
+    if (cmd == "files" && arity(3, 3)) {
+        QFileInfo dir(arg(1));
+        if (!dir.isDir() || !dir.isReadable())
+            return err("Diretório inacessível");
+        QStringList matches;
+        QDirIterator it(dir.absoluteFilePath(), QDir::Files | QDir::Readable | QDir::NoSymLinks,
+                        QDirIterator::Subdirectories);
+        int scanned = 0;
+        QElapsedTimer budget;
+        budget.start();
+        while (it.hasNext() && scanned < 10000 && matches.size() < 100 && budget.elapsed() < 500) {
+            auto path = it.next();
+            ++scanned;
+            if (QFileInfo(path).fileName().contains(arg(2), Qt::CaseInsensitive))
+                matches << path;
+        }
+        return ok(
+            matches.join('\n') +
+            "\n(busca limitada a 100 resultados, 10.000 arquivos e 500 ms; sem links simbólicos)");
+    }
+    if (cmd == "open" && arity(2, 2)) {
+        QFileInfo f(arg(1));
+        if (!f.exists() || !f.isReadable() || f.isExecutable() || !f.isFile())
+            return err("Escolha um arquivo de documento acessível e não executável");
+        const QStringList suffixes = {"txt",  "md",   "pdf", "png",  "jpg",  "jpeg",
+                                      "gif",  "webp", "csv", "json", "html", "odt",
+                                      "docx", "xlsx", "ods", "mp3",  "wav",  "mp4"};
+        if (!suffixes.contains(f.suffix().toLower()))
+            return err("Tipo de arquivo não permitido para abertura");
+        return QDesktopServices::openUrl(QUrl::fromLocalFile(f.absoluteFilePath()))
+                   ? ok("Arquivo aberto no aplicativo padrão")
+                   : err("Não foi possível abrir arquivo");
+    }
+    if (cmd == "status" && arity(1, 1)) {
+        QStorageInfo disk(dataPath());
+        return ok(QString("DSP · %1 · CPU: %2\nInstâncias: %3/%4 · modo: %5\nDados: %6\nDisco "
+                          "disponível: %7 MiB\nRAM/uso de CPU: indisponível nesta "
+                          "implementação\nPerguntas: pesquisa no navegador\nAtalhos globais: "
+                          "indisponíveis; terminal e "
+                          "Alt+1..7 na janela\nÁudio: indisponível (volume reservado)")
+                      .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture())
+                      .arg(manager.instances.size())
+                      .arg(manager.limit)
+                      .arg(mode, dataPath())
+                      .arg(disk.bytesAvailable() / 1048576) +
+                  QString("\nInterações: %1 · limite: %2")
+                      .arg(paused ? "pausadas" : demonsHidden ? "ocultas" :
+                           interactionPresentationActive() ? "aguardando fim do combate/relatório" : "ativas")
+                      .arg(config.values["interactionLimit"].toInt(3)));
+    }
+    if (cmd == "quit" && arity(1, 1)) {
+        if (!save(&error))
+            return err(error);
+        QTimer::singleShot(100, qApp, &QCoreApplication::quit);
+        return ok("DSP encerrando");
+    }
+    return err("Comando ou argumentos inválidos: " + cmd + ". Use help.");
+}
+} // namespace dsp

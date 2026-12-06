@@ -1,0 +1,103 @@
+{
+  "id": "ArchVile",
+  "lore": "Uma entidade demoníaca esguia e macabra cujo corpo esquelético parece ter sido esfolado vivo, expondo fibras musculares retorcidas e órgãos pulsantes. Venerado como um sumo sacerdote nas profundezas do abismo, ele canaliza chamas negras que incineram suas vítimas de dentro para fora. O mais aterrorizante, contudo, é seu poder profano de necromancia: com um gesto agonizante, ele arrasta as almas de demônios caídos de volta aos seus cadáveres mutilados para prolongar o massacre.",
+  "name": "Arch-Vile",
+  "race": "Fiend",
+  "minLevel": 48,
+  "baseStats": {
+    "hp": 720,
+    "sp": 320,
+    "str": 20,
+    "mag": 38,
+    "vit": 24,
+    "agi": 24,
+    "luk": 18
+  },
+  "affinities": {
+    "fire": "drain",
+    "elec": "resist",
+    "ice": "resist",
+    "curse": "null",
+    "bless": "weak"
+  },
+  "description": "O ressuscitador do Inferno.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 48
+    },
+    {
+      "name": "pilar de fogo infernal",
+      "unlockLevel": 48
+    },
+    {
+      "name": "recarm",
+      "unlockLevel": 50
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 58
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 62
+    },
+    {
+      "name": "mamudo",
+      "unlockLevel": 65
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "pilar de fogo infernal": {
+      "element": "fire",
+      "power": 2.25,
+      "cost": 14,
+      "target": "enemy",
+      "ignoreResistance": true
+    },
+    "recarm": {
+      "effect": "revive",
+      "cost": 20,
+      "target": "ally",
+      "reviveRate": 0.5,
+      "priorityRevive": true
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "mamudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 12,
+      "chance": 25
+    }
+  },
+  "model": "models/Doom/ArchVile/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.025,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

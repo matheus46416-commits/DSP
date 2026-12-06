@@ -1,0 +1,83 @@
+{
+  "id": "Power",
+  "lore": "O sexto coro da hierarquia angelical. Guerreiros celestiais encarregados de patrulhar a fronteira entre o Céu e a Terra, mantendo as forças demoníacas afastadas da humanidade.",
+  "name": "Power",
+  "race": "Divine",
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 270,
+    "sp": 110,
+    "str": 15,
+    "mag": 8,
+    "vit": 15,
+    "agi": 7,
+    "luk": 6
+  },
+  "affinities": {
+    "death": "weak",
+    "nerve": "weak",
+    "bless": "repel"
+  },
+  "description": "Potestade.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 30
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 34
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 36
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Power/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.049,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

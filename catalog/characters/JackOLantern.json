@@ -1,0 +1,79 @@
+{
+  "id": "JackOLantern",
+  "lore": "O espírito de um homem avarento e enganador chamado Jack, que enganou o próprio Diabo em vida. Rejeitado tanto pelo Céu quanto pelo Inferno após sua morte, foi condenado a vagar eternamente pela escuridão iluminando seu caminho apenas com uma brasa infernal dentro de um nabo escavado.",
+  "name": "Jack O'Lantern",
+  "race": "Fairy",
+  "minLevel": 16,
+  "baseStats": {
+    "hp": 150,
+    "sp": 80,
+    "str": 7,
+    "mag": 11,
+    "vit": 8,
+    "agi": 6,
+    "luk": 7
+  },
+  "affinities": {
+    "ice": "weak",
+    "fire": "drain"
+  },
+  "description": "Abóbora flamejante.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 16
+    },
+    {
+      "name": "agi",
+      "unlockLevel": 16
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 20
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 26
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.72,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    }
+  },
+  "model": "models/SMT2/JackOLantern/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

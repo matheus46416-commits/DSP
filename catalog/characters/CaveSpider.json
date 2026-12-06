@@ -1,0 +1,86 @@
+{
+  "id": "CaveSpider",
+  "lore": "Uma variação degenerada e grotesca que evoluiu na escuridão absoluta das minas abandonadas. Seus corpos encolheram e escureceram para se esgueirar pelas frestas mais estreitas das galerias desabadas, onde antigos mineradores encontraram um fim agonizante. Suas quelíceras destilam uma neurotoxina necrosante que paralisa a vítima enquanto liquefaça seus órgãos internos, permitindo que o monstro se alimente de sua presa ainda consciente.",
+  "name": "Cave Spider",
+  "race": "Wilder",
+  "minLevel": 18,
+  "baseStats": {
+    "hp": 170,
+    "sp": 110,
+    "str": 13,
+    "mag": 12,
+    "vit": 10,
+    "agi": 18,
+    "luk": 11
+  },
+  "affinities": {
+    "fire": "weak",
+    "nerve": "null"
+  },
+  "description": "Aranha venenosa de cavernas.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 18
+    },
+    {
+      "name": "presas peconhentas",
+      "unlockLevel": 18
+    },
+    {
+      "name": "poison mist",
+      "unlockLevel": 24
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 28
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "presas peconhentas": {
+      "element": "physical",
+      "power": 1.55,
+      "cost": 7,
+      "physical": true,
+      "status": "poison",
+      "chance": 75
+    },
+    "poison mist": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "poison",
+      "chance": 55,
+      "cost": 12
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    }
+  },
+  "model": "models/Minecraft/CaveSpider/spider.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 1.25,
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/CaveSpider.png",
+  "visual": {}
+}

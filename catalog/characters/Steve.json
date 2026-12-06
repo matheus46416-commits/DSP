@@ -1,0 +1,336 @@
+{
+  "id": "Steve",
+  "lore": "O último remanescente de uma linhagem esquecida de construtores que moldaram o mundo antes da grande praga. Desprovido de voz ou expressão facial, sua mente opera em uma lógica fria e incompreensível: ele devasta florestas inteiras, escraviza vilarejos e profana tumbas ancestrais apenas para acumular riquezas e erguer monumentos grotescos à sua própria vontade. Acredita-se que ele não possa verdadeiramente morrer; cada vez que seu corpo é despedaçado, sua alma é arrastada de volta à carne para continuar sua eterna e silenciosa marcha de conquista.",
+  "name": "Steve",
+  "race": "Fiend",
+  "minLevel": 1,
+  "baseStats": {
+    "hp": 95,
+    "sp": 40,
+    "str": 8,
+    "mag": 5,
+    "vit": 9,
+    "agi": 8,
+    "luk": 7
+  },
+  "affinities": {
+    "physical": "resist",
+    "bless": "null",
+    "curse": "null"
+  },
+  "description": "O construtor padrão do Overworld.",
+  "gearProgression": [
+    {
+      "level": 1,
+      "gear": "none",
+      "bonus": {},
+      "weapon": null
+    },
+    {
+      "level": 5,
+      "gear": "wooden_sword",
+      "bonus": {
+        "str": 2
+      },
+      "weapon": "wooden_sword",
+      "visualId": "wooden_sword",
+      "model": "models/Minecraft/Steve/gear-05/steve.dae"
+    },
+    {
+      "level": 10,
+      "gear": "leather_boots",
+      "bonus": {
+        "agi": 2
+      },
+      "weapon": "wooden_sword",
+      "visualId": "leather_boots",
+      "model": "models/Minecraft/Steve/gear-10/steve.dae"
+    },
+    {
+      "level": 15,
+      "gear": "leather_leggings",
+      "bonus": {
+        "vit": 2,
+        "hp": 12
+      },
+      "weapon": "wooden_sword",
+      "visualId": "leather_leggings",
+      "model": "models/Minecraft/Steve/gear-15/steve.dae"
+    },
+    {
+      "level": 20,
+      "gear": "leather_chestplate",
+      "bonus": {
+        "vit": 3,
+        "hp": 20
+      },
+      "weapon": "wooden_sword",
+      "visualId": "leather_chestplate",
+      "model": "models/Minecraft/Steve/gear-20/steve.dae"
+    },
+    {
+      "level": 25,
+      "gear": "leather_helmet",
+      "bonus": {
+        "vit": 2
+      },
+      "weapon": "wooden_sword",
+      "visualId": "leather_helmet",
+      "model": "models/Minecraft/Steve/gear-25/steve.dae"
+    },
+    {
+      "level": 30,
+      "gear": "iron_sword",
+      "bonus": {
+        "str": 5
+      },
+      "weapon": "iron_sword",
+      "visualId": "iron_sword",
+      "model": "models/Minecraft/Steve/gear-30/steve.dae"
+    },
+    {
+      "level": 35,
+      "gear": "iron_boots",
+      "bonus": {
+        "agi": 3
+      },
+      "weapon": "iron_sword",
+      "visualId": "iron_boots",
+      "model": "models/Minecraft/Steve/gear-35/steve.dae"
+    },
+    {
+      "level": 40,
+      "gear": "iron_leggings",
+      "bonus": {
+        "vit": 4,
+        "hp": 25
+      },
+      "weapon": "iron_sword",
+      "visualId": "iron_leggings",
+      "model": "models/Minecraft/Steve/gear-40/steve.dae"
+    },
+    {
+      "level": 45,
+      "gear": "iron_chestplate",
+      "bonus": {
+        "vit": 5,
+        "hp": 35
+      },
+      "weapon": "iron_sword",
+      "visualId": "iron_chestplate",
+      "model": "models/Minecraft/Steve/gear-45/steve.dae"
+    },
+    {
+      "level": 50,
+      "gear": "iron_helmet",
+      "bonus": {
+        "vit": 3
+      },
+      "weapon": "iron_sword",
+      "visualId": "iron_helmet",
+      "model": "models/Minecraft/Steve/gear-50/steve.dae"
+    },
+    {
+      "level": 55,
+      "gear": "diamond_sword",
+      "bonus": {
+        "str": 9
+      },
+      "weapon": "diamond_sword",
+      "visualId": "diamond_sword",
+      "model": "models/Minecraft/Steve/gear-55/steve.dae"
+    },
+    {
+      "level": 60,
+      "gear": "diamond_boots",
+      "bonus": {
+        "agi": 4
+      },
+      "weapon": "diamond_sword",
+      "visualId": "diamond_boots",
+      "model": "models/Minecraft/Steve/gear-60/steve.dae"
+    },
+    {
+      "level": 65,
+      "gear": "diamond_leggings",
+      "bonus": {
+        "vit": 6,
+        "hp": 40
+      },
+      "weapon": "diamond_sword",
+      "visualId": "diamond_leggings",
+      "model": "models/Minecraft/Steve/gear-65/steve.dae"
+    },
+    {
+      "level": 70,
+      "gear": "diamond_chestplate",
+      "bonus": {
+        "vit": 8,
+        "hp": 55
+      },
+      "weapon": "diamond_sword",
+      "visualId": "diamond_chestplate",
+      "model": "models/Minecraft/Steve/gear-70/steve.dae"
+    },
+    {
+      "level": 75,
+      "gear": "diamond_helmet",
+      "bonus": {
+        "vit": 5
+      },
+      "weapon": "diamond_sword",
+      "visualId": "diamond_helmet",
+      "model": "models/Minecraft/Steve/gear-75/steve.dae"
+    },
+    {
+      "level": 80,
+      "gear": "full_diamond",
+      "bonus": {
+        "str": 12,
+        "vit": 12,
+        "agi": 5,
+        "hp": 80
+      },
+      "weapon": "diamond_sword",
+      "visualId": "full_diamond",
+      "model": "models/Minecraft/Steve/gear-80/steve.dae"
+    },
+    {
+      "level": 90,
+      "gear": "enchanted_diamond",
+      "bonus": {
+        "str": 16,
+        "vit": 16,
+        "agi": 8,
+        "hp": 120,
+        "critical": 10
+      },
+      "weapon": "enchanted_diamond_sword",
+      "visualId": "enchanted_diamond",
+      "model": "models/Minecraft/Steve/gear-90/steve.dae"
+    }
+  ],
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 1
+    },
+    {
+      "name": "wooden strike",
+      "unlockLevel": 5
+    },
+    {
+      "name": "crafting",
+      "unlockLevel": 15
+    },
+    {
+      "name": "iron strike",
+      "unlockLevel": 30
+    },
+    {
+      "name": "block",
+      "unlockLevel": 40
+    },
+    {
+      "name": "diamond strike",
+      "unlockLevel": 55
+    },
+    {
+      "name": "critical hit",
+      "unlockLevel": 65
+    },
+    {
+      "name": "enchanting",
+      "unlockLevel": 75
+    },
+    {
+      "name": "full diamond set",
+      "unlockLevel": 80
+    },
+    {
+      "name": "notch blessing",
+      "unlockLevel": 95
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 0.9,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "wooden strike": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "crafting": {
+      "effect": "heal",
+      "target": "self",
+      "cost": 8,
+      "heal": 0.3
+    },
+    "iron strike": {
+      "element": "physical",
+      "power": 1.7,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 5
+    },
+    "block": {
+      "effect": "barrier",
+      "target": "self",
+      "cost": 6,
+      "barrier": "physical",
+      "duration": 1
+    },
+    "diamond strike": {
+      "element": "physical",
+      "power": 2.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "critical hit": {
+      "effect": "passive",
+      "baseCritical": 15
+    },
+    "enchanting": {
+      "effect": "stage",
+      "target": "self",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "full diamond set": {
+      "effect": "passive",
+      "physicalResistBoost": true
+    },
+    "notch blessing": {
+      "effect": "passive",
+      "victoryCry": true,
+      "lifeAid": 0.15
+    }
+  },
+  "model": "models/Minecraft/Steve/steve.dae",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.85,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/Steve.png",
+  "visual": {}
+}

@@ -1,0 +1,83 @@
+{
+  "id": "Spider",
+  "lore": "Aracnídeos mutantes gigantes que se alimentam da essência sombria que emana das cavernas profundas durante a noite. Seus múltiplos olhos vermelhos brilham como brasas no escuro, hipnotizando presas antes do bote. Sob a luz do dia, entram em um estado de letargia apática, mas assim que o sol se põe, uma sede de sangue ancestral desperta em suas entranhas, fazendo-as escalar muros altos para emboscar viajantes enquanto dormem.",
+  "name": "Spider",
+  "race": "Wilder",
+  "minLevel": 14,
+  "baseStats": {
+    "hp": 155,
+    "sp": 70,
+    "str": 12,
+    "mag": 7,
+    "vit": 10,
+    "agi": 15,
+    "luk": 9
+  },
+  "affinities": {
+    "fire": "weak"
+  },
+  "description": "Aranha comum do Overworld.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 14
+    },
+    {
+      "name": "bote noturno",
+      "unlockLevel": 14
+    },
+    {
+      "name": "feral bite",
+      "unlockLevel": 18
+    },
+    {
+      "name": "sukunda",
+      "unlockLevel": 22
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bote noturno": {
+      "element": "physical",
+      "power": 1.12,
+      "cost": 0,
+      "physical": true,
+      "critical": 33
+    },
+    "feral bite": {
+      "element": "physical",
+      "power": 1.4,
+      "cost": 0,
+      "physical": true
+    },
+    "sukunda": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -1
+    }
+  },
+  "model": "models/Minecraft/Spider/spider.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/Spider.png",
+  "visual": {}
+}

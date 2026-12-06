@@ -1,0 +1,165 @@
+{
+  "id": "Herobrine",
+  "name": "Herobrine",
+  "race": "Haunt",
+  "minLevel": 38,
+  "baseStats": {
+    "hp": 340,
+    "sp": 260,
+    "str": 18,
+    "mag": 32,
+    "vit": 20,
+    "agi": 28,
+    "luk": 30
+  },
+  "affinities": {
+    "dark": "null",
+    "curse": "null",
+    "mind": "null",
+    "almighty": "drain",
+    "physical": "resist",
+    "force": "resist",
+    "light": "weak",
+    "fire": "weak"
+  },
+  "description": "Uma lenda que se recusa a permanecer apenas como história.",
+  "lore": "O espírito vingativo do irmão falecido do Notch, aprisionado para sempre nas camadas mais profundas do código do mundo que ajudaram a erguer. Assumindo a casca vazia do primeiro humano, mas marcada por olhos brancos e cegos de pura agonia espectral, ele vagueia pela névoa espessa observando silenciosamente os vivos. Incapaz de descansar, ele deixa rastros perturbadores de sua presença — túneis escavados com precisão antinatural, pirâmides submersas e árvores despidas de suas folhas — como um aviso mudo de sua existência amaldiçoada. Aqueles que cruzam seu caminho ou tentam contatá-lo desaparecem sem deixar vestígios, arrastados para o vazio esquecido onde sua alma apodrece desde a criação do mundo.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 38
+    },
+    {
+      "name": "silent stalk",
+      "unlockLevel": 38
+    },
+    {
+      "name": "white eyes",
+      "unlockLevel": 42
+    },
+    {
+      "name": "herobrine presence",
+      "unlockLevel": 46
+    },
+    {
+      "name": "fog of absence",
+      "unlockLevel": 52
+    },
+    {
+      "name": "reality glitch",
+      "unlockLevel": 58
+    },
+    {
+      "name": "mudoon",
+      "unlockLevel": 65
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 72
+    },
+    {
+      "name": "tetraja",
+      "unlockLevel": 78
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 78
+    },
+    {
+      "name": "glitch absolute",
+      "unlockLevel": 90
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "silent stalk": {
+      "effect": "passive",
+      "ambushBonus": 12,
+      "initiativeBonus": true
+    },
+    "white eyes": {
+      "element": "mind",
+      "cost": 19,
+      "target": "enemies",
+      "statuses": [
+        "panic",
+        "fear"
+      ],
+      "chance": 78
+    },
+    "herobrine presence": {
+      "effect": "passive",
+      "openingFear": true,
+      "cursePerTurn": 25
+    },
+    "fog of absence": {
+      "element": "dark",
+      "cost": 19,
+      "target": "enemy",
+      "status": "absence",
+      "chance": 65
+    },
+    "reality glitch": {
+      "element": "almighty",
+      "power": 1.9,
+      "cost": 27,
+      "target": "enemy",
+      "buffClearChance": 45,
+      "unstableTerrainTurns": 2
+    },
+    "mudoon": {
+      "effect": "death",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 12,
+      "chance": 65
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "dark",
+      "target": "enemies",
+      "cost": 22,
+      "chance": 55
+    },
+    "tetraja": {
+      "effect": "tetraja",
+      "target": "allies",
+      "cost": 10
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "target": "allies",
+      "cost": 18,
+      "barrier": "magic"
+    },
+    "glitch absolute": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 45,
+      "target": "enemies",
+      "buffClearChance": 100
+    }
+  },
+  "model": "models/Minecraft/Herobrine/steve.dae",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.85,
+  "alignment": "Chaos",
+  "version": 1,
+  "portrait": "catalog/portraits/Herobrine.png",
+  "visual": {}
+}

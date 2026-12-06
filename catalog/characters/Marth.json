@@ -1,0 +1,101 @@
+{
+  "id": "Marth",
+  "lore": "Um príncipe exilado que viu sua família ser massacrada e seu reino cair diante de um império sombrio aliado a dragões antigos. Forçado a empunhar a espada divina de seus ancestrais, ele liderou uma guerra sangrenta para reclamar seu trono, carregando o peso das inúmeras vidas ceifadas em seu nome e a maldição de uma linhagem destinada a combater as trevas eternamente.",
+  "name": "Marth",
+  "race": "Humano",
+  "minLevel": 36,
+  "baseStats": {
+    "hp": 300,
+    "sp": 140,
+    "str": 19,
+    "mag": 11,
+    "vit": 14,
+    "agi": 19,
+    "luk": 13
+  },
+  "affinities": {
+    "bless": "resist"
+  },
+  "description": "Herói de Altea.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 36
+    },
+    {
+      "name": "falchion",
+      "unlockLevel": 36
+    },
+    {
+      "name": "hassohappa",
+      "unlockLevel": 40
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 38
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 42
+    },
+    {
+      "name": "dia",
+      "unlockLevel": 37
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "falchion": {
+      "element": "physical",
+      "power": 1.6,
+      "physical": true,
+      "secondaryElement": "bless"
+    },
+    "hassohappa": {
+      "element": "physical",
+      "power": 1.75,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "allies",
+      "stage": "defense",
+      "delta": 1
+    },
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    }
+  },
+  "model": "models/Roster2D/Marth/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.97,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

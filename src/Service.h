@@ -1,0 +1,145 @@
+#pragma once
+#include "PerformanceProbe.h"
+#include "Core.h"
+#include "InteractionManager.h"
+#include "CreeperInteraction.h"
+#include "OverlayWidget.h"
+#include <QElapsedTimer>
+#include <QLocalServer>
+#include <QLockFile>
+#include <QObject>
+#include <QSystemTrayIcon>
+#include <memory>
+class QDialog;
+class QLabel;
+class QListWidget;
+class QPushButton;
+namespace dsp {
+struct CommandResult {
+    bool ok;
+    QString text;
+};
+class DesktopArena;
+class Service : public QObject {
+    DemonCatalog catalog;
+    ConfigurationManager config;
+    DemonManager manager;
+    TeamBattleController battle;
+    QLocalServer server;
+    QLockFile lock;
+    QMap<QString, OverlayWidget *> windows;
+    PerformanceProbe performanceProbe;
+    QElapsedTimer clock;
+    qint64 previous = 0;
+    double battleElapsed = 0;
+    RandomEncounterSchedule randomSchedule;
+    qint64 nextHerobrineCheck = 60000;
+    void tickHerobrine(qint64 now);
+    std::array<std::unique_ptr<QWidget>, 2> turnHud;
+    std::unique_ptr<DesktopArena> desktopArena;
+    QString encounterBossId, encounterBossSpecies;
+    QStringList encounterFirst, encounterSecond;
+    static const QStringList bossSpecies;
+    QStringList availableSpecies() const;
+    QStringList unlockedBossArenas() const;
+    void finishBossProgress();
+    void playHerobrineTheme();
+    std::optional<QRect> spawnZone;
+    QSystemTrayIcon *tray = nullptr;
+    std::unique_ptr<QDialog> panel;
+    QListWidget *activeDemons = nullptr;
+    QLabel *panelStatus = nullptr;
+    QPushButton *manualButton = nullptr;
+    QStringList activeRows;
+    QString lastBattleReport;
+    QMap<QString, QString> battleNames;
+    bool paused = false, demonsHidden = false;
+    qint64 pausedAt = 0, pausedDuration = 0;
+    qint64 simulationTime() const { return (paused ? pausedAt : clock.elapsed()) - pausedDuration; }
+    void showPanel();
+    void openDemonStatus(const DemonSpecies &species, const DemonInstance *unit = nullptr);
+    void refreshPanel();
+    void setPaused(bool enabled);
+    void setDemonsHidden(bool enabled);
+    QString battleReportText() const;
+    QString mode = "normal", selected;
+    QString startupError;
+    bool ready = false, dirty = false;
+    void configureShortcuts(OverlayWidget *window);
+    void tick();
+    static void logEvent(const QString &message);
+    void advanceInstances(double dt);
+    void advanceBattle();
+    void updateBattlePresentation(qint64 now);
+    void recoverInstances(double dt);
+    void scheduleBattleTurn(double dt);
+    void processReminders();
+    void tickDesktopInteractions(qint64 now, double dt);
+
+    void randomEncounter(qint64 now);
+    QString summonAtDefaultPosition(const QString &species, QString *error = nullptr);
+    QMap<QString, int> assignedTeams;
+    CommandResult handleTeamMenu(const QString &id, const QString &action);
+    bool startBattle(const QStringList &first, const QStringList &second, QString *error = nullptr, bool herobrine = false);
+    QMap<QString,qint64> levelEffectStarts;
+    std::unique_ptr<QWidget> drawOverlay;
+    qint64 drawStarted = 0;
+    void tickWander(double dt);
+    struct CrashMotion {
+        QPointF position, velocity;
+        QPoint lastDrag;
+        qint64 lastDragTime = 0;
+        std::optional<int> destination;
+        bool flying = false, run = false, sleeping = false, arrived = false;
+    };
+    QMap<QString, CrashMotion> crashMotion;
+    bool tickCrash(DemonInstance &unit, OverlayWidget *window, const QRect &bounds, double dt);
+    void crashAction(const QString &id, const QString &action);
+
+    bool wanderBlocked() const;
+    bool interactionPresentationActive() const;
+    QMap<QString, qint64> reportUntil;
+    void chooseManualMove(const QString &id);
+    CreeperInteraction creeperInteraction;
+    InteractionManager interactions;
+    std::unique_ptr<QWidget> interactionOverlay, projectileInput;
+    std::vector<std::unique_ptr<DemonInteraction>> customInteractions;
+    std::vector<InteractionDemon> interactionDemons;
+    std::vector<QRect> interactionMonitors, interactionWorkAreas;
+    QStringList reactionsAwaitingRemoval;
+    struct InteractionStatus {
+        InteractionEffect type;
+        qint64 expires;
+        QString variant;
+    };
+    QMultiMap<QString, InteractionStatus> interactionStatuses;
+    QMap<QString, qint64> infectionImmunity;
+    struct FallenDemon { QString species; QPoint position; qint64 expires; QPoint center; };
+    QMap<QString, FallenDemon> interactionFallen;
+    std::vector<InteractionFallen> fallenView;
+    QPoint interactionCursor;
+    double interactionIdle = 0;
+    friend struct EffectDispatcherTestAccess;
+    friend struct ModuleBoundaryTestAccess;
+    friend struct SimulationCoordinationTestAccess;
+    void applyDesktopIllusion();
+    void dispatchInteractionEffect(const EffectRequest &, const InteractionContext &, qint64,
+                                   const std::function<void(const QString &)> &);
+    void configureInteractions();
+    void syncBattleEffects(qint64 now);
+    void syncWindows();
+    void arrangeTeams(const QStringList &first, const QStringList &second);
+    void syncTurnHud();
+    bool save(QString *error = nullptr);
+    bool restoreSnapshots(QString *error);
+    CommandResult searchInBrowser(const QString &question);
+
+  public:
+    explicit Service(QObject *parent = nullptr);
+    ~Service() override;
+    bool start(QString *error = nullptr);
+    CommandResult execute(const QStringList &args);
+    static QString endpoint();
+    static QString dataPath();
+};
+} // namespace dsp

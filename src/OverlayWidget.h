@@ -1,0 +1,307 @@
+#pragma once
+#include "PerformanceProbe.h"
+#include <QTimer>
+
+#include <QMap>
+#include <QJsonObject>
+
+#include "AnimationLibrary.h"
+#include "SpriteAction.h"
+#include "VisualSettings.h"
+#include <QColor>
+#include <QElapsedTimer>
+#include <QImage>
+#include <QOpenGLFunctions_3_3_Core>
+#include <QOpenGLWidget>
+#include <QPoint>
+#include <QRegion>
+#include <functional>
+
+#include <array>
+#include <memory>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include <glm/mat4x4.hpp>
+
+struct aiNode;
+struct aiScene;
+namespace Assimp {
+class Importer;
+}
+
+class QOpenGLShaderProgram;
+class QMouseEvent;
+class QContextMenuEvent;
+class QResizeEvent;
+class QShowEvent;
+class QScreen;
+
+class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3_Core {
+  public:
+    explicit OverlayWidget(QWidget *parent = nullptr);
+    ~OverlayWidget() override;
+    static void paintEffectText(QPainter &painter, const QString &text, const QRect &area, const QColor &color);
+    QString unlockNotice, gearTexture;
+    qreal unlockOpacity = 0.;
+    void setLevelEffect(float shade, bool text, bool blocked) {
+        m_levelShade = shade;
+        m_levelText = text;
+        m_levelBlocked = blocked;
+        update();
+    }
+    static QRect spawnBounds(float scale);
+    static QPoint constrainPosition(QPoint position, const QScreen *screen = nullptr,
+                                    float viewportScale = 1);
+    void setCombatStatus(const QString &status);
+    void setAnimation(const QString &name, double time) {
+        m_takingDamage = name == "hurt" && !heldHurt;
+        if (m_posePaused && name != "exorcise" && !heldHurt && !m_heldPose)
+            return;
+        m_heldPose = heldHurt;
+        const bool changed = m_action != name;
+        m_action = name;
+        m_actionTime = time;
+        if (changed)
+            updateInputMask();
+    }
+    void setWanderPose(QPointF velocity, bool floating, bool enabled, bool individual) {
+        m_wanderVelocity = velocity;
+        m_wanderFloat = floating;
+        m_wanderEnabled = enabled;
+        m_wanderIndividual = individual;
+        if (std::abs(velocity.x()) > 1.)
+            m_wanderRight = velocity.x() > 0.;
+    }
+    void setBattleFacing(bool faceRight, bool engaged) {
+        const float yaw = faceRight ? DefaultYaw : -DefaultYaw;
+        if (m_inBattle != engaged || m_facingYaw != yaw)
+            updateInputMask();
+        m_facingYaw = yaw;
+        m_inBattle = engaged;
+    }
+    void setInteractionMode(const QString &mode) {
+        m_mode = mode;
+    }
+    void setModelPath(const QString &path, bool staticModel = false, float pitch = 0,
+                      float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
+                      float viewportScale = 1) {
+        m_modelPath = path;
+        m_clipPath = clipPath;
+        m_renderSize = renderSize;
+        m_staticModel = staticModel;
+        m_modelPitch = pitch;
+        m_modelYaw = yaw;
+        setViewportScale(viewportScale);
+    }
+    QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
+    void setVisualSettings(const QJsonObject &visual);
+    void setSpriteDefinitions(const QJsonObject &actions, const QJsonObject &moves) {
+        m_customSpriteActions = actions; m_customMoveAnimations = moves;
+    }
+    void setVitals(int hp, int maxHp, int sp, int maxSp);
+    void showBattleEffect(const QString &effect);
+    void showImpact(int damage, bool missed, const QString &indicator = {});
+    void showMoveName(const QString &name);
+    void setTeam(int team);
+    void setBattleMenu(QString tactic, bool inBattle, bool manual) {
+        m_tactic = std::move(tactic);
+        m_menuBattle = inBattle;
+        m_manualTurn = manual;
+    }
+    bool currentTurn = false;
+    float interactionScale = 1.F;
+    void setInteractionScale(float value) {
+        interactionScale = value;
+        updateInputMask();
+        update();
+    }
+    std::array<int, 3> combatModifiers{};
+    QString demonName;
+    QString battleReport;
+    bool creeperFlash = false;
+    bool chargedCreeper = false;
+    bool swallowed = false;
+    bool endermanHolding = false, heldHurt = false, m_heldPose = false;
+    bool gripping = false, ghastMouthOpen = false;
+    bool shotPoseLocked = false;
+    std::optional<QPoint> ghastMouth() const { return m_ghastMouth; }
+    std::optional<QPoint> cacoMouth() const { return m_cacoMouth; }
+    bool facesRight() const { return m_wanderRight; }
+    QImage currentSprite;
+    qreal outsideTilt = 0.;
+    qreal outsideLift = 0.;
+    bool outsideFrozen = false;
+    float creeperScale = 1.F;
+    void setAssignedTeam(int team) { m_assignedTeam = team; }
+    void setInteractionAnchors(const QJsonObject &anchors);
+    void setEffects(bool effects) {
+        m_effects = effects;
+    }
+    bool isDragging() const {
+        return m_dragging;
+    }
+    bool rendererReady() const {
+        return m_ready;
+    }
+    std::function<void(const QString &)> onAction;
+    std::function<void()> onClick, onDoubleClick, onDragStart, onDragEnd;
+    std::function<void(QPoint)> onMoved;
+    std::function<QString(const QString &)> onCommand;
+
+  protected:
+    void initializeGL() override;
+    void resizeGL(int width, int height) override;
+    void paintGL() override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
+
+  private:
+    static constexpr int MaxBones = 160;
+
+    struct Vertex {
+        glm::vec3 position{};
+        glm::vec3 normal{};
+        glm::vec2 texCoord{};
+        std::array<int, 4> boneIds{0, 0, 0, 0};
+        glm::vec4 weights{0.0F, 0.0F, 0.0F, 0.0F};
+    };
+
+    struct Mesh {
+        unsigned int vao = 0;
+        unsigned int vbo = 0;
+        unsigned int ebo = 0;
+        unsigned int texture = 0;
+        bool translucentOverlay = false;
+        int indexCount = 0;
+    };
+
+    struct RigSegment {
+        QString name;
+        glm::vec3 start, end;
+        int index;
+    };
+    struct Bone {
+        glm::mat4 offset{1.0F};
+    };
+
+    bool loadModel();
+    bool loadShaders();
+    bool createMesh(unsigned int meshIndex, const aiNode *owner);
+    void weightRigVertex(Vertex &vertex, int rigidJoint) const;
+    unsigned int loadTextureForMaterial(unsigned int materialIndex, bool &translucentOverlay, const QString &overrideImage = {});
+    QString assetPath() const;
+    QString resolveTexturePath(const QString &importedPath) const;
+
+    void updatePose(float seconds);
+    void updateInputMask() { m_shapeDirty = true; }
+    void syncVisibleShape();
+    void setViewportScale(float scale);
+    bool acceptsVisualInput(QPoint point) const;
+    QRegion m_visibleShape;
+    QRectF m_inputBody;
+    int m_visualPadding = 0;
+    double proceduralTime() const { return dsp::visualMotionTime(m_visual, m_action, m_actionTime); }
+    double visualClipTime() const { return m_actionTime * dsp::visualPlaybackRate(m_visual, activeClip()); }
+    void projectInteraction(const glm::mat4 &camera, const glm::mat4 &model, float yaw);
+    struct InteractionAnchor { QPointF chest, head; };
+    QRectF sealBounds() const;
+    void evaluateNode(const aiNode *node, const glm::mat4 &parentTransform);
+    glm::mat4 proceduralOffset(const std::string &nodeName) const;
+    int boneIndex(const std::string &name);
+    void destroyGlResources();
+
+    std::unique_ptr<Assimp::Importer> m_importer;
+    const aiScene *m_scene = nullptr;
+    std::unique_ptr<QOpenGLShaderProgram> m_program;
+    std::vector<Mesh> m_meshes;
+    std::vector<Bone> m_bones;
+    std::unordered_map<std::string, int> m_boneIndices;
+    std::array<glm::mat4, MaxBones> m_boneMatrices{};
+    unsigned int m_boneBuffer = 0;
+    unsigned int m_chargedTexture = 0;
+    unsigned int m_ghastShootingTexture = 0;
+    glm::mat4 m_globalInverse{1.0F};
+    QString m_clipPath;
+    float m_renderSize = 0, m_viewportScale = 1;
+    bool m_staticModel = false;
+    QString m_combatStatus;
+    float m_levelShade = 0;
+    bool m_levelText = false, m_levelBlocked = false;
+    bool m_posePaused = false, m_takingDamage = false;
+    qint64 m_pauseStarted = 0, m_pausedTime = 0;
+    float m_modelPitch = 0, m_modelYaw = 0;
+    glm::mat4 m_modelFit{1.0F};
+    glm::mat4 m_rigFit{1.0F};
+    std::vector<RigSegment> m_rig;
+    glm::mat4 m_projection{1.0F};
+    PerformanceProbe performanceProbe, poseProbe, maskProbe, maskReadProbe, headReadProbe, effectReadProbe;
+    QElapsedTimer m_clock;
+    std::array<QImage, 16> m_sealFrames;
+    QMap<QString, QList<QImage>> m_spriteFrames;
+    QMap<QString, QList<SpriteAction::Frame>> m_frameMetadata;
+    QString activeClip() const { return m_action == "attack" && m_inBattle && m_clips.contains(m_moveSprite) ? m_moveSprite : m_action; }
+    QJsonObject m_customSpriteActions, m_customMoveAnimations, m_visual;
+    QMap<QString, QString> m_moveSprites;
+    QString m_moveSprite;
+    qreal m_spriteScale = 1;
+    bool m_introFinished = false;
+    QPoint m_dragOffset, m_pressGlobal;
+    bool m_dragMoved = false, m_leftPressed = false;
+    InteractionAnchor m_rightAnchor{{145, 242}, {152, 154}}, m_leftAnchor{{135, 242}, {128, 154}};
+    QSizeF m_chestSize{22, 14};
+    QRectF m_chestArea;
+    QPointF m_headAnchor;
+    std::optional<QPoint> m_cacoMouth, m_ghastMouth;
+    QString m_chestJoint;
+    glm::vec3 m_chestPose{};
+    std::optional<glm::vec3> m_chestRest;
+    bool m_hasChestPose = false;
+    QString m_tactic;
+    QRect m_hoverLabel, m_reportRect;
+    bool m_menuBattle = false, m_manualTurn = false;
+    int m_team = 0, m_assignedTeam = 0;
+    QString m_moveName;
+    double m_moveDuration = 1.2;
+    QElapsedTimer m_moveClock;
+    static constexpr float DefaultYaw = 45.0F;
+    float m_facingYaw = DefaultYaw;
+    bool m_inBattle = false;
+    QPointF m_wanderVelocity;
+    bool m_wanderFloat = false, m_wanderRight = true, m_wanderEnabled = true, m_wanderIndividual = true;
+    QElapsedTimer m_battleEffectClock;
+    QElapsedTimer m_headSampleClock;
+    std::optional<QPointF> m_sampledHead;
+    QRectF m_battleEffectBody;
+    int m_battleEffectRow = 11;
+    float m_mobPoseSeconds = 0;
+    float m_wanderYaw = DefaultYaw;
+    float m_phase = 0.0F;
+    bool m_dragging = false;
+    bool m_ready = false;
+    QString m_action = "idle", m_mode = "normal", m_modelPath;
+    double m_actionTime = 0;
+    bool m_effects = true;
+    QString m_hpText, m_spText, m_impactText, m_impactIndicator;
+    QColor m_impactColor;
+    QElapsedTimer m_impactClock;
+    AnimationLibrary m_clips;
+    QTimer *m_renderTimer = nullptr;
+    GLint m_projectionUniform = -1, m_viewUniform = -1, m_modelUniform = -1;
+    std::vector<QRect> m_shapeBands, m_cachedShapeBands;
+    bool m_shapeDirty = true;
+    int m_cachedSealFrame = -2;
+    QSize m_cachedSealSize;
+    qreal m_cachedSealDpr = 0;
+    QRectF m_cachedSealBounds;
+    QElapsedTimer m_shapeRefresh;
+    std::vector<unsigned char> m_shapePixels;
+};

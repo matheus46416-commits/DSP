@@ -1,0 +1,152 @@
+#include "OverlayWidget.h"
+#include "OverlayGeometry.h"
+#include <QApplication>
+#include <QMouseEvent>
+#include <QScreen>
+#include <QLineF>
+#include <algorithm>
+
+void OverlayWidget::mousePressEvent(QMouseEvent *event) {
+    if (event->button() == Qt::LeftButton && m_introFinished && m_action != "exorcise" &&
+        acceptsVisualInput(event->position().toPoint())) {
+        m_leftPressed = true;
+        m_dragging = !m_reportRect.contains(event->position().toPoint());
+        m_dragMoved = false;
+        m_pressGlobal = event->globalPosition().toPoint();
+        m_dragOffset = event->globalPosition().toPoint() - frameGeometry().topLeft();
+        if (m_dragging)
+            grabMouse();
+        event->accept();
+        return;
+    }
+    QOpenGLWidget::mousePressEvent(event);
+}
+
+void OverlayWidget::setViewportScale(float scale) {
+    m_viewportScale = scale;
+    const QSize base = OverlaySize * scale;
+    m_visualPadding = dsp::visualPadding(m_visual, QSizeF(base));
+    if (m_visual.value("autoExpand").toBool(false)) {
+        double extra = m_visualPadding;
+        for (auto it = m_spriteFrames.cbegin(); it != m_spriteFrames.cend(); ++it) {
+            const auto metadata = m_frameMetadata.value(it.key());
+            for (qsizetype i = 0; i < it.value().size(); ++i) {
+                const auto frame = metadata.value(i);
+                const auto dimensions = dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key()) * frame.scale;
+                const auto offset = dsp::visualModelOffset(m_visual, it.key()) + frame.offset;
+                extra = std::max(extra, dsp::visualFrameExtent(dimensions, offset));
+            }
+        }
+        const auto hit = dsp::visualHitbox(m_visual, QRectF(QPointF(), QSizeF(base)));
+        if (hit.isValid()) extra = std::max(extra, std::max(hit.width(), hit.height()) + 2 * QLineF(hit.center(), QRectF(QPointF(), QSizeF(base)).center()).length());
+        m_visualPadding = int(std::clamp(std::ceil(extra), 0., 768.));
+    }
+    setFixedSize(base + QSize(2*m_visualPadding,2*m_visualPadding));
+}
+
+QRect OverlayWidget::spawnBounds(float scale) {
+    return QRect(RestingBounds.topLeft() * scale, RestingBounds.size() * scale).adjusted(-5, -36, 5, 30);
+}
+
+QPoint OverlayWidget::constrainPosition(QPoint position, const QScreen *screen, float scale) {
+    const QRect resting(RestingBounds.topLeft() * scale, RestingBounds.size() * scale);
+    if (!screen) {
+        for (const QScreen *candidate : QGuiApplication::screens()) {
+            if (candidate->geometry().translated(-resting.center()).contains(position)) {
+                screen = candidate;
+                break;
+            }
+        }
+        if (!screen)
+            screen = QGuiApplication::primaryScreen();
+    }
+    if (!screen)
+        return position;
+    const QRect bounds = screen->geometry();
+    const int left = bounds.left() - resting.left();
+    const int top = bounds.top() - resting.top();
+    return {std::clamp(position.x(), left, std::max(left, bounds.right() - resting.right())),
+            std::clamp(position.y(), top, std::max(top, bounds.bottom() - resting.bottom()))};
+}
+
+void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
+    if (m_dragging) {
+        if (!m_dragMoved && (event->globalPosition().toPoint() - m_pressGlobal).manhattanLength() <
+                                QApplication::startDragDistance()) {
+            event->accept();
+            return;
+        }
+        if (!m_dragMoved && onDragStart)
+            onDragStart();
+        m_dragMoved = true;
+        setCursor(Qt::ClosedHandCursor);
+        const QPoint cursor = event->globalPosition().toPoint();
+        const QPoint position = cursor - m_dragOffset;
+        move(position);
+        if (onMoved)
+            onMoved(position);
+        event->accept();
+        return;
+    }
+    if (m_leftPressed && (event->globalPosition().toPoint() - m_pressGlobal).manhattanLength() >=
+                             QApplication::startDragDistance())
+        m_dragMoved = true;
+    setCursor(m_introFinished && m_action != "exorcise" && acceptsVisualInput(event->position().toPoint())
+                  ? Qt::OpenHandCursor : Qt::ArrowCursor);
+    QOpenGLWidget::mouseMoveEvent(event);
+}
+
+void OverlayWidget::mouseDoubleClickEvent(QMouseEvent *event) {
+    if (event->button() == Qt::LeftButton && m_introFinished &&
+        acceptsVisualInput(event->position().toPoint()) && onDoubleClick)
+        onDoubleClick();
+    mousePressEvent(event);
+}
+
+void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
+    if (m_leftPressed && event->button() == Qt::LeftButton) {
+        m_leftPressed = false;
+        if (m_dragging) {
+            releaseMouse();
+            if (m_dragMoved && onDragEnd)
+                onDragEnd();
+        }
+        m_dragging = false;
+        setCursor(acceptsVisualInput(event->position().toPoint()) ? Qt::OpenHandCursor : Qt::ArrowCursor);
+        event->accept();
+        if (!m_dragMoved && !battleReport.isEmpty()) {
+            if (onAction)
+                onAction("dismiss-report");
+            return;
+        }
+        if (!m_dragMoved && !m_levelBlocked) {
+            if (onClick)
+                onClick();
+            if (m_mode == "hit" || m_mode == "exorcise" || m_mode == "celebrate") {
+                if (onAction)
+                    onAction(m_mode == "hit"         ? "hurt"
+                             : m_mode == "celebrate" ? "victory"
+                                                     : "exorcise");
+            } else if (m_mode == "battle") {
+                if (onAction)
+                    onAction("battle-select");
+
+            }
+        }
+        return;
+    }
+    QOpenGLWidget::mouseReleaseEvent(event);
+}
+
+
+void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
+    m_visual = visual;
+    setViewportScale(m_viewportScale);
+    updateInputMask();
+}
+bool OverlayWidget::acceptsVisualInput(QPoint point) const {
+    if (!mask().contains(point)) return false;
+    if (m_reportRect.contains(point)) return true;
+    const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visualShape().boundingRect()));
+    return !hit.isValid() || hit.contains(QPointF(point));
+}

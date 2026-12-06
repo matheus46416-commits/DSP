@@ -1,0 +1,111 @@
+{
+  "id": "IronGolem",
+  "lore": "Colossos de ferro bruto forjados através de rituais esquecidos pelos aldeões para protegê-los dos horrores da noite. Dentro de seus peitos metálicos pulsa uma centelha de alma artificial vinculada à terra e às plantas. Embora ofereçam flores às crianças como um eco distante de gentileza, sua programação exige brutalidade absoluta: eles esmagam o crânio de qualquer ameaça sem hesitação, servindo como carrascos implacáveis em nome da ordem.",
+  "name": "Iron Golem",
+  "race": "Entity",
+  "minLevel": 40,
+  "baseStats": {
+    "hp": 620,
+    "sp": 120,
+    "str": 30,
+    "mag": 8,
+    "vit": 36,
+    "agi": 10,
+    "luk": 10
+  },
+  "affinities": {
+    "elec": "weak",
+    "physical": "resist",
+    "ice": "null",
+    "bless": "null",
+    "curse": "null",
+    "nerve": "null",
+    "mind": "null"
+  },
+  "description": "Guardião de aldeias.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 40
+    },
+    {
+      "name": "arremesso colossal",
+      "unlockLevel": 40
+    },
+    {
+      "name": "megaton press",
+      "unlockLevel": 45
+    },
+    {
+      "name": "taunt",
+      "unlockLevel": 48
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 52
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 55
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "arremesso colossal": {
+      "element": "physical",
+      "power": 2.75,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 9
+    },
+    "megaton press": {
+      "element": "physical",
+      "power": 1.8,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 10
+    },
+    "taunt": {
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -2,
+      "provoke": true,
+      "cost": 8
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 8,
+      "stage": "defense",
+      "delta": 1
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    }
+  },
+  "model": "models/Minecraft/IronGolem/irongolem.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "renderSize": 2.15,
+  "viewportScale": 1.081,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/IronGolem.png",
+  "visual": {}
+}

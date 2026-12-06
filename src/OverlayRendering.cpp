@@ -1,0 +1,1028 @@
+#include "MoveTiming.h"
+#include <QCursor>
+#include <QJsonDocument>
+#include "OverlayWidget.h"
+#include "OverlayGeometry.h"
+#include "OverlayMotionTraits.h"
+
+#include <QApplication>
+#include <QContextMenuEvent>
+#include <QCoreApplication>
+#include <QDebug>
+#include <QDir>
+#include <QFileInfo>
+#include <QFile>
+#include <QImage>
+#include <QJsonArray>
+#include <QInputDialog>
+#include <QLineEdit>
+#include <QMenu>
+#include <QMouseEvent>
+#include <QOpenGLShaderProgram>
+#include <QPainter>
+#include <QPolygon>
+#include <QRegion>
+#include <QResizeEvent>
+#include <QScreen>
+#include <QShowEvent>
+#include <QSurfaceFormat>
+#include <QTimer>
+#include <glm/gtc/constants.hpp>
+
+#include <assimp/Importer.hpp>
+#include <assimp/config.h>
+#include <assimp/material.h>
+#include <assimp/postprocess.h>
+#include <assimp/scene.h>
+
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <limits>
+#include <span>
+#include <optional>
+#include <string_view>
+
+namespace {
+// Both readbacks run sequentially on the GUI thread; no per-character duplication.
+QByteArray &auxiliaryReadPixels() { static QByteArray buffer; return buffer; }
+
+// Three-by-five bitmap glyphs keep the HUD sharp without a system font.
+void drawPixelText(QPainter &painter, const QString &text, int center, int y, int scale,
+                   const QColor &color, bool panel) {
+    constexpr std::string_view alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/ &-'";
+    constexpr std::array<unsigned, 41> glyphs{
+        075557,026227,071747,071717,055711,074717,074757,071111,075757,075717,
+        025755,065656,034443,065556,074647,074644,034553,055755,072227,011153,
+        055655,044447,057555,075555,025552,065644,025573,065655,074717,072222,
+        055557,055552,055775,055255,055222,071247,011244,0,026357,006000,022000};
+    if (text.isEmpty())
+        return;
+    const int cells = 4 * int(text.size()) - 1;
+    scale = std::min(scale, (painter.window().width() - 8) / cells);
+    if (scale < 1)
+        return;
+    const int width = cells * scale;
+    const int left = std::clamp(center - width / 2, 4, std::max(4, painter.window().width() - width - 4));
+    const QString normalized = text.normalized(QString::NormalizationForm_C);
+    const auto draw = [&](bool outline) {
+        const auto pixel = [&](int x, int row) {
+            const QRect cell(left + x * scale, y + row * scale, scale, scale);
+            painter.fillRect(outline ? cell.adjusted(-1, -1, 1, 1) : cell,
+                             outline ? Qt::black : color);
+        };
+        for (qsizetype i = 0; i < normalized.size(); ++i) {
+            const QString parts = QString(normalized[i]).normalized(QString::NormalizationForm_D);
+            const auto index = alphabet.find(parts.front().toLatin1());
+            if (index == alphabet.npos)
+                continue;
+            const unsigned glyph = glyphs[index];
+            const int x = 4 * int(i);
+            for (int row = 0; row < 5; ++row)
+                for (int col = 0; col < 3; ++col)
+                    if (glyph & (1U << (14 - (3 * row + col))))
+                        pixel(x + col, row);
+            if (parts.size() == 1)
+                continue;
+            switch (parts[1].unicode()) {
+            case 0x0300: pixel(x, -2); pixel(x + 1, -1); break;
+            case 0x0301: pixel(x + 2, -2); pixel(x + 1, -1); break;
+            case 0x0302: pixel(x, -1); pixel(x + 1, -2); pixel(x + 2, -1); break;
+            case 0x0303: pixel(x, -1); pixel(x + 1, -2); pixel(x + 2, -2); break;
+            case 0x0308: pixel(x, -2); pixel(x + 2, -2); break;
+            case 0x0327: pixel(x + 1, 5); pixel(x, 6); break;
+            }
+        }
+    };
+    if (panel) {
+        const bool accented = normalized.normalized(QString::NormalizationForm_D) != normalized;
+        const int padding = accented ? 2 * scale : 0;
+        painter.fillRect(left - 4, y - 2 - padding, width + 8, 5 * scale + 4 + 2 * padding, Qt::black);
+    }
+    if (!panel)
+        draw(true);
+    draw(false);
+}
+
+constexpr char VertexShader[] = R"GLSL(
+#version 330 core
+layout (location = 0) in vec3 aPosition;
+layout (location = 1) in vec3 aNormal;
+layout (location = 2) in vec2 aTexCoord;
+layout (location = 3) in ivec4 aBoneIds;
+layout (location = 4) in vec4 aWeights;
+
+uniform mat4 uProjection;
+uniform mat4 uView;
+uniform mat4 uModel;
+uniform float uShell;
+layout(std140) uniform Skinning {
+    mat4 uBones[MAX_BONES];
+};
+
+out vec2 vTexCoord;
+out vec3 vNormal;
+out vec3 vWorldPosition;
+
+void main() {
+    mat4 skin = aWeights.x * uBones[aBoneIds.x]
+              + aWeights.y * uBones[aBoneIds.y]
+              + aWeights.z * uBones[aBoneIds.z]
+              + aWeights.w * uBones[aBoneIds.w];
+    vec4 worldPosition = uModel * skin * vec4(aPosition, 1.0);
+    vNormal = mat3(uModel * skin) * aNormal;
+    if (uShell > 0.0)
+        worldPosition.xyz += normalize(vNormal) * uShell;
+    vWorldPosition = worldPosition.xyz;
+    vTexCoord = aTexCoord;
+    gl_Position = uProjection * uView * worldPosition;
+}
+)GLSL";
+
+constexpr char FragmentShader[] = R"GLSL(
+#version 330 core
+in vec2 vTexCoord;
+in vec3 vNormal;
+in vec3 vWorldPosition;
+
+uniform sampler2D uDiffuse;
+uniform float uSummoningWhite;
+uniform float uOpacity;
+uniform vec4 uTint;
+uniform float uLevelShade;
+uniform float uEnergyTime;
+uniform float uShell;
+
+out vec4 fragColor;
+
+void main() {
+    if (uShell > 0.0) {
+        vec4 energy = texture(uDiffuse, vTexCoord + vec2(uEnergyTime * 0.11, -uEnergyTime * 0.19));
+        float pulse = 0.66 + 0.34 * sin(vWorldPosition.y * 15.0 - uEnergyTime * 10.0);
+        if (energy.a < 0.08)
+            discard;
+        vec3 cyan = mix(vec3(0.05, 0.61, 0.91), vec3(0.77, 1.0, 1.0), energy.b * pulse);
+        fragColor = vec4(mix(cyan, vec3(0.18), uLevelShade), energy.a * pulse * uOpacity * 0.76);
+        return;
+    }
+    vec4 albedo = texture(uDiffuse, vTexCoord);
+    if (albedo.a < 0.02)
+        discard;
+
+    vec3 lightDirection = normalize(vec3(-0.35, 0.75, 0.55));
+    float diffuse = max(dot(normalize(vNormal), lightDirection), 0.0);
+    float illumination = 0.52 + 0.48 * diffuse;
+    vec3 color = mix(albedo.rgb * illumination, uTint.rgb, uTint.a);
+    fragColor = vec4(mix(mix(color, vec3(1.0), uSummoningWhite), vec3(0.18), uLevelShade), albedo.a * uOpacity);
+}
+)GLSL";
+
+} // namespace
+
+void OverlayWidget::initializeGL() {
+    initializeOpenGLFunctions();
+
+    glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_CULL_FACE);
+
+    for (int i = 0; i < 16; ++i) {
+        m_sealFrames[i].load(
+            QStringLiteral(":/seal/frame_%1.png").arg(i + 1, 2, 10, QLatin1Char('0')));
+    }
+    if (m_modelPath.endsWith(".png", Qt::CaseInsensitive)) {
+        const QDir folder = QFileInfo(assetPath()).absoluteDir();
+        int widest = 1, tallest = 1;
+        for (const QString &action : {QString("idle"), QString("attack"), QString("hurt"),
+                                      QString("exorcise"), QString("victory"), QString("walk"), QString("run"),
+                                      QString("fly"), QString("float"), QString("fall")}) {
+            auto &frames = m_spriteFrames[action];
+            for (const auto &file : folder.entryList({action + "-*.png"}, QDir::Files, QDir::Name)) {
+                QImage frame(folder.filePath(file));
+                if (frame.isNull())
+                    continue;
+                // The raised weapon extends above the regular Doomguy frames.
+                if (action != "victory" || m_modelPath != "models/Doom/DoomMarine/idle.png") {
+                    widest = std::max(widest, frame.width());
+                    tallest = std::max(tallest, frame.height());
+                }
+                frames.push_back(frame);
+            }
+            if (frames.isEmpty()) {
+                if ((action == "idle" || action == "attack" || action == "hurt" || action == "exorcise") && !m_customSpriteActions.contains(action))
+                    return;
+                m_spriteFrames.remove(action);
+            }
+        }
+        QFile moveManifest(folder.filePath("move-sprites.json"));
+        if (moveManifest.open(QIODevice::ReadOnly)) {
+            const auto moves = QJsonDocument::fromJson(moveManifest.readAll()).object();
+            for (auto it = moves.begin(); it != moves.end(); ++it) {
+                const auto variant = it.value().toString();
+                const QString action = "move-" + variant;
+                if (variant.isEmpty() || variant.contains('/') || variant.contains('\\'))
+                    continue;
+                if (!m_spriteFrames.contains(action)) {
+                    QList<QImage> frames;
+                    for (const auto &file : folder.entryList({action + "-*.png"}, QDir::Files, QDir::Name)) {
+                        QImage frame(folder.filePath(file));
+                        if (!frame.isNull())
+                            frames.append(frame);
+                    }
+                    if (frames.isEmpty())
+                        continue;
+                    m_spriteFrames.insert(action, frames);
+                }
+                m_moveSprites.insert(it.key(), action);
+            }
+        }
+        // Explicit frame lists override conventional files only when all frames load.
+        for (auto it = m_customSpriteActions.begin(); it != m_customSpriteActions.end(); ++it) {
+            QList<QImage> frames;
+            QList<SpriteAction::Frame> metadata;
+            const auto paths = it.value().toArray();
+            if (paths.isEmpty() || paths.size() > 256) continue;
+            bool timed = false;
+            for (const auto &value : paths) {
+                SpriteAction::Frame meta;
+                auto frame = SpriteAction::loadFrame(value, QDir(QCoreApplication::applicationDirPath()), QDir(QStringLiteral(JACKFROST_SOURCE_DIR)), meta);
+                if (frame.isNull()) { frames.clear(); break; }
+                timed |= value.isObject();
+                frames.append(frame); metadata.append(meta);
+            }
+            if (!frames.isEmpty()) {
+                m_spriteFrames.insert(it.key(), frames);
+                if (timed) m_frameMetadata.insert(it.key(), metadata);
+            }
+        }
+        for (const QString &required : {QString("idle"), QString("attack"), QString("hurt"), QString("exorcise")})
+            if (!m_spriteFrames.contains(required)) { m_spriteFrames.clear(); return; }
+        for (auto it = m_customMoveAnimations.begin(); it != m_customMoveAnimations.end(); ++it) {
+            const auto action = dsp::moveAction(it.value());
+            if (m_spriteFrames.contains(action)) m_moveSprites.insert(it.key(), action);
+        }
+        // Doom sheets use smaller source pixels. Reserve more of the overlay for them.
+        const bool doom = m_modelPath.startsWith("models/Doom/");
+        m_spriteScale = (doom ? std::min(200. / tallest, 210. / widest)
+                              : std::min(150. / tallest, 160. / widest)) * m_viewportScale;
+        if (m_modelPath == "models/Roster2D/Pikachu/idle.png")
+            m_spriteScale = std::min(m_spriteScale * 1.45, std::min(185. / tallest, 220. / widest) * m_viewportScale);
+        setViewportScale(m_viewportScale);
+        m_ready = true;
+        m_clock.start();
+        return;
+    }
+    if (!m_staticModel) {
+        const QString path = m_clipPath.isEmpty() ? QStringLiteral("animations/clips.json") : m_clipPath;
+        if (!m_clips.load(QDir(QCoreApplication::applicationDirPath()).filePath(path)))
+            m_clips.load(QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath(path));
+    }
+    for (auto it = m_customMoveAnimations.begin(); it != m_customMoveAnimations.end(); ++it)
+        if (m_clips.contains(dsp::moveAction(it.value()))) m_moveSprites.insert(it.key(), dsp::moveAction(it.value()));
+    m_ready = loadShaders() && loadModel();
+    if (m_ready) {
+        m_clock.start();
+    } else {
+        qCritical() << "Could not initialize Jack Frost's renderer.";
+    }
+}
+
+void OverlayWidget::resizeGL(int width, int height) {
+    const float aspect =
+        static_cast<float>(std::max(width - 2*m_visualPadding, 1)) / static_cast<float>(std::max(height - 2*m_visualPadding, 1));
+    // Allow overhead hammer poses to use the full viewport.
+    const float fieldOfView = m_clipPath.isEmpty() || m_clips.usesImportedMaterials() ? 42.0F : 46.0F;
+    m_projection = glm::perspective(glm::radians(fieldOfView), aspect, 0.1F, 100.0F);
+    m_projection[0][0] *= float(width-2*m_visualPadding)/std::max(width,1);
+    m_projection[1][1] *= float(height-2*m_visualPadding)/std::max(height,1);
+}
+
+void OverlayWidget::projectInteraction(const glm::mat4 &camera, const glm::mat4 &model, float yaw) {
+    // The same reference points work at any viewport scale. During the
+    // animated moves, offset them by the projected motion of the torso joint.
+    const double blend = std::clamp((yaw + DefaultYaw) / (2. * DefaultYaw), 0., 1.);
+    const auto mapPoint = [&](QPointF point) {
+        return QPointF(m_visualPadding + point.x() * (width()-2*m_visualPadding) / OverlaySize.width(),
+                       m_visualPadding + point.y() * (height()-2*m_visualPadding) / OverlaySize.height());
+    };
+    QPointF offset;
+    if (m_hasChestPose) {
+        if (!m_chestRest || (m_action == "idle" && m_actionTime == 0))
+            m_chestRest = m_chestPose;
+        const auto project = [&](glm::vec3 point) {
+            const auto p = camera * model * glm::vec4(point, 1);
+            return QPointF((1 + p.x / p.w) * width() / 2, (1 - p.y / p.w) * height() / 2);
+        };
+        offset = project(m_chestPose) - project(*m_chestRest);
+    }
+    const auto visualOffset = m_spriteFrames.isEmpty() ? dsp::visualModelOffset(m_visual,m_action) : QPointF();
+    const auto chest = mapPoint(m_leftAnchor.chest * (1 - blend) + m_rightAnchor.chest * blend) + offset + visualOffset;
+    const QSizeF size(m_chestSize.width() * (width()-2*m_visualPadding) / OverlaySize.width(),
+                      m_chestSize.height() * (height()-2*m_visualPadding) / OverlaySize.height());
+    m_chestArea = QRectF(chest - QPointF(size.width(), size.height()) / 2., size);
+    m_headAnchor = mapPoint(m_leftAnchor.head * (1 - blend) + m_rightAnchor.head * blend) + offset + visualOffset;
+}
+
+void OverlayWidget::paintGL() {
+    PerformanceProbe::Sample sample(performanceProbe, "paintGL");
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
+    glDepthMask(GL_TRUE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    if (!m_ready) {
+        return;
+    }
+
+    const QVariant previewTime = property("previewTimeMs");
+    const float seconds =
+        static_cast<float>(previewTime.isValid() ? previewTime.toInt() : m_clock.elapsed()) /
+        1000.0F;
+    // Sixteen frames at 10 fps. Jack remains absent for the first half.
+    constexpr float RevealAt = 0.8F;
+    constexpr float StretchDuration = 0.22F;
+    constexpr float IntroDuration = 1.6F;
+    const bool intro = seconds < IntroDuration;
+    const float poseSeconds = previewTime.isValid() ? seconds :
+        float((m_posePaused ? m_pauseStarted : m_clock.elapsed()) - m_pausedTime) / 1000.f;
+    const float playback = float(dsp::visualPlaybackRate(m_visual, m_action));
+    const float motionSeconds = IntroDuration + (poseSeconds - IntroDuration) * playback;
+    m_inputBody = QRectF();
+    QColor tint;
+    if (m_takingDamage)
+        tint = QColor(255, 35, 40, 170);
+    else if (m_combatStatus == "infection")
+        tint = QColor(98, 181, 84, 180);
+    else if (m_combatStatus == "poison")
+        tint = QColor(162, 68, 224, 160);
+    else if (m_combatStatus == "charm")
+        tint = QColor(255, 85, 185, 150);
+    else if (m_combatStatus == "freeze")
+        tint = QColor(35, 120, 255, 180);
+    else if (m_combatStatus == "stone")
+        tint = QColor(133, 133, 133, 225);
+    if (outsideFrozen)
+        tint = QColor(98,182,255,100);
+    if (swallowed)
+        tint = QColor(24, 9, 34, 224);
+    if (creeperFlash)
+        tint = QColor(Qt::white);
+    const bool minecraft = m_modelPath.startsWith("models/Minecraft/");
+    const bool minecraftDeath = minecraft && m_action == "exorcise";
+    const bool exorcising = minecraftDeath || (!m_staticModel && m_action == "exorcise");
+    const float deathFall = float(std::clamp(m_actionTime / .42, 0., 1.));
+    const float deathAngle = 90.F * deathFall * deathFall * (3.F - 2.F * deathFall);
+    if (minecraftDeath)
+        tint = QColor(255, 32, 29, 180);
+    if (!intro && !m_introFinished) {
+        m_introFinished = true;
+        updateInputMask();
+    }
+    if ((intro || (exorcising && !minecraftDeath)) && m_effects) {
+        // Paint below the model. Native painting restores GL state for the mesh.
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        painter.drawImage(
+            sealBounds(),
+            m_sealFrames[std::clamp(exorcising ? 15 - static_cast<int>(m_actionTime * 10)
+                                               : static_cast<int>(seconds * 10.0F),
+                                    0, 15)]);
+        painter.end();
+        glEnable(GL_DEPTH_TEST);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
+    if (seconds < RevealAt) {
+        m_chestArea = {};
+        // Before reveal, only the seal (or a transparent framebuffer) is drawn.
+        // Repeated frames have exactly the same alpha if geometry is unchanged.
+        const int sealFrame = m_effects ? std::clamp(exorcising ? 15 - static_cast<int>(m_actionTime * 10) : static_cast<int>(seconds * 10.F), 0, 15) : -1;
+        const auto bounds = sealBounds();
+        if (m_introFinished || m_shapeDirty || m_cachedSealFrame != sealFrame || m_cachedSealSize != size() ||
+            m_cachedSealDpr != devicePixelRatioF() || m_cachedSealBounds != bounds) {
+            syncVisibleShape();
+            m_cachedSealFrame = sealFrame;
+            m_cachedSealSize = size();
+            m_cachedSealDpr = devicePixelRatioF();
+            m_cachedSealBounds = bounds;
+        }
+        return;
+    }
+    m_cachedSealFrame = -2;
+    const float reveal = std::clamp((seconds - RevealAt) / StretchDuration, 0.0F, 1.0F);
+    const float verticalScale = std::max(0.001F, 1.0F - std::pow(1.0F - reveal, 3.0F)) *
+                                (exorcising && !minecraftDeath ? std::max(.001, 1. - m_actionTime / 1.6) : 1.);
+    if (!m_staticModel && m_spriteFrames.isEmpty())
+        updatePose(std::max(0.0F, motionSeconds - IntroDuration));
+
+    const auto modelOffset = dsp::visualModelOffset(m_visual,m_action);
+    const glm::mat4 view = glm::lookAt(glm::vec3(0.0F, 1.35F, 7.20F), glm::vec3(0.0F, 1.35F, 0.15F),
+                                       glm::vec3(0.0F, 1.0F, 0.0F));
+    glm::mat4 projection = m_projection;
+    if (m_spriteFrames.isEmpty()) {
+        projection[2][0] -= float(2*modelOffset.x()/std::max(width(),1));
+        projection[2][1] += float(2*modelOffset.y()/std::max(height(),1));
+    }
+    const bool straightSlime = m_modelPath.contains("/Slime/");
+    const bool moving = !shotPoseLocked && !straightSlime && !m_wanderVelocity.isNull() && !m_inBattle && !intro;
+    const bool floating = !shotPoseLocked && !ghastMouthOpen && m_wanderFloat && !m_inBattle && !intro;
+    const float pace = float(std::min(1., std::abs(m_wanderVelocity.x()) / 170.));
+    const float wave = std::sin(motionSeconds * (floating ? 2.8F : 11.F));
+    const float bob = outsideLift + (floating ? 4.F * wave : moving ? 3.F * pace * std::abs(wave) : 0.F);
+    const float roll = outsideTilt + (moving ? pace * (floating ? (m_wanderRight ? -5.F : 5.F) : wave * 4.F) : 0.F);
+    const float desiredYaw = m_wanderRight ? DefaultYaw : -DefaultYaw;
+    m_wanderYaw += .16F * (desiredYaw - m_wanderYaw);
+    const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
+    const auto visualAction = m_visual.value("animationOverrides").toObject().value(m_action).toObject();
+    const float visualScale = float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));
+    glm::mat4 model =
+        glm::rotate(glm::scale(glm::mat4(1.0F), glm::vec3(creeperScale, verticalScale * creeperScale, creeperScale) * visualScale),
+                    glm::radians(yaw), glm::vec3(0.0F, 1.0F, 0.0F)) * m_modelFit;
+    if (m_modelPath == "models/Snowman/boneco.glb" && !intro) {
+        const float t = float(proceduralTime());
+        float height = 0.F, stretch = 1.F, width = 1.F, tilt = 0.F, nod = 0.F, spin = 0.F;
+        if (m_action == "sit") {
+            stretch = 1.F - .2F * std::min(1.F, t * 5.F);
+            width = 1.F + .1F * std::min(1.F, t * 5.F);
+        } else if (m_action == "dance" || m_action == "victory") {
+            height = .26F * std::abs(std::sin(t * 5.F));
+            spin = t * 4.F;
+            tilt = .1F * std::sin(t * 5.F);
+        } else if (m_action == "wave" || m_action == "attack") {
+            tilt = .25F * std::sin(t * 9.F);
+        } else if (m_action == "jump") {
+            height = .85F * std::sin(glm::pi<float>() * std::clamp(t / .9F, 0.F, 1.F));
+        } else if (m_action == "thumbs" || m_action == "hurt") {
+            nod = .2F * std::sin(t * 10.F);
+        } else if (moving) {
+            height = .17F * std::abs(std::sin(motionSeconds * 6.F));
+            tilt = .08F * std::sin(motionSeconds * 6.F);
+        } else if (m_action == "idle") {
+            stretch += .02F * std::sin(motionSeconds * 2.F);
+        }
+        auto pose = glm::translate(glm::mat4(1.F), glm::vec3(0.F, height, 0.F));
+        pose = glm::rotate(pose, tilt, glm::vec3(0.F, 0.F, 1.F));
+        pose = glm::rotate(pose, nod, glm::vec3(1.F, 0.F, 0.F));
+        pose = glm::rotate(pose, spin, glm::vec3(0.F, 1.F, 0.F));
+        model = glm::scale(pose, glm::vec3(width, stretch, width)) * model;
+    }
+    const bool rigidMob = m_modelPath.startsWith("models/Minecraft/");
+    const float actionPulse = std::sin(float(std::clamp(proceduralTime() /
+        (m_action == "victory" ? 2.4 : m_action == "hurt" ? .65 : 1.2), 0., 1.)) * glm::pi<float>());
+    const float mobLift = rigidMob && m_action == "victory" ? actionPulse * .38F : 0.F;
+    const float mobLean = rigidMob && (m_action == "hurt" ||
+        (m_action == "attack" && !usesHumanoidMobMotion(m_modelPath) &&
+         m_modelPath != "models/Minecraft/IronGolem/irongolem.obj"))
+        ? actionPulse * (m_action == "attack" ? 14.F : -12.F) : 0.F;
+    auto wanderModel = glm::translate(glm::mat4(1.F), glm::vec3(0.F, bob * .009F + mobLift, 0.F)) *
+        glm::rotate(glm::mat4(1.F), glm::radians(mobLean), glm::vec3(1.F, 0.F, 0.F)) *
+        glm::rotate(glm::mat4(1.F), glm::radians(roll), glm::vec3(0.F, 0.F, 1.F)) * model;
+
+    if (minecraftDeath) {
+        const float direction = yaw < 0.F ? -1.F : 1.F;
+        const auto turn = glm::rotate(glm::mat4(1.F), glm::radians(direction * deathAngle),
+                                      glm::vec3(0, 0, 1));
+        const float lift = std::abs(std::sin(glm::radians(deathAngle))) * .3F;
+        wanderModel = glm::translate(glm::mat4(1.F), glm::vec3(0, lift, 0)) * turn * model;
+    }
+    if (m_modelPath == "models/Minecraft/Ghast/ghast.obj") {
+        // Red mouth center in the shooting texture: u=24/64, v=5/32.
+        const glm::vec4 clip = projection * view * wanderModel * glm::vec4(0.F, .15625F, -.5F, 1.F);
+        if (clip.w > 0.)
+            m_ghastMouth = QPoint(qRound((1.F + clip.x / clip.w) * width() / 2.F),
+                                  qRound((1.F - clip.y / clip.w) * height() / 2.F));
+    }
+    projectInteraction(projection * view, model, yaw);
+
+    std::optional<QPointF> spriteHead;
+    if (!m_spriteFrames.isEmpty()) {
+        const bool knight = m_modelPath == "models/HollowKnight/idle.png";
+        const bool specificAttack = m_action == "attack" && m_inBattle &&
+                                    !m_moveSprite.isEmpty();
+        const auto action = m_spriteFrames.constFind(specificAttack ? m_moveSprite : m_action);
+        const bool jump = m_action == "victory" && action == m_spriteFrames.cend();
+        const bool loop = !jump && (action == m_spriteFrames.cend() || m_action == "idle" || m_action == "walk" ||
+                                   m_action == "run" || m_action == "fly" || m_action == "float");
+        const auto &frames = (action == m_spriteFrames.cend() || jump) ? m_spriteFrames.constFind("idle").value() : action.value();
+        const double duration = m_action == "attack" ? (specificAttack ? m_moveDuration : 1.2) : m_action == "hurt" ? .65 : m_action == "victory" ? 2.4 : 1.6;
+        const bool cacoIdle = m_action == "idle" &&
+                              m_modelPath == "models/Doom/Cacodemon/idle.png";
+        qsizetype index = (jump || cacoIdle) ? 0 : loop ? qsizetype(std::max(0.f, motionSeconds - IntroDuration) * 7) % frames.size()
+                                     : std::clamp(qsizetype(proceduralTime() / duration * frames.size()),
+                                                  qsizetype(0), frames.size() - 1);
+        const bool facesLeft = m_inBattle ? m_facingYaw < 0 : m_wanderEnabled && !m_wanderRight;
+        const bool mirrorSprite = facesLeft != m_visual.value("sourceFacesLeft").toBool(false);
+        const bool directionalIdle = m_action == "idle" && frames.size() >= 2 &&
+            m_modelPath == "models/Roster2D/CaptainFalcon/idle.png";
+        if (directionalIdle)
+            index = facesLeft ? 1 : 0;
+        if (m_action == "idle" && frames.size() == 4) {
+            const float elapsed = std::max(0.F, motionSeconds - IntroDuration);
+            if (m_modelPath == "models/Roster2D/Pikachu/idle.png") {
+                const float phase = std::fmod(elapsed, 10.F + 3.F / 7.F);
+                index = phase < 10.F ? 0 : std::min<qsizetype>(3, 1 + qsizetype((phase - 10.F) * 7.F));
+            } else if (m_modelPath == "models/Roster2D/MrGameAndWatch/idle.png") {
+                const int beat = int(elapsed * 7.F) % 14;
+                index = beat < 10 ? beat % 2 : beat - 10;
+            }
+        }
+        const auto metadata = m_frameMetadata.value(action == m_spriteFrames.cend() ? QStringLiteral("idle") : action.key());
+        SpriteAction::Frame meta;
+        if (!metadata.isEmpty()) {
+            index = SpriteAction::sample(metadata, loop ? std::max(0.f, motionSeconds - IntroDuration) : proceduralTime(), loop);
+            meta = metadata[index];
+        }
+        QImage frame = frames[index];
+        if (gripping && m_modelPath == "models/Roster2D/MasterHand/idle.png" &&
+            !m_spriteFrames.value("exorcise").isEmpty())
+            frame = m_spriteFrames.constFind("exorcise").value().first();
+        if (knight && intro)
+            tint = QColor(255, 255, 255, qRound(255 * (1 - reveal)));
+        if (tint.isValid()) {
+            frame = frame.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+            QPainter color(&frame);
+            color.setCompositionMode(QPainter::CompositionMode_SourceAtop);
+            color.fillRect(frame.rect(), tint);
+        }
+
+        if (m_levelShade > 0) {
+            frame = frame.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+            QPainter shade(&frame);
+            shade.setCompositionMode(QPainter::CompositionMode_SourceAtop);
+            shade.fillRect(frame.rect(), QColor::fromRgbF(.18, .18, .18, m_levelShade));
+        }
+        const double progress = std::clamp((proceduralTime() - .22) / .64, 0., 1.);
+        const double second = std::clamp((proceduralTime() - 1.03) / .58, 0., 1.);
+        const double lift = jump ? 4 * (27 * progress * (1 - progress) +
+                                         18 * second * (1 - second)) : 0;
+        const bool caco = m_modelPath == "models/Doom/Cacodemon/idle.png";
+        const double hover = caco && shotPoseLocked ? 24. :
+                             cacoIdle ? 24. + 7. * std::sin(motionSeconds * 2.8) : 0.;
+        const QPointF center(width() / 2. + dsp::visualNumber(m_visual,"offsetX",0,-500,500) + dsp::visualNumber(visualAction,"offsetX",0,-500,500), m_visualPadding + (RestingBounds.bottom() - lift - hover - bob) * m_viewportScale + dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500) + dsp::visualNumber(visualAction,"offsetY",0,-500,500));
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+        const qreal dpr = painter.device()->devicePixelRatioF();
+        const int scale = std::max(1, int(std::floor(m_spriteScale * dpr)));
+        QSize pixels = (dsp::visualSpriteSize(QSizeF(frame.size()) * (scale / dpr), m_visual, m_action) * (dpr * meta.scale)).toSize();
+        if (m_visual.isEmpty()) pixels = frame.size() * (scale * meta.scale);
+        pixels = pixels.expandedTo(QSize(1,1));
+        if (interactionScale != 1.F)
+            pixels *= interactionScale;
+        if (knight && intro)
+            pixels.setHeight(std::max(1, qRound(pixels.height() * verticalScale)));
+        const QPoint origin(qRound(center.x() * dpr - pixels.width() * (mirrorSprite ? 1-meta.anchor.x() : meta.anchor.x()) + meta.offset.x() * dpr * (mirrorSprite ? -1 : 1)),
+                            qRound(center.y() * dpr - pixels.height() * meta.anchor.y() + meta.offset.y() * dpr));
+        const bool frontalVictory = m_action == "victory" &&
+                                      m_modelPath == "models/Doom/DoomMarine/idle.png";
+        if (mirrorSprite && !directionalIdle && !frontalVictory)
+            frame = frame.mirrored(true, false);
+        if (minecraftDeath) {
+            painter.translate(center);
+            painter.rotate(deathAngle);
+            painter.translate(-center);
+        } else if (roll != 0) {
+            painter.translate(center);
+            painter.rotate(roll);
+            painter.translate(-center);
+        }
+        const QRectF spriteRect(QPointF(origin) / dpr, QSizeF(pixels) / dpr);
+        m_cacoMouth.reset();
+        if (m_modelPath == "models/Doom/Cacodemon/idle.png" && m_action == "attack" &&
+            index == frames.size() - 1) {
+            // Center of the blue opening in attack-02.png, in native sprite pixels.
+            const qreal mouthX = mirrorSprite ? frame.width() - 56.5 : 56.5;
+            const QPointF mouth(spriteRect.left() + mouthX * spriteRect.width() / frame.width(),
+                                spriteRect.top() + 36.5 * spriteRect.height() / frame.height());
+            m_cacoMouth = (painter.worldTransform().map(mouth)).toPoint();
+        }
+        {
+            const auto silhouette = frame.convertToFormat(QImage::Format_Alpha8);
+            int left = frame.width(), top = frame.height(), right = -1, bottom = -1;
+            for (int y = 0; y < silhouette.height(); ++y)
+                for (int x = 0; x < silhouette.width(); ++x)
+                    if (silhouette.constScanLine(y)[x]) {
+                        left = std::min(left, x); right = std::max(right, x);
+                        top = std::min(top, y); bottom = std::max(bottom, y);
+                    }
+            if (right >= left) {
+                const qreal sx = spriteRect.width() / frame.width();
+                const qreal sy = spriteRect.height() / frame.height();
+                const auto body = painter.transform().mapRect(QRectF(
+                    spriteRect.topLeft() + QPointF(left * sx, top * sy),
+                    QSizeF((right - left + 1) * sx, (bottom - top + 1) * sy)));
+                m_inputBody = body;
+                spriteHead = QPointF(body.center().x(), body.top());
+                if (m_battleEffectClock.isValid())
+                    m_battleEffectBody = body;
+            }
+        }
+        if (exorcising && m_modelPath == "models/Roster2D/Zelda/idle.png")
+            painter.setOpacity(std::clamp((1.6 - m_actionTime) / .65, 0., 1.));
+        if (outsideFrozen)
+            painter.translate(std::sin(motionSeconds * 125.66F), 0.);
+        currentSprite = frame;
+        painter.drawImage(spriteRect, frame);
+        painter.end();
+    } else {
+        m_program->bind();
+        // GLM matrices are natively column-major, the layout required by OpenGL.
+        // Uploading them directly also avoids any widget/toolkit matrix convention.
+        glUniformMatrix4fv(m_projectionUniform, 1, GL_FALSE,
+                           glm::value_ptr(projection));
+        glUniformMatrix4fv(m_viewUniform, 1, GL_FALSE, glm::value_ptr(view));
+        glUniformMatrix4fv(m_modelUniform, 1, GL_FALSE, glm::value_ptr(wanderModel));
+        glBindBuffer(GL_UNIFORM_BUFFER, m_boneBuffer);
+        glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(m_boneMatrices), m_boneMatrices.data());
+        glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_boneBuffer);
+        m_program->setUniformValue("uDiffuse", 0);
+        m_program->setUniformValue("uLevelShade", m_levelShade);
+        m_program->setUniformValue("uTint", tint.isValid()
+             ? QVector4D(tint.redF(), tint.greenF(), tint.blueF(), tint.alphaF()) : QVector4D());
+        m_program->setUniformValue(
+            "uOpacity", minecraftDeath ? float(std::clamp((1.6 - m_actionTime) / .24, 0., 1.)) :
+                exorcising ? float(std::clamp(1. - m_actionTime / 1.6, 0., 1.)) : 1.f);
+        m_program->setUniformValue("uSummoningWhite", reveal < 1.0F ? 1.0F : 0.0F);
+
+        const auto drawMeshes = [this](bool translucentOverlay, unsigned int texture = 0) {
+            for (const Mesh &mesh : m_meshes) {
+                if (mesh.translucentOverlay != translucentOverlay)
+                    continue;
+                glBindTexture(GL_TEXTURE_2D, texture ? texture : (m_action == "attack" || ghastMouthOpen) && m_ghastShootingTexture ? m_ghastShootingTexture : mesh.texture);
+                glBindVertexArray(mesh.vao);
+                glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr);
+            }
+        };
+        glActiveTexture(GL_TEXTURE0);
+        m_program->setUniformValue("uShell", 0.F);
+        drawMeshes(false);
+        if (m_staticModel || !m_clipPath.isEmpty()) {
+            // Composite masked decals over the base surface without writing depth.
+            glDepthMask(GL_FALSE);
+            glDepthFunc(GL_LEQUAL);
+            drawMeshes(true);
+            glDepthFunc(GL_LESS);
+            glDepthMask(GL_TRUE);
+        }
+
+        if (chargedCreeper && m_chargedTexture && !intro) {
+            glDepthMask(GL_FALSE);
+            m_program->setUniformValue("uShell", .045F);
+            m_program->setUniformValue("uEnergyTime", poseSeconds);
+            drawMeshes(false, m_chargedTexture);
+            glDepthMask(GL_TRUE);
+        }
+
+        glBindVertexArray(0);
+        m_program->release();
+    }
+
+    if (m_impactClock.isValid() && m_impactClock.elapsed() >= 1000) {
+        m_impactClock.invalidate();
+        updateInputMask();
+    }
+    if (m_moveClock.isValid() && m_moveClock.elapsed() >= 1550) {
+        m_moveClock.invalidate();
+        updateInputMask();
+    }
+    if (m_battleEffectClock.isValid()) {
+        constexpr int frameSize = 128, frameCount = 8, fps = 12;
+        const auto frame = m_battleEffectClock.elapsed() * fps / 1000;
+        if (frame < frameCount) {
+            static const QImage atlas(":/vfx/smt_inspired_vfx_spritesheet.png");
+            const QRect frameRect(int(frame) * frameSize, m_battleEffectRow * frameSize,
+                                  frameSize, frameSize);
+            auto body = m_battleEffectBody;
+            if (!body.isValid()) {
+                const qreal scale = devicePixelRatioF();
+                const int w = qRound(width() * scale), h = qRound(height() * scale);
+                auto &rgba = auxiliaryReadPixels();
+                rgba.resize(qsizetype(w) * h * 4);
+                { PerformanceProbe::Sample read(effectReadProbe, "effectRead", true);
+                  glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data()); }
+                int left = w, top = h, right = -1, bottom = -1;
+                for (int y = 0; y < h; ++y) {
+                    const auto *row = reinterpret_cast<const unsigned char *>(rgba.constData()) + qsizetype(y) * w * 4;
+                    for (int x = 0; x < w; ++x)
+                        if (row[x * 4 + 3] > 16) {
+                            left = std::min(left, x); right = std::max(right, x);
+                            top = std::min(top, h - 1 - y); bottom = std::max(bottom, h - 1 - y);
+                        }
+                }
+                if (right >= left)
+                    m_battleEffectBody = body = QRectF(left / scale, top / scale,
+                        (right - left + 1) / scale, (bottom - top + 1) / scale);
+            }
+            if (!body.isValid())
+                body = QRectF(RestingBounds.topLeft() * m_viewportScale,
+                              RestingBounds.size() * m_viewportScale);
+            const qreal x = body.width() * .10, y = body.height() * .08;
+            body = body.adjusted(-x, -y, x, y).intersected(QRectF(rect()));
+            static const auto rowBounds = [](const QImage &sheet) {
+                QList<QRect> bounds;
+                for (int row = 0; row < sheet.height() / frameSize; ++row) {
+                    QRect region;
+                    for (int y = 0; y < frameSize; ++y)
+                        for (int x = 0; x < sheet.width(); ++x)
+                            if (qAlpha(sheet.pixel(x, row * frameSize + y)) > 8)
+                                region |= QRect(x % frameSize, y, 1, 1);
+                    bounds.append(region);
+                }
+                return bounds;
+            }(atlas);
+            const auto crop = rowBounds.value(m_battleEffectRow, QRect(0, 0, frameSize, frameSize));
+            QPainter effect(this);
+            effect.setRenderHint(QPainter::SmoothPixmapTransform);
+            if (!crop.isEmpty() && !body.isEmpty()) {
+                QSizeF size = crop.size();
+                size.scale(body.size(), Qt::KeepAspectRatio);
+                effect.drawImage(QRectF(body.center() + dsp::visualEffectOffset(m_visual) - QPointF(size.width(), size.height()) / 2., size),
+                                 atlas, crop.translated(frameRect.topLeft()));
+            }
+        } else {
+            m_battleEffectClock.invalidate();
+        }
+    }
+    const QPoint cursor = mapFromGlobal(QCursor::pos());
+    const bool showName = !intro && !exorcising && !m_menuBattle && !isDragging() &&
+        battleReport.isEmpty() && !demonName.isEmpty() && acceptsVisualInput(cursor) && !m_hoverLabel.contains(cursor);
+    const QRect previousLabel = m_hoverLabel;
+    const QRect previousReport = m_reportRect;
+    m_reportRect = {};
+    m_hoverLabel = {};
+    const bool firing = !intro && m_effects && m_clips.firing(activeClip(), visualClipTime());
+    const bool stableDragonLabel = m_modelPath == "models/Minecraft/EnderDragon/ender_dragon.obj";
+    if (m_spriteFrames.isEmpty() && !stableDragonLabel && !intro &&
+        (showName || m_team || m_moveClock.isValid() || m_impactClock.isValid() ||
+         !unlockNotice.isEmpty())) {
+        if (!m_headSampleClock.isValid() || m_headSampleClock.elapsed() >= 100) {
+            m_headSampleClock.restart();
+            const qreal ratio = devicePixelRatioF();
+            const int w = qRound(width() * ratio), h = qRound(height() * ratio);
+            auto &pixels = auxiliaryReadPixels();
+            pixels.resize(qsizetype(w) * h * 4);
+            { PerformanceProbe::Sample read(headReadProbe, "headRead", true);
+              glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data()); }
+            m_sampledHead.reset();
+            for (int y = h - 1; y >= 0 && !m_sampledHead; --y) {
+                int first = w, last = -1;
+                const auto *row = reinterpret_cast<const unsigned char *>(pixels.constData()) + qsizetype(y) * w * 4;
+                for (int x = 0; x < w; ++x) {
+                    if (row[x * 4 + 3] > 48) {
+                        first = std::min(first, x);
+                        last = x;
+                    }
+                }
+                if (last - first >= 2)
+                    m_sampledHead = QPointF((first + last) / (2. * ratio), (h - 1 - y) / ratio);
+            }
+        }
+        spriteHead = m_sampledHead;
+    }
+    if (!intro && (!m_hpText.isEmpty() || m_impactClock.isValid() ||
+                   m_moveClock.isValid() || m_team || firing || showName || !battleReport.isEmpty())) {
+        QPainter painter(this);
+        if (firing) {
+            const auto muzzles = m_clips.muzzles();
+            for (auto it = muzzles.begin(); it != muzzles.end(); ++it) {
+                const auto joint = m_boneIndices.find(it.key().toStdString());
+                const auto xyz = it.value().toArray();
+                if (joint == m_boneIndices.end() || xyz.size() != 3)
+                    continue;
+                const auto p = projection * view * model * m_boneMatrices[joint->second] *
+                               glm::vec4(xyz[0].toDouble(), xyz[1].toDouble(), xyz[2].toDouble(), 1);
+                if (p.w <= 0)
+                    continue;
+                const QPointF center((1 + p.x / p.w) * width() / 2, (1 - p.y / p.w) * height() / 2);
+                const qreal radius = 10 * m_viewportScale;
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(QColor(255, 156, 48, 210));
+                painter.drawEllipse(center, radius, radius * .67);
+                painter.setBrush(QColor(255, 245, 195));
+                painter.drawEllipse(center, radius * .54, radius * .38);
+            }
+        }
+        if (m_levelText) {
+            const QRect bounds = screen() ? rect().intersected(
+                screen()->availableGeometry().translated(-mapToGlobal(QPoint()))) : rect();
+            paintEffectText(painter, "LEVEL UP", bounds, QColor("#FFD700"));
+        }
+        const int center = width() / 2;
+        const auto *display = screen();
+        const QRect visible = display ? display->geometry().translated(-mapToGlobal(QPoint()))
+                                      : rect();
+        if (!m_hpText.isEmpty()) {
+            // Keep both lines readable even when the feet reach the screen edge.
+            const int y = std::min(m_visualPadding + qRound(RestingBounds.bottom() * m_viewportScale) + 8, visible.bottom() - 28);
+            drawPixelText(painter, m_hpText, center, y, 2, QColor("#51f777"), true);
+            drawPixelText(painter, m_spText, center, y + 16, 2, QColor("#ca83ff"), true);
+        }
+        const QPointF labelAnchor = stableDragonLabel
+            ? QPointF(width() / 2., m_visualPadding + RestingBounds.top() * m_viewportScale)
+            : spriteHead.value_or(m_headAnchor);
+        const int head = qRound(labelAnchor.y());
+        const int headCenter = qRound(labelAnchor.x());
+        const int top = std::max(5, visible.top() + 4);
+        if (!unlockNotice.isEmpty() && unlockOpacity > 0.) {
+            painter.save();
+            painter.setOpacity(unlockOpacity);
+            QFont font = painter.font();
+            font.setStyleStrategy(QFont::NoAntialias);
+            font.setBold(true);
+            font.setPixelSize(16);
+            painter.setFont(font);
+            const int span = std::max(1, width() - 12);
+            const QRect measured = painter.fontMetrics().boundingRect(
+                QRect(0, 0, span - 8, 100), Qt::AlignCenter | Qt::TextWordWrap, unlockNotice);
+            QRect box(6, std::max(3, head - measured.height() - 12), span, measured.height() + 8);
+            painter.fillRect(box, QColor(18, 15, 26, 238));
+            painter.setPen(QColor("#ffdf71"));
+            painter.drawText(box.adjusted(4, 4, -4, -4), Qt::AlignCenter | Qt::TextWordWrap, unlockNotice);
+            painter.restore();
+        }
+        if (showName) {
+            const QString name = demonName.toUpper();
+            const int glyphWidth = 4 * int(name.size()) - 1;
+            const int scale = std::clamp((width() - 8) / glyphWidth, 1, 2);
+            const int labelWidth = glyphWidth * scale;
+            const int nameHead = spriteHead ? qRound(spriteHead->y()) : head;
+            const int nameCenter = spriteHead ? qRound(spriteHead->x()) : headCenter;
+            const int y = std::max(top, nameHead - 5 * scale - 6 + qRound(dsp::visualNumber(m_visual,"nameOffsetY",0,-500,500)));
+            const int left = std::clamp(nameCenter - labelWidth / 2, 4, std::max(4, width() - labelWidth - 4));
+            m_hoverLabel = QRect(left - 4, y - 2 - 2 * scale, labelWidth + 8, 9 * scale + 4);
+            drawPixelText(painter, name, nameCenter, y, scale, Qt::white, true);
+        }
+        int labelY = std::max(top, head - 16 - (stableDragonLabel ? 52 : 0) - ((!stableDragonLabel && (m_combatStatus == "sleep" || m_action == "sleep")) ? 16 : 0) - (!stableDragonLabel && m_moveClock.isValid() ? 16 : 0) -
+                                      (!stableDragonLabel && m_impactClock.isValid() && (m_team || m_moveClock.isValid()) ? 20 : 0));
+        if (m_combatStatus == "sleep" || m_action == "sleep") {
+            drawPixelText(painter, "Z Z Z Z", headCenter, labelY, 2, QColor("#e3c6ff"), false);
+            labelY += 16;
+        }
+        if (m_team && !isDragging() && acceptsVisualInput(cursor) && !previousLabel.contains(cursor)) {
+            const int count = int(std::count_if(combatModifiers.begin(), combatModifiers.end(),
+                                               [](int stage) { return stage != 0; }));
+            if (count) {
+                const int x = std::clamp(headCenter - count * 9, 4, width() - count * 18 - 4);
+                const int y = std::max(top, labelY - 19);
+                m_hoverLabel = QRect(x, y, count * 18, 16);
+                painter.fillRect(m_hoverLabel, Qt::black);
+                const std::array<QColor, 3> colors{QColor("#ff5252"), QColor("#54ff77"), QColor("#559dff")};
+                int column = 0;
+                for (int stat = 0; stat < 3; ++stat) {
+                    const int stage = combatModifiers[stat];
+                    if (!stage)
+                        continue;
+                    const int cx = x + column++ * 18 + 9;
+                    const int tip = stage > 0 ? y + 3 : y + 13;
+                    const int base = stage > 0 ? y + 9 : y + 7;
+                    painter.setPen(Qt::NoPen);
+                    painter.setBrush(colors[stat]);
+                    painter.drawPolygon(QPolygon{QPoint(cx, tip), QPoint(cx - 5, base), QPoint(cx + 5, base)});
+                    painter.fillRect(cx - 1, stage > 0 ? y + 8 : y + 3, 3, 5, colors[stat]);
+                }
+            }
+        }
+        if (m_team) {
+            drawPixelText(painter, currentTurn ? (m_manualTurn ? QStringLiteral("ESCOLHA O GOLPE") : QStringLiteral("VEZ ATUAL")) :
+                          (m_team == 1 ? QStringLiteral("TEAM 1") : QStringLiteral("TEAM 2")),
+                          headCenter, labelY, 2, m_team == 1 ? QColor("#ff4747") : QColor("#5da9ff"), true);
+            labelY += 16;
+        }
+        if (m_moveClock.isValid()) {
+            drawPixelText(painter, m_moveName, headCenter, labelY, 2, Qt::white, true);
+            labelY += 16;
+        }
+        if (m_impactClock.isValid()) {
+            const qint64 elapsed = m_impactClock.elapsed();
+            painter.setOpacity(std::clamp((1000 - elapsed) / 240., 0., 1.));
+            const int y = m_team || m_moveClock.isValid() ? labelY :
+                std::max(top, head - (m_impactIndicator.isEmpty() ? 21 : 37));
+            if (!m_impactIndicator.isEmpty()) {
+                const bool bonus = m_impactIndicator.startsWith("WEAK") || m_impactIndicator == "CRÍTICO";
+                painter.save();
+                QFont font = painter.font();
+            font.setStyleStrategy(QFont::NoAntialias);
+                font.setBold(true);
+                font.setPixelSize(15);
+                painter.setFont(font);
+                const QFontMetrics metrics(font);
+                const int labelWidth = metrics.horizontalAdvance(m_impactIndicator) + 8;
+                const int left = std::clamp(headCenter - labelWidth / 2, 0, std::max(0, width() - labelWidth));
+                const QRect label(left, y - 2, labelWidth, metrics.height() + 2);
+                painter.fillRect(label, Qt::black);
+                painter.setPen(bonus ? QColor("#ffd36b") : QColor("#b6e7ff"));
+                painter.drawText(label, Qt::AlignCenter, m_impactIndicator);
+                painter.restore();
+            }
+            if (!m_impactText.isEmpty())
+                drawPixelText(painter, m_impactText, headCenter,
+                              y + (m_impactIndicator.isEmpty() ? 0 : 16), 3, m_impactColor, false);
+        }
+        if (!battleReport.isEmpty()) {
+            const QRect area = rect().intersected(visible).adjusted(4, 4, -4, -4);
+            if (!area.isEmpty()) {
+                const auto lines = battleReport.split('\n');
+                QFont font = painter.font();
+            font.setStyleStrategy(QFont::NoAntialias);
+                int textWidth = 0;
+                int lineHeight = 0;
+                for (int size = 15; size > 0; --size) {
+                    font.setPixelSize(size);
+                    const QFontMetrics metrics(font);
+                    textWidth = 0;
+                    for (const auto &line : lines)
+                        textWidth = std::max(textWidth, metrics.horizontalAdvance(line));
+                    lineHeight = metrics.height() + 2;
+                    if (textWidth + 16 <= area.width() && lineHeight * lines.size() + 12 <= area.height())
+                        break;
+                }
+                const int panelWidth = std::min(area.width(), textWidth + 16);
+                const int panelHeight = std::min(area.height(), int(lineHeight * lines.size()) + 12);
+                const int x = std::clamp(headCenter - panelWidth / 2, area.left(), area.right() - panelWidth + 1);
+                const int y = std::clamp(head - panelHeight - 8, area.top(), area.bottom() - panelHeight + 1);
+                m_reportRect = QRect(x, y, panelWidth, panelHeight);
+                // Rasterize every glyph before compositing the panel into OpenGL.
+                const qreal dpr = devicePixelRatioF();
+                QImage panel(QSize(int(std::ceil(panelWidth * dpr)), int(std::ceil(panelHeight * dpr))),
+                             QImage::Format_RGB32);
+                panel.setDevicePixelRatio(dpr);
+                panel.fill(Qt::black);
+                {
+                    QPainter report(&panel);
+                    report.setRenderHint(QPainter::TextAntialiasing, false);
+                    report.setFont(font);
+                    report.setPen(Qt::white);
+                    for (int row = 0; row < lines.size(); ++row)
+                        report.drawText(QRect(8, 6 + row * lineHeight, panelWidth - 16, lineHeight),
+                                        Qt::AlignLeft | Qt::AlignVCenter, lines[row]);
+                }
+                painter.setOpacity(1);
+                painter.drawImage(m_reportRect, panel);
+            }
+        }
+        painter.end();
+        glEnable(GL_DEPTH_TEST);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
+    if (m_shapeDirty || !m_staticModel || intro || m_impactClock.isValid() || previousLabel != m_hoverLabel ||
+        previousReport != m_reportRect || interactionScale != 1.F)
+        if (m_shapeDirty || !m_shapeRefresh.isValid() || m_shapeRefresh.elapsed() >= 32)
+            syncVisibleShape();
+}
+
+void OverlayWidget::paintEffectText(QPainter &painter, const QString &text, const QRect &area,
+                                    const QColor &color) {
+    const int scale = std::min({5, (area.width() - 10) / (4 * int(text.size()) - 1),
+                               (area.height() - 4) / 5});
+    if (scale >= 1)
+        drawPixelText(painter, text, area.center().x(), area.center().y() - 5 * scale / 2,
+                      scale, color, false);
+}
+
+bool OverlayWidget::loadShaders() {
+    m_program = std::make_unique<QOpenGLShaderProgram>();
+    QByteArray skinningShader(VertexShader);
+    skinningShader.replace("MAX_BONES", QByteArray::number(MaxBones));
+    if (!m_program->addShaderFromSourceCode(QOpenGLShader::Vertex, skinningShader) ||
+        !m_program->addShaderFromSourceCode(QOpenGLShader::Fragment, FragmentShader) ||
+        !m_program->link()) {
+        qCritical().noquote() << "Shader error:" << m_program->log();
+        return false;
+    }
+    static_assert(sizeof(glm::mat4) == 16 * sizeof(float));
+    const auto block = glGetUniformBlockIndex(m_program->programId(), "Skinning");
+    if (block == GL_INVALID_INDEX)
+        return false;
+    m_projectionUniform = m_program->uniformLocation("uProjection");
+    m_viewUniform = m_program->uniformLocation("uView");
+    m_modelUniform = m_program->uniformLocation("uModel");
+    glUniformBlockBinding(m_program->programId(), block, 0);
+    glGenBuffers(1, &m_boneBuffer);
+    glBindBuffer(GL_UNIFORM_BUFFER, m_boneBuffer);
+    glBufferData(GL_UNIFORM_BUFFER, sizeof(m_boneMatrices), nullptr, GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    return true;
+}
+
+void OverlayWidget::destroyGlResources() {
+    for (const Mesh &mesh : m_meshes) {
+        glDeleteVertexArrays(1, &mesh.vao);
+        glDeleteBuffers(1, &mesh.vbo);
+        glDeleteBuffers(1, &mesh.ebo);
+        glDeleteTextures(1, &mesh.texture);
+    }
+    glDeleteTextures(1, &m_chargedTexture);
+    m_chargedTexture = 0;
+    glDeleteTextures(1, &m_ghastShootingTexture);
+    m_ghastShootingTexture = 0;
+    m_meshes.clear();
+    glDeleteBuffers(1, &m_boneBuffer);
+    m_boneBuffer = 0;
+    m_program.reset();
+}

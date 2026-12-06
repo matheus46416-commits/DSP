@@ -1,0 +1,116 @@
+{
+  "id": "Evoker",
+  "lore": "Sacerdotes exilados de uma ordem sagrada que mergulharam nas artes proibidas da necromancia e da manipulação de almas. Escondidos em mansões sombrias no fundo das florestas, realizam sacrifícios para prender espíritos atormentados em totens de ouro. Com um simples gesto, rasgam o véu da realidade para invocar mandíbulas espectrais do submundo e pequenas fadas corrompidas que riem enquanto retalham suas vítimas.",
+  "name": "Evoker",
+  "race": "Foul",
+  "minLevel": 38,
+  "baseStats": {
+    "hp": 300,
+    "sp": 280,
+    "str": 11,
+    "mag": 25,
+    "vit": 15,
+    "agi": 15,
+    "luk": 17
+  },
+  "affinities": {
+    "physical": "weak",
+    "curse": "null"
+  },
+  "description": "Invocador de Vexes e presas.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 38
+    },
+    {
+      "name": "presas do chao",
+      "unlockLevel": 38
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 42
+    },
+    {
+      "name": "mudoon",
+      "unlockLevel": 48
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 55
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 45
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 40
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "presas do chao": {
+      "element": "physical",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "secondaryElement": "almighty"
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2.0,
+      "cost": 20,
+      "target": "enemies"
+    },
+    "mudoon": {
+      "effect": "death",
+      "element": "curse",
+      "chance": 55,
+      "cost": 12,
+      "target": "enemy"
+    },
+    "mamudoon": {
+      "effect": "death",
+      "target": "enemies",
+      "cost": 25,
+      "element": "curse",
+      "chance": 30
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    }
+  },
+  "model": "models/Minecraft/Evoker/evoker.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 0.871,
+  "airborne": false,
+  "version": 1,
+  "portrait": "catalog/portraits/Evoker.png",
+  "visual": {}
+}

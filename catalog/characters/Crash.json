@@ -1,0 +1,66 @@
+{
+  "id": "Crash",
+  "lore": "O resultado instável de um experimento de mutação genética realizado por um cientista megalomaníaco que tentou criar um general para seu exército de bestas. Rejeitado por possuir uma mente fragmentada e errática, ele vaga por ilhas tropicais girando como um furacão destrutivo, esmagando criaturas e caixas de explosivos em um frenesi irracional guiado por uma máscara espiritual antiga.",
+  "name": "Crash Bandicoot",
+  "race": "Wilder",
+  "description": "Bandicoot acrobático que gira, corre e explora a área de trabalho.",
+  "model": "models/Crash/original.glb",
+  "clipPath": "animations/crash.json",
+  "renderSize": 2.55,
+  "animations": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "sit",
+    "sleep",
+    "wave",
+    "spin",
+    "jump",
+    "stretch",
+    "fall",
+    "held",
+    "land"
+  ],
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 22
+    },
+    {
+      "name": "spin",
+      "unlockLevel": 22
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "physical": true,
+      "power": 1
+    },
+    "spin": {
+      "element": "physical",
+      "physical": true,
+      "power": 1.2,
+      "cost": 5,
+      "target": "enemies"
+    }
+  },
+  "minLevel": 22,
+  "baseStats": {
+    "hp": 164,
+    "sp": 90,
+    "str": 16,
+    "mag": 9,
+    "vit": 12,
+    "agi": 22,
+    "luk": 15
+  },
+  "affinities": {},
+  "version": 1,
+  "portrait": "catalog/portraits/Crash.png",
+  "visual": {}
+}

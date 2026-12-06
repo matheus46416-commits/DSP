@@ -1,0 +1,87 @@
+{
+  "id": "ZombiePriest",
+  "lore": "O cadáver reanimado de um sacerdote que, mesmo após a morte, continua recitando preces profanas e lançando maldições sombrias contra os vivos, corrompido pelo poder demoníaco que outrora tentou combater.",
+  "name": "Zombie Priest",
+  "race": "Foul",
+  "minLevel": 12,
+  "baseStats": {
+    "hp": 120,
+    "sp": 70,
+    "str": 7,
+    "mag": 11,
+    "vit": 8,
+    "agi": 4,
+    "luk": 6
+  },
+  "affinities": {
+    "fire": "weak",
+    "bless": "weak",
+    "curse": "null",
+    "poison": "null"
+  },
+  "description": "Sacerdote zumbi.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 12
+    },
+    {
+      "name": "dia",
+      "unlockLevel": 12
+    },
+    {
+      "name": "patra",
+      "unlockLevel": 14
+    },
+    {
+      "name": "mudo",
+      "unlockLevel": 18
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    },
+    "patra": {
+      "effect": "cleanse",
+      "cost": 4,
+      "target": "ally",
+      "statuses": [
+        "panic",
+        "fear",
+        "sleep",
+        "charm",
+        "mute"
+      ]
+    },
+    "mudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "cost": 6,
+      "chance": 25
+    }
+  },
+  "model": "models/SMT2/ZombiePriest/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.856,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

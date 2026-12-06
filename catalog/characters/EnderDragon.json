@@ -1,0 +1,107 @@
+{
+  "id": "EnderDragon",
+  "lore": "A matriarca tirânica e última de sua espécie, aprisionada em uma dimensão estéril e flutuante no limite do cosmos. Ela escravizou os antigos viajantes que ali buscaram refúgio, alimentando-se da energia vital extraída de cristais de obsidiana que desafiam as leis da morte. Seu sopro exala uma névoa roxa corrosiva que dissolve a matéria e a alma, garantindo que ninguém jamais escape de seu domínio desolado.",
+  "name": "Ender Dragon",
+  "race": "Drake",
+  "minLevel": 68,
+  "baseStats": {
+    "hp": 980,
+    "sp": 420,
+    "str": 32,
+    "mag": 30,
+    "vit": 30,
+    "agi": 28,
+    "luk": 22
+  },
+  "affinities": {
+    "ice": "weak",
+    "fire": "null",
+    "elec": "null",
+    "bless": "null",
+    "curse": "null"
+  },
+  "description": "O dragão final do End.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 68
+    },
+    {
+      "name": "bafo do fim",
+      "unlockLevel": 68
+    },
+    {
+      "name": "hell thrust",
+      "unlockLevel": 72
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 75
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 78
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 85
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bafo do fim": {
+      "element": "almighty",
+      "power": 2.4,
+      "cost": 28,
+      "target": "enemies",
+      "status": "poison",
+      "chance": 38
+    },
+    "hell thrust": {
+      "element": "physical",
+      "power": 2.15,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 8
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 18,
+      "heal": 1
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    }
+  },
+  "model": "models/Minecraft/EnderDragon/ender_dragon.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 4.0,
+  "viewportScale": 1.65,
+  "airborne": true,
+  "version": 1,
+  "portrait": "catalog/portraits/EnderDragon.png",
+  "visual": {}
+}

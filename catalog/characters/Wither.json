@@ -1,0 +1,111 @@
+{
+  "id": "Wither",
+  "lore": "Uma abominação necromântica de três cabeças, nascida da profanação de areias saturadas com almas presas e crânios carbonizados de guerreiros caídos. O Wither não pertence à ordem natural; sua simples presença corrompe o solo e drena a vida de tudo ao redor. Ele dispara crânios explosivos carregados com uma maldição de putrefação instantânea, buscando reduzir toda a criação a cinzas silenciosas antes de se autodestruir em uma explosão de pura escuridão.",
+  "name": "Wither",
+  "race": "Tyrant",
+  "minLevel": 72,
+  "baseStats": {
+    "hp": 1100,
+    "sp": 580,
+    "str": 30,
+    "mag": 36,
+    "vit": 32,
+    "agi": 26,
+    "luk": 24
+  },
+  "affinities": {
+    "bless": "weak",
+    "fire": "null",
+    "ice": "null",
+    "curse": "null",
+    "nerve": "null",
+    "mind": "null"
+  },
+  "description": "Boss de três cabeças do Nether.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 72
+    },
+    {
+      "name": "cranios de wither",
+      "unlockLevel": 72
+    },
+    {
+      "name": "life drain",
+      "unlockLevel": 75
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 80
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 82
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 88
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "cranios de wither": {
+      "element": "curse",
+      "power": 2.4,
+      "cost": 28,
+      "target": "enemies",
+      "status": "curse",
+      "chance": 42
+    },
+    "life drain": {
+      "element": "almighty",
+      "power": 1.35,
+      "cost": 8,
+      "hpDrain": 0.5,
+      "mpDrain": 0.35
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": -2
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    }
+  },
+  "model": "models/Minecraft/Wither/Wither.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.8,
+  "viewportScale": 1.207,
+  "airborne": true,
+  "version": 1,
+  "portrait": "catalog/portraits/Wither.png",
+  "visual": {}
+}

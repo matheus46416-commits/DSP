@@ -1,0 +1,112 @@
+{
+  "id": "Dominion",
+  "lore": "O quarto coro da hierarquia angelical. Eles regulam os deveres dos anjos inferiores e garantem que a vontade divina seja executada com autoridade absoluta em todo o cosmos.",
+  "name": "Dominion",
+  "race": "Divine",
+  "minLevel": 46,
+  "baseStats": {
+    "hp": 360,
+    "sp": 190,
+    "str": 14,
+    "mag": 17,
+    "vit": 14,
+    "agi": 11,
+    "luk": 11
+  },
+  "affinities": {
+    "death": "weak",
+    "curse": "weak",
+    "bless": "repel"
+  },
+  "description": "Dominação celestial.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 46
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 46
+    },
+    {
+      "name": "makajam",
+      "unlockLevel": 48
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 55
+    },
+    {
+      "name": "violet flash",
+      "unlockLevel": 50
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 52
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 58
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "diarahan": {
+      "effect": "heal",
+      "cost": 18,
+      "target": "ally",
+      "heal": 1
+    },
+    "makajam": {
+      "effect": "status",
+      "cost": 5,
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 25,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "violet flash": {
+      "element": "bless",
+      "power": 1.5,
+      "cost": 12,
+      "target": "enemies"
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 8,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    }
+  },
+  "model": "models/SMT2/Tenshizoku/Dominion/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.104,
+  "airborne": true,
+  "version": 1,
+  "visual": {}
+}

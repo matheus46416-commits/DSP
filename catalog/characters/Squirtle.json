@@ -1,0 +1,93 @@
+{
+  "id": "Squirtle",
+  "lore": "Uma tartaruga anfíbia que se retrai para dentro de sua carapaça endurecida ao menor sinal de perigo, escondendo-se do mundo hostil. Quando encurralada, dispara jatos de água sob pressão extrema capazes de cortar carne e pedra, utilizando sua aparência inofensiva para atrair presas desprevenidas antes de afogá-las.",
+  "name": "Squirtle",
+  "race": "Wilder",
+  "minLevel": 10,
+  "baseStats": {
+    "hp": 120,
+    "sp": 55,
+    "str": 7,
+    "mag": 7,
+    "vit": 10,
+    "agi": 6,
+    "luk": 6
+  },
+  "affinities": {
+    "elec": "weak",
+    "fire": "resist"
+  },
+  "description": "Pokémon tartaruga.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 10
+    },
+    {
+      "name": "bufu",
+      "unlockLevel": 10
+    },
+    {
+      "name": "jato dagua",
+      "unlockLevel": 14
+    },
+    {
+      "name": "casco defensivo",
+      "unlockLevel": 12
+    },
+    {
+      "name": "poison bite",
+      "unlockLevel": 16
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 3,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 20
+    },
+    "jato dagua": {
+      "element": "ice",
+      "power": 1.65,
+      "cost": 9
+    },
+    "casco defensivo": {
+      "effect": "stage",
+      "target": "self",
+      "cost": 8,
+      "stage": "defense",
+      "delta": 1
+    },
+    "poison bite": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "status": "poison",
+      "chance": 35
+    }
+  },
+  "model": "models/Roster2D/Squirtle/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

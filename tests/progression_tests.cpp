@@ -1,0 +1,51 @@
+#include "Core.h"
+#include <QCoreApplication>
+#include <cstdlib>
+#include <iostream>
+
+static void check(bool ok, const char *label) {
+    if (!ok) {
+        std::cerr << label << '\n';
+        std::exit(1);
+    }
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    dsp::DemonCatalog catalog;
+    check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "load");
+    check(catalog.ids().size() == 126 && catalog.find("ZombieSMT"), "catalog roster");
+    dsp::DemonManager manager(catalog);
+    const auto jack = manager.summon("JackFrost", {});
+    const auto steve = manager.summon("Steve", {});
+    auto &frost = manager.instances[jack];
+    auto &miner = manager.instances[steve];
+    const auto &frostSpecies = *catalog.find("JackFrost");
+    const auto &steveSpecies = *catalog.find("Steve");
+    check(frost.stats.level == 5 && frost.stats.hp == 72 && frost.stats.mp == 48, "base stats");
+    check(miner.stats.level == 1 && steveSpecies.gearVisual(1).isEmpty(), "Steve base visual");
+    check(steveSpecies.gearVisual(5)["model"].toString().endsWith("/gear-05/steve.dae") &&
+          steveSpecies.gearVisual(10)["model"].toString().endsWith("/gear-10/steve.dae"), "gear visual thresholds");
+    check(!frostSpecies.skillUnlocked("mabufu", frost.stats.level), "locked at summon");
+    frost.tactic = "manual";
+    miner.stats.speed = 1;
+    dsp::TeamBattleController battle(manager, catalog, [](quint32) { return 0; });
+    check(battle.start({jack}, {steve}) && battle.manualMoves().contains("bufu") &&
+          !battle.manualMoves().contains("mabufu"), "manual unlock filter");
+    battle.cancel();
+    for (int i = 0; i < 7; ++i)
+        check(frost.gainLevel(frostSpecies), "level up");
+    check(battle.start({jack}, {steve}) && battle.manualMoves().contains("mabufu") &&
+          !battle.manualMoves().contains("dark might"), "unlock after level gain");
+    battle.cancel();
+    for (int i = 0; i < 9; ++i)
+        check(miner.gainLevel(steveSpecies), "Steve equipment levels");
+    check(miner.stats.attack == steveSpecies.stats.attack + 3 + 2 &&
+          miner.stats.speed == steveSpecies.stats.speed + 3 + 2, "cumulative gear");
+    while (miner.gainLevel(steveSpecies)) {}
+    check(miner.stats.level == 99 && miner.levelsGained == 98, "cap");
+    dsp::DemonManager restored(catalog);
+    check(restored.restore(manager.json()) && restored.instances[steve].stats.level == 99 &&
+          restored.instances[steve].stats.attack == miner.stats.attack, "restore from gained levels");
+    std::cout << "Progression checks passed\n";
+}

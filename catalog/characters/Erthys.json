@@ -1,0 +1,82 @@
+{
+  "id": "Erthys",
+  "lore": "Um elemental gerado a partir da concentração de energia espiritual da terra. Denso e silencioso, não possui consciência própria, existindo apenas como matéria-prima mágica para rituais de fusão.",
+  "name": "Erthys",
+  "race": "Element",
+  "minLevel": 6,
+  "baseStats": {
+    "hp": 85,
+    "sp": 35,
+    "str": 6,
+    "mag": 5,
+    "vit": 8,
+    "agi": 4,
+    "luk": 5
+  },
+  "affinities": {
+    "force": "weak",
+    "bless": "null",
+    "curse": "null",
+    "elec": "drain"
+  },
+  "description": "Elemental de terra.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 6
+    },
+    {
+      "name": "zio",
+      "unlockLevel": 6
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 10
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 12
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zio": {
+      "element": "elec",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    }
+  },
+  "model": "models/SMT2/Erthys/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 0.75,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

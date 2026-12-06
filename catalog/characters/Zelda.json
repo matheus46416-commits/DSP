@@ -1,0 +1,110 @@
+{
+  "id": "Zelda",
+  "lore": "A encarnação mortal de uma deusa que abdicou de sua divindade para caminhar entre os homens, condenada a carregar em seu sangue o fardo de selar o mal primordial. Século após século, ela assiste seu reino queimar e seu povo sofrer, sacrificando sua própria liberdade e corpo para manter aprisionada uma escuridão que lentamente corrói sua alma por dentro.",
+  "name": "Zelda",
+  "race": "Humano",
+  "minLevel": 36,
+  "baseStats": {
+    "hp": 290,
+    "sp": 180,
+    "str": 8,
+    "mag": 23,
+    "vit": 12,
+    "agi": 12,
+    "luk": 17
+  },
+  "affinities": {
+    "mind": "resist",
+    "bless": "null"
+  },
+  "description": "Princesa de Hyrule.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 36
+    },
+    {
+      "name": "fogo de din",
+      "unlockLevel": 36
+    },
+    {
+      "name": "amor de nayru",
+      "unlockLevel": 40
+    },
+    {
+      "name": "dia",
+      "unlockLevel": 37
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 42
+    },
+    {
+      "name": "hama",
+      "unlockLevel": 38
+    },
+    {
+      "name": "mahama",
+      "unlockLevel": 45
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "fogo de din": {
+      "element": "fire",
+      "power": 1.65,
+      "cost": 9
+    },
+    "amor de nayru": {
+      "effect": "barrier",
+      "barrier": "magic",
+      "target": "self",
+      "cost": 12,
+      "duration": 1
+    },
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    },
+    "hama": {
+      "effect": "death",
+      "cost": 6,
+      "target": "enemy",
+      "element": "bless",
+      "chance": 30
+    },
+    "mahama": {
+      "effect": "death",
+      "cost": 12,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 30
+    }
+  },
+  "model": "models/Roster2D/Zelda/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.19,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

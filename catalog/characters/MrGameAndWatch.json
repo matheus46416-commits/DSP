@@ -1,0 +1,79 @@
+{
+  "id": "MrGameAndWatch",
+  "lore": "Uma anomalia bidimensional primitiva nascida do vazio monocromático dos primeiros circuitos eletrônicos. Desprovido de alma, voz ou forma tridimensional, seu corpo é uma silhueta negra plana que se contorce em movimentos rígidos e antinaturais, manipulando objetos abstratos para esmagar oponentes que não compreendem sua natureza alienígena.",
+  "name": "Mr. Game & Watch",
+  "race": "Entity",
+  "minLevel": 18,
+  "baseStats": {
+    "hp": 150,
+    "sp": 80,
+    "str": 8,
+    "mag": 8,
+    "vit": 7,
+    "agi": 14,
+    "luk": 12
+  },
+  "affinities": {
+    "elec": "weak",
+    "poison": "null"
+  },
+  "description": "Personagem de LCD.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 18
+    },
+    {
+      "name": "martelo do juiz",
+      "unlockLevel": 18
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 22
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 28
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "martelo do juiz": {
+      "element": "physical",
+      "power": 1,
+      "physical": true,
+      "randomPowerMax": 9
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 25,
+      "target": "allies",
+      "barrier": "physical"
+    }
+  },
+  "model": "models/Roster2D/MrGameAndWatch/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.055,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

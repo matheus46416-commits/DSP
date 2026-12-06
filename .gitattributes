@@ -1,0 +1,4 @@
+# The DSP asset-integrity test verifies exact SHA-256 checksums for original assets.
+# Disable automatic Git line-ending rewriting for all tracked project files.
+# Cross-platform source handling uses the bytes committed to the repository.
+* -text

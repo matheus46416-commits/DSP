@@ -1,0 +1,71 @@
+#pragma once
+#include <QJsonObject>
+#include <QSizeF>
+#include <QRectF>
+#include <QPointF>
+#include <cmath>
+#include <algorithm>
+namespace dsp {
+inline double visualNumber(const QJsonObject &o, const QString &key, double fallback, double low, double high) {
+    const auto v = o.value(key);
+    const double n = v.toDouble(fallback);
+    return v.isDouble() && std::isfinite(n) && n >= low && n <= high ? n : fallback;
+}
+inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QString &action) {
+    const auto overrides = visual.value("animationOverrides").toObject().value(action).toObject();
+    const double w = visualNumber(visual,"width",0,1,2000), h = visualNumber(visual,"height",0,1,2000);
+    if (w > 0 || h > 0) {
+        if (visual.value("preserveAspectRatio").toBool(true)) {
+            const double factor = w > 0 && h > 0 ? std::min(w/base.width(),h/base.height()) : w > 0 ? w/base.width() : h/base.height();
+            base *= factor;
+        } else {
+            base = QSizeF(w > 0 ? w : base.width(), h > 0 ? h : base.height());
+        }
+    }
+    return base * visualNumber(visual,"scale",1,.1,4) * visualNumber(overrides,"scale",1,.1,4);
+}
+inline QJsonObject visualAction(const QJsonObject &v, const QString &action) {
+    return v.value("animationOverrides").toObject().value(action).toObject();
+}
+inline double visualPlaybackRate(const QJsonObject &v, const QString &action) {
+    return visualNumber(v,"animationSpeed",1,.25,4) * visualNumber(visualAction(v,action),"animationSpeed",1,.25,4);
+}
+inline double visualMotionTime(const QJsonObject &v, const QString &action, double seconds) {
+    return seconds * visualPlaybackRate(v, action);
+}
+inline double visualFrameExtent(QSizeF size, QPointF offset) {
+    return 2 * std::hypot(size.width(), size.height()) + std::hypot(offset.x(), offset.y());
+}
+inline QPointF visualEffectOffset(const QJsonObject &v) {
+    const auto e = v.value("effectOffset").toObject();
+    return {visualNumber(e,"x",0,-500,500),visualNumber(e,"y",0,-500,500)};
+}
+inline QPointF visualModelOffset(const QJsonObject &v, const QString &action) {
+    const auto a = visualAction(v,action);
+    return {visualNumber(v,"offsetX",0,-500,500)+visualNumber(a,"offsetX",0,-500,500),
+            visualNumber(v,"groundOffsetY",0,-500,500)+visualNumber(a,"offsetY",0,-500,500)};
+}
+inline QRectF visualHitbox(const QJsonObject &v, const QRectF &body) {
+    const auto h = v.value("hitbox").toObject();
+    const double w = visualNumber(h,"width",0,1,2000), height = visualNumber(h,"height",0,1,2000);
+    if (w == 0 || height == 0) return {};
+    const QPointF center = body.center()+QPointF(visualNumber(h,"offsetX",0,-500,500),visualNumber(h,"offsetY",0,-500,500));
+    return QRectF(center-QPointF(w/2,height/2), QSizeF(w,height));
+}
+// Opt-in bounded symmetric padding; keep the original logical canvas unchanged.
+inline int visualPadding(const QJsonObject &v, QSizeF base) {
+    if (!v.value("autoExpand").toBool(false)) return 0;
+    double extent = 0;
+    const auto consider = [&](const QString &action) {
+        const auto size = visualSpriteSize(base,v,action);
+        const auto offset = visualModelOffset(v,action);
+        extent = std::max(extent, std::max(size.width()-base.width(),size.height()-base.height()) + 2*std::max(std::abs(offset.x()),std::abs(offset.y())));
+    };
+    consider("idle");
+    const auto actions = v.value("animationOverrides").toObject();
+    for(auto it=actions.begin();it!=actions.end();++it) consider(it.key());
+    const auto e = visualEffectOffset(v);
+    extent += 2*std::max(std::abs(e.x()),std::abs(e.y()));
+    return int(std::clamp(std::ceil(extent),0.,768.));
+}
+}

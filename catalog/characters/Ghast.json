@@ -1,0 +1,99 @@
+{
+  "id": "Ghast",
+  "lore": "Almas colossais e inchadas de pecadores condenados às profundezas ardentes, fundidas em massas espectrais pálidas com tentáculos pendentes. Seus rostos permanecem contorcidos em uma máscara de tristeza eterna, e seus choros ecoam pelas cavernas de enxofre como lamentos de crianças perdidas. No entanto, sob essa fachada de sofrimento, habita uma malícia ardente: ao avistar um ser vivo, abrem seus olhos sangrentos e cospem esferas de fogo infernal para arrastar outros para o seu tormento.",
+  "name": "Ghast",
+  "race": "Haunt",
+  "minLevel": 32,
+  "baseStats": {
+    "hp": 310,
+    "sp": 240,
+    "str": 11,
+    "mag": 24,
+    "vit": 13,
+    "agi": 13,
+    "luk": 12
+  },
+  "affinities": {
+    "physical": "weak",
+    "ice": "weak",
+    "fire": "null"
+  },
+  "description": "Fantasma chorão do Nether.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 32
+    },
+    {
+      "name": "bola de fogo explosiva",
+      "unlockLevel": 32
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 38
+    },
+    {
+      "name": "tentarafoo",
+      "unlockLevel": 45
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 55
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bola de fogo explosiva": {
+      "element": "fire",
+      "power": 2.45,
+      "cost": 20,
+      "target": "enemies"
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "tentarafoo": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 15,
+      "status": "panic",
+      "chance": 45
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    }
+  },
+  "model": "models/Minecraft/Ghast/ghast.obj",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "clipPath": "animations/minecraft-rigid.json",
+  "yaw": 180,
+  "renderSize": 2.15,
+  "viewportScale": 1.312,
+  "airborne": true,
+  "version": 1,
+  "portrait": "catalog/portraits/Ghast.png",
+  "visual": {}
+}

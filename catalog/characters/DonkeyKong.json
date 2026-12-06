@@ -1,0 +1,97 @@
+{
+  "id": "DonkeyKong",
+  "lore": "Uma fera colossal de força primitiva que governa selvas densas com punhos capazes de provocar terremotos. Embora aparente calma enquanto guarda seu estoque de bananas, qualquer ameaça ao seu território desperta uma fúria bestial incontrolável, levando-o a esmagar invasores contra o chão com brutalidade esmagadora.",
+  "name": "Donkey Kong",
+  "race": "Brute",
+  "minLevel": 36,
+  "baseStats": {
+    "hp": 350,
+    "sp": 120,
+    "str": 26,
+    "mag": 6,
+    "vit": 22,
+    "agi": 8,
+    "luk": 8
+  },
+  "affinities": {
+    "ice": "weak",
+    "mind": "weak",
+    "physical": "resist"
+  },
+  "description": "O rei da selva.",
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 36
+    },
+    {
+      "name": "mighty swing",
+      "unlockLevel": 36
+    },
+    {
+      "name": "deathbound",
+      "unlockLevel": 40
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 42
+    },
+    {
+      "name": "soco gigante",
+      "unlockLevel": 48
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mighty swing": {
+      "element": "physical",
+      "power": 1.55,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 8
+    },
+    "deathbound": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "random",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 2,
+      "hpPercent": 12
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 3,
+      "hpPercent": 8
+    },
+    "soco gigante": {
+      "element": "physical",
+      "power": 3.2,
+      "physical": true,
+      "charge": true
+    }
+  },
+  "model": "models/Roster2D/DonkeyKong/idle.png",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "viewportScale": 1.048,
+  "airborne": false,
+  "version": 1,
+  "visual": {}
+}

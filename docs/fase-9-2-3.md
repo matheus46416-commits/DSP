@@ -1,0 +1,5 @@
+# Fase 9.2.3 — primeira otimização conservadora de máscaras
+
+Base: 9.2.2. O algoritmo de cobertura alfa (>2) e a união com a hitbox permanecem. A região Qt é reutilizada quando as bandas são exatamente iguais; não se usa hash. Durante a invocação anterior à revelação, frames repetidos do selo não exigem nova leitura se tamanho, DPR, bounds e estado de invalidação forem iguais. Leituras auxiliares de cabeça e efeito compartilham um buffer temporário na thread gráfica; as varreduras usam ponteiros de linha. Nenhum recurso artístico alterado.
+
+O readback de personagens animados continua síncrono: não foi introduzido PBO assíncrono nem atraso de máscara. A redução de leituras durante idle/batalha ainda depende de uma estratégia validada de composição ou readback. Não há ganho medido. Compare os relatórios 9.2.2 e 9.2.3 no mesmo hardware, com 8 Thors em idle, walk e battle, especialmente mask, maskRead, headRead, effectRead e paintGL. Os testes alpha-mask verificam cobertura, limiar, orientação, DPR, transparência e reutilização. Verificar também manualmente arraste, transparência, invocação e HUD.
