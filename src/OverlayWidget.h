@@ -224,6 +224,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     const aiScene *m_scene = nullptr;
     std::unique_ptr<QOpenGLShaderProgram> m_program;
     std::vector<Mesh> m_meshes;
+    // One GPU texture per imported material (not per mesh using that material).
+    std::unordered_map<unsigned int, std::pair<unsigned int, bool>> m_materialTextures;
     std::vector<Bone> m_bones;
     std::unordered_map<std::string, int> m_boneIndices;
     std::array<glm::mat4, MaxBones> m_boneMatrices{};
