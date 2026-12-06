@@ -41,6 +41,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstring>
 #include <limits>
 #include <span>
 #include <optional>
@@ -122,6 +123,7 @@ void applyStaticSkin(const aiScene &scene, const aiNode &node) {
 
 OverlayWidget::OverlayWidget(QWidget *parent)
     : QOpenGLWidget(parent), m_importer(std::make_unique<Assimp::Importer>()) {
+    m_asyncMaskPbo = qEnvironmentVariableIntValue("DSP_ASYNC_MASK_PBO") == 1;
     setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool);
 #ifdef Q_OS_LINUX
     setWindowFlag(Qt::WindowDoesNotAcceptFocus);
@@ -147,6 +149,7 @@ OverlayWidget::OverlayWidget(QWidget *parent)
 OverlayWidget::~OverlayWidget() {
     if (context()) {
         makeCurrent();
+        resetAsyncMaskReadback();
         destroyGlResources();
         doneCurrent();
     }
@@ -974,20 +977,94 @@ QRectF OverlayWidget::sealBounds() const {
     const qreal inset = m_action == "exorcise" ? 8.0 : 0.0;
     return QRectF(m_visualPadding + inset, m_visualPadding + (height()-2*m_visualPadding) * 0.66, width() - 2*m_visualPadding - 2 * inset, (height()-2*m_visualPadding) * 0.29);
 }
+void OverlayWidget::resetAsyncMaskReadback() {
+    for (auto &fence : m_maskPboFences) {
+        if (fence) {
+            glDeleteSync(fence);
+            fence = nullptr;
+        }
+    }
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    glDeleteBuffers(GLsizei(m_maskPbos.size()), m_maskPbos.data());
+    m_maskPbos.fill(0);
+    m_maskPboSize = {};
+    m_hasMaskSample = false;
+}
+
 void OverlayWidget::syncVisibleShape() {
     PerformanceProbe::Sample perf(maskProbe, "mask", true);
     m_shapeRefresh.restart();
-    // Read the composed alpha, including animated holes, the seal and HUD.
-    // The GL framebuffer stays rectangular, so the previous native shape
-    // cannot clip new pixels before they are added to the next shape.
+    // The mask includes the composed alpha, seal and HUD. Keep the synchronous
+    // implementation as the default; explicitly opt in to the PBO experiment.
     const qreal dpr = devicePixelRatioF();
     const QSize pixels = size() * dpr;
     const int pitch = 4 * pixels.width();
-    m_shapePixels.resize(size_t(pitch) * pixels.height());
-    { PerformanceProbe::Sample read(maskReadProbe, "maskRead", true);
-      glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE,
-                 m_shapePixels.data()); }
+    const size_t byteCount = size_t(pitch) * size_t(pixels.height());
+    m_shapePixels.resize(byteCount);
 
+    if (m_asyncMaskPbo && pixels.width() > 0 && pixels.height() > 0) {
+        if (m_maskPboSize != pixels) {
+            resetAsyncMaskReadback();
+            m_maskPboSize = pixels;
+            glGenBuffers(GLsizei(m_maskPbos.size()), m_maskPbos.data());
+            for (const GLuint pbo : m_maskPbos) {
+                glBindBuffer(GL_PIXEL_PACK_BUFFER, pbo);
+                glBufferData(GL_PIXEL_PACK_BUFFER, GLsizeiptr(byteCount), nullptr, GL_STREAM_READ);
+            }
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+        }
+        bool consumed = false;
+        // Poll with zero timeout: never force a GPU/CPU sync to read a PBO.
+        for (size_t i = 0; i < m_maskPbos.size(); ++i) {
+            auto &fence = m_maskPboFences[i];
+            if (!fence) continue;
+            const GLenum ready = glClientWaitSync(fence, 0, 0);
+            if (ready != GL_ALREADY_SIGNALED && ready != GL_CONDITION_SATISFIED)
+                continue;
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, m_maskPbos[i]);
+            const void *mapped = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0,
+                                                  GLsizeiptr(byteCount), GL_MAP_READ_BIT);
+            if (mapped) {
+                std::memcpy(m_shapePixels.data(), mapped, byteCount);
+                glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
+                consumed = true;
+            }
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+            glDeleteSync(fence);
+            fence = nullptr;
+        }
+        // Issue the current frame's transfer into an available slot. A busy
+        // slot is never overwritten, so pending GPU reads remain valid.
+        for (size_t i = 0; i < m_maskPbos.size(); ++i) {
+            if (m_maskPboFences[i]) continue;
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, m_maskPbos[i]);
+            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
+                         GL_UNSIGNED_BYTE, nullptr);
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+            m_maskPboFences[i] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+            break;
+        }
+        if (!consumed && !m_hasMaskSample) {
+            // The first frame must establish a real clickable/window region.
+            // This is the only intentional synchronous bootstrap read.
+            PerformanceProbe::Sample read(maskReadProbe, "maskReadBootstrap", true);
+            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
+                         GL_UNSIGNED_BYTE, m_shapePixels.data());
+            consumed = true;
+        }
+        if (!consumed) {
+            // Preserve the previous valid mask until the GPU completes a read;
+            // retry on the next frame rather than blocking the GUI thread.
+            m_shapeDirty = true;
+            return;
+        }
+    } else {
+        PerformanceProbe::Sample read(maskReadProbe, "maskRead", true);
+        glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
+                     GL_UNSIGNED_BYTE, m_shapePixels.data());
+    }
+
+    m_hasMaskSample = true;
     dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
     dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     QRegion visible = m_visibleShape;
