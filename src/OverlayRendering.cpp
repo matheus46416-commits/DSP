@@ -191,10 +191,17 @@ void OverlayWidget::initializeGL() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_CULL_FACE);
 
-    for (int i = 0; i < 16; ++i) {
-        m_sealFrames[i].load(
-            QStringLiteral(":/seal/frame_%1.png").arg(i + 1, 2, 10, QLatin1Char('0')));
-    }
+    // Decode the same 16 immutable seal images once per process, rather than
+    // loading 16 copies for every summoned character. QImage assignment here
+    // shares pixel memory until a caller explicitly modifies a frame.
+    static const auto sharedSealFrames = [] {
+        std::array<QImage, 16> images;
+        for (int i = 0; i < int(images.size()); ++i)
+            images[i].load(QStringLiteral(":/seal/frame_%1.png").arg(
+                i + 1, 2, 10, QLatin1Char('0')));
+        return images;
+    }();
+    m_sealFrames = sharedSealFrames;
     if (m_modelPath.endsWith(".png", Qt::CaseInsensitive)) {
         const QDir folder = QFileInfo(assetPath()).absoluteDir();
         int widest = 1, tallest = 1;
