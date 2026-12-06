@@ -1044,8 +1044,12 @@ void OverlayWidget::destroyGlResources() {
         glDeleteVertexArrays(1, &mesh.vao);
         glDeleteBuffers(1, &mesh.vbo);
         glDeleteBuffers(1, &mesh.ebo);
-        glDeleteTextures(1, &mesh.texture);
     }
+    // Several meshes may reference the same material texture. Free each
+    // distinct cached allocation exactly once, including partial model loads.
+    for (const auto &[material, texture] : m_materialTextures)
+        glDeleteTextures(1, &texture.first);
+    m_materialTextures.clear();
     glDeleteTextures(1, &m_chargedTexture);
     m_chargedTexture = 0;
     glDeleteTextures(1, &m_ghastShootingTexture);
