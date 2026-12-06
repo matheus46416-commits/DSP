@@ -204,6 +204,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void updatePose(float seconds);
     void updateInputMask() { m_shapeDirty = true; }
     void syncVisibleShape();
+    void resetAsyncMaskReadback();
     void setViewportScale(float scale);
     bool acceptsVisualInput(QPoint point) const;
     QRegion m_visibleShape;
@@ -304,4 +305,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QRectF m_cachedSealBounds;
     QElapsedTimer m_shapeRefresh;
     std::vector<unsigned char> m_shapePixels;
+    // Optional two-slot PBO readback. Default is the proven synchronous path.
+    bool m_asyncMaskPbo = false, m_hasMaskSample = false;
+    QSize m_maskPboSize;
+    std::array<GLuint, 2> m_maskPbos{};
+    std::array<GLsync, 2> m_maskPboFences{};
 };
