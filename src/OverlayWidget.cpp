@@ -592,7 +592,15 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
     }
 
     Mesh mesh;
-    mesh.texture = loadTextureForMaterial(source->mMaterialIndex, mesh.translucentOverlay);
+    if (const auto cached = m_materialTextures.find(source->mMaterialIndex);
+        cached != m_materialTextures.end()) {
+        mesh.texture = cached->second.first;
+        mesh.translucentOverlay = cached->second.second;
+    } else {
+        mesh.texture = loadTextureForMaterial(source->mMaterialIndex, mesh.translucentOverlay);
+        m_materialTextures.emplace(source->mMaterialIndex,
+                                  std::make_pair(mesh.texture, mesh.translucentOverlay));
+    }
     if (!m_ghastShootingTexture && m_modelPath == "models/Minecraft/Ghast/ghast.obj") {
         bool overlay = false;
         m_ghastShootingTexture = loadTextureForMaterial(source->mMaterialIndex, overlay, "ghast_shooting.png");
