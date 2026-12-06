@@ -54,6 +54,10 @@ int main(int argc, char **argv) {
     if (std::abs(simulate(30) - simulate(60)) > .001F ||
         std::abs(simulate(120) - simulate(60)) > .001F)
         return 10;
+    if (renderIntervalMs(true, 0) != 33 || renderIntervalMs(false, 0) != 25 ||
+        renderIntervalMs(true, 60) != 17 || renderIntervalMs(false, 30) != 33 ||
+        renderIntervalMs(false, 61) != 25 || renderIntervalMs(true, -1) != 33)
+        return 11;
     std::cout << samples
               << " animation samples finite and rigid; missing animation returns identity\n";
 }
