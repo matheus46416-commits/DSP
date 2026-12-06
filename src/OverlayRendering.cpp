@@ -656,7 +656,11 @@ void OverlayWidget::paintGL() {
     const float bob = outsideLift + (floating ? 4.F * wave : moving ? 3.F * pace * std::abs(wave) : 0.F);
     const float roll = outsideTilt + (moving ? pace * (floating ? (m_wanderRight ? -5.F : 5.F) : wave * 4.F) : 0.F);
     const float desiredYaw = m_wanderRight ? DefaultYaw : -DefaultYaw;
-    m_wanderYaw += .16F * (desiredYaw - m_wanderYaw);
+    const float frameSeconds = m_renderFrameClock.isValid()
+        ? float(m_renderFrameClock.nsecsElapsed()) / 1.e9F : 1.F / 60.F;
+    m_renderFrameClock.restart();
+    const float yawBlend = previewTime.isValid() ? .16F : wanderYawBlend(frameSeconds);
+    m_wanderYaw += yawBlend * (desiredYaw - m_wanderYaw);
     const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
     const auto visualAction = m_visual.value("animationOverrides").toObject().value(m_action).toObject();
     const float visualScale = float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));

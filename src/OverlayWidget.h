@@ -295,6 +295,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QRectF m_battleEffectBody;
     int m_battleEffectRow = 11;
     float m_mobPoseSeconds = 0;
+    QElapsedTimer m_renderFrameClock;
     float m_wanderYaw = DefaultYaw;
     float m_phase = 0.0F;
     bool m_dragging = false;

@@ -1,4 +1,5 @@
 #include "AnimationLibrary.h"
+#include "OverlayMotionTraits.h"
 #include <QCoreApplication>
 #include <cmath>
 #include <glm/gtc/matrix_inverse.hpp>
@@ -40,6 +41,19 @@ int main(int argc, char **argv) {
         library.frontalBlend("victory", 1.25) != 1 ||
         library.frontalBlend("victory", 2.4) != 0 || std::abs(midway - .5F) > .01F)
         return 8;
+    if (std::abs(wanderYawBlend(1.F / 60.F) - .16F) > 1.e-6F ||
+        wanderYawBlend(0.F) != 0.F || wanderYawBlend(-1.F) != 0.F ||
+        wanderYawBlend(10.F) != wanderYawBlend(.1F))
+        return 9;
+    const auto simulate = [](int fps) {
+        float yaw = 0.F;
+        for (int i = 0; i < fps / 5; ++i)
+            yaw += wanderYawBlend(1.F / fps) * (90.F - yaw);
+        return yaw;
+    };
+    if (std::abs(simulate(30) - simulate(60)) > .001F ||
+        std::abs(simulate(120) - simulate(60)) > .001F)
+        return 10;
     std::cout << samples
               << " animation samples finite and rigid; missing animation returns identity\n";
 }
