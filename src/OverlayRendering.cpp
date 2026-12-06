@@ -413,6 +413,140 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
     m_program->release();
 }
 
+std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonObject &visualAction,
+    bool intro, bool minecraftDeath, bool exorcising, float motionSeconds,
+    float introDuration, float reveal, float verticalScale, float bob, float roll, float deathAngle) {
+    std::optional<QPointF> spriteHead;
+    const bool knight = m_modelPath == "models/HollowKnight/idle.png";
+    const bool specificAttack = m_action == "attack" && m_inBattle &&
+                                !m_moveSprite.isEmpty();
+    const auto action = m_spriteFrames.constFind(specificAttack ? m_moveSprite : m_action);
+    const bool jump = m_action == "victory" && action == m_spriteFrames.cend();
+    const bool loop = !jump && (action == m_spriteFrames.cend() || m_action == "idle" || m_action == "walk" ||
+                               m_action == "run" || m_action == "fly" || m_action == "float");
+    const auto &frames = (action == m_spriteFrames.cend() || jump) ? m_spriteFrames.constFind("idle").value() : action.value();
+    const double duration = m_action == "attack" ? (specificAttack ? m_moveDuration : 1.2) : m_action == "hurt" ? .65 : m_action == "victory" ? 2.4 : 1.6;
+    const bool cacoIdle = m_action == "idle" &&
+                          m_modelPath == "models/Doom/Cacodemon/idle.png";
+    qsizetype index = (jump || cacoIdle) ? 0 : loop ? qsizetype(std::max(0.f, motionSeconds - introDuration) * 7) % frames.size()
+                                 : std::clamp(qsizetype(proceduralTime() / duration * frames.size()),
+                                              qsizetype(0), frames.size() - 1);
+    const bool facesLeft = m_inBattle ? m_facingYaw < 0 : m_wanderEnabled && !m_wanderRight;
+    const bool mirrorSprite = facesLeft != m_visual.value("sourceFacesLeft").toBool(false);
+    const bool directionalIdle = m_action == "idle" && frames.size() >= 2 &&
+        m_modelPath == "models/Roster2D/CaptainFalcon/idle.png";
+    if (directionalIdle)
+        index = facesLeft ? 1 : 0;
+    if (m_action == "idle" && frames.size() == 4) {
+        const float elapsed = std::max(0.F, motionSeconds - introDuration);
+        if (m_modelPath == "models/Roster2D/Pikachu/idle.png") {
+            const float phase = std::fmod(elapsed, 10.F + 3.F / 7.F);
+            index = phase < 10.F ? 0 : std::min<qsizetype>(3, 1 + qsizetype((phase - 10.F) * 7.F));
+        } else if (m_modelPath == "models/Roster2D/MrGameAndWatch/idle.png") {
+            const int beat = int(elapsed * 7.F) % 14;
+            index = beat < 10 ? beat % 2 : beat - 10;
+        }
+    }
+    const auto metadata = m_frameMetadata.value(action == m_spriteFrames.cend() ? QStringLiteral("idle") : action.key());
+    SpriteAction::Frame meta;
+    if (!metadata.isEmpty()) {
+        index = SpriteAction::sample(metadata, loop ? std::max(0.f, motionSeconds - introDuration) : proceduralTime(), loop);
+        meta = metadata[index];
+    }
+    QImage frame = frames[index];
+    if (gripping && m_modelPath == "models/Roster2D/MasterHand/idle.png" &&
+        !m_spriteFrames.value("exorcise").isEmpty())
+        frame = m_spriteFrames.constFind("exorcise").value().first();
+    if (knight && intro)
+        tint = QColor(255, 255, 255, qRound(255 * (1 - reveal)));
+    if (tint.isValid()) {
+        frame = frame.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        QPainter color(&frame);
+        color.setCompositionMode(QPainter::CompositionMode_SourceAtop);
+        color.fillRect(frame.rect(), tint);
+    }
+
+    if (m_levelShade > 0) {
+        frame = frame.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        QPainter shade(&frame);
+        shade.setCompositionMode(QPainter::CompositionMode_SourceAtop);
+        shade.fillRect(frame.rect(), QColor::fromRgbF(.18, .18, .18, m_levelShade));
+    }
+    const double progress = std::clamp((proceduralTime() - .22) / .64, 0., 1.);
+    const double second = std::clamp((proceduralTime() - 1.03) / .58, 0., 1.);
+    const double lift = jump ? 4 * (27 * progress * (1 - progress) +
+                                     18 * second * (1 - second)) : 0;
+    const bool caco = m_modelPath == "models/Doom/Cacodemon/idle.png";
+    const double hover = caco && shotPoseLocked ? 24. :
+                         cacoIdle ? 24. + 7. * std::sin(motionSeconds * 2.8) : 0.;
+    const QPointF center(width() / 2. + dsp::visualNumber(m_visual,"offsetX",0,-500,500) + dsp::visualNumber(visualAction,"offsetX",0,-500,500), m_visualPadding + (RestingBounds.bottom() - lift - hover - bob) * m_viewportScale + dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500) + dsp::visualNumber(visualAction,"offsetY",0,-500,500));
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+    const qreal dpr = painter.device()->devicePixelRatioF();
+    const int scale = std::max(1, int(std::floor(m_spriteScale * dpr)));
+    QSize pixels = (dsp::visualSpriteSize(QSizeF(frame.size()) * (scale / dpr), m_visual, m_action) * (dpr * meta.scale)).toSize();
+    if (m_visual.isEmpty()) pixels = frame.size() * (scale * meta.scale);
+    pixels = pixels.expandedTo(QSize(1,1));
+    if (interactionScale != 1.F)
+        pixels *= interactionScale;
+    if (knight && intro)
+        pixels.setHeight(std::max(1, qRound(pixels.height() * verticalScale)));
+    const QPoint origin(qRound(center.x() * dpr - pixels.width() * (mirrorSprite ? 1-meta.anchor.x() : meta.anchor.x()) + meta.offset.x() * dpr * (mirrorSprite ? -1 : 1)),
+                        qRound(center.y() * dpr - pixels.height() * meta.anchor.y() + meta.offset.y() * dpr));
+    const bool frontalVictory = m_action == "victory" &&
+                                  m_modelPath == "models/Doom/DoomMarine/idle.png";
+    if (mirrorSprite && !directionalIdle && !frontalVictory)
+        frame = frame.mirrored(true, false);
+    if (minecraftDeath) {
+        painter.translate(center);
+        painter.rotate(deathAngle);
+        painter.translate(-center);
+    } else if (roll != 0) {
+        painter.translate(center);
+        painter.rotate(roll);
+        painter.translate(-center);
+    }
+    const QRectF spriteRect(QPointF(origin) / dpr, QSizeF(pixels) / dpr);
+    m_cacoMouth.reset();
+    if (m_modelPath == "models/Doom/Cacodemon/idle.png" && m_action == "attack" &&
+        index == frames.size() - 1) {
+        // Center of the blue opening in attack-02.png, in native sprite pixels.
+        const qreal mouthX = mirrorSprite ? frame.width() - 56.5 : 56.5;
+        const QPointF mouth(spriteRect.left() + mouthX * spriteRect.width() / frame.width(),
+                            spriteRect.top() + 36.5 * spriteRect.height() / frame.height());
+        m_cacoMouth = (painter.worldTransform().map(mouth)).toPoint();
+    }
+    {
+        const auto silhouette = frame.convertToFormat(QImage::Format_Alpha8);
+        int left = frame.width(), top = frame.height(), right = -1, bottom = -1;
+        for (int y = 0; y < silhouette.height(); ++y)
+            for (int x = 0; x < silhouette.width(); ++x)
+                if (silhouette.constScanLine(y)[x]) {
+                    left = std::min(left, x); right = std::max(right, x);
+                    top = std::min(top, y); bottom = std::max(bottom, y);
+                }
+        if (right >= left) {
+            const qreal sx = spriteRect.width() / frame.width();
+            const qreal sy = spriteRect.height() / frame.height();
+            const auto body = painter.transform().mapRect(QRectF(
+                spriteRect.topLeft() + QPointF(left * sx, top * sy),
+                QSizeF((right - left + 1) * sx, (bottom - top + 1) * sy)));
+            m_inputBody = body;
+            spriteHead = QPointF(body.center().x(), body.top());
+            if (m_battleEffectClock.isValid())
+                m_battleEffectBody = body;
+        }
+    }
+    if (exorcising && m_modelPath == "models/Roster2D/Zelda/idle.png")
+        painter.setOpacity(std::clamp((1.6 - m_actionTime) / .65, 0., 1.));
+    if (outsideFrozen)
+        painter.translate(std::sin(motionSeconds * 125.66F), 0.);
+    currentSprite = frame;
+    painter.drawImage(spriteRect, frame);
+    painter.end();
+    return spriteHead;
+}
+
 void OverlayWidget::paintGL() {
     PerformanceProbe::Sample sample(performanceProbe, "paintGL");
     glEnable(GL_DEPTH_TEST);
@@ -587,133 +721,8 @@ void OverlayWidget::paintGL() {
 
     std::optional<QPointF> spriteHead;
     if (!m_spriteFrames.isEmpty()) {
-        const bool knight = m_modelPath == "models/HollowKnight/idle.png";
-        const bool specificAttack = m_action == "attack" && m_inBattle &&
-                                    !m_moveSprite.isEmpty();
-        const auto action = m_spriteFrames.constFind(specificAttack ? m_moveSprite : m_action);
-        const bool jump = m_action == "victory" && action == m_spriteFrames.cend();
-        const bool loop = !jump && (action == m_spriteFrames.cend() || m_action == "idle" || m_action == "walk" ||
-                                   m_action == "run" || m_action == "fly" || m_action == "float");
-        const auto &frames = (action == m_spriteFrames.cend() || jump) ? m_spriteFrames.constFind("idle").value() : action.value();
-        const double duration = m_action == "attack" ? (specificAttack ? m_moveDuration : 1.2) : m_action == "hurt" ? .65 : m_action == "victory" ? 2.4 : 1.6;
-        const bool cacoIdle = m_action == "idle" &&
-                              m_modelPath == "models/Doom/Cacodemon/idle.png";
-        qsizetype index = (jump || cacoIdle) ? 0 : loop ? qsizetype(std::max(0.f, motionSeconds - IntroDuration) * 7) % frames.size()
-                                     : std::clamp(qsizetype(proceduralTime() / duration * frames.size()),
-                                                  qsizetype(0), frames.size() - 1);
-        const bool facesLeft = m_inBattle ? m_facingYaw < 0 : m_wanderEnabled && !m_wanderRight;
-        const bool mirrorSprite = facesLeft != m_visual.value("sourceFacesLeft").toBool(false);
-        const bool directionalIdle = m_action == "idle" && frames.size() >= 2 &&
-            m_modelPath == "models/Roster2D/CaptainFalcon/idle.png";
-        if (directionalIdle)
-            index = facesLeft ? 1 : 0;
-        if (m_action == "idle" && frames.size() == 4) {
-            const float elapsed = std::max(0.F, motionSeconds - IntroDuration);
-            if (m_modelPath == "models/Roster2D/Pikachu/idle.png") {
-                const float phase = std::fmod(elapsed, 10.F + 3.F / 7.F);
-                index = phase < 10.F ? 0 : std::min<qsizetype>(3, 1 + qsizetype((phase - 10.F) * 7.F));
-            } else if (m_modelPath == "models/Roster2D/MrGameAndWatch/idle.png") {
-                const int beat = int(elapsed * 7.F) % 14;
-                index = beat < 10 ? beat % 2 : beat - 10;
-            }
-        }
-        const auto metadata = m_frameMetadata.value(action == m_spriteFrames.cend() ? QStringLiteral("idle") : action.key());
-        SpriteAction::Frame meta;
-        if (!metadata.isEmpty()) {
-            index = SpriteAction::sample(metadata, loop ? std::max(0.f, motionSeconds - IntroDuration) : proceduralTime(), loop);
-            meta = metadata[index];
-        }
-        QImage frame = frames[index];
-        if (gripping && m_modelPath == "models/Roster2D/MasterHand/idle.png" &&
-            !m_spriteFrames.value("exorcise").isEmpty())
-            frame = m_spriteFrames.constFind("exorcise").value().first();
-        if (knight && intro)
-            tint = QColor(255, 255, 255, qRound(255 * (1 - reveal)));
-        if (tint.isValid()) {
-            frame = frame.convertToFormat(QImage::Format_ARGB32_Premultiplied);
-            QPainter color(&frame);
-            color.setCompositionMode(QPainter::CompositionMode_SourceAtop);
-            color.fillRect(frame.rect(), tint);
-        }
-
-        if (m_levelShade > 0) {
-            frame = frame.convertToFormat(QImage::Format_ARGB32_Premultiplied);
-            QPainter shade(&frame);
-            shade.setCompositionMode(QPainter::CompositionMode_SourceAtop);
-            shade.fillRect(frame.rect(), QColor::fromRgbF(.18, .18, .18, m_levelShade));
-        }
-        const double progress = std::clamp((proceduralTime() - .22) / .64, 0., 1.);
-        const double second = std::clamp((proceduralTime() - 1.03) / .58, 0., 1.);
-        const double lift = jump ? 4 * (27 * progress * (1 - progress) +
-                                         18 * second * (1 - second)) : 0;
-        const bool caco = m_modelPath == "models/Doom/Cacodemon/idle.png";
-        const double hover = caco && shotPoseLocked ? 24. :
-                             cacoIdle ? 24. + 7. * std::sin(motionSeconds * 2.8) : 0.;
-        const QPointF center(width() / 2. + dsp::visualNumber(m_visual,"offsetX",0,-500,500) + dsp::visualNumber(visualAction,"offsetX",0,-500,500), m_visualPadding + (RestingBounds.bottom() - lift - hover - bob) * m_viewportScale + dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500) + dsp::visualNumber(visualAction,"offsetY",0,-500,500));
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
-        const qreal dpr = painter.device()->devicePixelRatioF();
-        const int scale = std::max(1, int(std::floor(m_spriteScale * dpr)));
-        QSize pixels = (dsp::visualSpriteSize(QSizeF(frame.size()) * (scale / dpr), m_visual, m_action) * (dpr * meta.scale)).toSize();
-        if (m_visual.isEmpty()) pixels = frame.size() * (scale * meta.scale);
-        pixels = pixels.expandedTo(QSize(1,1));
-        if (interactionScale != 1.F)
-            pixels *= interactionScale;
-        if (knight && intro)
-            pixels.setHeight(std::max(1, qRound(pixels.height() * verticalScale)));
-        const QPoint origin(qRound(center.x() * dpr - pixels.width() * (mirrorSprite ? 1-meta.anchor.x() : meta.anchor.x()) + meta.offset.x() * dpr * (mirrorSprite ? -1 : 1)),
-                            qRound(center.y() * dpr - pixels.height() * meta.anchor.y() + meta.offset.y() * dpr));
-        const bool frontalVictory = m_action == "victory" &&
-                                      m_modelPath == "models/Doom/DoomMarine/idle.png";
-        if (mirrorSprite && !directionalIdle && !frontalVictory)
-            frame = frame.mirrored(true, false);
-        if (minecraftDeath) {
-            painter.translate(center);
-            painter.rotate(deathAngle);
-            painter.translate(-center);
-        } else if (roll != 0) {
-            painter.translate(center);
-            painter.rotate(roll);
-            painter.translate(-center);
-        }
-        const QRectF spriteRect(QPointF(origin) / dpr, QSizeF(pixels) / dpr);
-        m_cacoMouth.reset();
-        if (m_modelPath == "models/Doom/Cacodemon/idle.png" && m_action == "attack" &&
-            index == frames.size() - 1) {
-            // Center of the blue opening in attack-02.png, in native sprite pixels.
-            const qreal mouthX = mirrorSprite ? frame.width() - 56.5 : 56.5;
-            const QPointF mouth(spriteRect.left() + mouthX * spriteRect.width() / frame.width(),
-                                spriteRect.top() + 36.5 * spriteRect.height() / frame.height());
-            m_cacoMouth = (painter.worldTransform().map(mouth)).toPoint();
-        }
-        {
-            const auto silhouette = frame.convertToFormat(QImage::Format_Alpha8);
-            int left = frame.width(), top = frame.height(), right = -1, bottom = -1;
-            for (int y = 0; y < silhouette.height(); ++y)
-                for (int x = 0; x < silhouette.width(); ++x)
-                    if (silhouette.constScanLine(y)[x]) {
-                        left = std::min(left, x); right = std::max(right, x);
-                        top = std::min(top, y); bottom = std::max(bottom, y);
-                    }
-            if (right >= left) {
-                const qreal sx = spriteRect.width() / frame.width();
-                const qreal sy = spriteRect.height() / frame.height();
-                const auto body = painter.transform().mapRect(QRectF(
-                    spriteRect.topLeft() + QPointF(left * sx, top * sy),
-                    QSizeF((right - left + 1) * sx, (bottom - top + 1) * sy)));
-                m_inputBody = body;
-                spriteHead = QPointF(body.center().x(), body.top());
-                if (m_battleEffectClock.isValid())
-                    m_battleEffectBody = body;
-            }
-        }
-        if (exorcising && m_modelPath == "models/Roster2D/Zelda/idle.png")
-            painter.setOpacity(std::clamp((1.6 - m_actionTime) / .65, 0., 1.));
-        if (outsideFrozen)
-            painter.translate(std::sin(motionSeconds * 125.66F), 0.);
-        currentSprite = frame;
-        painter.drawImage(spriteRect, frame);
-        painter.end();
+        spriteHead = renderSpritePass(tint, visualAction, intro, minecraftDeath, exorcising,
+            motionSeconds, IntroDuration, reveal, verticalScale, bob, roll, deathAngle);
     } else {
         renderModelPass(projection, view, wanderModel, tint, minecraftDeath,
                         exorcising, intro, reveal, poseSeconds);
