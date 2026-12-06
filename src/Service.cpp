@@ -1323,23 +1323,36 @@ static void paintInteractionSprite(QPainter &painter, const InteractionSprite &s
     const int index = first + (sprite.loop && !ending ? tick % count : std::min(count - 1, tick));
     const QString file = frames[index].toObject().value("file").toString();
     const QString key = file + QString::number(sprite.tint);
-    static QCache<QString, QImage> cache(256);
+    // QCache's default cost is one per entry, which did not bound GPU-adjacent
+    // CPU image memory when large effect frames or tint variants were loaded.
+    // Costs are KiB, so the shared sprite cache is capped at roughly 32 MiB.
+    static QCache<QString, QImage> cache(32 * 1024);
     const QImage *image = cache.object(key);
+    QImage uncached;
     if (!image) {
-        auto *loaded = new QImage(QImage(":/"+file).convertToFormat(QImage::Format_ARGB32));
+        uncached = QImage(":/"+file).convertToFormat(QImage::Format_ARGB32);
         if (sprite.tint != 0xffffffffu) {
             const QColor tint = QColor::fromRgba(sprite.tint);
-            for (int y = 0; y < loaded->height(); ++y) {
-                auto *row = reinterpret_cast<QRgb *>(loaded->scanLine(y));
-                for (int x = 0; x < loaded->width(); ++x) {
+            for (int y = 0; y < uncached.height(); ++y) {
+                auto *row = reinterpret_cast<QRgb *>(uncached.scanLine(y));
+                for (int x = 0; x < uncached.width(); ++x) {
                     const QRgb p = row[x];
                     row[x] = qRgba(qRed(p)*tint.red()/255, qGreen(p)*tint.green()/255,
                                    qBlue(p)*tint.blue()/255, qAlpha(p)*tint.alpha()/255);
                 }
             }
         }
-        cache.insert(key, loaded);
-        image = loaded;
+        if (!uncached.isNull()) {
+            const qsizetype kib = (uncached.sizeInBytes() + 1023) / 1024;
+            if (kib > 0 && kib <= cache.maxCost()) {
+                cache.insert(key, new QImage(uncached), int(kib));
+                image = cache.object(key);
+            }
+        }
+        // Oversized frames remain renderable without evicting the cache or
+        // being retained indefinitely. Invalid files are not cached either.
+        if (!image)
+            image = &uncached;
     }
     if (image->isNull())
         return;
