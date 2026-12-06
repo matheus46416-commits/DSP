@@ -357,6 +357,62 @@ void OverlayWidget::projectInteraction(const glm::mat4 &camera, const glm::mat4 
     m_headAnchor = mapPoint(m_leftAnchor.head * (1 - blend) + m_rightAnchor.head * blend) + offset + visualOffset;
 }
 
+void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4 &view,
+                                    const glm::mat4 &wanderModel, const QColor &tint,
+                                    bool minecraftDeath, bool exorcising, bool intro,
+                                    float reveal, float poseSeconds) {
+    m_program->bind();
+    // GLM matrices are natively column-major, the layout required by OpenGL.
+    // Uploading them directly also avoids any widget/toolkit matrix convention.
+    glUniformMatrix4fv(m_projectionUniform, 1, GL_FALSE,
+                       glm::value_ptr(projection));
+    glUniformMatrix4fv(m_viewUniform, 1, GL_FALSE, glm::value_ptr(view));
+    glUniformMatrix4fv(m_modelUniform, 1, GL_FALSE, glm::value_ptr(wanderModel));
+    glBindBuffer(GL_UNIFORM_BUFFER, m_boneBuffer);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(m_boneMatrices), m_boneMatrices.data());
+    glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_boneBuffer);
+    m_program->setUniformValue("uDiffuse", 0);
+    m_program->setUniformValue("uLevelShade", m_levelShade);
+    m_program->setUniformValue("uTint", tint.isValid()
+         ? QVector4D(tint.redF(), tint.greenF(), tint.blueF(), tint.alphaF()) : QVector4D());
+    m_program->setUniformValue(
+        "uOpacity", minecraftDeath ? float(std::clamp((1.6 - m_actionTime) / .24, 0., 1.)) :
+            exorcising ? float(std::clamp(1. - m_actionTime / 1.6, 0., 1.)) : 1.f);
+    m_program->setUniformValue("uSummoningWhite", reveal < 1.0F ? 1.0F : 0.0F);
+
+    const auto drawMeshes = [this](bool translucentOverlay, unsigned int texture = 0) {
+        for (const Mesh &mesh : m_meshes) {
+            if (mesh.translucentOverlay != translucentOverlay)
+                continue;
+            glBindTexture(GL_TEXTURE_2D, texture ? texture : (m_action == "attack" || ghastMouthOpen) && m_ghastShootingTexture ? m_ghastShootingTexture : mesh.texture);
+            glBindVertexArray(mesh.vao);
+            glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr);
+        }
+    };
+    glActiveTexture(GL_TEXTURE0);
+    m_program->setUniformValue("uShell", 0.F);
+    drawMeshes(false);
+    if (m_staticModel || !m_clipPath.isEmpty()) {
+        // Composite masked decals over the base surface without writing depth.
+        glDepthMask(GL_FALSE);
+        glDepthFunc(GL_LEQUAL);
+        drawMeshes(true);
+        glDepthFunc(GL_LESS);
+        glDepthMask(GL_TRUE);
+    }
+
+    if (chargedCreeper && m_chargedTexture && !intro) {
+        glDepthMask(GL_FALSE);
+        m_program->setUniformValue("uShell", .045F);
+        m_program->setUniformValue("uEnergyTime", poseSeconds);
+        drawMeshes(false, m_chargedTexture);
+        glDepthMask(GL_TRUE);
+    }
+
+    glBindVertexArray(0);
+    m_program->release();
+}
+
 void OverlayWidget::paintGL() {
     PerformanceProbe::Sample sample(performanceProbe, "paintGL");
     glEnable(GL_DEPTH_TEST);
@@ -659,56 +715,8 @@ void OverlayWidget::paintGL() {
         painter.drawImage(spriteRect, frame);
         painter.end();
     } else {
-        m_program->bind();
-        // GLM matrices are natively column-major, the layout required by OpenGL.
-        // Uploading them directly also avoids any widget/toolkit matrix convention.
-        glUniformMatrix4fv(m_projectionUniform, 1, GL_FALSE,
-                           glm::value_ptr(projection));
-        glUniformMatrix4fv(m_viewUniform, 1, GL_FALSE, glm::value_ptr(view));
-        glUniformMatrix4fv(m_modelUniform, 1, GL_FALSE, glm::value_ptr(wanderModel));
-        glBindBuffer(GL_UNIFORM_BUFFER, m_boneBuffer);
-        glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(m_boneMatrices), m_boneMatrices.data());
-        glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_boneBuffer);
-        m_program->setUniformValue("uDiffuse", 0);
-        m_program->setUniformValue("uLevelShade", m_levelShade);
-        m_program->setUniformValue("uTint", tint.isValid()
-             ? QVector4D(tint.redF(), tint.greenF(), tint.blueF(), tint.alphaF()) : QVector4D());
-        m_program->setUniformValue(
-            "uOpacity", minecraftDeath ? float(std::clamp((1.6 - m_actionTime) / .24, 0., 1.)) :
-                exorcising ? float(std::clamp(1. - m_actionTime / 1.6, 0., 1.)) : 1.f);
-        m_program->setUniformValue("uSummoningWhite", reveal < 1.0F ? 1.0F : 0.0F);
-
-        const auto drawMeshes = [this](bool translucentOverlay, unsigned int texture = 0) {
-            for (const Mesh &mesh : m_meshes) {
-                if (mesh.translucentOverlay != translucentOverlay)
-                    continue;
-                glBindTexture(GL_TEXTURE_2D, texture ? texture : (m_action == "attack" || ghastMouthOpen) && m_ghastShootingTexture ? m_ghastShootingTexture : mesh.texture);
-                glBindVertexArray(mesh.vao);
-                glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr);
-            }
-        };
-        glActiveTexture(GL_TEXTURE0);
-        m_program->setUniformValue("uShell", 0.F);
-        drawMeshes(false);
-        if (m_staticModel || !m_clipPath.isEmpty()) {
-            // Composite masked decals over the base surface without writing depth.
-            glDepthMask(GL_FALSE);
-            glDepthFunc(GL_LEQUAL);
-            drawMeshes(true);
-            glDepthFunc(GL_LESS);
-            glDepthMask(GL_TRUE);
-        }
-
-        if (chargedCreeper && m_chargedTexture && !intro) {
-            glDepthMask(GL_FALSE);
-            m_program->setUniformValue("uShell", .045F);
-            m_program->setUniformValue("uEnergyTime", poseSeconds);
-            drawMeshes(false, m_chargedTexture);
-            glDepthMask(GL_TRUE);
-        }
-
-        glBindVertexArray(0);
-        m_program->release();
+        renderModelPass(projection, view, wanderModel, tint, minecraftDeath,
+                        exorcising, intro, reveal, poseSeconds);
     }
 
     if (m_impactClock.isValid() && m_impactClock.elapsed() >= 1000) {
