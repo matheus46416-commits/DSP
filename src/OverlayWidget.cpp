@@ -345,7 +345,9 @@ void OverlayWidget::resizeEvent(QResizeEvent *event) {
 
 void OverlayWidget::showEvent(QShowEvent *event) {
     QOpenGLWidget::showEvent(event);
-    m_renderTimer->start(m_modelPath.endsWith(".png", Qt::CaseInsensitive) ? 33 : 25);
+    m_renderFrameClock.invalidate();
+    m_renderTimer->start(renderIntervalMs(m_modelPath.endsWith(".png", Qt::CaseInsensitive),
+                                         qEnvironmentVariableIntValue("DSP_RENDER_FPS")));
     updateInputMask();
 }
 
