@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - dsp/source-migration-9-2-3-1
+      - dsp/async-mask-pbo-9-2-3-1
       - main
     paths-ignore:
       - '**/*.md'
@@ -38,6 +39,101 @@ jobs:
             grep -Eq "Test +#[0-9]+: ${test}$" test-list.txt || { echo "Missing test: $test"; exit 1; }
           done
           xvfb-run -a ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Exercise optional PBO readback under virtual GL
+        run: |
+          DSP_ASYNC_MASK_PBO=1 xvfb-run -a ctest --test-dir build -R '^(rendering-smoke|alpha-mask)        run: |
+          cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
+          cmake --build build-san --target dsp-stability-stress-tests dsp-interaction-tests dsp-external-rule-tests dsp-rule-migration-tests dsp-move-timing-tests -j2
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build-san -R '^(stability-stress|interactions|external-rules|rule-migration|move-timing)$' --output-on-failure --no-tests=error
+      - name: Build and smoke test Linux portable
+        run: |
+          cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-release --target jack-frost-shimeji -j2
+          python3 portable/package_linux_ci.py build-release/DSP staging/DSP-Linux-x64
+          xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" python3 tools/portable_smoke.py staging/DSP-Linux-x64 portable-smoke-logs
+          tar -czf DSP-Linux-x64.tar.gz -C staging DSP-Linux-x64
+      - name: Upload Linux portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: DSP-Linux-x64-source
+          path: DSP-Linux-x64.tar.gz
+          if-no-files-found: error
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsp-source-linux-logs
+          path: |
+            build/Testing/Temporary/*.log
+            build-san/Testing/Temporary/*.log
+            portable-smoke-logs/*.log
+            test-list.txt
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+      - name: Install dependencies
+        shell: pwsh
+        run: vcpkg install assimp:x64-windows glm:x64-windows
+      - name: Configure and build Debug
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DDSP_MANUAL_WINDOWS_DEPLOY=ON
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Debug --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run 16 non-GUI tests
+        shell: pwsh
+        run: |
+          $tests = 'core|animation-sampling|interactions|progression|rule-migration|critical-interactions|simulation-policies|stability-stress|asset-integrity|external-rules|character-definitions|sprite-actions|move-timing|catalog-audit|benchmark-report|alpha-mask'
+          $listing = ctest --test-dir build -C Debug -N
+          $listing | Set-Content test-list.txt
+          foreach ($test in $tests.Split('|')) {
+            if (-not ($listing -match "Test\s+#\d+: $test$")) { throw "Missing test: $test" }
+          }
+          ctest --test-dir build -C Debug -R "^($tests)$" --output-on-failure --no-tests=error
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build Windows Release and package
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --target jack-frost-shimeji --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --install build --config Release --prefix staging/DSP-Windows-x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $root = (Resolve-Path 'staging/DSP-Windows-x64/bin').Path
+          if (-not (Test-Path "$root/DSP.exe")) { throw 'Missing DSP.exe' }
+          if (-not (Test-Path "$root/catalog/characters/Pixie.json")) { throw 'Missing catalog' }
+          Copy-Item build/Release/*.dll $root -Force
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations "$root/DSP.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Get-ChildItem $root -Recurse -Filter qwindows.dll)) { throw 'Missing Qt platform plugin' }
+          foreach ($dll in @('Qt6Core.dll','Qt6Gui.dll','Qt6Widgets.dll','Qt6Network.dll','Qt6OpenGL.dll','Qt6OpenGLWidgets.dll')) {
+            if (-not (Test-Path "$root/$dll")) { throw "Missing $dll" }
+          }
+          if (-not (Get-ChildItem $root -Filter '*assimp*.dll')) { throw 'Missing Assimp DLL' }
+          Compress-Archive -Path staging/DSP-Windows-x64 -DestinationPath DSP-Windows-x64.zip
+      - name: Upload Windows portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: DSP-Windows-x64-source
+          path: DSP-Windows-x64.zip
+          if-no-files-found: error
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsp-source-windows-logs
+          path: |
+            build/Testing/Temporary/*.log
+            test-list.txt
+ --output-on-failure --no-tests=error
       - name: Sanitizers
         run: |
           cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
