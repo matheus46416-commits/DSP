@@ -6,6 +6,7 @@
 #include <QSurfaceFormat>
 #include <QUrlQuery>
 #include <cstdlib>
+#include <stdexcept>
 #include <iostream>
 
 class UrlRecorder final : public QObject {
@@ -22,7 +23,7 @@ static void check(bool value, const char *message) {
     ++checks;
     if (!value) {
         std::cerr << "FAIL: " << message << '\n';
-        std::exit(1);
+        throw std::runtime_error(message);
     }
 }
 static void mouse(OverlayWidget &widget, QEvent::Type type, QPoint global, Qt::MouseButton button,
@@ -40,6 +41,7 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setApplicationName("DSP-desktop-tests");
     app.setQuitOnLastWindowClosed(false);
+    try {
     UrlRecorder recorder;
     QDesktopServices::setUrlHandler("https", &recorder, "record");
     dsp::Service service;
@@ -169,5 +171,10 @@ int main(int argc, char **argv) {
     std::cout << checks
               << " desktop checks passed: all modes draggable, two independent windows, click "
                  "threshold, browser-only questions\n";
+    return 0;
+    } catch (const std::exception &error) {
+        std::cerr << "Desktop regression failed: " << error.what() << '\n';
+        return 1;
+    }
 }
 #include "desktop_tests.moc"

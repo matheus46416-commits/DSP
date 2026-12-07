@@ -119,11 +119,13 @@ int main(int argc, char **argv) {
     app.setQuitOnLastWindowClosed(false);
 #ifdef Q_OS_WIN
     if (app.arguments().contains("--independent")) {
+        std::fprintf(stderr, "WIN-02.5d native regression: begin\n");
         qputenv("DSP_WINDOWS_LAYERED_INDEPENDENT", "1");
         if (!nativeSurfaceTest()) { std::fprintf(stderr, "Native surface test failed\n"); return 1; }
         for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")}) {
             if (!independentRender(path)) { std::fprintf(stderr, "Independent rendering failed: %s\n", qPrintable(path)); return 1; }
         }
+        std::fprintf(stderr, "WIN-02.5d native regression: both renderers verified\n");
         return 0;
     }
     qunsetenv("DSP_WINDOWS_LAYERED_INDEPENDENT");

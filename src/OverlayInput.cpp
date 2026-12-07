@@ -90,7 +90,13 @@ void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
         m_dragMoved = true;
         setCursor(Qt::ClosedHandCursor);
         const QPoint cursor = event->globalPosition().toPoint();
-        const QPoint position = cursor - m_dragOffset;
+        QPoint position = cursor - m_dragOffset;
+#ifdef Q_OS_WIN
+        // Keep the resting silhouette on the monitor, while allowing transparent
+        // padding outside its edges. Apply equally to native and Qt input.
+        const QScreen *target = QGuiApplication::screenAt(cursor);
+        position = constrainPosition(position, target, m_viewportScale);
+#endif
         move(position);
         if (onMoved)
             onMoved(position);
