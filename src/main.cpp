@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <vector>
 #include <memory>
+#include <algorithm>
 #include <QRegion>
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
@@ -69,14 +70,27 @@ int compositionProbe(QApplication &app, bool grouped) {
                            stats["sp"].toInt(), stats["sp"].toInt());
         if (grouped)
             overlay->setParent(&host, Qt::Widget);
-        const QPoint pos((i % 4) * area.width() / 4,
-                         (i / 4) * area.height() / 2);
+        const int x = (i % 4) * std::max(0, area.width() - overlay->width()) / 3;
+        const int y = (i / 4) * std::max(0, area.height() - overlay->height());
+        const QPoint pos(x, y);
+        if (overlay->width() > area.width() || overlay->height() > area.height()) {
+            qWarning() << "DSP_COMPOSITION viewport too small" << area << overlay->size();
+            return 3;
+        }
         overlay->move(grouped ? pos : area.topLeft() + pos);
         region |= QRect(pos, overlay->size());
         overlays.push_back(std::move(overlay));
     }
     if (grouped) { host.setMask(region); host.show(); }
     for (auto &overlay : overlays) overlay->show();
+    QElapsedTimer animationClock;
+    animationClock.start();
+    QTimer animationTick;
+    QObject::connect(&animationTick, &QTimer::timeout, &app, [&] {
+        const double t = animationClock.elapsed() / 1000.0;
+        for (auto &overlay : overlays) overlay->setAnimation("idle", t);
+    });
+    animationTick.start(16);
     QElapsedTimer measured;
     int frames = 0;
     for (auto &overlay : overlays)
