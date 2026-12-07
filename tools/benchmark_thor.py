@@ -10,6 +10,7 @@ import shutil
 import statistics
 import subprocess
 import tempfile
+from contextlib import nullcontext
 import time
 
 PATTERN = re.compile(r'DSP_PERF\s+(\w+)\s+instance=(\S+)\s+(?:samples=(\d+)\s+)?hz=([\d.eE+-]+) work_p50_ms=([\d.eE+-]+) work_p99_ms=([\d.eE+-]+) interval_p99_ms=([\d.eE+-]+) interval_max_ms=([\d.eE+-]+)')
@@ -46,12 +47,16 @@ def scenario(exe, output, count, mode, seconds, psutil):
     samples = []
     report = dict(count=count, mode=mode, requested_seconds=seconds, platform=platform.platform(),
                   logical_cpus=psutil.cpu_count(), ram_bytes=psutil.virtual_memory().total, completed=False)
-    with tempfile.TemporaryDirectory(prefix='dsp-bench-') as temp:
+    with nullcontext(tempfile.mkdtemp(prefix='dsp-bench-', dir=output)) as temp:
         data = pathlib.Path(temp)
-        env = dict(os.environ, DSP_DATA_DIR=temp, DSP_PERF='1')
+        env = dict(os.environ, DSP_DATA_DIR=temp, DSP_PERF='1', DSP_PERF_FILE=str(data/'performance.log'))
         (data/'config.json').write_text(json.dumps({'bossUnlocks':['Thor'], 'allowDesktopActions':False,'limit':8,'restore':False,'wander':mode!='idle','automatic':False}))
         def run(*args):
-            r = subprocess.run([str(exe), *args], cwd=data, env=env, capture_output=True, text=True, timeout=60)
+            with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+                r = subprocess.run([str(exe), *args], cwd=data, env=env, stdout=out, stderr=err, timeout=60)
+                out.seek(0); err.seek(0)
+                r.stdout = out.read().decode('utf-8', errors='replace')
+                r.stderr = err.read().decode('utf-8', errors='replace')
             with (output/'commands.log').open('a', encoding='utf-8') as f:
                 f.write(f'{args}: {r.returncode}\n{r.stdout}\n{r.stderr}\n')
             r.check_returncode()
@@ -86,7 +91,7 @@ def scenario(exe, output, count, mode, seconds, psutil):
             proc = psutil.Process(pid)
             if mode=='battle': run('battle-team',*ids[:count//2],'vs',*ids[count//2:])
             # Exclude warmup log lines; blocks spanning this boundary may include warmup.
-            log = data/'daemon.log'
+            log = data/'performance.log'
             offset = log.stat().st_size if log.exists() else 0
             start = time.monotonic()
             proc.cpu_percent(None)
@@ -113,12 +118,27 @@ def scenario(exe, output, count, mode, seconds, psutil):
         finally:
             try:
                 if (data/'daemon.lock').exists():
+                    if proc is None:
+                        try: proc = psutil.Process(int((data/'daemon.lock').read_text().splitlines()[0]))
+                        except (OSError, ValueError, IndexError, psutil.NoSuchProcess): pass
                     run('quit')
                     deadline=time.monotonic()+15
                     while (data/'daemon.lock').exists() and time.monotonic()<deadline: time.sleep(.1)
-                    if (data/'daemon.lock').exists(): raise RuntimeError('Daemon did not stop')
+                    if (data/'daemon.lock').exists(): raise RuntimeError('Daemon lock remained')
+                if proc is not None:
+                    proc.wait(timeout=15)
+                report['shutdown_completed'] = True
+            except Exception as e:
+                report['shutdown_completed'] = False
+                report['shutdown_error'] = str(e)
+                raise
             finally:
-                if (data/'daemon.log').exists(): shutil.copy2(data/'daemon.log',output/'daemon.log')
+                report['data_directory'] = str(data)
+                for name in ('daemon.log', 'performance.log'):
+                    try:
+                        if (data/name).exists(): shutil.copy2(data/name,output/name)
+                    except OSError as e:
+                        report[name+'_copy_error'] = str(e)
                 write_csv(output/'resources.csv', samples, ['seconds','cpu_percent_machine','rss_bytes'])
                 if samples:
                     report.update(cpu_mean_percent=statistics.mean(x['cpu_percent_machine'] for x in samples), rss_peak_bytes=max(x['rss_bytes'] for x in samples), rss_delta_bytes=samples[-1]['rss_bytes']-samples[0]['rss_bytes'])
