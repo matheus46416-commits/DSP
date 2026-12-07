@@ -725,13 +725,16 @@ void OverlayWidget::paintGL() {
 
     std::optional<QPointF> spriteHead;
     if (!m_spriteFrames.isEmpty()) {
+        PerformanceProbe::Sample pass(spritePassProbe, "spritePass", true);
         spriteHead = renderSpritePass(tint, visualAction, intro, minecraftDeath, exorcising,
             motionSeconds, IntroDuration, reveal, verticalScale, bob, roll, deathAngle);
     } else {
+        PerformanceProbe::Sample pass(modelPassProbe, "modelPass", true);
         renderModelPass(projection, view, wanderModel, tint, minecraftDeath,
                         exorcising, intro, reveal, poseSeconds);
     }
 
+    PerformanceProbe::Sample pass(overlayPassProbe, "overlayPass", true);
     renderOverlayPass(intro, exorcising, spriteHead, projection, view, model);
 }
 
