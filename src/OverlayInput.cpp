@@ -151,10 +151,9 @@ bool OverlayWidget::acceptsVisualInput(QPoint point) const {
     // This filters DSP actions, not native delivery to underlying applications.
     if (qEnvironmentVariableIntValue("DSP_WINDOWS_STRICT_INPUT") == 1) {
         if (!m_hasMaskSample) return false;
-        if (m_reportRect.contains(point) && m_visibleShape.contains(point)) return true;
-        if (!m_visibleShape.contains(point)) return false;
-        const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(m_visibleShape.boundingRect()));
-        return !hit.isValid() || hit.contains(QPointF(point));
+        if (m_reportRect.contains(point)) return true;
+        // Allow a small tolerance for animated edges, without a full rectangular hitbox.
+        return m_visibleShape.intersects(QRect(point - QPoint(3, 3), QSize(7, 7)));
     }
 #endif
     // The independent X11 input shape deliberately clears QWidget's visual mask.
