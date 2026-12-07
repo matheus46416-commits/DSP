@@ -854,9 +854,22 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     if (!intro && (!m_hpText.isEmpty() || m_impactClock.isValid() ||
                    m_moveClock.isValid() || m_team || firing || showName || !battleReport.isEmpty())) {
         PerformanceProbe::Sample hud(hudPainterProbe, "hudPainter", true);
+        // Experimental raster HUD: retain the legacy path for A/B and fallback.
+        const qreal hudDpr = devicePixelRatioF();
+        const QSize hudSize(qRound(width() * hudDpr), qRound(height() * hudDpr));
+        const bool rasterHud = qEnvironmentVariableIntValue("DSP_RASTER_HUD") == 1 &&
+            !hudSize.isEmpty() && (m_hudBlitter.isCreated() || m_hudBlitter.create());
+        if (rasterHud) {
+            if (m_hudImage.size() != hudSize)
+                m_hudImage = QImage(hudSize, QImage::Format_RGBA8888_Premultiplied);
+            m_hudImage.setDevicePixelRatio(hudDpr);
+            m_hudImage.fill(Qt::transparent);
+        }
         QPainter painter;
         { PerformanceProbe::Sample begin(hudBeginProbe, "hudBegin", true);
-          painter.begin(this); }
+          painter.begin(rasterHud ? static_cast<QPaintDevice *>(&m_hudImage)
+                                  : static_cast<QPaintDevice *>(this));
+          if (rasterHud) { painter.setFont(font()); painter.setWindow(rect()); } }
         {
         PerformanceProbe::Sample draw(hudDrawProbe, "hudDraw", true);
         if (firing) {
@@ -1040,6 +1053,31 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         { PerformanceProbe::Sample end(hudEndProbe, "hudEnd", true);
           painter.end(); }
+        if (rasterHud) {
+            PerformanceProbe::Sample composite(hudCompositeProbe, "hudComposite", true);
+            if (!m_hudTexture) glGenTextures(1, &m_hudTexture);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, m_hudTexture);
+            if (m_hudUploaded != m_hudImage) {
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, hudSize.width(), hudSize.height(),
+                             0, GL_RGBA, GL_UNSIGNED_BYTE, m_hudImage.constBits());
+                m_hudUploaded = m_hudImage;
+            }
+            glDisable(GL_DEPTH_TEST);
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+            m_hudBlitter.bind();
+            const QRect viewport(QPoint(0, 0), hudSize);
+            m_hudBlitter.blit(m_hudTexture,
+                QOpenGLTextureBlitter::targetTransform(QRectF(viewport), viewport),
+                QOpenGLTextureBlitter::OriginTopLeft);
+            m_hudBlitter.release();
+            glBindTexture(GL_TEXTURE_2D, 0);
+        }
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1085,6 +1123,11 @@ bool OverlayWidget::loadShaders() {
 }
 
 void OverlayWidget::destroyGlResources() {
+    m_hudBlitter.destroy();
+    glDeleteTextures(1, &m_hudTexture);
+    m_hudTexture = 0;
+    m_hudUploaded = QImage();
+    m_hudImage = QImage();
     for (const Mesh &mesh : m_meshes) {
         glDeleteVertexArrays(1, &mesh.vao);
         glDeleteBuffers(1, &mesh.vbo);
