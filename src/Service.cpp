@@ -884,16 +884,24 @@ void Service::syncWindows() {
         }
         const bool crash = d.species == "Crash";
         const auto prefs = crash ? config.values["crash"].toObject() : QJsonObject{};
-        QString skin = prefs.value("skin").toString("original");
-        if (!QStringList{"original", "crash2", "bluey", "greeny", "reddy"}.contains(skin))
-            skin = "original";
-        const int size = std::clamp(prefs.value("size").toInt(1), 0, 3);
+        QString skin = QStringLiteral("original");
+        int size = 1;
+        if (crash) {
+            static const QStringList skins{"original", "crash2", "bluey", "greeny", "reddy"};
+            skin = prefs.value("skin").toString("original");
+            if (!skins.contains(skin))
+                skin = "original";
+            size = std::clamp(prefs.value("size").toInt(1), 0, 3);
+        }
         const auto *appearanceSpecies = catalog.find(appearance);
         const auto visual = appearance == d.species ? appearanceSpecies->gearVisual(d.stats.level) : QJsonObject{};
         const auto model = visual.value("model").toString(appearanceSpecies->model);
         const auto texture = visual.value("texture").toString(visual.value("skin").toString());
-        const QString gearKey = QString::fromUtf8(QJsonDocument(visual).toJson(QJsonDocument::Compact));
-        const QString appearanceKey = crash ? appearance + skin + QString::number(size) : appearance + gearKey;
+        // Empty gear objects serialize to "{}"; avoid a JSON document and
+        // UTF-8 conversion for the common no-gear case on every tick.
+        const QString appearanceKey = crash ? appearance + skin + QString::number(size) :
+            appearance + (visual.isEmpty() ? QStringLiteral("{}") :
+                QString::fromUtf8(QJsonDocument(visual).toJson(QJsonDocument::Compact)));
         if (auto *old = windows.value(id); old && old->property("dspAppearance").toString() != appearanceKey &&
             !old->isDragging()) {
             old->hide();
@@ -1634,35 +1642,6 @@ void Service::configureInteractions() {
         interactions.add(*definition);
 }
 
-void Service::tick() {
-    if (paused)
-        return;
-    PerformanceProbe::Sample sample(performanceProbe, "simulation");
-    const auto now = simulationTime();
-    const double dt = std::clamp((now - previous) / 1000., 0., .2);
-    previous = now;
-    advanceInstances(dt);
-    advanceBattle();
-    updateBattlePresentation(now);
-    recoverInstances(dt);
-    scheduleBattleTurn(dt);
-    processReminders();
-    tickDesktopInteractions(now, dt);
-    if (!creeperInteraction.anyCharging()) {
-#ifdef Q_OS_WIN
-        // Controlled benchmark: no unrelated random spawns or encounters.
-        if (qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1) {
-#endif
-            tickHerobrine(now);
-            randomEncounter(now);
-#ifdef Q_OS_WIN
-        }
-#endif
-    }
-    tickWander(dt);
-    syncWindows();
-    refreshPanel();
-}
 void Service::tickDesktopInteractions(qint64 now, double dt) {
     interactionDemons.clear();
     for (const auto &unit : std::as_const(manager.instances)) {

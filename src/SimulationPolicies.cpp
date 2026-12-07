@@ -1,4 +1,5 @@
 #include "SimulationPolicies.h"
+#include <algorithm>
 namespace dsp::simulation {
 void recover(DemonManager &manager, const DemonCatalog &catalog, double dt,
              const BattleMembership &inBattle, const RecoveryNotification &onRecovery) {
@@ -21,6 +22,11 @@ std::optional<QJsonArray> expireReminders(const QJsonArray &reminders,
     }
     if (changed) return remaining;
     return std::nullopt;
+}
+double advanceTickTime(qint64 now, qint64 &previous) {
+    const double dt = std::clamp((now - previous) / 1000., 0., .2);
+    previous = now;
+    return dt;
 }
 bool turnDue(bool active, bool busy, double dt, double &elapsed) {
     if (!active || busy) return false;

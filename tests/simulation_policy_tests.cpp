@@ -2,12 +2,23 @@
 #include <QCoreApplication>
 #include <cstdio>
 #include <cstdlib>
+#include <cmath>
 using namespace dsp;
 static void check(bool ok, const char *message) {
     if (!ok) { std::fprintf(stderr, "FAIL: %s\n", message); std::exit(1); }
 }
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    qint64 previous = 1000;
+    check(std::abs(simulation::advanceTickTime(1033, previous) - .033) < 1e-9 &&
+          previous == 1033, "normal tick");
+    check(simulation::advanceTickTime(1033, previous) == 0., "same clock tick");
+    check(simulation::advanceTickTime(1000, previous) == 0. && previous == 1000,
+          "negative delta clamped");
+    check(simulation::advanceTickTime(5000, previous) == .2 && previous == 5000,
+          "long delay capped and discarded");
+    check(std::abs(simulation::advanceTickTime(5033, previous) - .033) < 1e-9,
+          "no catch-up debt");
     double elapsed = .2;
     check(!simulation::turnDue(false, false, .2, elapsed) && elapsed == .2, "inactive");
     check(!simulation::turnDue(true, true, .2, elapsed) && elapsed == .2, "busy");

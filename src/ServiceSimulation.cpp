@@ -7,6 +7,35 @@
 #include <algorithm>
 
 namespace dsp {
+void Service::tick() {
+    if (paused)
+        return;
+    PerformanceProbe::Sample sample(performanceProbe, "simulation");
+    const auto now = simulationTime();
+    const double dt = simulation::advanceTickTime(now, previous);
+    advanceInstances(dt);
+    advanceBattle();
+    updateBattlePresentation(now);
+    recoverInstances(dt);
+    scheduleBattleTurn(dt);
+    processReminders();
+    tickDesktopInteractions(now, dt);
+    if (!creeperInteraction.anyCharging()) {
+#ifdef Q_OS_WIN
+        // Controlled benchmark: no unrelated random spawns or encounters.
+        if (qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1) {
+#endif
+            tickHerobrine(now);
+            randomEncounter(now);
+#ifdef Q_OS_WIN
+        }
+#endif
+    }
+    tickWander(dt);
+    syncWindows();
+    refreshPanel();
+}
+
 void Service::advanceInstances(double dt) {
     int before = manager.instances.size();
     manager.advance(dt);
@@ -25,7 +54,10 @@ void Service::recoverInstances(double dt) {
 }
 
 void Service::processReminders() {
-    const auto remaining = simulation::expireReminders(config.values["reminders"].toArray(),
+    const auto reminders = config.values["reminders"].toArray();
+    if (reminders.isEmpty())
+        return;
+    const auto remaining = simulation::expireReminders(reminders,
         [] { return QDateTime::currentMSecsSinceEpoch(); },
         [this](const QString &text) { logEvent(text); });
     if (remaining) {
