@@ -757,6 +757,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         m_moveClock.invalidate();
         updateInputMask();
     }
+    // A readback is reusable only until another draw changes the framebuffer.
+    bool auxiliaryReadCurrent = false;
     if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;
         const auto frame = m_battleEffectClock.elapsed() * fps / 1000;
@@ -772,6 +774,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 rgba.resize(qsizetype(w) * h * 4);
                 { PerformanceProbe::Sample read(effectReadProbe, "effectRead", true);
                   glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data()); }
+                auxiliaryReadCurrent = true;
                 int left = w, top = h, right = -1, bottom = -1;
                 for (int y = 0; y < h; ++y) {
                     const auto *row = reinterpret_cast<const unsigned char *>(rgba.constData()) + qsizetype(y) * w * 4;
@@ -816,6 +819,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             }(atlas);
             const auto crop = rowBounds.value(m_battleEffectRow, QRect(0, 0, frameSize, frameSize));
             if (!crop.isEmpty() && !body.isEmpty()) {
+                auxiliaryReadCurrent = false;
                 QPainter effect(this);
                 effect.setRenderHint(QPainter::SmoothPixmapTransform);
                 QSizeF size = crop.size();
@@ -845,8 +849,10 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const int w = qRound(width() * ratio), h = qRound(height() * ratio);
             auto &pixels = auxiliaryReadPixels();
             pixels.resize(qsizetype(w) * h * 4);
-            { PerformanceProbe::Sample read(headReadProbe, "headRead", true);
-              glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data()); }
+            if (!auxiliaryReadCurrent) {
+                PerformanceProbe::Sample read(headReadProbe, "headRead", true);
+                glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+            }
             m_sampledHead.reset();
             for (int y = h - 1; y >= 0 && !m_sampledHead; --y) {
                 const auto *row = reinterpret_cast<const unsigned char *>(pixels.constData()) + qsizetype(y) * w * 4;
