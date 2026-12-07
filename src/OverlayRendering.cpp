@@ -70,10 +70,12 @@ void drawPixelText(QPainter &painter, const QString &text, int center, int y, in
     const int left = std::clamp(center - width / 2, 4, std::max(4, painter.window().width() - width - 4));
     const QString normalized = text.normalized(QString::NormalizationForm_C);
     const auto draw = [&](bool outline) {
+        // Batch glyph rectangles instead of issuing a separate painter call per pixel.
+        QList<QRect> cells;
+        cells.reserve(normalized.size() * 18);
         const auto pixel = [&](int x, int row) {
             const QRect cell(left + x * scale, y + row * scale, scale, scale);
-            painter.fillRect(outline ? cell.adjusted(-1, -1, 1, 1) : cell,
-                             outline ? Qt::black : color);
+            cells.append(outline ? cell.adjusted(-1, -1, 1, 1) : cell);
         };
         for (qsizetype i = 0; i < normalized.size(); ++i) {
             const QString parts = QString(normalized[i]).normalized(QString::NormalizationForm_D);
@@ -96,6 +98,13 @@ void drawPixelText(QPainter &painter, const QString &text, int center, int y, in
             case 0x0308: pixel(x, -2); pixel(x + 2, -2); break;
             case 0x0327: pixel(x + 1, 5); pixel(x, 6); break;
             }
+        }
+        if (!cells.isEmpty()) {
+            painter.save();
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(outline ? QColor(Qt::black) : color);
+            painter.drawRects(cells.constData(), int(cells.size()));
+            painter.restore();
         }
     };
     if (panel) {
