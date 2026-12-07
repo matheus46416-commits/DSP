@@ -346,12 +346,35 @@ void OverlayWidget::resizeEvent(QResizeEvent *event) {
 void OverlayWidget::showEvent(QShowEvent *event) {
     QOpenGLWidget::showEvent(event);
     m_renderFrameClock.invalidate();
-    m_renderTimer->start(renderIntervalMs(m_modelPath.endsWith(".png", Qt::CaseInsensitive),
-                                         qEnvironmentVariableIntValue("DSP_RENDER_FPS")));
+    const int interval = renderIntervalMs(m_modelPath.endsWith(".png", Qt::CaseInsensitive),
+                                         qEnvironmentVariableIntValue("DSP_RENDER_FPS"));
+    if (qEnvironmentVariableIntValue("DSP_CENTRAL_RENDER_TICK") == 1) {
+        // A single application-owned clock coordinates visible overlays.
+        // Connections are automatically removed when an overlay is destroyed.
+        static QTimer *clock = [] {
+            auto *timer = new QTimer(QCoreApplication::instance());
+            timer->setTimerType(Qt::PreciseTimer);
+            timer->start(1);
+            return timer;
+        }();
+        m_renderTimer->stop();
+        m_renderTimer->setInterval(interval);
+        QObject::disconnect(m_centralRenderConnection);
+        m_centralRenderConnection = connect(clock, &QTimer::timeout, this, [this, interval, last = QElapsedTimer{}]() mutable {
+            if (!isVisible()) { last.invalidate(); return; }
+            if (!last.isValid() || last.elapsed() >= interval) {
+                last.restart();
+                update();
+            }
+        });
+    } else {
+        m_renderTimer->start(interval);
+    }
     updateInputMask();
 }
 
 void OverlayWidget::hideEvent(QHideEvent *event) {
+    QObject::disconnect(m_centralRenderConnection);
     m_renderTimer->stop();
     QOpenGLWidget::hideEvent(event);
 }
