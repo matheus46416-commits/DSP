@@ -2,6 +2,8 @@
 #include <QElapsedTimer>
 #include <QDebug>
 #include <QByteArray>
+#include <QFile>
+#include <QString>
 #include <array>
 #include <algorithm>
 
@@ -37,10 +39,25 @@ public:
             const int n = p.count;
             std::sort(d.begin(), d.begin()+n); std::sort(i.begin(), i.begin()+n);
             double sum = 0; for (int j=0; j<n; ++j) sum += i[j];
-            qInfo().nospace() << "DSP_PERF " << kind << " instance=" << static_cast<const void*>(&p)
+            QString line;
+            {
+            QDebug stream(&line);
+            stream.nospace().noquote() << "DSP_PERF " << kind << " instance=" << static_cast<const void*>(&p)
                 << " samples=" << n << " hz=" << (sum > 0 ? n*1e9 / sum : 0)
                 << " work_p50_ms=" << d[(n-1)/2]/1e6 << " work_p99_ms=" << d[(99*n+99)/100-1]/1e6
                 << " interval_p99_ms=" << i[(99*n+99)/100-1]/1e6 << " interval_max_ms=" << i[n-1]/1e6;
+            }
+            const auto path = qEnvironmentVariable("DSP_PERF_FILE");
+            if (path.isEmpty()) {
+                qInfo().noquote() << line;
+            } else {
+                QFile file(path);
+                if (file.open(QIODevice::WriteOnly | QIODevice::Append)) {
+                    file.write(line.trimmed().toUtf8() + '\n');
+                } else {
+                    qWarning().noquote() << "DSP_PERF_FILE:" << file.errorString();
+                }
+            }
             p.count = 0;
         }
     };
