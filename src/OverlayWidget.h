@@ -316,6 +316,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QElapsedTimer m_impactClock;
     AnimationLibrary m_clips;
     QTimer *m_renderTimer = nullptr;
+    QMetaObject::Connection m_centralRenderConnection;
     GLint m_projectionUniform = -1, m_viewUniform = -1, m_modelUniform = -1;
     std::vector<QRect> m_shapeBands, m_cachedShapeBands;
     bool m_shapeDirty = true;
