@@ -1656,11 +1656,6 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         if (!window || !species)
             continue;
         bool infected = false, held = false;
-        for (auto it = interactionStatuses.constFind(unit.id);
-             it != interactionStatuses.cend() && it.key() == unit.id; ++it) {
-            infected |= it.value().type == InteractionEffect::Infection && it.value().expires > now;
-            held |= it.value().type == InteractionEffect::Carried || it.value().type == InteractionEffect::Swallowed;
-        }
         window->swallowed = false;
         window->gripping = false;
         window->endermanHolding = false;
@@ -1675,8 +1670,12 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         window->outsideLift = performing && unit.species == "Mewtwo" ? 6.*std::sin(time*4.) : 0.;
         for (auto it = interactionStatuses.constFind(unit.id);
              it != interactionStatuses.cend() && it.key() == unit.id; ++it) {
-            window->outsideFrozen |= it.value().type == InteractionEffect::Freeze && it.value().expires > now && !battle.active();
-            window->swallowed |= it.value().type == InteractionEffect::Swallowed && it.value().expires > now &&
+            const auto type = it.value().type;
+            const bool unexpired = it.value().expires > now;
+            infected |= type == InteractionEffect::Infection && unexpired;
+            held |= type == InteractionEffect::Carried || type == InteractionEffect::Swallowed;
+            window->outsideFrozen |= type == InteractionEffect::Freeze && unexpired && !battle.active();
+            window->swallowed |= type == InteractionEffect::Swallowed && unexpired &&
                                  !window->isDragging() && !battle.active();
         }
         if (window->swallowed)
