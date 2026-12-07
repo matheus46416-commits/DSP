@@ -259,6 +259,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::unique_ptr<QOpenGLPaintDevice> m_independentDevice;
     std::unique_ptr<dsp::WindowsLayeredSurface> m_independentSurface;
     PerformanceProbe independentReadProbe, independentPresentProbe;
+    PerformanceProbe independentFrameProbe, independentContextProbe, independentSetupProbe;
+    PerformanceProbe independentReleaseProbe, independentShapeProbe;
 #endif
 
     std::unique_ptr<Assimp::Importer> m_importer;

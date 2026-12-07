@@ -545,6 +545,7 @@ bool OverlayWidget::independentPointerOver() const {
 }
 
 bool OverlayWidget::renderIndependentFrame() {
+    PerformanceProbe::Sample total(independentFrameProbe, "independentFrame");
     // Qt stays logically visible for Service geometry and lifecycle. After the
     // first native frame its region is empty and automatic paints are disabled.
     // Rendering uses the initialized context on an independent offscreen surface.
@@ -553,7 +554,14 @@ bool OverlayWidget::renderIndependentFrame() {
         m_independentOffscreen->setFormat(context()->format());
         m_independentOffscreen->create();
     }
-    if (!m_independentOffscreen->isValid() || !context()->makeCurrent(m_independentOffscreen.get())) {
+    bool current;
+    {
+        PerformanceProbe::Sample contextSample(independentContextProbe, "independentContext");
+        current = m_independentOffscreen->isValid() && context()->makeCurrent(m_independentOffscreen.get());
+        if (!current) contextSample.cancel();
+    }
+    if (!current) {
+        total.cancel();
         disableIndependentPresentation("offscreen context unavailable");
         return false;
     }
@@ -564,9 +572,12 @@ bool OverlayWidget::renderIndependentFrame() {
         || nativeRect.right-nativeRect.left != pixels.width()
         || nativeRect.bottom-nativeRect.top != pixels.height()) {
         context()->doneCurrent();
+        total.cancel();
         disableIndependentPresentation("native geometry/DPI mismatch");
         return false;
     }
+    {
+    PerformanceProbe::Sample setup(independentSetupProbe, "independentSetup");
     // Clear residual errors from Qt's initial backing-FBO paint; validate this frame separately.
     for (int j=0; j<16 && glGetError()!=GL_NO_ERROR; ++j) {}
     if (!m_independentFbo || m_independentFbo->size() != pixels) {
@@ -579,6 +590,8 @@ bool OverlayWidget::renderIndependentFrame() {
     }
     if (!m_independentFbo->isValid() || !m_independentFbo->bind()) {
         context()->doneCurrent();
+        total.cancel();
+        setup.cancel();
         disableIndependentPresentation("offscreen framebuffer unavailable");
         return false;
     }
@@ -587,10 +600,12 @@ bool OverlayWidget::renderIndependentFrame() {
     glViewport(0, 0, pixels.width(), pixels.height());
     glClearColor(0.F, 0.F, 0.F, 0.F);
     resizeGL(width(), height());
+    }
     paintGL();
     m_independentPaintDevice = nullptr;
     if (!m_independentFbo->bind()) {
         context()->doneCurrent();
+        total.cancel();
         disableIndependentPresentation("offscreen framebuffer lost");
         return false;
     }
@@ -602,10 +617,14 @@ bool OverlayWidget::renderIndependentFrame() {
         glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
     }
     const GLenum readError = glGetError();
-    m_independentFbo->release();
-    context()->doneCurrent();
+    {
+        PerformanceProbe::Sample release(independentReleaseProbe, "independentRelease");
+        m_independentFbo->release();
+        context()->doneCurrent();
+    }
     if (readError != GL_NO_ERROR) {
         qWarning() << "DSP independent GL error:" << Qt::hex << readError;
+        total.cancel();
         disableIndependentPresentation("OpenGL rendering/readback error");
         return false;
     }
@@ -662,12 +681,16 @@ bool OverlayWidget::renderIndependentFrame() {
         if (!ok) present.cancel();
     }
     if (!ok) {
+        total.cancel();
         disableIndependentPresentation("UpdateLayeredWindow failed");
         return false;
     }
     // Preserve existing Service/effect geometry without applying an HWND mask.
-    dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
-    dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
+    {
+        PerformanceProbe::Sample shape(independentShapeProbe, "independentShape");
+        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
+        dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
+    }
     m_hasMaskSample = true;
     m_shapeDirty = false;
     ++m_independentFrames;
