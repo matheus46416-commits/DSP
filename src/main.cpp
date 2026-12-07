@@ -96,7 +96,15 @@ int compositionProbe(QApplication &app, bool grouped) {
             overlay->setAnimation("idle", t);
             if (grouped) {
                 // Use the actual alpha-derived shape, not the rectangular viewport.
-                const QRegion shape = overlay->visualShape().intersected(overlay->rect());
+                QRegion shape = overlay->visualShape().intersected(overlay->rect());
+                const int pad = std::clamp(qEnvironmentVariableIntValue("DSP_MASK_PAD"), 0, 8);
+                if (pad && !shape.isEmpty()) {
+                    const QRegion original = shape;
+                    for (int y : {-pad, 0, pad})
+                        for (int x : {-pad, 0, pad})
+                            shape |= original.translated(x, y);
+                    shape &= overlay->rect();
+                }
                 if (!shape.isEmpty() && overlay->mask() != shape)
                     overlay->setMask(shape);
                 visible |= shape.translated(overlay->pos());
