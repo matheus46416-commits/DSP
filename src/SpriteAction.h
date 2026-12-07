@@ -9,6 +9,13 @@
 #include <algorithm>
 namespace SpriteAction {
 struct Frame { int ms = 100; QPointF anchor{.5,1}; QPointF offset{}; double scale=1; };
+// Select a conventional fixed-rate sprite frame without coupling playback to drawing.
+inline qsizetype uniformFrame(qsizetype count, double elapsed, double framesPerSecond, bool loop) {
+    if (count <= 0 || !std::isfinite(elapsed) || !std::isfinite(framesPerSecond) || framesPerSecond <= 0.) return 0;
+    const double frame = std::max(0., elapsed) * framesPerSecond;
+    if (loop) return qsizetype(std::fmod(frame, double(count)));
+    return std::clamp(qsizetype(frame), qsizetype(0), count - 1);
+}
 inline qsizetype sample(const QList<Frame>& frames, double elapsed, bool loop) {
     if (frames.isEmpty()) return 0;
     double total=0; for (const auto &f: frames) total+=f.ms;

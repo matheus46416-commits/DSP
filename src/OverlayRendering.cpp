@@ -437,9 +437,9 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     const double duration = m_action == "attack" ? (specificAttack ? m_moveDuration : 1.2) : m_action == "hurt" ? .65 : m_action == "victory" ? 2.4 : 1.6;
     const bool cacoIdle = m_action == "idle" &&
                           m_modelPath == "models/Doom/Cacodemon/idle.png";
-    qsizetype index = (jump || cacoIdle) ? 0 : loop ? qsizetype(std::max(0.f, motionSeconds - introDuration) * 7) % frames.size()
-                                 : std::clamp(qsizetype(proceduralTime() / duration * frames.size()),
-                                              qsizetype(0), frames.size() - 1);
+    qsizetype index = (jump || cacoIdle) ? 0 : loop
+        ? SpriteAction::uniformFrame(frames.size(), std::max(0.f, motionSeconds - introDuration), 7., true)
+        : SpriteAction::uniformFrame(frames.size(), proceduralTime(), frames.size() / duration, false);
     const bool facesLeft = m_inBattle ? m_facingYaw < 0 : m_wanderEnabled && !m_wanderRight;
     const bool mirrorSprite = facesLeft != m_visual.value("sourceFacesLeft").toBool(false);
     const bool directionalIdle = m_action == "idle" && frames.size() >= 2 &&
