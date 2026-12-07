@@ -17,6 +17,10 @@ endif()
 
 qt_standard_project_setup()
 
+if (WIN32)
+    link_libraries(gdi32 user32)
+endif()
+
 qt_add_executable(jack-frost-shimeji
     resources.qrc
     src/main.cpp
