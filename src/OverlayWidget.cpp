@@ -1114,8 +1114,16 @@ void OverlayWidget::syncVisibleShape() {
 
     m_hasMaskSample = true;
     PerformanceProbe::Sample region(shapeRegionProbe, "shapeRegion", true);
-    dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
-    dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
+    {
+        static thread_local PerformanceProbe scanProbe;
+        PerformanceProbe::Sample scan(scanProbe, "alphaScan", true);
+        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
+    }
+    {
+        static thread_local PerformanceProbe buildProbe;
+        PerformanceProbe::Sample build(buildProbe, "alphaRegionBuild", true);
+        dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
+    }
     QRegion visible = m_visibleShape;
 #if defined(Q_OS_LINUX) && defined(QT_FEATURE_xcb) && QT_FEATURE_xcb == 1
     // X11 distinguishes the input shape from the bounding (visual) shape.
