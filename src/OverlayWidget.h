@@ -256,6 +256,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::vector<RigSegment> m_rig;
     glm::mat4 m_projection{1.0F};
     PerformanceProbe performanceProbe, poseProbe, maskProbe, maskReadProbe, headReadProbe, effectReadProbe;
+    PerformanceProbe modelPassProbe, spritePassProbe, overlayPassProbe, shapeRegionProbe, applyMaskProbe;
     QElapsedTimer m_clock;
     std::array<QImage, 16> m_sealFrames;
     QMap<QString, QList<QImage>> m_spriteFrames;
