@@ -18,6 +18,9 @@
 #include <QTimer>
 #include <iostream>
 #include <cstdio>
+#include <vector>
+#include <memory>
+#include <QRegion>
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -34,6 +37,45 @@ void formatGL() {
     f.setDepthBufferSize(24);
     f.setSwapInterval(0);
     QSurfaceFormat::setDefaultFormat(f);
+}
+// Isolated composition experiment; never starts the service or changes saved data.
+int compositionProbe(QApplication &app, bool grouped) {
+    QWidget host;
+    host.setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
+    host.setAttribute(Qt::WA_TranslucentBackground);
+    std::vector<std::unique_ptr<OverlayWidget>> overlays;
+    const QRect area = app.primaryScreen()->availableGeometry();
+    host.setGeometry(area);
+    QRegion region;
+    for (int i = 0; i < 8; ++i) {
+        auto overlay = std::make_unique<OverlayWidget>();
+        if (grouped)
+            overlay->setParent(&host, Qt::Widget);
+        const QPoint pos((i % 4) * area.width() / 4,
+                         (i / 4) * area.height() / 2);
+        overlay->move(grouped ? pos : area.topLeft() + pos);
+        region |= QRect(pos, overlay->size());
+        overlays.push_back(std::move(overlay));
+    }
+    if (grouped) { host.setMask(region); host.show(); }
+    for (auto &overlay : overlays) overlay->show();
+    int frames = 0;
+    for (auto &overlay : overlays)
+        QObject::connect(overlay.get(), &QOpenGLWidget::frameSwapped, &app,
+                         [&frames] { ++frames; });
+    QTimer::singleShot(5000, &app, [&] {
+        frames = 0;
+        QTimer::singleShot(60000, &app, [&] {
+            bool ready = true;
+            for (auto &overlay : overlays) ready &= overlay->rendererReady();
+            qInfo() << "DSP_COMPOSITION grouped=" << grouped << "ready=" << ready
+                    << "swapSignals=" << frames << "seconds=60";
+            app.exit(ready && frames > 0 ? 0 : 3);
+        });
+    });
+    const int result = app.exec();
+    overlays.clear();
+    return result;
 }
 dsp::CommandResult request(const QStringList &args, bool start) {
     QLocalSocket socket;
@@ -102,7 +144,8 @@ int main(int argc, char **argv) {
         args << QString::fromLocal8Bit(argv[i]);
     bool daemon = args.value(0) == "--daemon",
          capture = args.value(0) == "--capture-frame" || args.value(0) == "--capture-animation";
-    if (daemon || capture) {
+    const bool composition = args.value(0) == "--composition-probe";
+    if (daemon || capture || composition) {
         formatGL();
         // Opt-in experiment: share GL contexts across top-level overlay windows.
         // Qt requires this attribute before QApplication construction.
@@ -156,6 +199,10 @@ QMenu::separator { height: 1px; background: #1d6b8a; margin: 4px; }
         app.setApplicationName("DSP");
         app.setOrganizationName("DSP");
         app.setQuitOnLastWindowClosed(false);
+        if (composition) {
+            if (args.size() != 2 || (args[1] != "grouped" && args[1] != "separate")) return 2;
+            return compositionProbe(app, args[1] == "grouped");
+        }
         if (capture) {
             const bool animation = args[0] == "--capture-animation";
             if (args.size() != (animation ? 4 : 3)) {
