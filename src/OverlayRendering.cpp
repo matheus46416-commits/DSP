@@ -852,7 +852,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         spriteHead = m_sampledHead;
     }
     if (!intro && (!m_hpText.isEmpty() || m_impactClock.isValid() ||
-                   m_moveClock.isValid() || m_team || firing || showName || !battleReport.isEmpty())) {
+                   m_moveClock.isValid() || m_team || firing || showName || m_levelText || !battleReport.isEmpty())) {
         PerformanceProbe::Sample hud(hudPainterProbe, "hudPainter", true);
         // Experimental raster HUD: retain the legacy path for A/B and fallback.
         const qreal hudDpr = devicePixelRatioF();
@@ -895,7 +895,18 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         if (m_levelText) {
             const QRect bounds = screen() ? rect().intersected(
                 screen()->availableGeometry().translated(-mapToGlobal(QPoint()))) : rect();
-            paintEffectText(painter, "LEVEL UP", bounds, QColor("#FFD700"));
+            // Anchor to the character viewport, not the changing visible-area midpoint.
+            const QString text = QStringLiteral("LEVEL UP");
+            const int scale = std::min({5, (bounds.width() - 10) / (4 * int(text.size()) - 1),
+                                        (bounds.height() - 4) / 5});
+            if (scale >= 1) {
+                const int halfWidth = ((4 * int(text.size()) - 1) * scale + 1) / 2;
+                const int x = std::clamp(rect().center().x(), bounds.left() + halfWidth,
+                                         bounds.right() - halfWidth + 1);
+                const int y = std::clamp(rect().center().y() - 5 * scale / 2,
+                                         bounds.top() + 2, bounds.bottom() - 5 * scale - 1);
+                drawPixelText(painter, text, x, y, scale, QColor("#FFD700"), false);
+            }
         }
         const int center = width() / 2;
         const auto *display = screen();
