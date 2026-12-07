@@ -1,4 +1,5 @@
 #include "OverlayWidget.h"
+#include "HudFrameChecks.h"
 #include <QApplication>
 #include <QImage>
 #include <QSurfaceFormat>
@@ -56,6 +57,7 @@ static bool nativeSurfaceTest() {
 static bool independentRender(const QString &path) {
     OverlayWidget widget;
     widget.setModelPath(path);
+    widget.move(80, 80);
     widget.show();
     QElapsedTimer timer;
     auto waitFrames = [&](quint64 count, int timeout) {
@@ -96,7 +98,25 @@ static bool independentRender(const QString &path) {
     SendMessageW(hwnd, WM_LBUTTONDBLCLK, MK_LBUTTON, lp);
     SendMessageW(hwnd, WM_LBUTTONUP, 0, lp);
     if (clicks != 2 || doubles != 1 || widget.isDragging()) return false;
+    // Verify the HUD on the independent FBO (not Qt's hidden backing FBO).
+    widget.setVitals(74,78,42,45);
     auto before = widget.independentFramesPresented();
+    if (!waitFrames(before+2, 4000)) return false;
+    const auto baseline = widget.grabFramebuffer();
+    if (!dsp::test::containsColor(baseline, QColor("#51f777")) ||
+        !dsp::test::containsColor(baseline, QColor("#ca83ff"))) {
+        std::fprintf(stderr, "Independent HP/SP HUD missing\n");
+        return false;
+    }
+    widget.showImpact(4,false);
+    before = widget.independentFramesPresented();
+    if (!waitFrames(before+1, 700) ||
+        !dsp::test::impactAboveModel(baseline,widget.grabFramebuffer(),QColor("#ff4747"))) return false;
+    widget.showImpact(0,true);
+    before = widget.independentFramesPresented();
+    if (!waitFrames(before+1, 700) ||
+        !dsp::test::impactAboveModel(baseline,widget.grabFramebuffer(),QColor("#bdbdbd"))) return false;
+    before = widget.independentFramesPresented();
     widget.move(widget.pos()+QPoint(12,8));
     if (!waitFrames(before+2, 4000)) return false;
     widget.hide();

@@ -1,4 +1,5 @@
 #include "Service.h"
+#include "HudFrameChecks.h"
 #include <QApplication>
 #include <QDesktopServices>
 #include <QMouseEvent>
@@ -149,6 +150,7 @@ int main(int argc, char **argv) {
     first.move(80, 80);
     first.setProperty("previewTimeMs", 2400);
     first.setVitals(74, 78, 42, 45);
+    const auto beforeImpact = first.grabFramebuffer();
     first.showImpact(4, false);
     checkShape("HUD pixels are included in the visible shape");
     const auto damageHud = first.grabFramebuffer();
@@ -163,10 +165,10 @@ int main(int argc, char **argv) {
               colorFound(damageHud, QRect(90, 315, 100, 16), QColor("#ca83ff")) &&
               colorFound(damageHud, QRect(90, 299, 100, 32), Qt::black),
           "HP and SP HUD uses green and purple pixels on black panels");
-    check(colorFound(damageHud, QRect(90, 35, 100, 44), QColor("#ff4747")),
+    check(dsp::test::impactAboveModel(beforeImpact, damageHud, QColor("#ff4747")),
           "damage floats above the demon in red");
     first.showImpact(0, true);
-    check(colorFound(first.grabFramebuffer(), QRect(90, 35, 100, 44), QColor("#bdbdbd")),
+    check(dsp::test::impactAboveModel(beforeImpact, first.grabFramebuffer(), QColor("#bdbdbd")),
           "miss floats above the demon in gray");
     std::cout << checks
               << " desktop checks passed: all modes draggable, two independent windows, click "

@@ -893,9 +893,10 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         QPainter painter;
         { PerformanceProbe::Sample begin(hudBeginProbe, "hudBegin", true);
-          painter.begin(rasterHud ? static_cast<QPaintDevice *>(&m_hudImage)
-                                  : static_cast<QPaintDevice *>(this));
-          if (rasterHud) { painter.setFont(font()); painter.setWindow(rect()); } }
+          QPaintDevice *target = rasterHud ? static_cast<QPaintDevice *>(&m_hudImage)
+                                            : renderPaintDevice();
+          painter.begin(target);
+          if (target != this) { painter.setFont(font()); painter.setWindow(rect()); } }
         {
         PerformanceProbe::Sample draw(hudDrawProbe, "hudDraw", true);
         if (firing) {
