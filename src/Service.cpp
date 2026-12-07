@@ -229,9 +229,12 @@ bool Service::start(QString *error) {
     manager.findSpawnPosition = [this](const DemonSpecies &species, QPoint preferred) -> std::optional<QPoint> {
         const auto footprint = OverlayWidget::spawnBounds(species.viewportScale);
         QList<QRect> occupied;
-        for (const auto &unit : manager.instances) {
-            const auto *definition = catalog.find(unit.species);
-            occupied.append(OverlayWidget::spawnBounds(definition->viewportScale).translated(unit.position));
+        // Opt-in benchmark mode: retain screen bounds and instance limits, but allow overlap.
+        if (qEnvironmentVariableIntValue("DSP_BENCHMARK_ALLOW_OVERLAP") != 1) {
+            for (const auto &unit : manager.instances) {
+                const auto *definition = catalog.find(unit.species);
+                occupied.append(OverlayWidget::spawnBounds(definition->viewportScale).translated(unit.position));
+            }
         }
         std::optional<QPoint> best;
         int distance = 0;
