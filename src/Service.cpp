@@ -24,6 +24,7 @@
 #include "interactions/ExternalRules.h"
 #include "interactions/Thor.h"
 #include "Service.h"
+#include "InteractionEffectFrames.h"
 #include "DesktopArena.h"
 #include "StatusPage.h"
 #include <QBuffer>
@@ -1332,20 +1333,14 @@ static void paintInteractionSprite(QPainter &painter, const InteractionSprite &s
                                    QPointF center, double age, double remaining, int size = 0) {
     static const auto manifest = [] {
         QFile file(":/vfx/vfx_manifest.json");
-        return file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll()).object() : QJsonObject{};
+        return InteractionEffectFrames(file.open(QIODevice::ReadOnly)
+            ? QJsonDocument::fromJson(file.readAll()).object() : QJsonObject{});
     }();
-    const bool ending = !sprite.ending.isEmpty() && remaining < .75;
-    const QString id = ending ? sprite.ending : sprite.id;
-    const auto entry = manifest.value(id).toObject();
-    const auto frames = entry.value("frames").toArray();
-    const int first = std::clamp(sprite.first, 0, int(frames.size()));
-    const int count = std::min(sprite.count, int(frames.size()) - first);
-    if (count <= 0)
+    const auto frame = manifest.select(sprite, age, remaining);
+    if (!frame)
         return;
-    const int tick = std::max(0, int((ending ? .75 - remaining : age) * sprite.fps));
-    const int index = first + (sprite.loop && !ending ? tick % count : std::min(count - 1, tick));
-    const QString file = frames[index].toObject().value("file").toString();
-    const QString key = file + QString::number(sprite.tint);
+    const QString &file = frame->file;
+    const QString key = file + QLatin1Char(':') + QString::number(sprite.tint);
     // QCache's default cost is one per entry, which did not bound GPU-adjacent
     // CPU image memory when large effect frames or tint variants were loaded.
     // Costs are KiB, so the shared sprite cache is capped at roughly 32 MiB.
@@ -1382,7 +1377,7 @@ static void paintInteractionSprite(QPainter &painter, const InteractionSprite &s
     painter.save();
     painter.setOpacity(sprite.opacity * (sprite.fade ? std::clamp(remaining * 4., 0., 1.) : 1.));
     painter.setCompositionMode(sprite.additive ? QPainter::CompositionMode_Plus : QPainter::CompositionMode_SourceOver);
-    const bool smooth = entry.value("filter").toString() == "smooth";
+    const bool smooth = frame->smooth;
     painter.setRenderHint(QPainter::SmoothPixmapTransform, smooth);
     const QSize dimensions = smooth && size > 0 ? image->size().scaled(size,size,Qt::KeepAspectRatio)
                                                   : image->size() * std::max(1,sprite.scale);
