@@ -1106,6 +1106,8 @@ void OverlayWidget::syncVisibleShape() {
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
     if (m_introFinished && m_action != "exorcise" && hit.isValid())
         visible += QRegion(hit.toAlignedRect().intersected(rect()));
+    if (qEnvironmentVariableIntValue("DSP_DIAGNOSTIC_RECT_MASK") == 1)
+        visible = QRegion(rect());
     if (visible != mask()) {
         PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
         setMask(visible);
