@@ -146,6 +146,17 @@ void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
     updateInputMask();
 }
 bool OverlayWidget::acceptsVisualInput(QPoint point) const {
+#ifdef Q_OS_WIN
+    // Experimental: reject transparent pixels independently of the window mask.
+    // This filters DSP actions, not native delivery to underlying applications.
+    if (qEnvironmentVariableIntValue("DSP_WINDOWS_STRICT_INPUT") == 1) {
+        if (!m_hasMaskSample) return false;
+        if (m_reportRect.contains(point) && m_visibleShape.contains(point)) return true;
+        if (!m_visibleShape.contains(point)) return false;
+        const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(m_visibleShape.boundingRect()));
+        return !hit.isValid() || hit.contains(QPointF(point));
+    }
+#endif
     // The independent X11 input shape deliberately clears QWidget's visual mask.
     const QVariant nativeRegion = property("_dspInputRegion");
     const QRegion input = nativeRegion.isValid() ? nativeRegion.value<QRegion>() : mask();
