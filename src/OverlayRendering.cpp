@@ -853,6 +853,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     if (!intro && (!m_hpText.isEmpty() || m_impactClock.isValid() ||
                    m_moveClock.isValid() || m_team || firing || showName || !battleReport.isEmpty())) {
+        PerformanceProbe::Sample hud(hudPainterProbe, "hudPainter", true);
         QPainter painter(this);
         if (firing) {
             const auto muzzles = m_clips.muzzles();
