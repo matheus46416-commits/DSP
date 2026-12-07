@@ -77,6 +77,25 @@ static bool independentRender(const QString &path) {
         for (int x=0; x<frame.width(); ++x)
             if (frame.pixelColor(x,y).alpha() > 20) { visible = true; break; }
     if (!visible || !widget.isVisible() || widget.updatesEnabled() || widget.mask().contains(QPoint(0,0))) return false;
+    const auto hwnd = reinterpret_cast<HWND>(widget.independentWindowId());
+    if (!hwnd || !IsWindowVisible(hwnd)) return false;
+    const auto shape = widget.visualShape();
+    QPoint point;
+    bool found = false;
+    for (const QRect &band : shape) {
+        if (widget.rect().contains(band.center())) { point = band.center(); found = true; break; }
+    }
+    if (!found) return false;
+    const qreal dpr = widget.devicePixelRatioF();
+    const LPARAM lp = MAKELPARAM(qRound(point.x()*dpr), qRound(point.y()*dpr));
+    int clicks = 0, doubles = 0;
+    widget.onClick = [&] { ++clicks; };
+    widget.onDoubleClick = [&] { ++doubles; };
+    SendMessageW(hwnd, WM_LBUTTONDOWN, MK_LBUTTON, lp);
+    SendMessageW(hwnd, WM_LBUTTONUP, 0, lp);
+    SendMessageW(hwnd, WM_LBUTTONDBLCLK, MK_LBUTTON, lp);
+    SendMessageW(hwnd, WM_LBUTTONUP, 0, lp);
+    if (clicks != 2 || doubles != 1 || widget.isDragging()) return false;
     auto before = widget.independentFramesPresented();
     widget.move(widget.pos()+QPoint(12,8));
     if (!waitFrames(before+2, 4000)) return false;
@@ -84,9 +103,9 @@ static bool independentRender(const QString &path) {
     before = widget.independentFramesPresented();
     timer.restart();
     while (timer.elapsed()<150) { QApplication::processEvents(); QThread::msleep(10); }
-    if (widget.independentFramesPresented()!=before) return false;
+    if (widget.independentFramesPresented()!=before || IsWindowVisible(hwnd)) return false;
     widget.show();
-    return waitFrames(before+2, 4000);
+    return waitFrames(before+2, 4000) && IsWindowVisible(hwnd) && widget.independentWindowId() == reinterpret_cast<quintptr>(hwnd);
 }
 #endif
 int main(int argc, char **argv) {

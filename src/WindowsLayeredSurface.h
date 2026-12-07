@@ -83,7 +83,15 @@ public:
     HWND handle() const { return window_; }
     void setInput(Input input) { input_ = std::move(input); }
     bool pointerOver() const { POINT p{}; return window_ && GetCursorPos(&p) && WindowFromPoint(p) == window_; }
-    void hide() { if (window_) ShowWindow(window_, SW_HIDE); }
+    void hide() {
+        if (!window_) return;
+        if (GetCapture() == window_) ReleaseCapture();
+        ShowWindow(window_, SW_HIDE);
+    }
+    void raise() {
+        if (window_) SetWindowPos(window_, HWND_TOPMOST, 0,0,0,0,
+                                  SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
     bool present(const unsigned char *rgba, int width, int height, POINT position) {
         if (!rgba || width <= 0 || height <= 0) return false;
         if (!window_) {

@@ -55,6 +55,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     bool independentPresentationActive() const { return m_independentActive; }
     quint64 independentFramesPresented() const { return m_independentFrames; }
     QImage grabFramebuffer();
+    void raise();
+    quintptr independentWindowId() const;
 #endif
     static void paintEffectText(QPainter &painter, const QString &text, const QRect &area, const QColor &color);
     QString unlockNotice, gearTexture;

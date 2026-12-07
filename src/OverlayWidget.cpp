@@ -66,6 +66,14 @@
 
 namespace {
 #ifdef Q_OS_WIN
+// QPainter may switch GL targets internally; always rebind the independent FBO.
+class IndependentPaintDevice final : public QOpenGLPaintDevice {
+    QOpenGLFramebufferObject &fbo;
+public:
+    explicit IndependentPaintDevice(QOpenGLFramebufferObject &target)
+        : QOpenGLPaintDevice(target.size()), fbo(target) {}
+    void ensureActiveTarget() override { fbo.bind(); }
+};
 // Experimental presentation on the Qt-owned HWND. Qt may repaint over it;
 // keep the existing mask path available for comparison and recovery.
 bool presentLayeredFrame(QWidget *widget, const unsigned char *rgba, QSize pixels) {
@@ -498,6 +506,8 @@ void OverlayWidget::disableIndependentPresentation(const char *reason) {
     qWarning() << "DSP independent layered fallback:" << demonName << reason;
     m_independentRequested = false;
     m_independentActive = false;
+    if (m_independentSurface) m_independentSurface->hide();
+    m_leftPressed = m_dragging = m_dragMoved = false;
     m_independentSurface.reset();
     m_shapeDirty = true;
     m_hasMaskSample = false;
@@ -519,6 +529,15 @@ QImage OverlayWidget::grabFramebuffer() {
     auto image = raw.mirrored(false, true);
     image.setDevicePixelRatio(devicePixelRatioF());
     return image;
+}
+
+void OverlayWidget::raise() {
+    QOpenGLWidget::raise();
+    if (m_independentSurface) m_independentSurface->raise();
+}
+
+quintptr OverlayWidget::independentWindowId() const {
+    return m_independentSurface ? reinterpret_cast<quintptr>(m_independentSurface->handle()) : 0;
 }
 
 bool OverlayWidget::independentPointerOver() const {
@@ -548,12 +567,15 @@ bool OverlayWidget::renderIndependentFrame() {
         disableIndependentPresentation("native geometry/DPI mismatch");
         return false;
     }
+    // Clear residual errors from Qt's initial backing-FBO paint; validate this frame separately.
+    for (int j=0; j<16 && glGetError()!=GL_NO_ERROR; ++j) {}
     if (!m_independentFbo || m_independentFbo->size() != pixels) {
+        m_independentDevice.reset();
         QOpenGLFramebufferObjectFormat format;
         format.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);
         format.setInternalTextureFormat(GL_RGBA8);
         m_independentFbo = std::make_unique<QOpenGLFramebufferObject>(pixels, format);
-        m_independentDevice = std::make_unique<QOpenGLPaintDevice>(pixels);
+        m_independentDevice = std::make_unique<IndependentPaintDevice>(*m_independentFbo);
     }
     if (!m_independentFbo->isValid() || !m_independentFbo->bind()) {
         context()->doneCurrent();
@@ -563,6 +585,7 @@ bool OverlayWidget::renderIndependentFrame() {
     m_independentDevice->setDevicePixelRatio(dpr);
     m_independentPaintDevice = m_independentDevice.get();
     glViewport(0, 0, pixels.width(), pixels.height());
+    glClearColor(0.F, 0.F, 0.F, 0.F);
     resizeGL(width(), height());
     paintGL();
     m_independentPaintDevice = nullptr;
@@ -582,6 +605,7 @@ bool OverlayWidget::renderIndependentFrame() {
     m_independentFbo->release();
     context()->doneCurrent();
     if (readError != GL_NO_ERROR) {
+        qWarning() << "DSP independent GL error:" << Qt::hex << readError;
         disableIndependentPresentation("OpenGL rendering/readback error");
         return false;
     }

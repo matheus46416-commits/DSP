@@ -42,6 +42,15 @@ def summarize(rows):
                  worst_block_work_p99_ms=max(x['work_p99_ms'] for x in r)) for (k,i),r in groups.items()]
 
 
+def independent_validation(metrics, count, full_duration, final_count, daemon_text):
+    kinds = ('independentRead', 'independentPresent')
+    instances = {k: len({m['instance'] for m in metrics if m['kind'] == k}) for k in kinds}
+    fallbacks = [line for line in daemon_text.splitlines() if 'DSP independent layered fallback:' in line]
+    return dict(independent_instances=instances, independent_fallbacks=fallbacks,
+                independent_valid=bool(full_duration and final_count == count
+                    and all(instances[k] == count for k in kinds) and not fallbacks))
+
+
 def scenario(exe, output, count, mode, seconds, psutil):
     output.mkdir(parents=True, exist_ok=False)
     samples = []
@@ -116,10 +125,10 @@ def scenario(exe, output, count, mode, seconds, psutil):
             report['full_duration']=report['actual_seconds']>=seconds
             write_csv(output/'metrics.csv', metrics, ['kind','instance','samples','hz','work_p50_ms','work_p99_ms','interval_p99_ms','interval_max_ms'])
             if os.environ.get('DSP_WINDOWS_LAYERED_INDEPENDENT') == '1' and mode == 'idle':
-                kinds = ('independentRead', 'independentPresent')
-                report['independent_instances'] = {k: len({m['instance'] for m in metrics if m['kind'] == k}) for k in kinds}
-                report['independent_valid'] = (report['full_duration'] and report['final_active_count'] == count
-                    and all(report['independent_instances'][k] == count for k in kinds))
+                daemon_log = data/'daemon.log'
+                daemon_text = daemon_log.read_text(encoding='utf-8', errors='replace') if daemon_log.exists() else ''
+                report.update(independent_validation(metrics, count, report['full_duration'],
+                    report['final_active_count'], daemon_text))
                 if not report['independent_valid']:
                     report['completed'] = False
                     raise RuntimeError('Independent presentation metrics missing, count changed or duration incomplete')
