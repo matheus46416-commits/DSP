@@ -33,14 +33,25 @@ inline void alphaMaskBands(const unsigned char *rgba, QSize pixels, QSize logica
             return false;
         };
         const size_t rowStart = bands.size();
-        int start = -1;
-        for (int x = 0; x <= logical.width(); ++x) {
-            if (x < logical.width() && visible(x)) {
-                if (start < 0)
-                    start = x;
-            } else if (start >= 0) {
-                bands.emplace_back(start, y, x - start, 1);
-                start = -1;
+        // Common unscaled path: scan alpha runs directly, without per-pixel DPR checks.
+        if (dpr == 1 && pixels == logical) {
+            const int width = logical.width();
+            int x = 0;
+            while (x < width) {
+                while (x < width && directRow[4 * x + 3] <= 2) ++x;
+                const int start = x;
+                while (x < width && directRow[4 * x + 3] > 2) ++x;
+                if (x > start) bands.emplace_back(start, y, x - start, 1);
+            }
+        } else {
+            int start = -1;
+            for (int x = 0; x <= logical.width(); ++x) {
+                if (x < logical.width() && visible(x)) {
+                    if (start < 0) start = x;
+                } else if (start >= 0) {
+                    bands.emplace_back(start, y, x - start, 1);
+                    start = -1;
+                }
             }
         }
         const auto count = bands.size() - rowStart;
