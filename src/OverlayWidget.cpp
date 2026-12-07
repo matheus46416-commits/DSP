@@ -1,6 +1,9 @@
 #include "AlphaMask.h"
 #include "MoveTiming.h"
 #include <QCursor>
+#include <QGuiApplication>
+#include <QLibrary>
+#include <QVariant>
 #include <QJsonDocument>
 #include "OverlayWidget.h"
 #include "OverlayGeometry.h"
@@ -46,6 +49,7 @@
 #include <span>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 namespace {
 
@@ -1103,6 +1107,50 @@ void OverlayWidget::syncVisibleShape() {
     dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
     dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     QRegion visible = m_visibleShape;
+#if defined(Q_OS_LINUX) && defined(QT_FEATURE_xcb) && QT_FEATURE_xcb == 1
+    // X11 distinguishes the input shape from the bounding (visual) shape.
+    // Keep this opt-in until compositor and interaction tests are complete.
+    if (qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1 && isWindow()
+        && QGuiApplication::platformName() == QStringLiteral("xcb")) {
+        struct NativeRect { short x, y; unsigned short width, height; };
+        using Combine = void (*)(void *, unsigned long, int, int, int, NativeRect *, int, int, int);
+        using Query = int (*)(void *, int *, int *);
+        using Flush = int (*)(void *);
+        static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
+        static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
+        static const auto combine = reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
+        static const auto query = reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
+        static const auto flush = reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
+        auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
+        int eventBase = 0, errorBase = 0;
+        if (native && combine && query && flush && native->display()
+            && query(native->display(), &eventBase, &errorBase)) {
+            const auto id = winId();
+            const bool reset = !mask().isEmpty();
+            if (reset) clearMask();
+            if (reset || property("_dspInputWindow").toULongLong() != qulonglong(id)
+                || property("_dspInputRegion").value<QRegion>() != visible) {
+                std::vector<NativeRect> rectangles;
+                rectangles.reserve(visible.rectCount());
+                for (const QRect &r : visible) {
+                    const QRect p = QRectF(r.x()*dpr, r.y()*dpr,
+                                           r.width()*dpr, r.height()*dpr).toAlignedRect();
+                    rectangles.push_back({short(p.x()), short(p.y()),
+                                          static_cast<unsigned short>(p.width()),
+                                          static_cast<unsigned short>(p.height())});
+                }
+                // ShapeInput=2, ShapeSet=0, Unsorted=0.
+                combine(native->display(), id, 2, 0, 0, rectangles.data(),
+                        int(rectangles.size()), 0, 0);
+                flush(native->display());
+                setProperty("_dspInputWindow", QVariant::fromValue(qulonglong(id)));
+                setProperty("_dspInputRegion", QVariant::fromValue(visible));
+            }
+            m_shapeDirty = false;
+            return;
+        }
+    }
+#endif
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
     if (m_introFinished && m_action != "exorcise" && hit.isValid())
         visible += QRegion(hit.toAlignedRect().intersected(rect()));
