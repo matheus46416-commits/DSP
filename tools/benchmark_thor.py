@@ -58,6 +58,25 @@ def scenario(exe, output, count, mode, seconds, psutil):
             return r.stdout
         proc = None
         try:
+            initial = json.loads(run('list-active'))
+            for demon in initial:
+                print('Exorcizando:', demon['id'], flush=True)
+                run('exorcise', demon['id'])
+            deadline = time.monotonic() + 30
+            for demon in initial:
+                while True:
+                    try:
+                        run('info', demon['id'])
+                    except subprocess.CalledProcessError as e:
+                        if e.returncode == 2 and 'Demônio/instância desconhecido' in (e.stdout + e.stderr):
+                            break
+                        raise
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError('Exorcismo nao concluido')
+                    time.sleep(0.5)
+            if json.loads(run('list-active')):
+                raise RuntimeError('Ainda existem demonios ativos')
+            print('Ambiente vazio. Invocando Thors.', flush=True)
             run('summon','Thor',str(count))
             time.sleep(5)
             active = json.loads(run('list-active'))
