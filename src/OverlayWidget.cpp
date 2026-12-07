@@ -1151,6 +1151,19 @@ void OverlayWidget::syncVisibleShape() {
         }
     }
 #endif
+#ifdef Q_OS_WIN
+    // Use the native window region for actual click-through, including other
+    // processes. Never substitute a rectangular diagnostic mask in this mode.
+    if (qEnvironmentVariableIntValue("DSP_WINDOWS_NATIVE_SHAPE") == 1) {
+        if (visible.isEmpty()) visible = QRegion(QRect(-1, -1, 1, 1));
+        if (visible != mask()) {
+            PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
+            setMask(visible);
+        }
+        m_shapeDirty = false;
+        return;
+    }
+#endif
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
     if (m_introFinished && m_action != "exorcise" && hit.isValid())
         visible += QRegion(hit.toAlignedRect().intersected(rect()));
