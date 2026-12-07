@@ -22,6 +22,7 @@
 #include <vector>
 #include <memory>
 #include <algorithm>
+#include <cmath>
 #include <QRegion>
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
@@ -60,7 +61,7 @@ int compositionProbe(QApplication &app, bool grouped) {
     QRegion region;
     for (int i = 0; i < 8; ++i) {
         auto overlay = std::make_unique<OverlayWidget>();
-        overlay->setModelPath(model, false, 0, 0, clips,
+        overlay->setModelPath(thor["model"].toString(), false, 0, 0, thor["clipPath"].toString(),
                               float(thor["renderSize"].toDouble()),
                               float(thor["viewportScale"].toDouble(1)));
         overlay->setVisualSettings(thor["visual"].toObject());
@@ -68,8 +69,10 @@ int compositionProbe(QApplication &app, bool grouped) {
         const auto stats = thor["baseStats"].toObject();
         overlay->setVitals(stats["hp"].toInt(), stats["hp"].toInt(),
                            stats["sp"].toInt(), stats["sp"].toInt());
-        if (grouped)
+        if (grouped) {
             overlay->setParent(&host, Qt::Widget);
+            overlay->setAttribute(Qt::WA_AlwaysStackOnTop);
+        }
         const int x = (i % 4) * std::max(0, area.width() - overlay->width()) / 3;
         const int y = (i / 4) * std::max(0, area.height() - overlay->height());
         const QPoint pos(x, y);
@@ -87,7 +90,7 @@ int compositionProbe(QApplication &app, bool grouped) {
     animationClock.start();
     QTimer animationTick;
     QObject::connect(&animationTick, &QTimer::timeout, &app, [&] {
-        const double t = animationClock.elapsed() / 1000.0;
+        const double t = std::fmod(animationClock.elapsed() / 1000.0, 2.0);
         for (auto &overlay : overlays) overlay->setAnimation("idle", t);
     });
     animationTick.start(16);
