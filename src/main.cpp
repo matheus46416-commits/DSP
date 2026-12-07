@@ -4,6 +4,7 @@
 #include <QFontDatabase>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QElapsedTimer>
 #include <QImage>
 #include <QIcon>
@@ -40,6 +41,15 @@ void formatGL() {
 }
 // Isolated composition experiment; never starts the service or changes saved data.
 int compositionProbe(QApplication &app, bool grouped) {
+    const QDir assets(QCoreApplication::applicationDirPath());
+    QFile definition(assets.filePath("catalog/characters/Thor.json"));
+    if (!definition.open(QIODevice::ReadOnly)) return 3;
+    const auto thor = QJsonDocument::fromJson(definition.readAll()).object();
+    const QString model = assets.filePath(thor["model"].toString());
+    const QString clips = assets.filePath(thor["clipPath"].toString());
+    if (thor["id"].toString() != "Thor" || !QFile::exists(model) || !QFile::exists(clips))
+        return 3;
+    qInfo() << "DSP_COMPOSITION_MODEL" << model << clips;
     QWidget host;
     host.setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
     host.setAttribute(Qt::WA_TranslucentBackground);
@@ -49,6 +59,14 @@ int compositionProbe(QApplication &app, bool grouped) {
     QRegion region;
     for (int i = 0; i < 8; ++i) {
         auto overlay = std::make_unique<OverlayWidget>();
+        overlay->setModelPath(model, false, 0, 0, clips,
+                              float(thor["renderSize"].toDouble()),
+                              float(thor["viewportScale"].toDouble(1)));
+        overlay->setVisualSettings(thor["visual"].toObject());
+        overlay->demonName = "Thor";
+        const auto stats = thor["baseStats"].toObject();
+        overlay->setVitals(stats["hp"].toInt(), stats["hp"].toInt(),
+                           stats["sp"].toInt(), stats["sp"].toInt());
         if (grouped)
             overlay->setParent(&host, Qt::Widget);
         const QPoint pos((i % 4) * area.width() / 4,
@@ -59,17 +77,20 @@ int compositionProbe(QApplication &app, bool grouped) {
     }
     if (grouped) { host.setMask(region); host.show(); }
     for (auto &overlay : overlays) overlay->show();
+    QElapsedTimer measured;
     int frames = 0;
     for (auto &overlay : overlays)
         QObject::connect(overlay.get(), &QOpenGLWidget::frameSwapped, &app,
                          [&frames] { ++frames; });
     QTimer::singleShot(5000, &app, [&] {
         frames = 0;
+        measured.start();
         QTimer::singleShot(60000, &app, [&] {
             bool ready = true;
             for (auto &overlay : overlays) ready &= overlay->rendererReady();
             qInfo() << "DSP_COMPOSITION grouped=" << grouped << "ready=" << ready
-                    << "swapSignals=" << frames << "seconds=60";
+                    << "swapSignals=" << frames << "elapsedMs=" << measured.elapsed()
+                    << "model=Thor count=8";
             app.exit(ready && frames > 0 ? 0 : 3);
         });
     });
