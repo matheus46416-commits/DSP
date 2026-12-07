@@ -3,6 +3,8 @@
 #ifdef Q_OS_WIN
 #include "DesktopArena.h"
 #include <QTemporaryDir>
+#include <QFileInfo>
+#include <QJsonDocument>
 #include <QTimer>
 #endif
 #include <QApplication>
@@ -49,6 +51,29 @@ int main(int argc, char **argv) {
     app.setQuitOnLastWindowClosed(false);
     try {
 #ifdef Q_OS_WIN
+    if (app.arguments().contains("--controlled-start")) {
+        QTemporaryDir data;
+        check(data.isValid(), "isolated controlled benchmark directory");
+        qputenv("DSP_DATA_DIR", data.path().toUtf8());
+        qputenv("DSP_BENCHMARK_CONTROLLED", "1");
+        {
+            dsp::Service service;
+            QString error;
+            check(service.start(&error), "controlled service starts");
+            const auto active = service.execute({"list-active"});
+            const auto snapshot = QJsonDocument::fromJson(active.text.toUtf8());
+            check(active.ok && snapshot.isArray() && snapshot.array().isEmpty(),
+                  "controlled benchmark starts with zero characters");
+            QTimer::singleShot(0, &app, [&] {
+                if (!service.execute({"quit"}).ok) app.exit(92);
+            });
+            QTimer::singleShot(3000, &app, [&] { app.exit(91); });
+            check(app.exec() == 0, "controlled daemon quits normally");
+        }
+        check(!QFileInfo::exists(data.filePath("daemon.lock")), "controlled startup lock removed");
+        std::cout << "WIN-06 controlled startup regression passed\n";
+        return 0;
+    }
     if (app.arguments().contains("--quit-with-arena")) {
         QTemporaryDir data;
         check(data.isValid(), "isolated shutdown data directory");

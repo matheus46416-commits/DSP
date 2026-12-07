@@ -409,7 +409,11 @@ bool Service::start(QString *error) {
     configureInteractions();
     clock.start();
     randomSchedule.start(0);
-    if (manager.instances.isEmpty()) {
+    bool controlledBenchmark = false;
+#ifdef Q_OS_WIN
+    controlledBenchmark = qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") == 1;
+#endif
+    if (manager.instances.isEmpty() && !controlledBenchmark) {
         const auto pool = availableSpecies();
         const auto id = summonAtDefaultPosition(pool.at(
             QRandomGenerator::global()->bounded(int(pool.size()))), error);
@@ -1650,8 +1654,15 @@ void Service::tick() {
     processReminders();
     tickDesktopInteractions(now, dt);
     if (!creeperInteraction.anyCharging()) {
-        tickHerobrine(now);
-        randomEncounter(now);
+#ifdef Q_OS_WIN
+        // Controlled benchmark: no unrelated random spawns or encounters.
+        if (qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1) {
+#endif
+            tickHerobrine(now);
+            randomEncounter(now);
+#ifdef Q_OS_WIN
+        }
+#endif
     }
     tickWander(dt);
     syncWindows();

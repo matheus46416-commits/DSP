@@ -59,6 +59,8 @@ def scenario(exe, output, count, mode, seconds, psutil):
     with nullcontext(tempfile.mkdtemp(prefix='dsp-bench-', dir=output)) as temp:
         data = pathlib.Path(temp)
         env = dict(os.environ, DSP_DATA_DIR=temp, DSP_PERF='1', DSP_PERF_FILE=str(data/'performance.log'))
+        report['controlled_start_requested'] = env.get('DSP_BENCHMARK_CONTROLLED') == '1'
+        report['benchmark_allow_overlap'] = env.get('DSP_BENCHMARK_ALLOW_OVERLAP') == '1'
         (data/'config.json').write_text(json.dumps({'bossUnlocks':['Thor'], 'allowDesktopActions':False,'limit':8,'restore':False,'wander':mode!='idle','automatic':False}))
         def run(*args):
             with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
@@ -73,6 +75,9 @@ def scenario(exe, output, count, mode, seconds, psutil):
         proc = None
         try:
             initial = json.loads(run('list-active'))
+            report['initial_active_count'] = len(initial)
+            if report['controlled_start_requested'] and initial:
+                raise RuntimeError('Controlled benchmark did not start empty')
             for demon in initial:
                 print('Exorcizando:', demon['id'], flush=True)
                 run('exorcise', demon['id'])
