@@ -91,7 +91,19 @@ int compositionProbe(QApplication &app, bool grouped) {
     QTimer animationTick;
     QObject::connect(&animationTick, &QTimer::timeout, &app, [&] {
         const double t = std::fmod(animationClock.elapsed() / 1000.0, 2.0);
-        for (auto &overlay : overlays) overlay->setAnimation("idle", t);
+        QRegion visible;
+        for (auto &overlay : overlays) {
+            overlay->setAnimation("idle", t);
+            if (grouped) {
+                // Use the actual alpha-derived shape, not the rectangular viewport.
+                const QRegion shape = overlay->visualShape().intersected(overlay->rect());
+                if (!shape.isEmpty() && overlay->mask() != shape)
+                    overlay->setMask(shape);
+                visible |= shape.translated(overlay->pos());
+            }
+        }
+        if (grouped && !visible.isEmpty() && host.mask() != visible)
+            host.setMask(visible);
     });
     animationTick.start(16);
     QElapsedTimer measured;
