@@ -799,12 +799,18 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             static const auto rowBounds = [](const QImage &sheet) {
                 QList<QRect> bounds;
                 for (int row = 0; row < sheet.height() / frameSize; ++row) {
-                    QRect region;
+                    int left = frameSize, right = -1, top = frameSize, bottom = -1;
                     for (int y = 0; y < frameSize; ++y)
                         for (int x = 0; x < sheet.width(); ++x)
-                            if (qAlpha(sheet.pixel(x, row * frameSize + y)) > 8)
-                                region |= QRect(x % frameSize, y, 1, 1);
-                    bounds.append(region);
+                            if (qAlpha(sheet.pixel(x, row * frameSize + y)) > 8) {
+                                const int localX = x % frameSize;
+                                left = std::min(left, localX);
+                                right = std::max(right, localX);
+                                top = std::min(top, y);
+                                bottom = std::max(bottom, y);
+                            }
+                    bounds.append(right < left ? QRect() :
+                        QRect(left, top, right - left + 1, bottom - top + 1));
                 }
                 return bounds;
             }(atlas);
