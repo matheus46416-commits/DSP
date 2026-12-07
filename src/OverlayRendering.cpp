@@ -1063,9 +1063,15 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
                 glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
                 glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, hudSize.width(), hudSize.height(),
-                             0, GL_RGBA, GL_UNSIGNED_BYTE, m_hudImage.constBits());
-                m_hudUploaded = m_hudImage;
+                if (m_hudUploaded.size() != hudSize)
+                    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, hudSize.width(), hudSize.height(),
+                                 0, GL_RGBA, GL_UNSIGNED_BYTE, m_hudImage.constBits());
+                else
+                    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, hudSize.width(), hudSize.height(),
+                                    GL_RGBA, GL_UNSIGNED_BYTE, m_hudImage.constBits());
+                // Swap the two raster buffers: the next fill reuses unique storage
+                // rather than detaching a shared QImage on every changed frame.
+                m_hudUploaded.swap(m_hudImage);
             }
             glDisable(GL_DEPTH_TEST);
             glEnable(GL_BLEND);
