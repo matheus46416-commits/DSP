@@ -194,9 +194,15 @@ Service::Service(QObject *p)
     : QObject(p), config(dataPath() + "/config.json"), manager(catalog), battle(manager, catalog),
       lock(dataPath() + "/daemon.lock") {}
 Service::~Service() {
+    qInfo("DSP_SHUTDOWN destructor begin");
     interactions.cancelAll(InteractionCancel::Shutdown);
-    for (auto *w : windows)
+    qInfo("DSP_SHUTDOWN interactions cancelled");
+    for (auto *w : windows) {
+        qInfo("DSP_SHUTDOWN deleting overlay");
         delete w;
+        qInfo("DSP_SHUTDOWN overlay deleted");
+    }
+    qInfo("DSP_SHUTDOWN destructor body complete");
 }
 bool Service::start(QString *error) {
     QDir().mkpath(dataPath());
@@ -412,7 +418,11 @@ bool Service::start(QString *error) {
             save();
     });
     persist->start(2000);
-    connect(qApp, &QCoreApplication::aboutToQuit, this, [this] { save(); });
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this] {
+        qInfo("DSP_SHUTDOWN aboutToQuit save begin");
+        save();
+        qInfo("DSP_SHUTDOWN aboutToQuit save complete");
+    });
     ready = true;
     syncWindows();
     return true;
@@ -2262,7 +2272,11 @@ CommandResult Service::execute(const QStringList &a) {
     if (cmd == "quit" && arity(1, 1)) {
         if (!save(&error))
             return err(error);
-        QTimer::singleShot(100, qApp, &QCoreApplication::quit);
+        qInfo("DSP_SHUTDOWN quit accepted");
+        QTimer::singleShot(100, qApp, [] {
+            qInfo("DSP_SHUTDOWN quit timer fired");
+            QCoreApplication::quit();
+        });
         return ok("DSP encerrando");
     }
     return err("Comando ou argumentos inválidos: " + cmd + ". Use help.");
