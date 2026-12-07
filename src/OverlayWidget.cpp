@@ -56,12 +56,52 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <unordered_map>
 #endif
 
 namespace {
 #ifdef Q_OS_WIN
-// Experimental presentation on the Qt-owned HWND. Qt may repaint over it;
-// keep the existing mask path available for comparison and recovery.
+// Reuse the presentation bitmap and memory DC across frames.
+struct LayeredPixelBuffer {
+    HDC dc = nullptr;
+    HBITMAP bitmap = nullptr;
+    HGDIOBJ previous = nullptr;
+    void *bits = nullptr;
+    QSize size;
+    ~LayeredPixelBuffer() { reset(); }
+    void reset() {
+        if (dc && previous) SelectObject(dc, previous);
+        if (bitmap) DeleteObject(bitmap);
+        if (dc) DeleteDC(dc);
+        dc = nullptr; bitmap = nullptr; previous = nullptr; bits = nullptr; size = {};
+    }
+    bool ensure(HDC screen, QSize pixels) {
+        if (bits && size == pixels) return true;
+        reset();
+        dc = CreateCompatibleDC(screen);
+        if (!dc) return false;
+        BITMAPINFO info{};
+        info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        info.bmiHeader.biWidth = pixels.width();
+        info.bmiHeader.biHeight = -pixels.height();
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biCompression = BI_RGB;
+        bitmap = CreateDIBSection(screen, &info, DIB_RGB_COLORS, &bits, nullptr, 0);
+        if (!bitmap || !bits) { reset(); return false; }
+        auto old = SelectObject(dc, bitmap);
+        if (!old || old == HGDI_ERROR) { reset(); return false; }
+        previous = old;
+        size = pixels;
+        return true;
+    }
+};
+using LayeredBuffers = std::unordered_map<QWidget *, std::unique_ptr<LayeredPixelBuffer>>;
+LayeredBuffers &layeredBuffers() {
+    static LayeredBuffers buffers;
+    return buffers;
+}
+// Transitional Qt HWND presentation; native window separation follows.
 bool presentLayeredFrame(QWidget *widget, const unsigned char *rgba, QSize pixels) {
     if (!widget->isWindow() || pixels.isEmpty()) return false;
     HWND hwnd = reinterpret_cast<HWND>(widget->winId());
@@ -70,19 +110,11 @@ bool presentLayeredFrame(QWidget *widget, const unsigned char *rgba, QSize pixel
         || rect.bottom-rect.top != pixels.height()) return false;
     HDC screen = GetDC(nullptr);
     if (!screen) return false;
-    HDC dc = CreateCompatibleDC(screen);
-    BITMAPINFO info{};
-    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-    info.bmiHeader.biWidth = pixels.width();
-    info.bmiHeader.biHeight = -pixels.height();
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    info.bmiHeader.biCompression = BI_RGB;
-    void *bits = nullptr;
-    HBITMAP bitmap = dc ? CreateDIBSection(screen, &info, DIB_RGB_COLORS, &bits, nullptr, 0) : nullptr;
+    auto &buffer = layeredBuffers()[widget];
+    if (!buffer) buffer = std::make_unique<LayeredPixelBuffer>();
     bool ok = false;
-    if (bitmap && bits) {
-        auto *dst = static_cast<unsigned char *>(bits);
+    if (buffer->ensure(screen, pixels)) {
+        auto *dst = static_cast<unsigned char *>(buffer->bits);
         for (int y=0; y<pixels.height(); ++y) {
             const auto *src = rgba + size_t(pixels.height()-1-y)*pixels.width()*4;
             for (int x=0; x<pixels.width(); ++x, src+=4, dst+=4) {
@@ -91,20 +123,14 @@ bool presentLayeredFrame(QWidget *widget, const unsigned char *rgba, QSize pixel
                 dst[2]=std::min(src[0],a); dst[3]=a;
             }
         }
-        HGDIOBJ old = SelectObject(dc, bitmap);
-        if (old && old != HGDI_ERROR) {
-            const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-            if (!(style & WS_EX_LAYERED)) SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | WS_EX_LAYERED);
-            POINT pos{rect.left,rect.top}, origin{0,0};
-            SIZE size{pixels.width(),pixels.height()};
-            BLENDFUNCTION blend{AC_SRC_OVER,0,255,AC_SRC_ALPHA};
-            ok = UpdateLayeredWindow(hwnd,screen,&pos,&size,dc,&origin,0,&blend,ULW_ALPHA);
-            if (!ok && !(style & WS_EX_LAYERED)) SetWindowLongPtrW(hwnd,GWL_EXSTYLE,style);
-            SelectObject(dc,old);
-        }
+        const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        if (!(style & WS_EX_LAYERED)) SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | WS_EX_LAYERED);
+        POINT pos{rect.left,rect.top}, origin{0,0};
+        SIZE size{pixels.width(),pixels.height()};
+        BLENDFUNCTION blend{AC_SRC_OVER,0,255,AC_SRC_ALPHA};
+        ok = UpdateLayeredWindow(hwnd,screen,&pos,&size,buffer->dc,&origin,0,&blend,ULW_ALPHA);
+        if (!ok && !(style & WS_EX_LAYERED)) SetWindowLongPtrW(hwnd,GWL_EXSTYLE,style);
     }
-    if (bitmap) DeleteObject(bitmap);
-    if (dc) DeleteDC(dc);
     ReleaseDC(nullptr,screen);
     return ok;
 }
@@ -208,6 +234,9 @@ OverlayWidget::OverlayWidget(QWidget *parent)
 }
 
 OverlayWidget::~OverlayWidget() {
+#ifdef Q_OS_WIN
+    layeredBuffers().erase(this);
+#endif
     if (context()) {
         makeCurrent();
         resetAsyncMaskReadback();
