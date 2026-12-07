@@ -1,6 +1,9 @@
 #include "AlphaMask.h"
 #include "MoveTiming.h"
 #include <QCursor>
+#include <QGuiApplication>
+#include <QLibrary>
+#include <QVariant>
 #include <QJsonDocument>
 #include "OverlayWidget.h"
 #include "OverlayGeometry.h"
@@ -46,6 +49,7 @@
 #include <span>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 namespace {
 
@@ -345,11 +349,36 @@ void OverlayWidget::resizeEvent(QResizeEvent *event) {
 
 void OverlayWidget::showEvent(QShowEvent *event) {
     QOpenGLWidget::showEvent(event);
-    m_renderTimer->start(m_modelPath.endsWith(".png", Qt::CaseInsensitive) ? 33 : 25);
+    m_renderFrameClock.invalidate();
+    const int interval = renderIntervalMs(m_modelPath.endsWith(".png", Qt::CaseInsensitive),
+                                         qEnvironmentVariableIntValue("DSP_RENDER_FPS"));
+    if (qEnvironmentVariableIntValue("DSP_CENTRAL_RENDER_TICK") == 1) {
+        // A single application-owned clock coordinates visible overlays.
+        // Connections are automatically removed when an overlay is destroyed.
+        static QTimer *clock = [] {
+            auto *timer = new QTimer(QCoreApplication::instance());
+            timer->setTimerType(Qt::PreciseTimer);
+            timer->start(1);
+            return timer;
+        }();
+        m_renderTimer->stop();
+        m_renderTimer->setInterval(interval);
+        QObject::disconnect(m_centralRenderConnection);
+        m_centralRenderConnection = connect(clock, &QTimer::timeout, this, [this, interval, last = QElapsedTimer{}]() mutable {
+            if (!isVisible()) { last.invalidate(); return; }
+            if (!last.isValid() || last.elapsed() >= interval) {
+                last.restart();
+                update();
+            }
+        });
+    } else {
+        m_renderTimer->start(interval);
+    }
     updateInputMask();
 }
 
 void OverlayWidget::hideEvent(QHideEvent *event) {
+    QObject::disconnect(m_centralRenderConnection);
     m_renderTimer->stop();
     QOpenGLWidget::hideEvent(event);
 }
@@ -1046,8 +1075,9 @@ void OverlayWidget::syncVisibleShape() {
         for (size_t i = 0; i < m_maskPbos.size(); ++i) {
             if (m_maskPboFences[i]) continue;
             glBindBuffer(GL_PIXEL_PACK_BUFFER, m_maskPbos[i]);
-            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
-                         GL_UNSIGNED_BYTE, nullptr);
+            { PerformanceProbe::Sample submit(maskSubmitProbe, "maskSubmit", true);
+              glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
+                           GL_UNSIGNED_BYTE, nullptr); }
             glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
             m_maskPboFences[i] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
             break;
@@ -1073,14 +1103,71 @@ void OverlayWidget::syncVisibleShape() {
     }
 
     m_hasMaskSample = true;
+    PerformanceProbe::Sample region(shapeRegionProbe, "shapeRegion", true);
     dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
     dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     QRegion visible = m_visibleShape;
+#if defined(Q_OS_LINUX) && defined(QT_FEATURE_xcb) && QT_FEATURE_xcb == 1
+    // X11 distinguishes the input shape from the bounding (visual) shape.
+    // Keep this opt-in until compositor and interaction tests are complete.
+    if (qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1 && isWindow()
+        && QGuiApplication::platformName() == QStringLiteral("xcb")) {
+        struct NativeRect { short x, y; unsigned short width, height; };
+        using Combine = void (*)(void *, unsigned long, int, int, int, NativeRect *, int, int, int);
+        using Query = int (*)(void *, int *, int *);
+        using Flush = int (*)(void *);
+        static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
+        static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
+        static const auto combine = reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
+        static const auto query = reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
+        static const auto flush = reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
+        auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
+        int eventBase = 0, errorBase = 0;
+        if (native && combine && query && flush && native->display()
+            && query(native->display(), &eventBase, &errorBase)) {
+            const auto id = winId();
+            const bool reset = !mask().isEmpty();
+            if (reset) clearMask();
+            if (reset || property("_dspInputWindow").toULongLong() != qulonglong(id)
+                || property("_dspInputRegion").value<QRegion>() != visible) {
+                std::vector<NativeRect> rectangles;
+                rectangles.reserve(visible.rectCount());
+                for (const QRect &r : visible) {
+                    const QRect p = QRectF(r.x()*dpr, r.y()*dpr,
+                                           r.width()*dpr, r.height()*dpr).toAlignedRect();
+                    rectangles.push_back({short(p.x()), short(p.y()),
+                                          static_cast<unsigned short>(p.width()),
+                                          static_cast<unsigned short>(p.height())});
+                }
+                // ShapeInput=2, ShapeSet=0, Unsorted=0.
+                combine(native->display(), id, 2, 0, 0, rectangles.data(),
+                        int(rectangles.size()), 0, 0);
+                flush(native->display());
+                setProperty("_dspInputWindow", QVariant::fromValue(qulonglong(id)));
+                setProperty("_dspInputRegion", QVariant::fromValue(visible));
+            }
+            m_shapeDirty = false;
+            return;
+        }
+    }
+#endif
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
     if (m_introFinished && m_action != "exorcise" && hit.isValid())
         visible += QRegion(hit.toAlignedRect().intersected(rect()));
-    if (visible != mask())
+    if (qEnvironmentVariableIntValue("DSP_DIAGNOSTIC_RECT_MASK") == 1)
+        visible = QRegion(rect());
+    // Diagnostic: retain a stable conservative envelope between shape updates.
+    if (qEnvironmentVariableIntValue("DSP_DIAGNOSTIC_ENVELOPE_MASK") == 1) {
+        visible = QRegion(visible.boundingRect().adjusted(-12, -12, 12, 12).intersected(rect()));
+        if (!mask().isEmpty() && mask().boundingRect().contains(visible.boundingRect()))
+            visible = mask();
+        else
+            visible |= mask();
+    }
+    if (visible != mask()) {
+        PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
         setMask(visible);
+    }
     m_shapeDirty = false;
 }
 

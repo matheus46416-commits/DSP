@@ -4,6 +4,7 @@
 #include <QMouseEvent>
 #include <QScreen>
 #include <QLineF>
+#include <QVariant>
 #include <algorithm>
 
 void OverlayWidget::mousePressEvent(QMouseEvent *event) {
@@ -145,7 +146,10 @@ void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
     updateInputMask();
 }
 bool OverlayWidget::acceptsVisualInput(QPoint point) const {
-    if (!mask().contains(point)) return false;
+    // The independent X11 input shape deliberately clears QWidget's visual mask.
+    const QVariant nativeRegion = property("_dspInputRegion");
+    const QRegion input = nativeRegion.isValid() ? nativeRegion.value<QRegion>() : mask();
+    if (!input.contains(point)) return false;
     if (m_reportRect.contains(point)) return true;
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visualShape().boundingRect()));
     return !hit.isValid() || hit.contains(QPointF(point));

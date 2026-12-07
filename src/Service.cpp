@@ -194,9 +194,15 @@ Service::Service(QObject *p)
     : QObject(p), config(dataPath() + "/config.json"), manager(catalog), battle(manager, catalog),
       lock(dataPath() + "/daemon.lock") {}
 Service::~Service() {
+    qInfo("DSP_SHUTDOWN destructor begin");
     interactions.cancelAll(InteractionCancel::Shutdown);
-    for (auto *w : windows)
+    qInfo("DSP_SHUTDOWN interactions cancelled");
+    for (auto *w : windows) {
+        qInfo("DSP_SHUTDOWN deleting overlay");
         delete w;
+        qInfo("DSP_SHUTDOWN overlay deleted");
+    }
+    qInfo("DSP_SHUTDOWN destructor body complete");
 }
 bool Service::start(QString *error) {
     QDir().mkpath(dataPath());
@@ -412,7 +418,11 @@ bool Service::start(QString *error) {
             save();
     });
     persist->start(2000);
-    connect(qApp, &QCoreApplication::aboutToQuit, this, [this] { save(); });
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this] {
+        qInfo("DSP_SHUTDOWN aboutToQuit save begin");
+        save();
+        qInfo("DSP_SHUTDOWN aboutToQuit save complete");
+    });
     ready = true;
     syncWindows();
     return true;
@@ -1384,10 +1394,11 @@ protected:
     void paintEvent(QPaintEvent *) override {
         PerformanceProbe::Sample perf(particleProbe, "particles", true);
         QPainter painter(this);
+        const QPoint overlayOrigin = pos();
         for (const auto &shot : manager.projectiles) {
             if (shot.remaining <= 0)
                 continue;
-            const QPoint center = shot.position.toPoint() - pos();
+            const QPoint center = shot.position.toPoint() - overlayOrigin;
             if (!shot.sprite.id.isEmpty()) {
                 paintInteractionSprite(painter, shot.sprite, center, shot.age, shot.remaining);
                 continue;
@@ -1405,7 +1416,7 @@ protected:
         for (const auto &particle : manager.particles) {
             if (particle.remaining <= 0)
                 continue;
-            const QPoint center = (particle.position + particle.visualOffset).toPoint() - pos();
+            const QPoint center = (particle.position + particle.visualOffset).toPoint() - overlayOrigin;
             const QColor color = QColor::fromRgba(particle.color);
             if (!particle.snapshot.isNull()) {
                 painter.save();
@@ -1468,6 +1479,7 @@ protected:
                 const int top = center.y() - height;
                 const int phase = int((.64 - particle.remaining) * 24.);
                 QPolygonF trunk;
+                trunk.reserve(17);
                 for (int i = 0; i <= 16; ++i) {
                     const int jitter = ((i * 83 + phase * 37) % 61) - 30;
                     trunk.append(QPointF(center.x() + (i == 0 || i == 16 ? 0 : jitter),
@@ -1527,8 +1539,7 @@ protected:
                 continue;
             }
             const int size = particle.kind == InteractionParticle::Kind::Smoke ? 7 : 3;
-            painter.fillRect(QRect((particle.position + particle.visualOffset).toPoint() - pos(), QSize(size, size)),
-                             QColor::fromRgba(particle.color));
+            painter.fillRect(QRect(center, QSize(size, size)), color);
         }
     }
 };
@@ -1645,11 +1656,6 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         if (!window || !species)
             continue;
         bool infected = false, held = false;
-        for (auto it = interactionStatuses.constFind(unit.id);
-             it != interactionStatuses.cend() && it.key() == unit.id; ++it) {
-            infected |= it.value().type == InteractionEffect::Infection && it.value().expires > now;
-            held |= it.value().type == InteractionEffect::Carried || it.value().type == InteractionEffect::Swallowed;
-        }
         window->swallowed = false;
         window->gripping = false;
         window->endermanHolding = false;
@@ -1664,8 +1670,12 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         window->outsideLift = performing && unit.species == "Mewtwo" ? 6.*std::sin(time*4.) : 0.;
         for (auto it = interactionStatuses.constFind(unit.id);
              it != interactionStatuses.cend() && it.key() == unit.id; ++it) {
-            window->outsideFrozen |= it.value().type == InteractionEffect::Freeze && it.value().expires > now && !battle.active();
-            window->swallowed |= it.value().type == InteractionEffect::Swallowed && it.value().expires > now &&
+            const auto type = it.value().type;
+            const bool unexpired = it.value().expires > now;
+            infected |= type == InteractionEffect::Infection && unexpired;
+            held |= type == InteractionEffect::Carried || type == InteractionEffect::Swallowed;
+            window->outsideFrozen |= type == InteractionEffect::Freeze && unexpired && !battle.active();
+            window->swallowed |= type == InteractionEffect::Swallowed && unexpired &&
                                  !window->isDragging() && !battle.active();
         }
         if (window->swallowed)
@@ -2262,7 +2272,11 @@ CommandResult Service::execute(const QStringList &a) {
     if (cmd == "quit" && arity(1, 1)) {
         if (!save(&error))
             return err(error);
-        QTimer::singleShot(100, qApp, &QCoreApplication::quit);
+        qInfo("DSP_SHUTDOWN quit accepted");
+        QTimer::singleShot(100, qApp, [] {
+            qInfo("DSP_SHUTDOWN quit timer fired");
+            QCoreApplication::quit();
+        });
         return ok("DSP encerrando");
     }
     return err("Comando ou argumentos inválidos: " + cmd + ". Use help.");

@@ -4,6 +4,7 @@
 #include <QFontDatabase>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QElapsedTimer>
 #include <QImage>
 #include <QIcon>
@@ -18,6 +19,11 @@
 #include <QTimer>
 #include <iostream>
 #include <cstdio>
+#include <vector>
+#include <memory>
+#include <algorithm>
+#include <cmath>
+#include <QRegion>
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -34,6 +40,100 @@ void formatGL() {
     f.setDepthBufferSize(24);
     f.setSwapInterval(0);
     QSurfaceFormat::setDefaultFormat(f);
+}
+// Isolated composition experiment; never starts the service or changes saved data.
+int compositionProbe(QApplication &app, bool grouped) {
+    const QDir assets(QCoreApplication::applicationDirPath());
+    QFile definition(assets.filePath("catalog/characters/Thor.json"));
+    if (!definition.open(QIODevice::ReadOnly)) return 3;
+    const auto thor = QJsonDocument::fromJson(definition.readAll()).object();
+    const QString model = assets.filePath(thor["model"].toString());
+    const QString clips = assets.filePath(thor["clipPath"].toString());
+    if (thor["id"].toString() != "Thor" || !QFile::exists(model) || !QFile::exists(clips))
+        return 3;
+    qInfo() << "DSP_COMPOSITION_MODEL" << model << clips;
+    QWidget host;
+    host.setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
+    host.setAttribute(Qt::WA_TranslucentBackground);
+    std::vector<std::unique_ptr<OverlayWidget>> overlays;
+    const QRect area = app.primaryScreen()->availableGeometry();
+    host.setGeometry(area);
+    QRegion region;
+    for (int i = 0; i < 8; ++i) {
+        auto overlay = std::make_unique<OverlayWidget>();
+        overlay->setModelPath(thor["model"].toString(), false, 0, 0, thor["clipPath"].toString(),
+                              float(thor["renderSize"].toDouble()),
+                              float(thor["viewportScale"].toDouble(1)));
+        overlay->setVisualSettings(thor["visual"].toObject());
+        overlay->demonName = "Thor";
+        const auto stats = thor["baseStats"].toObject();
+        overlay->setVitals(stats["hp"].toInt(), stats["hp"].toInt(),
+                           stats["sp"].toInt(), stats["sp"].toInt());
+        if (grouped) {
+            overlay->setParent(&host, Qt::Widget);
+            overlay->setAttribute(Qt::WA_AlwaysStackOnTop);
+        }
+        const int x = (i % 4) * std::max(0, area.width() - overlay->width()) / 3;
+        const int y = (i / 4) * std::max(0, area.height() - overlay->height());
+        const QPoint pos(x, y);
+        if (overlay->width() > area.width() || overlay->height() > area.height()) {
+            qWarning() << "DSP_COMPOSITION viewport too small" << area << overlay->size();
+            return 3;
+        }
+        overlay->move(grouped ? pos : area.topLeft() + pos);
+        region |= QRect(pos, overlay->size());
+        overlays.push_back(std::move(overlay));
+    }
+    if (grouped) { host.setMask(region); host.show(); }
+    for (auto &overlay : overlays) overlay->show();
+    QElapsedTimer animationClock;
+    animationClock.start();
+    QTimer animationTick;
+    QObject::connect(&animationTick, &QTimer::timeout, &app, [&] {
+        const double t = std::fmod(animationClock.elapsed() / 1000.0, 2.0);
+        QRegion visible;
+        for (auto &overlay : overlays) {
+            overlay->setAnimation("idle", t);
+            if (grouped) {
+                // Use the actual alpha-derived shape, not the rectangular viewport.
+                QRegion shape = overlay->visualShape().intersected(overlay->rect());
+                const int pad = std::clamp(qEnvironmentVariableIntValue("DSP_MASK_PAD"), 0, 8);
+                if (pad && !shape.isEmpty()) {
+                    const QRegion original = shape;
+                    for (int y : {-pad, 0, pad})
+                        for (int x : {-pad, 0, pad})
+                            shape |= original.translated(x, y);
+                    shape &= overlay->rect();
+                }
+                if (!shape.isEmpty() && overlay->mask() != shape)
+                    overlay->setMask(shape);
+                visible |= shape.translated(overlay->pos());
+            }
+        }
+        if (grouped && !visible.isEmpty() && host.mask() != visible)
+            host.setMask(visible);
+    });
+    animationTick.start(16);
+    QElapsedTimer measured;
+    int frames = 0;
+    for (auto &overlay : overlays)
+        QObject::connect(overlay.get(), &QOpenGLWidget::frameSwapped, &app,
+                         [&frames] { ++frames; });
+    QTimer::singleShot(5000, &app, [&] {
+        frames = 0;
+        measured.start();
+        QTimer::singleShot(60000, &app, [&] {
+            bool ready = true;
+            for (auto &overlay : overlays) ready &= overlay->rendererReady();
+            qInfo() << "DSP_COMPOSITION grouped=" << grouped << "ready=" << ready
+                    << "swapSignals=" << frames << "elapsedMs=" << measured.elapsed()
+                    << "model=Thor count=8";
+            app.exit(ready && frames > 0 ? 0 : 3);
+        });
+    });
+    const int result = app.exec();
+    overlays.clear();
+    return result;
 }
 dsp::CommandResult request(const QStringList &args, bool start) {
     QLocalSocket socket;
@@ -102,8 +202,13 @@ int main(int argc, char **argv) {
         args << QString::fromLocal8Bit(argv[i]);
     bool daemon = args.value(0) == "--daemon",
          capture = args.value(0) == "--capture-frame" || args.value(0) == "--capture-animation";
-    if (daemon || capture) {
+    const bool composition = args.value(0) == "--composition-probe";
+    if (daemon || capture || composition) {
         formatGL();
+        // Opt-in experiment: share GL contexts across top-level overlay windows.
+        // Qt requires this attribute before QApplication construction.
+        if (qEnvironmentVariableIntValue("DSP_SHARE_GL_CONTEXTS") == 1)
+            QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
         QApplication app(argc, argv);
         app.setStyle("Fusion");
         const int pixelFont = QFontDatabase::addApplicationFont(":/vfx/arena/dsp-pixel.ttf");
@@ -152,6 +257,10 @@ QMenu::separator { height: 1px; background: #1d6b8a; margin: 4px; }
         app.setApplicationName("DSP");
         app.setOrganizationName("DSP");
         app.setQuitOnLastWindowClosed(false);
+        if (composition) {
+            if (args.size() != 2 || (args[1] != "grouped" && args[1] != "separate")) return 2;
+            return compositionProbe(app, args[1] == "grouped");
+        }
         if (capture) {
             const bool animation = args[0] == "--capture-animation";
             if (args.size() != (animation ? 4 : 3)) {

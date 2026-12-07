@@ -13,6 +13,7 @@
 #include <QImage>
 #include <QOpenGLFunctions_3_3_Core>
 #include <QOpenGLWidget>
+#include <QOpenGLTextureBlitter>
 #include <QPoint>
 #include <QRegion>
 #include <functional>
@@ -239,6 +240,10 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::unordered_map<std::string, int> m_boneIndices;
     std::array<glm::mat4, MaxBones> m_boneMatrices{};
     unsigned int m_boneBuffer = 0;
+    QOpenGLTextureBlitter m_hudBlitter;
+    unsigned int m_hudTexture = 0;
+    QImage m_hudImage, m_hudUploaded;
+    PerformanceProbe hudCompositeProbe;
     unsigned int m_chargedTexture = 0;
     unsigned int m_ghastShootingTexture = 0;
     glm::mat4 m_globalInverse{1.0F};
@@ -256,6 +261,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::vector<RigSegment> m_rig;
     glm::mat4 m_projection{1.0F};
     PerformanceProbe performanceProbe, poseProbe, maskProbe, maskReadProbe, headReadProbe, effectReadProbe;
+    PerformanceProbe modelPassProbe, spritePassProbe, overlayPassProbe, shapeRegionProbe, applyMaskProbe;
+    PerformanceProbe hudPainterProbe, maskSubmitProbe;
+    PerformanceProbe hudBeginProbe, hudDrawProbe, hudEndProbe;
     QElapsedTimer m_clock;
     std::array<QImage, 16> m_sealFrames;
     QMap<QString, QList<QImage>> m_spriteFrames;
@@ -308,6 +316,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QElapsedTimer m_impactClock;
     AnimationLibrary m_clips;
     QTimer *m_renderTimer = nullptr;
+    QMetaObject::Connection m_centralRenderConnection;
     GLint m_projectionUniform = -1, m_viewUniform = -1, m_modelUniform = -1;
     std::vector<QRect> m_shapeBands, m_cachedShapeBands;
     bool m_shapeDirty = true;

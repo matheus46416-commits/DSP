@@ -867,6 +867,19 @@ int main() {
     for (qsizetype i = 0; i <= qsizetype(capacity.particles.size()); ++i)
         check(capacity.spawn({InteractionParticle::Kind::Spark,QPointF(i,0),{},1.}));
     check(capacity.particles.front().position.x() == double(capacity.particles.size()));
+    // Preserve particle pool ordering, expiry and reuse across VFX refactors.
+    capacity.cancelAll(InteractionCancel::Disabled);
+    check(!capacity.spawn({InteractionParticle::Kind::Spark, {}, {}, 0.}));
+    check(capacity.spawn({InteractionParticle::Kind::Spark, QPointF(10,20), QPointF(4,-8), .5}));
+    InteractionContext particleContext{};
+    capacity.tick(particleContext, .25, true, false, 2, allowed);
+    check(capacity.particles.front().position == QPointF(11,18));
+    check(capacity.particles.front().remaining == .25 && capacity.particles.front().age == .25);
+    capacity.tick(particleContext, .25, true, false, 2, allowed);
+    check(capacity.particles.front().remaining == 0.);
+    check(capacity.spawn({InteractionParticle::Kind::Snow, QPointF(3,7), {}, 1.}));
+    check(capacity.particles.front().kind == InteractionParticle::Kind::Snow);
+    check(capacity.particles.front().age == 0. && capacity.particles.front().position == QPointF(3,7));
 
 
     std::fprintf(stderr, "interactions: kickManager\n");

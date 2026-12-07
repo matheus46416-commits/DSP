@@ -70,10 +70,12 @@ void drawPixelText(QPainter &painter, const QString &text, int center, int y, in
     const int left = std::clamp(center - width / 2, 4, std::max(4, painter.window().width() - width - 4));
     const QString normalized = text.normalized(QString::NormalizationForm_C);
     const auto draw = [&](bool outline) {
+        // Batch glyph rectangles instead of issuing a separate painter call per pixel.
+        QList<QRect> cells;
+        cells.reserve(normalized.size() * 18);
         const auto pixel = [&](int x, int row) {
             const QRect cell(left + x * scale, y + row * scale, scale, scale);
-            painter.fillRect(outline ? cell.adjusted(-1, -1, 1, 1) : cell,
-                             outline ? Qt::black : color);
+            cells.append(outline ? cell.adjusted(-1, -1, 1, 1) : cell);
         };
         for (qsizetype i = 0; i < normalized.size(); ++i) {
             const QString parts = QString(normalized[i]).normalized(QString::NormalizationForm_D);
@@ -96,6 +98,13 @@ void drawPixelText(QPainter &painter, const QString &text, int center, int y, in
             case 0x0308: pixel(x, -2); pixel(x + 2, -2); break;
             case 0x0327: pixel(x + 1, 5); pixel(x, 6); break;
             }
+        }
+        if (!cells.isEmpty()) {
+            painter.save();
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(outline ? QColor(Qt::black) : color);
+            painter.drawRects(cells.constData(), int(cells.size()));
+            painter.restore();
         }
     };
     if (panel) {
@@ -725,13 +734,16 @@ void OverlayWidget::paintGL() {
 
     std::optional<QPointF> spriteHead;
     if (!m_spriteFrames.isEmpty()) {
+        PerformanceProbe::Sample pass(spritePassProbe, "spritePass", true);
         spriteHead = renderSpritePass(tint, visualAction, intro, minecraftDeath, exorcising,
             motionSeconds, IntroDuration, reveal, verticalScale, bob, roll, deathAngle);
     } else {
+        PerformanceProbe::Sample pass(modelPassProbe, "modelPass", true);
         renderModelPass(projection, view, wanderModel, tint, minecraftDeath,
                         exorcising, intro, reveal, poseSeconds);
     }
 
+    PerformanceProbe::Sample pass(overlayPassProbe, "overlayPass", true);
     renderOverlayPass(intro, exorcising, spriteHead, projection, view, model);
 }
 
@@ -745,6 +757,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         m_moveClock.invalidate();
         updateInputMask();
     }
+    // A readback is reusable only until another draw changes the framebuffer.
+    bool auxiliaryReadCurrent = false;
     if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;
         const auto frame = m_battleEffectClock.elapsed() * fps / 1000;
@@ -760,14 +774,21 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 rgba.resize(qsizetype(w) * h * 4);
                 { PerformanceProbe::Sample read(effectReadProbe, "effectRead", true);
                   glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data()); }
+                auxiliaryReadCurrent = true;
                 int left = w, top = h, right = -1, bottom = -1;
                 for (int y = 0; y < h; ++y) {
                     const auto *row = reinterpret_cast<const unsigned char *>(rgba.constData()) + qsizetype(y) * w * 4;
-                    for (int x = 0; x < w; ++x)
-                        if (row[x * 4 + 3] > 16) {
-                            left = std::min(left, x); right = std::max(right, x);
-                            top = std::min(top, h - 1 - y); bottom = std::max(bottom, h - 1 - y);
-                        }
+                    // Only the outermost opaque pixels of each row affect the bounds.
+                    int first = 0;
+                    while (first < w && row[first * 4 + 3] <= 16)
+                        ++first;
+                    if (first == w)
+                        continue;
+                    int last = w - 1;
+                    while (last > first && row[last * 4 + 3] <= 16)
+                        --last;
+                    left = std::min(left, first); right = std::max(right, last);
+                    top = std::min(top, h - 1 - y); bottom = std::max(bottom, h - 1 - y);
                 }
                 if (right >= left)
                     m_battleEffectBody = body = QRectF(left / scale, top / scale,
@@ -781,19 +802,26 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             static const auto rowBounds = [](const QImage &sheet) {
                 QList<QRect> bounds;
                 for (int row = 0; row < sheet.height() / frameSize; ++row) {
-                    QRect region;
+                    int left = frameSize, right = -1, top = frameSize, bottom = -1;
                     for (int y = 0; y < frameSize; ++y)
                         for (int x = 0; x < sheet.width(); ++x)
-                            if (qAlpha(sheet.pixel(x, row * frameSize + y)) > 8)
-                                region |= QRect(x % frameSize, y, 1, 1);
-                    bounds.append(region);
+                            if (qAlpha(sheet.pixel(x, row * frameSize + y)) > 8) {
+                                const int localX = x % frameSize;
+                                left = std::min(left, localX);
+                                right = std::max(right, localX);
+                                top = std::min(top, y);
+                                bottom = std::max(bottom, y);
+                            }
+                    bounds.append(right < left ? QRect() :
+                        QRect(left, top, right - left + 1, bottom - top + 1));
                 }
                 return bounds;
             }(atlas);
             const auto crop = rowBounds.value(m_battleEffectRow, QRect(0, 0, frameSize, frameSize));
-            QPainter effect(this);
-            effect.setRenderHint(QPainter::SmoothPixmapTransform);
             if (!crop.isEmpty() && !body.isEmpty()) {
+                auxiliaryReadCurrent = false;
+                QPainter effect(this);
+                effect.setRenderHint(QPainter::SmoothPixmapTransform);
                 QSizeF size = crop.size();
                 size.scale(body.size(), Qt::KeepAspectRatio);
                 effect.drawImage(QRectF(body.center() + dsp::visualEffectOffset(m_visual) - QPointF(size.width(), size.height()) / 2., size),
@@ -821,18 +849,21 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const int w = qRound(width() * ratio), h = qRound(height() * ratio);
             auto &pixels = auxiliaryReadPixels();
             pixels.resize(qsizetype(w) * h * 4);
-            { PerformanceProbe::Sample read(headReadProbe, "headRead", true);
-              glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data()); }
+            if (!auxiliaryReadCurrent) {
+                PerformanceProbe::Sample read(headReadProbe, "headRead", true);
+                glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+            }
             m_sampledHead.reset();
             for (int y = h - 1; y >= 0 && !m_sampledHead; --y) {
-                int first = w, last = -1;
                 const auto *row = reinterpret_cast<const unsigned char *>(pixels.constData()) + qsizetype(y) * w * 4;
-                for (int x = 0; x < w; ++x) {
-                    if (row[x * 4 + 3] > 48) {
-                        first = std::min(first, x);
-                        last = x;
-                    }
-                }
+                int first = 0;
+                while (first < w && row[first * 4 + 3] <= 48)
+                    ++first;
+                if (first == w)
+                    continue;
+                int last = w - 1;
+                while (last > first && row[last * 4 + 3] <= 48)
+                    --last;
                 if (last - first >= 2)
                     m_sampledHead = QPointF((first + last) / (2. * ratio), (h - 1 - y) / ratio);
             }
@@ -840,8 +871,26 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         spriteHead = m_sampledHead;
     }
     if (!intro && (!m_hpText.isEmpty() || m_impactClock.isValid() ||
-                   m_moveClock.isValid() || m_team || firing || showName || !battleReport.isEmpty())) {
-        QPainter painter(this);
+                   m_moveClock.isValid() || m_team || firing || showName || m_levelText || !battleReport.isEmpty())) {
+        PerformanceProbe::Sample hud(hudPainterProbe, "hudPainter", true);
+        // Experimental raster HUD: retain the legacy path for A/B and fallback.
+        const qreal hudDpr = devicePixelRatioF();
+        const QSize hudSize(qRound(width() * hudDpr), qRound(height() * hudDpr));
+        const bool rasterHud = qEnvironmentVariableIntValue("DSP_RASTER_HUD") == 1 &&
+            !hudSize.isEmpty() && (m_hudBlitter.isCreated() || m_hudBlitter.create());
+        if (rasterHud) {
+            if (m_hudImage.size() != hudSize)
+                m_hudImage = QImage(hudSize, QImage::Format_RGBA8888_Premultiplied);
+            m_hudImage.setDevicePixelRatio(hudDpr);
+            m_hudImage.fill(Qt::transparent);
+        }
+        QPainter painter;
+        { PerformanceProbe::Sample begin(hudBeginProbe, "hudBegin", true);
+          painter.begin(rasterHud ? static_cast<QPaintDevice *>(&m_hudImage)
+                                  : static_cast<QPaintDevice *>(this));
+          if (rasterHud) { painter.setFont(font()); painter.setWindow(rect()); } }
+        {
+        PerformanceProbe::Sample draw(hudDrawProbe, "hudDraw", true);
         if (firing) {
             const auto muzzles = m_clips.muzzles();
             for (auto it = muzzles.begin(); it != muzzles.end(); ++it) {
@@ -865,7 +914,18 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         if (m_levelText) {
             const QRect bounds = screen() ? rect().intersected(
                 screen()->availableGeometry().translated(-mapToGlobal(QPoint()))) : rect();
-            paintEffectText(painter, "LEVEL UP", bounds, QColor("#FFD700"));
+            // Anchor to the character viewport, not the changing visible-area midpoint.
+            const QString text = QStringLiteral("LEVEL UP");
+            const int scale = std::min({5, (bounds.width() - 10) / (4 * int(text.size()) - 1),
+                                        (bounds.height() - 4) / 5});
+            if (scale >= 1) {
+                const int halfWidth = ((4 * int(text.size()) - 1) * scale + 1) / 2;
+                const int x = std::clamp(rect().center().x(), bounds.left() + halfWidth,
+                                         bounds.right() - halfWidth + 1);
+                const int y = std::clamp(rect().center().y() - 5 * scale / 2,
+                                         bounds.top() + 2, bounds.bottom() - 5 * scale - 1);
+                drawPixelText(painter, text, x, y, scale, QColor("#FFD700"), false);
+            }
         }
         const int center = width() / 2;
         const auto *display = screen();
@@ -1020,7 +1080,40 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 painter.drawImage(m_reportRect, panel);
             }
         }
-        painter.end();
+        }
+        { PerformanceProbe::Sample end(hudEndProbe, "hudEnd", true);
+          painter.end(); }
+        if (rasterHud) {
+            PerformanceProbe::Sample composite(hudCompositeProbe, "hudComposite", true);
+            if (!m_hudTexture) glGenTextures(1, &m_hudTexture);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, m_hudTexture);
+            if (m_hudUploaded != m_hudImage) {
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                if (m_hudUploaded.size() != hudSize)
+                    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, hudSize.width(), hudSize.height(),
+                                 0, GL_RGBA, GL_UNSIGNED_BYTE, m_hudImage.constBits());
+                else
+                    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, hudSize.width(), hudSize.height(),
+                                    GL_RGBA, GL_UNSIGNED_BYTE, m_hudImage.constBits());
+                // Swap the two raster buffers: the next fill reuses unique storage
+                // rather than detaching a shared QImage on every changed frame.
+                m_hudUploaded.swap(m_hudImage);
+            }
+            glDisable(GL_DEPTH_TEST);
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+            m_hudBlitter.bind();
+            const QRect viewport(QPoint(0, 0), hudSize);
+            m_hudBlitter.blit(m_hudTexture,
+                QOpenGLTextureBlitter::targetTransform(QRectF(viewport), viewport),
+                QOpenGLTextureBlitter::OriginTopLeft);
+            m_hudBlitter.release();
+            glBindTexture(GL_TEXTURE_2D, 0);
+        }
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1066,6 +1159,11 @@ bool OverlayWidget::loadShaders() {
 }
 
 void OverlayWidget::destroyGlResources() {
+    m_hudBlitter.destroy();
+    glDeleteTextures(1, &m_hudTexture);
+    m_hudTexture = 0;
+    m_hudUploaded = QImage();
+    m_hudImage = QImage();
     for (const Mesh &mesh : m_meshes) {
         glDeleteVertexArrays(1, &mesh.vao);
         glDeleteBuffers(1, &mesh.vbo);
