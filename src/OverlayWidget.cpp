@@ -1029,6 +1029,16 @@ void OverlayWidget::resetAsyncMaskReadback() {
 }
 
 void OverlayWidget::syncVisibleShape() {
+#ifdef Q_OS_WIN
+    // Opt-in cadence experiment; keep the native silhouette, never a rectangle.
+    const int nativeShapeMs = qEnvironmentVariableIntValue("DSP_WINDOWS_SHAPE_MS");
+    if (qEnvironmentVariableIntValue("DSP_WINDOWS_NATIVE_SHAPE") == 1
+        && nativeShapeMs >= 16 && nativeShapeMs <= 250
+        && m_hasMaskSample && m_shapeRefresh.isValid()
+        && m_shapeRefresh.elapsed() < nativeShapeMs) {
+        return;
+    }
+#endif
     PerformanceProbe::Sample perf(maskProbe, "mask", true);
     m_shapeRefresh.restart();
     // The mask includes the composed alpha, seal and HUD. Keep the synchronous
