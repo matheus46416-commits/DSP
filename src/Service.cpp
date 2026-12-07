@@ -195,6 +195,9 @@ Service::Service(QObject *p)
       lock(dataPath() + "/daemon.lock") {}
 Service::~Service() {
     qInfo("DSP_SHUTDOWN destructor begin");
+#ifdef Q_OS_WIN
+    if (ready) logEvent("DSP_SHUTDOWN destructor begin");
+#endif
     interactions.cancelAll(InteractionCancel::Shutdown);
     qInfo("DSP_SHUTDOWN interactions cancelled");
     for (auto *w : windows) {
@@ -203,6 +206,9 @@ Service::~Service() {
         qInfo("DSP_SHUTDOWN overlay deleted");
     }
     qInfo("DSP_SHUTDOWN destructor body complete");
+#ifdef Q_OS_WIN
+    if (ready) logEvent("DSP_SHUTDOWN destructor body complete");
+#endif
 }
 bool Service::start(QString *error) {
     QDir().mkpath(dataPath());
@@ -2276,10 +2282,23 @@ CommandResult Service::execute(const QStringList &a) {
         if (!save(&error))
             return err(error);
         qInfo("DSP_SHUTDOWN quit accepted");
+#ifdef Q_OS_WIN
+        // The arena intentionally rejects ordinary close events. Explicit
+        // service shutdown must not be vetoed by a transient battle window.
+        // Save has succeeded; leave time for the local reply to be delivered.
+        logEvent("DSP_SHUTDOWN quit accepted");
+        QTimer::singleShot(100, this, [this] {
+            logEvent("DSP_SHUTDOWN quit timer fired");
+            desktopArena.reset();
+            logEvent("DSP_SHUTDOWN arena released");
+            QCoreApplication::exit(0);
+        });
+#else
         QTimer::singleShot(100, qApp, [] {
             qInfo("DSP_SHUTDOWN quit timer fired");
             QCoreApplication::quit();
         });
+#endif
         return ok("DSP encerrando");
     }
     return err("Comando ou argumentos inválidos: " + cmd + ". Use help.");

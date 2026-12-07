@@ -135,6 +135,10 @@ if(WIN32)
 endif()
 target_compile_definitions(dsp-desktop-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 # Desktop tests require a real windowing backend (X11 or Windows); run explicitly.
+if(WIN32)
+    add_test(NAME windows-quit-with-arena COMMAND dsp-desktop-tests --quit-with-arena)
+    set_tests_properties(windows-quit-with-arena PROPERTIES TIMEOUT 15)
+endif()
 
 add_executable(dsp-visual-animation-tests tests/visual_animation_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp resources.qrc)
 target_include_directories(dsp-visual-animation-tests PRIVATE src)

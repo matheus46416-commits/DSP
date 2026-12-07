@@ -1,5 +1,10 @@
 #include "Service.h"
 #include "HudFrameChecks.h"
+#ifdef Q_OS_WIN
+#include "DesktopArena.h"
+#include <QTemporaryDir>
+#include <QTimer>
+#endif
 #include <QApplication>
 #include <QDesktopServices>
 #include <QMouseEvent>
@@ -43,6 +48,27 @@ int main(int argc, char **argv) {
     app.setApplicationName("DSP-desktop-tests");
     app.setQuitOnLastWindowClosed(false);
     try {
+#ifdef Q_OS_WIN
+    if (app.arguments().contains("--quit-with-arena")) {
+        QTemporaryDir data;
+        check(data.isValid(), "isolated shutdown data directory");
+        qputenv("DSP_DATA_DIR", data.path().toUtf8());
+        dsp::Service service;
+        // An ordinary close must still be rejected, but explicit quit must
+        // leave the application event loop even with this window visible.
+        dsp::DesktopArena arena("temple");
+        arena.resize(32, 32);
+        arena.show();
+        check(!arena.close() && arena.isVisible(), "arena rejects ordinary close");
+        QTimer::singleShot(0, &app, [&] {
+            if (!service.execute({"quit"}).ok) app.exit(92);
+        });
+        QTimer::singleShot(3000, &app, [&] { app.exit(91); });
+        check(app.exec() == 0, "explicit DSP quit exits with a close-vetoing arena");
+        std::cout << "WIN-06 shutdown regression passed\n";
+        return 0;
+    }
+#endif
     UrlRecorder recorder;
     QDesktopServices::setUrlHandler("https", &recorder, "record");
     dsp::Service service;
