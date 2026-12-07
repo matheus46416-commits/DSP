@@ -809,9 +809,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 return bounds;
             }(atlas);
             const auto crop = rowBounds.value(m_battleEffectRow, QRect(0, 0, frameSize, frameSize));
-            QPainter effect(this);
-            effect.setRenderHint(QPainter::SmoothPixmapTransform);
             if (!crop.isEmpty() && !body.isEmpty()) {
+                QPainter effect(this);
+                effect.setRenderHint(QPainter::SmoothPixmapTransform);
                 QSizeF size = crop.size();
                 size.scale(body.size(), Qt::KeepAspectRatio);
                 effect.drawImage(QRectF(body.center() + dsp::visualEffectOffset(m_visual) - QPointF(size.width(), size.height()) / 2., size),
@@ -843,14 +843,15 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
               glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data()); }
             m_sampledHead.reset();
             for (int y = h - 1; y >= 0 && !m_sampledHead; --y) {
-                int first = w, last = -1;
                 const auto *row = reinterpret_cast<const unsigned char *>(pixels.constData()) + qsizetype(y) * w * 4;
-                for (int x = 0; x < w; ++x) {
-                    if (row[x * 4 + 3] > 48) {
-                        first = std::min(first, x);
-                        last = x;
-                    }
-                }
+                int first = 0;
+                while (first < w && row[first * 4 + 3] <= 48)
+                    ++first;
+                if (first == w)
+                    continue;
+                int last = w - 1;
+                while (last > first && row[last * 4 + 3] <= 48)
+                    --last;
                 if (last - first >= 2)
                     m_sampledHead = QPointF((first + last) / (2. * ratio), (h - 1 - y) / ratio);
             }
