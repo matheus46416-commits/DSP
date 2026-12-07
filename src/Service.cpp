@@ -1394,10 +1394,11 @@ protected:
     void paintEvent(QPaintEvent *) override {
         PerformanceProbe::Sample perf(particleProbe, "particles", true);
         QPainter painter(this);
+        const QPoint overlayOrigin = pos();
         for (const auto &shot : manager.projectiles) {
             if (shot.remaining <= 0)
                 continue;
-            const QPoint center = shot.position.toPoint() - pos();
+            const QPoint center = shot.position.toPoint() - overlayOrigin;
             if (!shot.sprite.id.isEmpty()) {
                 paintInteractionSprite(painter, shot.sprite, center, shot.age, shot.remaining);
                 continue;
@@ -1415,7 +1416,7 @@ protected:
         for (const auto &particle : manager.particles) {
             if (particle.remaining <= 0)
                 continue;
-            const QPoint center = (particle.position + particle.visualOffset).toPoint() - pos();
+            const QPoint center = (particle.position + particle.visualOffset).toPoint() - overlayOrigin;
             const QColor color = QColor::fromRgba(particle.color);
             if (!particle.snapshot.isNull()) {
                 painter.save();
@@ -1478,6 +1479,7 @@ protected:
                 const int top = center.y() - height;
                 const int phase = int((.64 - particle.remaining) * 24.);
                 QPolygonF trunk;
+                trunk.reserve(17);
                 for (int i = 0; i <= 16; ++i) {
                     const int jitter = ((i * 83 + phase * 37) % 61) - 30;
                     trunk.append(QPointF(center.x() + (i == 0 || i == 16 ? 0 : jitter),
@@ -1537,8 +1539,7 @@ protected:
                 continue;
             }
             const int size = particle.kind == InteractionParticle::Kind::Smoke ? 7 : 3;
-            painter.fillRect(QRect((particle.position + particle.visualOffset).toPoint() - pos(), QSize(size, size)),
-                             QColor::fromRgba(particle.color));
+            painter.fillRect(QRect(center, QSize(size, size)), color);
         }
     }
 };
