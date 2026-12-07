@@ -1075,14 +1075,17 @@ void OverlayWidget::syncVisibleShape() {
     }
 
     m_hasMaskSample = true;
+    PerformanceProbe::Sample region(shapeRegionProbe, "shapeRegion", true);
     dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
     dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     QRegion visible = m_visibleShape;
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
     if (m_introFinished && m_action != "exorcise" && hit.isValid())
         visible += QRegion(hit.toAlignedRect().intersected(rect()));
-    if (visible != mask())
+    if (visible != mask()) {
+        PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
         setMask(visible);
+    }
     m_shapeDirty = false;
 }
 
