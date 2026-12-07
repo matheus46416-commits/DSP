@@ -219,7 +219,7 @@ void OverlayWidget::initializeGL() {
     glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    setStraightAlphaBlend();
     glDisable(GL_CULL_FACE);
 
     // Decode the same 16 immutable seal images once per process, rather than
@@ -489,7 +489,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     const double hover = caco && shotPoseLocked ? 24. :
                          cacoIdle ? 24. + 7. * std::sin(motionSeconds * 2.8) : 0.;
     const QPointF center(width() / 2. + dsp::visualNumber(m_visual,"offsetX",0,-500,500) + dsp::visualNumber(visualAction,"offsetX",0,-500,500), m_visualPadding + (RestingBounds.bottom() - lift - hover - bob) * m_viewportScale + dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500) + dsp::visualNumber(visualAction,"offsetY",0,-500,500));
-    QPainter painter(this);
+    QPainter painter(renderPaintDevice());
     painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
     const qreal dpr = painter.device()->devicePixelRatioF();
     const int scale = std::max(1, int(std::floor(m_spriteScale * dpr)));
@@ -557,12 +557,15 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
 }
 
 void OverlayWidget::paintGL() {
+#ifdef Q_OS_WIN
+    if (m_independentActive && !m_independentPaintDevice) return;
+#endif
     PerformanceProbe::Sample sample(performanceProbe, "paintGL");
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
     glDepthMask(GL_TRUE);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    setStraightAlphaBlend();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (!m_ready) {
         return;
@@ -614,7 +617,7 @@ void OverlayWidget::paintGL() {
     }
     if ((intro || (exorcising && !minecraftDeath)) && m_effects) {
         // Paint below the model. Native painting restores GL state for the mesh.
-        QPainter painter(this);
+        QPainter painter(renderPaintDevice());
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
         painter.drawImage(
             sealBounds(),
@@ -624,7 +627,7 @@ void OverlayWidget::paintGL() {
         painter.end();
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        setStraightAlphaBlend();
     }
     if (seconds < RevealAt) {
         m_chestArea = {};
@@ -820,7 +823,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const auto crop = rowBounds.value(m_battleEffectRow, QRect(0, 0, frameSize, frameSize));
             if (!crop.isEmpty() && !body.isEmpty()) {
                 auxiliaryReadCurrent = false;
-                QPainter effect(this);
+                QPainter effect(renderPaintDevice());
                 effect.setRenderHint(QPainter::SmoothPixmapTransform);
                 QSizeF size = crop.size();
                 size.scale(body.size(), Qt::KeepAspectRatio);
@@ -832,7 +835,11 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
     }
     const QPoint cursor = mapFromGlobal(QCursor::pos());
-    const bool showName = !intro && !exorcising && !m_menuBattle && !isDragging() &&
+    bool pointerOver = true;
+#ifdef Q_OS_WIN
+    if (m_independentActive) pointerOver = independentPointerOver();
+#endif
+    const bool showName = pointerOver && !intro && !exorcising && !m_menuBattle && !isDragging() &&
         battleReport.isEmpty() && !demonName.isEmpty() && acceptsVisualInput(cursor) && !m_hoverLabel.contains(cursor);
     const QRect previousLabel = m_hoverLabel;
     const QRect previousReport = m_reportRect;
@@ -1116,7 +1123,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        setStraightAlphaBlend();
     }
     if (m_shapeDirty || !m_staticModel || intro || m_impactClock.isValid() || previousLabel != m_hoverLabel ||
         previousReport != m_reportRect || interactionScale != 1.F)

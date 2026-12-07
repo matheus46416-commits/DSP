@@ -56,6 +56,12 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <windowsx.h>
+#include <QOffscreenSurface>
+#include <QOpenGLContext>
+#include <QOpenGLFramebufferObject>
+#include <QOpenGLPaintDevice>
+#include "WindowsLayeredSurface.h"
 #endif
 
 namespace {
@@ -185,6 +191,10 @@ void applyStaticSkin(const aiScene &scene, const aiNode &node) {
 OverlayWidget::OverlayWidget(QWidget *parent)
     : QOpenGLWidget(parent), m_importer(std::make_unique<Assimp::Importer>()) {
     m_asyncMaskPbo = qEnvironmentVariableIntValue("DSP_ASYNC_MASK_PBO") == 1;
+#ifdef Q_OS_WIN
+    m_independentRequested = qEnvironmentVariableIntValue("DSP_WINDOWS_LAYERED_INDEPENDENT") == 1;
+    if (m_independentRequested) m_asyncMaskPbo = false;
+#endif
     setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool);
 #ifdef Q_OS_LINUX
     setWindowFlag(Qt::WindowDoesNotAcceptFocus);
@@ -204,12 +214,18 @@ OverlayWidget::OverlayWidget(QWidget *parent)
     m_renderTimer = new QTimer(this);
     m_renderTimer->setTimerType(Qt::PreciseTimer);
     m_renderTimer->setInterval(1000 / 30);
-    connect(m_renderTimer, &QTimer::timeout, this, QOverload<>::of(&OverlayWidget::update));
+    connect(m_renderTimer, &QTimer::timeout, this, &OverlayWidget::renderTick);
 }
 
 OverlayWidget::~OverlayWidget() {
+#ifdef Q_OS_WIN
+    m_independentSurface.reset();
+#endif
     if (context()) {
         makeCurrent();
+#ifdef Q_OS_WIN
+        releaseIndependentGl();
+#endif
         resetAsyncMaskReadback();
         destroyGlResources();
         doneCurrent();
@@ -425,7 +441,7 @@ void OverlayWidget::showEvent(QShowEvent *event) {
             if (!isVisible()) { last.invalidate(); return; }
             if (!last.isValid() || last.elapsed() >= interval) {
                 last.restart();
-                update();
+                renderTick();
             }
         });
     } else {
@@ -437,8 +453,209 @@ void OverlayWidget::showEvent(QShowEvent *event) {
 void OverlayWidget::hideEvent(QHideEvent *event) {
     QObject::disconnect(m_centralRenderConnection);
     m_renderTimer->stop();
+#ifdef Q_OS_WIN
+    if (m_independentSurface) m_independentSurface->hide();
+#endif
     QOpenGLWidget::hideEvent(event);
 }
+
+QPaintDevice *OverlayWidget::renderPaintDevice() {
+#ifdef Q_OS_WIN
+    if (m_independentPaintDevice) return m_independentPaintDevice;
+#endif
+    return this;
+}
+
+void OverlayWidget::setStraightAlphaBlend() {
+#ifdef Q_OS_WIN
+    if (m_independentPaintDevice) {
+        // Straight shader output over premultiplied pixels; avoid squaring alpha.
+        glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        return;
+    }
+#endif
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+}
+
+void OverlayWidget::renderTick() {
+#ifdef Q_OS_WIN
+    if (m_independentRequested && isWindow() && !property("previewTimeMs").isValid()
+        && isVisible() && context() && m_ready) {
+        if (renderIndependentFrame()) return;
+    }
+#endif
+    update();
+}
+
+#ifdef Q_OS_WIN
+void OverlayWidget::releaseIndependentGl() {
+    m_independentDevice.reset();
+    m_independentFbo.reset();
+    m_independentOffscreen.reset();
+}
+
+void OverlayWidget::disableIndependentPresentation(const char *reason) {
+    qWarning() << "DSP independent layered fallback:" << demonName << reason;
+    m_independentRequested = false;
+    m_independentActive = false;
+    m_independentSurface.reset();
+    m_shapeDirty = true;
+    m_hasMaskSample = false;
+    if (context() && context()->isValid()) {
+        makeCurrent();
+        releaseIndependentGl();
+        doneCurrent();
+    }
+    setUpdatesEnabled(true);
+    update();
+}
+
+QImage OverlayWidget::grabFramebuffer() {
+    if (!m_independentActive || !m_independentFbo) return QOpenGLWidget::grabFramebuffer();
+    const QSize pixels = m_independentFbo->size();
+    if (m_shapePixels.size() != std::size_t(pixels.width()) * pixels.height() * 4) return {};
+    QImage raw(m_shapePixels.data(), pixels.width(), pixels.height(), pixels.width()*4,
+               QImage::Format_RGBA8888_Premultiplied);
+    auto image = raw.mirrored(false, true);
+    image.setDevicePixelRatio(devicePixelRatioF());
+    return image;
+}
+
+bool OverlayWidget::independentPointerOver() const {
+    return m_independentSurface && m_independentSurface->pointerOver();
+}
+
+bool OverlayWidget::renderIndependentFrame() {
+    // Qt stays logically visible for Service geometry and lifecycle. After the
+    // first native frame its region is empty and automatic paints are disabled.
+    // Rendering uses the initialized context on an independent offscreen surface.
+    if (!m_independentOffscreen) {
+        m_independentOffscreen = std::make_unique<QOffscreenSurface>(screen());
+        m_independentOffscreen->setFormat(context()->format());
+        m_independentOffscreen->create();
+    }
+    if (!m_independentOffscreen->isValid() || !context()->makeCurrent(m_independentOffscreen.get())) {
+        disableIndependentPresentation("offscreen context unavailable");
+        return false;
+    }
+    const qreal dpr = devicePixelRatioF();
+    const QSize pixels = size() * dpr;
+    RECT nativeRect{};
+    if (pixels.isEmpty() || !GetWindowRect(reinterpret_cast<HWND>(winId()), &nativeRect)
+        || nativeRect.right-nativeRect.left != pixels.width()
+        || nativeRect.bottom-nativeRect.top != pixels.height()) {
+        context()->doneCurrent();
+        disableIndependentPresentation("native geometry/DPI mismatch");
+        return false;
+    }
+    if (!m_independentFbo || m_independentFbo->size() != pixels) {
+        QOpenGLFramebufferObjectFormat format;
+        format.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);
+        format.setInternalTextureFormat(GL_RGBA8);
+        m_independentFbo = std::make_unique<QOpenGLFramebufferObject>(pixels, format);
+        m_independentDevice = std::make_unique<QOpenGLPaintDevice>(pixels);
+    }
+    if (!m_independentFbo->isValid() || !m_independentFbo->bind()) {
+        context()->doneCurrent();
+        disableIndependentPresentation("offscreen framebuffer unavailable");
+        return false;
+    }
+    m_independentDevice->setDevicePixelRatio(dpr);
+    m_independentPaintDevice = m_independentDevice.get();
+    glViewport(0, 0, pixels.width(), pixels.height());
+    resizeGL(width(), height());
+    paintGL();
+    m_independentPaintDevice = nullptr;
+    if (!m_independentFbo->bind()) {
+        context()->doneCurrent();
+        disableIndependentPresentation("offscreen framebuffer lost");
+        return false;
+    }
+    m_shapePixels.resize(std::size_t(pixels.width())*pixels.height()*4);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    {
+        PerformanceProbe::Sample read(independentReadProbe, "independentRead", true);
+        glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
+    }
+    const GLenum readError = glGetError();
+    m_independentFbo->release();
+    context()->doneCurrent();
+    if (readError != GL_NO_ERROR) {
+        disableIndependentPresentation("OpenGL rendering/readback error");
+        return false;
+    }
+    if (!m_independentSurface) {
+        m_independentSurface = std::make_unique<dsp::WindowsLayeredSurface>();
+        m_independentSurface->setInput([this](HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) -> std::optional<LRESULT> {
+            if (msg == WM_CAPTURECHANGED) {
+                if (m_leftPressed) {
+                    const bool ended = m_dragging && m_dragMoved;
+                    m_leftPressed = m_dragging = m_dragMoved = false;
+                    if (ended && onDragEnd) onDragEnd();
+                }
+                return 0;
+            }
+            if (msg == WM_SETCURSOR && LOWORD(lp) == HTCLIENT) {
+                const int id = m_dragging && m_dragMoved ? 32649 :
+                    (m_introFinished && m_action != "exorcise" && acceptsVisualInput(mapFromGlobal(QCursor::pos())) ? 32649 : 32512);
+                SetCursor(LoadCursorW(nullptr, MAKEINTRESOURCEW(id)));
+                return TRUE;
+            }
+            if (msg != WM_MOUSEMOVE && msg != WM_LBUTTONDOWN && msg != WM_LBUTTONUP &&
+                msg != WM_LBUTTONDBLCLK && msg != WM_RBUTTONUP) return std::nullopt;
+            const QPoint global = QCursor::pos();
+            const qreal scale = devicePixelRatioF();
+            const QPointF local(GET_X_LPARAM(lp)/scale, GET_Y_LPARAM(lp)/scale);
+            const auto modifiers = QGuiApplication::queryKeyboardModifiers();
+            if (msg == WM_RBUTTONUP) {
+                QContextMenuEvent event(QContextMenuEvent::Mouse, local.toPoint(), global, modifiers);
+                contextMenuEvent(&event);
+                return 0;
+            }
+            Qt::MouseButtons buttons = Qt::NoButton;
+            if (wp & MK_LBUTTON) buttons |= Qt::LeftButton;
+            if (wp & MK_RBUTTON) buttons |= Qt::RightButton;
+            if (wp & MK_MBUTTON) buttons |= Qt::MiddleButton;
+            const QEvent::Type type = msg == WM_MOUSEMOVE ? QEvent::MouseMove :
+                msg == WM_LBUTTONUP ? QEvent::MouseButtonRelease :
+                msg == WM_LBUTTONDBLCLK ? QEvent::MouseButtonDblClick : QEvent::MouseButtonPress;
+            QMouseEvent event(type, local, QPointF(global), msg == WM_MOUSEMOVE ? Qt::NoButton : Qt::LeftButton, buttons, modifiers);
+            switch (msg) {
+            case WM_MOUSEMOVE: mouseMoveEvent(&event); break;
+            case WM_LBUTTONDOWN: mousePressEvent(&event); break;
+            case WM_LBUTTONUP: mouseReleaseEvent(&event); break;
+            case WM_LBUTTONDBLCLK: mouseDoubleClickEvent(&event); break;
+            }
+            return 0;
+        });
+    }
+    bool ok;
+    {
+        PerformanceProbe::Sample present(independentPresentProbe, "independentPresent", true);
+        ok = m_independentSurface->present(m_shapePixels.data(), pixels.width(), pixels.height(),
+                                           POINT{nativeRect.left, nativeRect.top});
+        if (!ok) present.cancel();
+    }
+    if (!ok) {
+        disableIndependentPresentation("UpdateLayeredWindow failed");
+        return false;
+    }
+    // Preserve existing Service/effect geometry without applying an HWND mask.
+    dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
+    dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
+    m_hasMaskSample = true;
+    m_shapeDirty = false;
+    ++m_independentFrames;
+    if (!m_independentActive) {
+        m_independentActive = true;
+        setMask(QRegion(QRect(-1, -1, 1, 1)));
+        setUpdatesEnabled(false);
+        qInfo() << "DSP independent layered active:" << demonName;
+    }
+    return true;
+}
+#endif
 
 QString OverlayWidget::assetPath() const {
     const QString modelName = m_modelPath.isEmpty() ? QStringLiteral("model.DAE") : m_modelPath;
@@ -1087,6 +1304,7 @@ void OverlayWidget::resetAsyncMaskReadback() {
 
 void OverlayWidget::syncVisibleShape() {
 #ifdef Q_OS_WIN
+    if (m_independentPaintDevice || m_independentActive) return;
     // Opt-in cadence experiment; keep the native silhouette, never a rectangle.
     const int nativeShapeMs = qEnvironmentVariableIntValue("DSP_WINDOWS_SHAPE_MS");
     if (qEnvironmentVariableIntValue("DSP_WINDOWS_NATIVE_SHAPE") == 1

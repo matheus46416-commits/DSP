@@ -194,6 +194,10 @@ target_link_libraries(dsp-rendering-smoke-tests PRIVATE Qt6::Widgets Qt6::Gui Qt
 target_compile_definitions(dsp-rendering-smoke-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME rendering-smoke COMMAND dsp-rendering-smoke-tests)
 set_tests_properties(rendering-smoke PROPERTIES TIMEOUT 30)
+if(WIN32)
+    add_test(NAME windows-independent-rendering COMMAND dsp-rendering-smoke-tests --independent)
+    set_tests_properties(windows-independent-rendering PROPERTIES TIMEOUT 60)
+endif()
 
 add_executable(dsp-simulation-coordination-tests tests/simulation_coordination_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
 target_link_libraries(dsp-simulation-coordination-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)

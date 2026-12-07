@@ -6,11 +6,58 @@
 #include <windows.h>
 #include <algorithm>
 #include <cstddef>
+#include <functional>
+#include <optional>
+#include <utility>
 
 namespace dsp {
 // Native presentation resource, independent of Qt's backing HWND.
 // GUI-thread ownership; callers must route input and manage visibility.
 class WindowsLayeredSurface {
+public:
+    using Input = std::function<std::optional<LRESULT>(HWND, UINT, WPARAM, LPARAM)>;
+    static constexpr const wchar_t *ClassName = L"DSPIndependentLayeredSurface";
+    // Source is bottom-up and already premultiplied; do not multiply alpha twice.
+    static void copyPixels(const unsigned char *rgba, unsigned char *bgra, int width, int height) {
+        for (int y = 0; y < height; ++y) {
+            const auto *src = rgba + std::size_t(height-1-y)*width*4;
+            auto *dst = bgra + std::size_t(y)*width*4;
+            for (int x = 0; x < width; ++x, src += 4, dst += 4) {
+                dst[0] = std::min(src[2], src[3]); dst[1] = std::min(src[1], src[3]);
+                dst[2] = std::min(src[0], src[3]); dst[3] = src[3];
+            }
+        }
+    }
+private:
+    Input input_;
+    static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+        if (msg == WM_NCCREATE) {
+            auto *create = reinterpret_cast<CREATESTRUCTW *>(lp);
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(create->lpCreateParams));
+        }
+        auto *self = reinterpret_cast<WindowsLayeredSurface *>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (msg == WM_NCDESTROY) {
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+            return DefWindowProcW(hwnd, msg, wp, lp);
+        }
+        if (msg == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
+        if (self && self->input_) {
+            // Nested Qt menus can destroy the owner: keep a local callback copy.
+            const auto callback = self->input_;
+            if (auto result = callback(hwnd, msg, wp, lp)) return *result;
+        }
+        return DefWindowProcW(hwnd, msg, wp, lp);
+    }
+    static bool registered() {
+        static const bool ok = [] {
+            WNDCLASSEXW wc{};
+            wc.cbSize = sizeof(wc); wc.style = CS_DBLCLKS; wc.lpfnWndProc = windowProc;
+            wc.hInstance = GetModuleHandleW(nullptr); wc.lpszClassName = ClassName;
+            wc.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+            return RegisterClassExW(&wc) != 0 || GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
+        }();
+        return ok;
+    }
     HWND window_ = nullptr;
     HDC dc_ = nullptr;
     HBITMAP bitmap_ = nullptr;
@@ -29,18 +76,22 @@ public:
     WindowsLayeredSurface(const WindowsLayeredSurface&) = delete;
     WindowsLayeredSurface& operator=(const WindowsLayeredSurface&) = delete;
     ~WindowsLayeredSurface() {
+        input_ = {};
         if (window_) DestroyWindow(window_);
         releaseBuffer();
     }
     HWND handle() const { return window_; }
+    void setInput(Input input) { input_ = std::move(input); }
+    bool pointerOver() const { POINT p{}; return window_ && GetCursorPos(&p) && WindowFromPoint(p) == window_; }
     void hide() { if (window_) ShowWindow(window_, SW_HIDE); }
     bool present(const unsigned char *rgba, int width, int height, POINT position) {
         if (!rgba || width <= 0 || height <= 0) return false;
         if (!window_) {
+            if (!registered()) return false;
             window_ = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW |
-                WS_EX_TOPMOST | WS_EX_NOACTIVATE, L"STATIC", L"", WS_POPUP,
+                WS_EX_TOPMOST | WS_EX_NOACTIVATE, ClassName, L"DSP", WS_POPUP,
                 position.x, position.y, width, height, nullptr, nullptr,
-                GetModuleHandleW(nullptr), nullptr);
+                GetModuleHandleW(nullptr), this);
             if (!window_) return false;
         }
         HDC screen = GetDC(nullptr);
@@ -68,23 +119,13 @@ public:
             bits_ = static_cast<unsigned char*>(memory);
             width_ = width; height_ = height;
         }
-        // Input is bottom-up RGBA with premultiplied color channels.
-        for (int y = 0; y < height; ++y) {
-            const auto *src = rgba + std::size_t(height-1-y)*width*4;
-            auto *dst = bits_ + std::size_t(y)*width*4;
-            for (int x = 0; x < width; ++x, src += 4, dst += 4) {
-                dst[0] = std::min(src[2], src[3]);
-                dst[1] = std::min(src[1], src[3]);
-                dst[2] = std::min(src[0], src[3]);
-                dst[3] = src[3];
-            }
-        }
+        copyPixels(rgba, bits_, width, height);
         POINT origin{};
         SIZE size{width,height};
         BLENDFUNCTION blend{AC_SRC_OVER,0,255,AC_SRC_ALPHA};
         const bool ok = UpdateLayeredWindow(window_,screen,&position,&size,dc_,&origin,0,&blend,ULW_ALPHA);
         ReleaseDC(nullptr,screen);
-        if (ok) ShowWindow(window_, SW_SHOWNOACTIVATE);
+        if (ok) { if (!IsWindowVisible(window_)) ShowWindow(window_, SW_SHOWNOACTIVATE); }
         else hide();
         return ok;
     }

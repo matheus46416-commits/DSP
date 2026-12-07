@@ -39,11 +39,23 @@ class QContextMenuEvent;
 class QResizeEvent;
 class QShowEvent;
 class QScreen;
+class QPaintDevice;
+#ifdef Q_OS_WIN
+class QOffscreenSurface;
+class QOpenGLFramebufferObject;
+class QOpenGLPaintDevice;
+namespace dsp { class WindowsLayeredSurface; }
+#endif
 
 class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3_Core {
   public:
     explicit OverlayWidget(QWidget *parent = nullptr);
     ~OverlayWidget() override;
+#ifdef Q_OS_WIN
+    bool independentPresentationActive() const { return m_independentActive; }
+    quint64 independentFramesPresented() const { return m_independentFrames; }
+    QImage grabFramebuffer();
+#endif
     static void paintEffectText(QPainter &painter, const QString &text, const QRect &area, const QColor &color);
     QString unlockNotice, gearTexture;
     qreal unlockOpacity = 0.;
@@ -229,6 +241,23 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     glm::mat4 proceduralOffset(const std::string &nodeName) const;
     int boneIndex(const std::string &name);
     void destroyGlResources();
+    void renderTick();
+    QPaintDevice *renderPaintDevice();
+    void setStraightAlphaBlend();
+#ifdef Q_OS_WIN
+    bool renderIndependentFrame();
+    bool independentPointerOver() const;
+    void disableIndependentPresentation(const char *reason);
+    void releaseIndependentGl();
+    bool m_independentRequested = false, m_independentActive = false;
+    quint64 m_independentFrames = 0;
+    QPaintDevice *m_independentPaintDevice = nullptr;
+    std::unique_ptr<QOffscreenSurface> m_independentOffscreen;
+    std::unique_ptr<QOpenGLFramebufferObject> m_independentFbo;
+    std::unique_ptr<QOpenGLPaintDevice> m_independentDevice;
+    std::unique_ptr<dsp::WindowsLayeredSurface> m_independentSurface;
+    PerformanceProbe independentReadProbe, independentPresentProbe;
+#endif
 
     std::unique_ptr<Assimp::Importer> m_importer;
     const aiScene *m_scene = nullptr;

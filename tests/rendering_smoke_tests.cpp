@@ -5,6 +5,10 @@
 #include <QElapsedTimer>
 #include <QThread>
 #include <cstdio>
+#ifdef Q_OS_WIN
+#include "WindowsLayeredSurface.h"
+#include <cstring>
+#endif
 static bool render(const QString &path) {
     OverlayWidget widget;
     widget.setModelPath(path);
@@ -26,6 +30,65 @@ static bool render(const QString &path) {
         }
     return false;
 }
+#ifdef Q_OS_WIN
+static bool nativeSurfaceTest() {
+    const unsigned char rgba[] = { 10,20,30,40, 90,80,70,0, 50,40,30,60, 4,3,2,255 };
+    const unsigned char expected[] = { 30,40,50,60, 2,3,4,255, 30,20,10,40, 0,0,0,0 };
+    unsigned char converted[sizeof rgba]{};
+    dsp::WindowsLayeredSurface::copyPixels(rgba, converted, 2, 2);
+    if (std::memcmp(converted, expected, sizeof expected)) return false;
+    dsp::WindowsLayeredSurface surface;
+    bool mouse = false;
+    surface.setInput([&](HWND, UINT msg, WPARAM, LPARAM) -> std::optional<LRESULT> {
+        if (msg == WM_LBUTTONDOWN) { mouse = true; return 0; }
+        return std::nullopt;
+    });
+    if (!surface.present(rgba, 2, 2, POINT{10,10})) return false;
+    const HWND handle = surface.handle();
+    if (!handle || !IsWindowVisible(handle)) return false;
+    SendMessageW(handle, WM_LBUTTONDOWN, MK_LBUTTON, 0);
+    if (!mouse || !surface.present(rgba, 2, 2, POINT{20,30}) || handle != surface.handle()) return false;
+    RECT position{};
+    if (!GetWindowRect(handle, &position) || position.left != 20 || position.top != 30) return false;
+    surface.hide();
+    return !IsWindowVisible(handle);
+}
+static bool independentRender(const QString &path) {
+    OverlayWidget widget;
+    widget.setModelPath(path);
+    widget.show();
+    QElapsedTimer timer;
+    auto waitFrames = [&](quint64 count, int timeout) {
+        timer.restart();
+        while (widget.independentFramesPresented() < count && timer.elapsed() < timeout) {
+            QApplication::processEvents();
+            QThread::msleep(10);
+        }
+        return widget.independentPresentationActive() && widget.independentFramesPresented() >= count;
+    };
+    if (!waitFrames(3, 10000)) return false;
+    timer.restart();
+    while (timer.elapsed()<1800) { QApplication::processEvents(); QThread::msleep(10); }
+    if (!widget.independentPresentationActive()) return false;
+    const auto frame = widget.grabFramebuffer();
+    if (frame.isNull()) return false;
+    bool visible = false;
+    for (int y=0; y<frame.height() && !visible; ++y)
+        for (int x=0; x<frame.width(); ++x)
+            if (frame.pixelColor(x,y).alpha() > 20) { visible = true; break; }
+    if (!visible || !widget.isVisible() || widget.updatesEnabled() || widget.mask().contains(QPoint(0,0))) return false;
+    auto before = widget.independentFramesPresented();
+    widget.move(widget.pos()+QPoint(12,8));
+    if (!waitFrames(before+2, 4000)) return false;
+    widget.hide();
+    before = widget.independentFramesPresented();
+    timer.restart();
+    while (timer.elapsed()<150) { QApplication::processEvents(); QThread::msleep(10); }
+    if (widget.independentFramesPresented()!=before) return false;
+    widget.show();
+    return waitFrames(before+2, 4000);
+}
+#endif
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -35,6 +98,17 @@ int main(int argc, char **argv) {
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
+#ifdef Q_OS_WIN
+    if (app.arguments().contains("--independent")) {
+        qputenv("DSP_WINDOWS_LAYERED_INDEPENDENT", "1");
+        if (!nativeSurfaceTest()) { std::fprintf(stderr, "Native surface test failed\n"); return 1; }
+        for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")}) {
+            if (!independentRender(path)) { std::fprintf(stderr, "Independent rendering failed: %s\n", qPrintable(path)); return 1; }
+        }
+        return 0;
+    }
+    qunsetenv("DSP_WINDOWS_LAYERED_INDEPENDENT");
+#endif
     for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")}) {
         if (!render(path)) { std::fprintf(stderr,"Rendering failed: %s\n",qPrintable(path)); return 1; }
     }

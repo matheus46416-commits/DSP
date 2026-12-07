@@ -115,6 +115,14 @@ def scenario(exe, output, count, mode, seconds, psutil):
             report['completed']=True
             report['full_duration']=report['actual_seconds']>=seconds
             write_csv(output/'metrics.csv', metrics, ['kind','instance','samples','hz','work_p50_ms','work_p99_ms','interval_p99_ms','interval_max_ms'])
+            if os.environ.get('DSP_WINDOWS_LAYERED_INDEPENDENT') == '1' and mode == 'idle':
+                kinds = ('independentRead', 'independentPresent')
+                report['independent_instances'] = {k: len({m['instance'] for m in metrics if m['kind'] == k}) for k in kinds}
+                report['independent_valid'] = (report['full_duration'] and report['final_active_count'] == count
+                    and all(report['independent_instances'][k] == count for k in kinds))
+                if not report['independent_valid']:
+                    report['completed'] = False
+                    raise RuntimeError('Independent presentation metrics missing, count changed or duration incomplete')
         finally:
             try:
                 if (data/'daemon.lock').exists():

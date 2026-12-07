@@ -27,6 +27,7 @@ public:
             if (!p.clock.isValid()) p.clock.start();
             start = p.clock.nsecsElapsed();
         }
+        void cancel() { start = -1; }
         ~Sample() {
             if (start < 0) return;
             auto &p = probe;

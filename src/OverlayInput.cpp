@@ -6,6 +6,9 @@
 #include <QLineF>
 #include <QVariant>
 #include <algorithm>
+#ifdef Q_OS_WIN
+#include "WindowsLayeredSurface.h"
+#endif
 
 void OverlayWidget::mousePressEvent(QMouseEvent *event) {
     if (event->button() == Qt::LeftButton && m_introFinished && m_action != "exorcise" &&
@@ -15,8 +18,13 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
         m_dragMoved = false;
         m_pressGlobal = event->globalPosition().toPoint();
         m_dragOffset = event->globalPosition().toPoint() - frameGeometry().topLeft();
-        if (m_dragging)
-            grabMouse();
+        if (m_dragging) {
+#ifdef Q_OS_WIN
+            if (m_independentActive && m_independentSurface) SetCapture(m_independentSurface->handle());
+            else
+#endif
+                grabMouse();
+        }
         event->accept();
         return;
     }
@@ -108,7 +116,12 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
     if (m_leftPressed && event->button() == Qt::LeftButton) {
         m_leftPressed = false;
         if (m_dragging) {
-            releaseMouse();
+#ifdef Q_OS_WIN
+            if (m_independentActive && m_independentSurface) {
+                if (GetCapture() == m_independentSurface->handle()) ReleaseCapture();
+            } else
+#endif
+                releaseMouse();
             if (m_dragMoved && onDragEnd)
                 onDragEnd();
         }
@@ -147,6 +160,12 @@ void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
 }
 bool OverlayWidget::acceptsVisualInput(QPoint point) const {
 #ifdef Q_OS_WIN
+    if (m_independentActive) {
+        if (!rect().contains(point) || !m_hasMaskSample || !m_visibleShape.contains(point)) return false;
+        if (m_reportRect.contains(point)) return true;
+        const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(m_visibleShape.boundingRect()));
+        return !hit.isValid() || hit.contains(QPointF(point));
+    }
     // Experimental: reject transparent pixels independently of the window mask.
     // This filters DSP actions, not native delivery to underlying applications.
     if (qEnvironmentVariableIntValue("DSP_WINDOWS_STRICT_INPUT") == 1) {
