@@ -775,11 +775,17 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 int left = w, top = h, right = -1, bottom = -1;
                 for (int y = 0; y < h; ++y) {
                     const auto *row = reinterpret_cast<const unsigned char *>(rgba.constData()) + qsizetype(y) * w * 4;
-                    for (int x = 0; x < w; ++x)
-                        if (row[x * 4 + 3] > 16) {
-                            left = std::min(left, x); right = std::max(right, x);
-                            top = std::min(top, h - 1 - y); bottom = std::max(bottom, h - 1 - y);
-                        }
+                    // Only the outermost opaque pixels of each row affect the bounds.
+                    int first = 0;
+                    while (first < w && row[first * 4 + 3] <= 16)
+                        ++first;
+                    if (first == w)
+                        continue;
+                    int last = w - 1;
+                    while (last > first && row[last * 4 + 3] <= 16)
+                        --last;
+                    left = std::min(left, first); right = std::max(right, last);
+                    top = std::min(top, h - 1 - y); bottom = std::max(bottom, h - 1 - y);
                 }
                 if (right >= left)
                     m_battleEffectBody = body = QRectF(left / scale, top / scale,
