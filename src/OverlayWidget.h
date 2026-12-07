@@ -258,6 +258,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     PerformanceProbe performanceProbe, poseProbe, maskProbe, maskReadProbe, headReadProbe, effectReadProbe;
     PerformanceProbe modelPassProbe, spritePassProbe, overlayPassProbe, shapeRegionProbe, applyMaskProbe;
     PerformanceProbe hudPainterProbe, maskSubmitProbe;
+    PerformanceProbe hudBeginProbe, hudDrawProbe, hudEndProbe;
     QElapsedTimer m_clock;
     std::array<QImage, 16> m_sealFrames;
     QMap<QString, QList<QImage>> m_spriteFrames;
