@@ -13,6 +13,7 @@
 #include <QImage>
 #include <QOpenGLFunctions_3_3_Core>
 #include <QOpenGLWidget>
+#include <QOpenGLTextureBlitter>
 #include <QPoint>
 #include <QRegion>
 #include <functional>
@@ -239,6 +240,10 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::unordered_map<std::string, int> m_boneIndices;
     std::array<glm::mat4, MaxBones> m_boneMatrices{};
     unsigned int m_boneBuffer = 0;
+    QOpenGLTextureBlitter m_hudBlitter;
+    unsigned int m_hudTexture = 0;
+    QImage m_hudImage, m_hudUploaded;
+    PerformanceProbe hudCompositeProbe;
     unsigned int m_chargedTexture = 0;
     unsigned int m_ghastShootingTexture = 0;
     glm::mat4 m_globalInverse{1.0F};
