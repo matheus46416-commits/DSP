@@ -72,6 +72,11 @@ static bool independentRender(const QString &path) {
     timer.restart();
     while (timer.elapsed()<1800) { QApplication::processEvents(); QThread::msleep(10); }
     if (!widget.independentPresentationActive()) return false;
+    if (qEnvironmentVariableIntValue("DSP_WINDOWS_INDEPENDENT_PBO") == 1 &&
+        widget.independentPboFramesConsumed() == 0) {
+        std::fprintf(stderr, "Independent PBO never consumed a frame: %s\n", qPrintable(path));
+        return false;
+    }
     const auto frame = widget.grabFramebuffer();
     if (frame.isNull()) return false;
     bool visible = false;
@@ -110,6 +115,7 @@ static bool independentRender(const QString &path) {
     }
     widget.showImpact(4,false);
     before = widget.independentFramesPresented();
+    // HUD state changes must bypass the idle PBO pipeline immediately.
     if (!waitFrames(before+1, 700) ||
         !dsp::test::impactAboveModel(baseline,widget.grabFramebuffer(),QColor("#ff4747"))) return false;
     widget.showImpact(0,true);

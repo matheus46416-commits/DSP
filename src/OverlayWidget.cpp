@@ -202,6 +202,8 @@ OverlayWidget::OverlayWidget(QWidget *parent)
 #ifdef Q_OS_WIN
     m_independentRequested = qEnvironmentVariableIntValue("DSP_WINDOWS_LAYERED_INDEPENDENT") == 1;
     if (m_independentRequested) m_asyncMaskPbo = false;
+    m_independentPboEnabled = m_independentRequested &&
+        qEnvironmentVariableIntValue("DSP_WINDOWS_INDEPENDENT_PBO") == 1;
 #endif
     setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool);
 #ifdef Q_OS_LINUX
@@ -463,6 +465,7 @@ void OverlayWidget::hideEvent(QHideEvent *event) {
     m_renderTimer->stop();
 #ifdef Q_OS_WIN
     if (m_independentSurface) m_independentSurface->hide();
+    m_independentPboReset = true;
 #endif
     QOpenGLWidget::hideEvent(event);
 }
@@ -496,7 +499,95 @@ void OverlayWidget::renderTick() {
 }
 
 #ifdef Q_OS_WIN
+void OverlayWidget::resetIndependentReadback() {
+    if (m_independentFence) {
+        glDeleteSync(m_independentFence);
+        m_independentFence = nullptr;
+    }
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    if (m_independentPbo) {
+        glDeleteBuffers(1, &m_independentPbo);
+        m_independentPbo = 0;
+    }
+    m_independentPboSize = {};
+    m_independentPboReset = false;
+}
+
+bool OverlayWidget::readIndependentPixels(QSize pixels) {
+    const auto byteCount = GLsizeiptr(std::size_t(pixels.width()) * pixels.height() * 4);
+    const auto syncRead = [&] {
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+        if (m_independentPboEnabled) {
+            PerformanceProbe::Sample sync(independentPboSyncProbe, "independentPboSync", true);
+            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
+        } else {
+            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
+        }
+    };
+    // Only stable idle can be a frame behind. State changes, hover, battles,
+    // drag, effects and visibility changes must present the freshly rendered image.
+    const bool eligible = m_independentPboEnabled && m_introFinished &&
+        m_action == "idle" && !m_inBattle && !m_menuBattle && !m_team &&
+        !m_shapeDirty && !m_leftPressed && !m_dragging &&
+        !m_moveClock.isValid() && !m_impactClock.isValid() &&
+        !m_battleEffectClock.isValid() && battleReport.isEmpty() &&
+        !independentPointerOver();
+    if (m_independentPboReset || (m_independentPbo && (!eligible || m_independentPboSize != pixels)))
+        resetIndependentReadback();
+    if (!eligible) {
+        syncRead();
+        return glGetError() == GL_NO_ERROR;
+    }
+
+    const QRectF currentBody = m_inputBody;
+    bool consumed = false;
+    if (m_independentFence) {
+        const GLenum ready = glClientWaitSync(m_independentFence, 0, 0);
+        if (ready == GL_ALREADY_SIGNALED || ready == GL_CONDITION_SATISFIED) {
+            PerformanceProbe::Sample sample(independentPboConsumeProbe, "independentPboConsume", true);
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, m_independentPbo);
+            const void *mapped = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, byteCount, GL_MAP_READ_BIT);
+            if (mapped) {
+                std::memcpy(m_shapePixels.data(), mapped, std::size_t(byteCount));
+                consumed = glUnmapBuffer(GL_PIXEL_PACK_BUFFER) == GL_TRUE;
+            }
+            if (!consumed) sample.cancel();
+        }
+        // Never wait for an unfinished fence or reuse a busy buffer's storage.
+        if (!consumed) resetIndependentReadback();
+        else {
+            glDeleteSync(m_independentFence);
+            m_independentFence = nullptr;
+        }
+    }
+    if (!m_independentPbo) {
+        glGenBuffers(1, &m_independentPbo);
+        if (!m_independentPbo) return false;
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, m_independentPbo);
+        glBufferData(GL_PIXEL_PACK_BUFFER, byteCount, nullptr, GL_STREAM_READ);
+        m_independentPboSize = pixels;
+    }
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, m_independentPbo);
+    glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    m_independentFence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    glFlush();
+    if (!m_independentFence || glGetError() != GL_NO_ERROR) return false;
+
+    if (consumed) {
+        m_inputBody = m_independentPendingBody;
+        ++m_independentPboConsumed;
+    } else {
+        // Bootstrap or a late GPU: keep the current frame, never present stale
+        // or uninitialized bytes. The next tick can consume this submission.
+        syncRead();
+    }
+    m_independentPendingBody = currentBody;
+    return glGetError() == GL_NO_ERROR;
+}
+
 void OverlayWidget::releaseIndependentGl() {
+    resetIndependentReadback();
     m_independentDevice.reset();
     m_independentFbo.reset();
     m_independentOffscreen.reset();
@@ -614,7 +705,14 @@ bool OverlayWidget::renderIndependentFrame() {
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     {
         PerformanceProbe::Sample read(independentReadProbe, "independentRead", true);
-        glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
+        if (!readIndependentPixels(pixels)) {
+            read.cancel();
+            total.cancel();
+            m_independentFbo->release();
+            context()->doneCurrent();
+            disableIndependentPresentation("independent pixel readback failed");
+            return false;
+        }
     }
     const GLenum readError = glGetError();
     {

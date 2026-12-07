@@ -54,6 +54,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
 #ifdef Q_OS_WIN
     bool independentPresentationActive() const { return m_independentActive; }
     quint64 independentFramesPresented() const { return m_independentFrames; }
+    quint64 independentPboFramesConsumed() const { return m_independentPboConsumed; }
     QImage grabFramebuffer();
     void raise();
     quintptr independentWindowId() const;
@@ -251,6 +252,15 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     bool independentPointerOver() const;
     void disableIndependentPresentation(const char *reason);
     void releaseIndependentGl();
+    void resetIndependentReadback();
+    bool readIndependentPixels(QSize pixels);
+    bool m_independentPboEnabled = false, m_independentPboReset = false;
+    GLuint m_independentPbo = 0;
+    GLsync m_independentFence = nullptr;
+    QSize m_independentPboSize;
+    QRectF m_independentPendingBody;
+    quint64 m_independentPboConsumed = 0;
+    PerformanceProbe independentPboConsumeProbe, independentPboSyncProbe;
     bool m_independentRequested = false, m_independentActive = false;
     quint64 m_independentFrames = 0;
     QPaintDevice *m_independentPaintDevice = nullptr;
