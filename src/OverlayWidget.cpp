@@ -430,11 +430,20 @@ void OverlayWidget::resizeEvent(QResizeEvent *event) {
     updateInputMask();
 }
 
+void OverlayWidget::refreshRenderInterval() {
+    const int fps = dsp::visualRenderFps(m_visual, m_action,
+                                        qEnvironmentVariableIntValue("DSP_RENDER_FPS"));
+    const int interval = renderIntervalMs(m_modelPath.endsWith(".png", Qt::CaseInsensitive), fps);
+    // Updating an active QTimer restarts it; avoid that when the cadence
+    // is unchanged. The central clock reads the same live interval.
+    if (m_renderTimer && m_renderTimer->interval() != interval)
+        m_renderTimer->setInterval(interval);
+}
+
 void OverlayWidget::showEvent(QShowEvent *event) {
     QOpenGLWidget::showEvent(event);
     m_renderFrameClock.invalidate();
-    const int interval = renderIntervalMs(m_modelPath.endsWith(".png", Qt::CaseInsensitive),
-                                         qEnvironmentVariableIntValue("DSP_RENDER_FPS"));
+    refreshRenderInterval();
     if (qEnvironmentVariableIntValue("DSP_CENTRAL_RENDER_TICK") == 1) {
         // A single application-owned clock coordinates visible overlays.
         // Connections are automatically removed when an overlay is destroyed.
@@ -445,17 +454,16 @@ void OverlayWidget::showEvent(QShowEvent *event) {
             return timer;
         }();
         m_renderTimer->stop();
-        m_renderTimer->setInterval(interval);
         QObject::disconnect(m_centralRenderConnection);
-        m_centralRenderConnection = connect(clock, &QTimer::timeout, this, [this, interval, last = QElapsedTimer{}]() mutable {
+        m_centralRenderConnection = connect(clock, &QTimer::timeout, this, [this, last = QElapsedTimer{}]() mutable {
             if (!isVisible()) { last.invalidate(); return; }
-            if (!last.isValid() || last.elapsed() >= interval) {
+            if (!last.isValid() || last.elapsed() >= m_renderTimer->interval()) {
                 last.restart();
                 renderTick();
             }
         });
     } else {
-        m_renderTimer->start(interval);
+        m_renderTimer->start();
     }
     updateInputMask();
 }

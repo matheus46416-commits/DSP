@@ -11,6 +11,32 @@
 #include "WindowsLayeredSurface.h"
 #include <cstring>
 #endif
+static bool cadenceTest(const QString &path) {
+    OverlayWidget widget;
+    widget.setModelPath(path);
+    widget.setProperty("previewTimeMs", 2400);
+    widget.setVisualSettings(QJsonObject{{"renderFps", 30}, {"animationOverrides", QJsonObject{
+        {"idle", QJsonObject{{"renderFps", 15}}},
+        {"attack", QJsonObject{{"renderFps", 60}}}
+    }}});
+    widget.show();
+    if (widget.scheduledRenderIntervalMs() != 67) return false;
+    widget.setAnimation("attack", .2);
+    if (widget.scheduledRenderIntervalMs() != 17) return false;
+    widget.setAnimation("attack", .3);
+    if (widget.scheduledRenderIntervalMs() != 17) return false;
+    widget.setAnimation("hurt", .1);
+    if (widget.scheduledRenderIntervalMs() != 33) return false;
+    widget.hide();
+    widget.setAnimation("idle", .4);
+    widget.show();
+    if (widget.scheduledRenderIntervalMs() != 67) return false;
+    widget.setVisualSettings({});
+    const int fallback = path.endsWith(".png", Qt::CaseInsensitive) ? 33 : 25;
+    if (widget.scheduledRenderIntervalMs() != fallback) return false;
+    widget.hide();
+    return true;
+}
 static bool render(const QString &path) {
     OverlayWidget widget;
     widget.setModelPath(path);
@@ -144,6 +170,25 @@ int main(int argc, char **argv) {
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
+    // Exercise both scheduling modes, including transitions while visible.
+    const auto originalCentral = qgetenv("DSP_CENTRAL_RENDER_TICK");
+    const bool hadCentral = qEnvironmentVariableIsSet("DSP_CENTRAL_RENDER_TICK");
+    const auto originalFps = qgetenv("DSP_RENDER_FPS");
+    const bool hadFps = qEnvironmentVariableIsSet("DSP_RENDER_FPS");
+    qunsetenv("DSP_RENDER_FPS");
+    for (const char *central : {"0", "1"}) {
+        qputenv("DSP_CENTRAL_RENDER_TICK", central);
+        for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")})
+            if (!cadenceTest(path)) {
+                std::fprintf(stderr, "Per-animation cadence regression: %s, central=%s\n", qPrintable(path), central);
+                return 1;
+            }
+    }
+    if (hadCentral) qputenv("DSP_CENTRAL_RENDER_TICK", originalCentral);
+    else qunsetenv("DSP_CENTRAL_RENDER_TICK");
+    if (hadFps) qputenv("DSP_RENDER_FPS", originalFps);
+    else qunsetenv("DSP_RENDER_FPS");
+    std::fprintf(stderr, "9.3 per-animation cadence transitions verified\n");
 #ifdef Q_OS_WIN
     const bool defaults = app.arguments().contains("--defaults");
     if (defaults || app.arguments().contains("--independent")) {

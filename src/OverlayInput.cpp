@@ -161,6 +161,7 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
 
 void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
     m_visual = visual;
+    refreshRenderInterval();
     setViewportScale(m_viewportScale);
     updateInputMask();
 }

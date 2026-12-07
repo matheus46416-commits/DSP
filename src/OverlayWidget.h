@@ -80,9 +80,12 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         const bool changed = m_action != name;
         m_action = name;
         m_actionTime = time;
-        if (changed)
+        if (changed) {
+            refreshRenderInterval();
             updateInputMask();
+        }
     }
+    int scheduledRenderIntervalMs() const { return m_renderTimer->interval(); }
     void setWanderPose(QPointF velocity, bool floating, bool enabled, bool individual) {
         m_wanderVelocity = velocity;
         m_wanderFloat = floating;
@@ -111,6 +114,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         m_modelPitch = pitch;
         m_modelYaw = yaw;
         setViewportScale(viewportScale);
+        refreshRenderInterval();
     }
     QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
     void setVisualSettings(const QJsonObject &visual);
@@ -245,6 +249,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     int boneIndex(const std::string &name);
     void destroyGlResources();
     void renderTick();
+    void refreshRenderInterval();
     QPaintDevice *renderPaintDevice();
     void setStraightAlphaBlend();
 #ifdef Q_OS_WIN

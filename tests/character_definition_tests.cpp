@@ -41,6 +41,23 @@ int main(int argc, char **argv) {
         {"effectOffset", QJsonObject{{"x", 4}, {"y", -8}}},
         {"hitbox", QJsonObject{{"width", 20}, {"height", 40}, {"offsetX", 5}}},
         {"animationOverrides", QJsonObject{{"walk", QJsonObject{{"animationSpeed", .5}, {"offsetY", 3}}}}}};
+    const QJsonObject cadence{{"renderFps", 30}, {"animationOverrides", QJsonObject{
+        {"idle", QJsonObject{{"renderFps", 15}}},
+        {"attack", QJsonObject{{"renderFps", 60}}},
+        {"hurt", QJsonObject{{"renderFps", 22.5}}},
+        {"victory", QJsonObject{{"renderFps", 61}}},
+        {"walk", QJsonObject{{"renderFps", "20"}}}
+    }}};
+    check(visualRenderFps({}, "idle") == 0);
+    check(visualRenderFps(cadence, "idle") == 15);
+    check(visualRenderFps(cadence, "attack") == 60);
+    check(visualRenderFps(cadence, "hurt") == 30);
+    check(visualRenderFps(cadence, "victory") == 30);
+    check(visualRenderFps(cadence, "walk") == 30);
+    check(visualRenderFps(cadence, "idle", 40) == 40);
+    check(visualRenderFps(cadence, "idle", 99) == 15);
+    check(visualRenderFps(QJsonObject{{"renderFps", 14}}, "idle") == 0);
+    check(visualMotionTime(cadence, "attack", .5) == .5);
     check(visualPlaybackRate(settings,"walk") == 1);
     check(visualPlaybackRate(settings,"idle") == 2);
     check(visualModelOffset(settings,"walk") == QPointF(12,-2));

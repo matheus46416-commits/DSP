@@ -27,6 +27,17 @@ inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QSt
 inline QJsonObject visualAction(const QJsonObject &v, const QString &action) {
     return v.value("animationOverrides").toObject().value(action).toObject();
 }
+// Presentation cadence only: never changes clip time or simulation speed.
+inline int visualRenderFps(const QJsonObject &v, const QString &action, int globalOverride = 0) {
+    const auto valid = [](double n) { return std::isfinite(n) && n >= 15 && n <= 60 && std::floor(n) == n; };
+    if (valid(globalOverride)) return globalOverride;
+    const auto requested = [&](const QJsonObject &o) {
+        const auto value = o.value("renderFps");
+        return value.isDouble() && valid(value.toDouble()) ? value.toInt() : 0;
+    };
+    const int local = requested(visualAction(v, action));
+    return local ? local : requested(v);
+}
 inline double visualPlaybackRate(const QJsonObject &v, const QString &action) {
     return visualNumber(v,"animationSpeed",1,.25,4) * visualNumber(visualAction(v,action),"animationSpeed",1,.25,4);
 }
