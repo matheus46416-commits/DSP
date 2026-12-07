@@ -104,6 +104,10 @@ int main(int argc, char **argv) {
          capture = args.value(0) == "--capture-frame" || args.value(0) == "--capture-animation";
     if (daemon || capture) {
         formatGL();
+        // Opt-in experiment: share GL contexts across top-level overlay windows.
+        // Qt requires this attribute before QApplication construction.
+        if (qEnvironmentVariableIntValue("DSP_SHARE_GL_CONTEXTS") == 1)
+            QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
         QApplication app(argc, argv);
         app.setStyle("Fusion");
         const int pixelFont = QFontDatabase::addApplicationFont(":/vfx/arena/dsp-pixel.ttf");
