@@ -51,7 +51,64 @@
 #include <string_view>
 #include <vector>
 
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 namespace {
+#ifdef Q_OS_WIN
+// Experimental presentation on the Qt-owned HWND. Qt may repaint over it;
+// keep the existing mask path available for comparison and recovery.
+bool presentLayeredFrame(QWidget *widget, const unsigned char *rgba, QSize pixels) {
+    if (!widget->isWindow() || pixels.isEmpty()) return false;
+    HWND hwnd = reinterpret_cast<HWND>(widget->winId());
+    RECT rect{};
+    if (!GetWindowRect(hwnd, &rect) || rect.right-rect.left != pixels.width()
+        || rect.bottom-rect.top != pixels.height()) return false;
+    HDC screen = GetDC(nullptr);
+    if (!screen) return false;
+    HDC dc = CreateCompatibleDC(screen);
+    BITMAPINFO info{};
+    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    info.bmiHeader.biWidth = pixels.width();
+    info.bmiHeader.biHeight = -pixels.height();
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+    info.bmiHeader.biCompression = BI_RGB;
+    void *bits = nullptr;
+    HBITMAP bitmap = dc ? CreateDIBSection(screen, &info, DIB_RGB_COLORS, &bits, nullptr, 0) : nullptr;
+    bool ok = false;
+    if (bitmap && bits) {
+        auto *dst = static_cast<unsigned char *>(bits);
+        for (int y=0; y<pixels.height(); ++y) {
+            const auto *src = rgba + size_t(pixels.height()-1-y)*pixels.width()*4;
+            for (int x=0; x<pixels.width(); ++x, src+=4, dst+=4) {
+                const unsigned char a = src[3];
+                dst[0]=std::min(src[2],a); dst[1]=std::min(src[1],a);
+                dst[2]=std::min(src[0],a); dst[3]=a;
+            }
+        }
+        HGDIOBJ old = SelectObject(dc, bitmap);
+        if (old && old != HGDI_ERROR) {
+            const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            if (!(style & WS_EX_LAYERED)) SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | WS_EX_LAYERED);
+            POINT pos{rect.left,rect.top}, origin{0,0};
+            SIZE size{pixels.width(),pixels.height()};
+            BLENDFUNCTION blend{AC_SRC_OVER,0,255,AC_SRC_ALPHA};
+            ok = UpdateLayeredWindow(hwnd,screen,&pos,&size,dc,&origin,0,&blend,ULW_ALPHA);
+            if (!ok && !(style & WS_EX_LAYERED)) SetWindowLongPtrW(hwnd,GWL_EXSTYLE,style);
+            SelectObject(dc,old);
+        }
+    }
+    if (bitmap) DeleteObject(bitmap);
+    if (dc) DeleteDC(dc);
+    ReleaseDC(nullptr,screen);
+    return ok;
+}
+#endif
 
 glm::mat4 rotateAt(glm::vec3 pivot, float angle, glm::vec3 axis) {
     const glm::mat4 identity(1.F);
@@ -1170,6 +1227,17 @@ void OverlayWidget::syncVisibleShape() {
     }
 #endif
 #ifdef Q_OS_WIN
+    if (qEnvironmentVariableIntValue("DSP_WINDOWS_LAYERED") == 1 && !m_asyncMaskPbo) {
+        static thread_local PerformanceProbe layeredProbe;
+        PerformanceProbe::Sample present(layeredProbe, "layeredPresent", true);
+        if (presentLayeredFrame(this, reinterpret_cast<const unsigned char *>(m_shapePixels.data()), pixels)) {
+            if (!mask().isEmpty()) clearMask();
+            m_shapeDirty = false;
+            return;
+        }
+        static bool warned = false;
+        if (!warned) { qWarning() << "DSP layered presentation failed; using native mask"; warned = true; }
+    }
     // Use the native window region for actual click-through, including other
     // processes. Never substitute a rectangular diagnostic mask in this mode.
     if (qEnvironmentVariableIntValue("DSP_WINDOWS_NATIVE_SHAPE") == 1) {
