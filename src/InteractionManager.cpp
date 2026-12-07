@@ -162,8 +162,10 @@ void InteractionManager::cancelAll(InteractionCancel reason) {
     suspendedFor = 0;
     events.clear();
     nextEvents.clear();
-    for (auto &particle : particles)
+    for (auto &particle : particles) {
         particle.remaining = 0;
+        particle.snapshot = QImage{};
+    }
     for (auto &projectile : projectiles)
         projectile.remaining = 0;
 }
@@ -333,6 +335,8 @@ void InteractionManager::tick(InteractionContext context, double dt, bool enable
             particle.remaining -= dt;
             particle.age += dt;
             particle.position += particle.velocity * dt;
+            if (particle.remaining <= 0)
+                particle.snapshot = QImage{};
         }
     }
 }

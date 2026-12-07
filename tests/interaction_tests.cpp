@@ -20,6 +20,7 @@
 #include "interactions/AngelChoir.h"
 #include "interactions/Ofanim.h"
 #include "InteractionManager.h"
+#include "InteractionEffectFrames.h"
 #include "CreeperInteraction.h"
 #include "interactions/Sonic.h"
 #include "interactions/Pikachu.h"
@@ -64,6 +65,63 @@ struct OffsetParticleInteraction : DemonInteraction {
     }
 };
 int main() {
+    {
+        const QJsonObject manifest{
+            {"spark", QJsonObject{{"filter", "smooth"}, {"frames", QJsonArray{
+                QJsonObject{{"file", "a.png"}}, QJsonObject{{"file", "b.png"}},
+                QJsonObject{{"file", "c.png"}}}}}},
+            {"end", QJsonObject{{"frames", QJsonArray{
+                QJsonObject{{"file", "d.png"}}, QJsonObject{{"file", "e.png"}},
+                QJsonObject{{"file", "f.png"}}}}}}
+        };
+        const InteractionEffectFrames frames(manifest);
+        InteractionSprite sprite;
+        sprite.id = "spark";
+        sprite.first = 1;
+        sprite.count = 2;
+        sprite.fps = 4.;
+        sprite.loop = true;
+        auto selected = frames.select(sprite, 0., 1.);
+        check(selected && selected->file == "b.png" && selected->smooth);
+        selected = frames.select(sprite, .25, 1.);
+        check(selected && selected->file == "c.png");
+        selected = frames.select(sprite, .5, 1.);
+        check(selected && selected->file == "b.png");
+        sprite.loop = false;
+        selected = frames.select(sprite, 2., 1.);
+        check(selected && selected->file == "c.png");
+        sprite.loop = true;
+        sprite.ending = "end";
+        selected = frames.select(sprite, 2., .75);
+        check(selected && selected->file == "b.png");
+        selected = frames.select(sprite, 2., .5);
+        check(selected && selected->file == "f.png" && !selected->smooth);
+        selected = frames.select(sprite, 2., .01);
+        check(selected && selected->file == "f.png");
+        sprite.first = 3;
+        check(!frames.select(sprite, 0., 1.));
+        sprite.first = 0;
+        sprite.count = 0;
+        check(!frames.select(sprite, 0., 1.));
+        sprite.count = 1;
+        sprite.id = "missing";
+        check(!frames.select(sprite, 0., 1.));
+    }
+    {
+        auto manager = std::make_unique<InteractionManager>();
+        InteractionParticle particle;
+        particle.remaining = .25;
+        particle.snapshot = QImage(16, 16, QImage::Format_ARGB32);
+        check(manager->spawn(particle));
+        check(!manager->particles[0].snapshot.isNull());
+        manager->tick({}, .125, true, false, 4, [](const QString &) { return true; });
+        check(!manager->particles[0].snapshot.isNull());
+        manager->tick({}, .125, true, false, 4, [](const QString &) { return true; });
+        check(manager->particles[0].remaining == 0. && manager->particles[0].snapshot.isNull());
+        check(manager->spawn(particle));
+        manager->cancelAll(InteractionCancel::Battle);
+        check(manager->particles[0].remaining == 0. && manager->particles[0].snapshot.isNull());
+    }
     {
         auto manager = std::make_unique<InteractionManager>();
         OffsetParticleInteraction rule(*manager);
