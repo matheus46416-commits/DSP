@@ -61,6 +61,7 @@ def scenario(exe, output, count, mode, seconds, psutil):
         env = dict(os.environ, DSP_DATA_DIR=temp, DSP_PERF='1', DSP_PERF_FILE=str(data/'performance.log'))
         report['controlled_start_requested'] = env.get('DSP_BENCHMARK_CONTROLLED') == '1'
         report['benchmark_allow_overlap'] = env.get('DSP_BENCHMARK_ALLOW_OVERLAP') == '1'
+        report['independent_expected'] = env.get('DSP_WINDOWS_LAYERED_INDEPENDENT', '1' if platform.system() == 'Windows' else '0') == '1'
         (data/'config.json').write_text(json.dumps({'bossUnlocks':['Thor'], 'allowDesktopActions':False,'limit':8,'restore':False,'wander':mode!='idle','automatic':False}))
         def run(*args):
             with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
@@ -129,7 +130,7 @@ def scenario(exe, output, count, mode, seconds, psutil):
             report['completed']=True
             report['full_duration']=report['actual_seconds']>=seconds
             write_csv(output/'metrics.csv', metrics, ['kind','instance','samples','hz','work_p50_ms','work_p99_ms','interval_p99_ms','interval_max_ms'])
-            if os.environ.get('DSP_WINDOWS_LAYERED_INDEPENDENT') == '1' and mode == 'idle':
+            if report['independent_expected'] and mode == 'idle':
                 daemon_log = data/'daemon.log'
                 daemon_text = daemon_log.read_text(encoding='utf-8', errors='replace') if daemon_log.exists() else ''
                 report.update(independent_validation(metrics, count, report['full_duration'],

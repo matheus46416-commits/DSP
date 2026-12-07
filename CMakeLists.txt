@@ -203,6 +203,8 @@ set_tests_properties(rendering-smoke PROPERTIES TIMEOUT 30)
 if(WIN32)
     add_test(NAME windows-independent-rendering COMMAND dsp-rendering-smoke-tests --independent)
     set_tests_properties(windows-independent-rendering PROPERTIES TIMEOUT 60)
+    add_test(NAME windows-production-defaults COMMAND dsp-rendering-smoke-tests --defaults)
+    set_tests_properties(windows-production-defaults PROPERTIES TIMEOUT 60)
 endif()
 
 add_executable(dsp-simulation-coordination-tests tests/simulation_coordination_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)

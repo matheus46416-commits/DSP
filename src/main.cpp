@@ -1,5 +1,6 @@
 #include "OverlayWidget.h"
 #include "Service.h"
+#include "WindowsRenderDefaults.h"
 #include <QApplication>
 #include <QFontDatabase>
 #include <QCoreApplication>
@@ -204,6 +205,8 @@ int main(int argc, char **argv) {
          capture = args.value(0) == "--capture-frame" || args.value(0) == "--capture-animation";
     const bool composition = args.value(0) == "--composition-probe";
     if (daemon || capture || composition) {
+        if (daemon)
+            dsp::applyWindowsRenderDefaults();
         formatGL();
         // Opt-in experiment: share GL contexts across top-level overlay windows.
         // Qt requires this attribute before QApplication construction.

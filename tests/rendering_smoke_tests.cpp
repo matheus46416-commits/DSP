@@ -1,5 +1,6 @@
 #include "OverlayWidget.h"
 #include "HudFrameChecks.h"
+#include "WindowsRenderDefaults.h"
 #include <QApplication>
 #include <QImage>
 #include <QSurfaceFormat>
@@ -144,9 +145,25 @@ int main(int argc, char **argv) {
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
 #ifdef Q_OS_WIN
-    if (app.arguments().contains("--independent")) {
+    const bool defaults = app.arguments().contains("--defaults");
+    if (defaults || app.arguments().contains("--independent")) {
+        if (defaults) {
+            const char *names[] = {"DSP_WINDOWS_LAYERED_INDEPENDENT",
+                "DSP_WINDOWS_INDEPENDENT_PBO", "DSP_RASTER_HUD",
+                "DSP_CENTRAL_RENDER_TICK", "DSP_PERF_KEEP_OPEN"};
+            for (const auto *name : names) qputenv(name, "0");
+            dsp::applyWindowsRenderDefaults();
+            for (const auto *name : names)
+                if (qgetenv(name) != "0") return 1;
+            for (const auto *name : names) qunsetenv(name);
+            dsp::applyWindowsRenderDefaults();
+            for (const auto *name : names)
+                if (qgetenv(name) != "1") return 1;
+            std::fprintf(stderr, "Windows production defaults and explicit opt-outs verified\n");
+        } else {
+            qputenv("DSP_WINDOWS_LAYERED_INDEPENDENT", "1");
+        }
         std::fprintf(stderr, "WIN-02.5d native regression: begin\n");
-        qputenv("DSP_WINDOWS_LAYERED_INDEPENDENT", "1");
         if (!nativeSurfaceTest()) { std::fprintf(stderr, "Native surface test failed\n"); return 1; }
         for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")}) {
             if (!independentRender(path)) { std::fprintf(stderr, "Independent rendering failed: %s\n", qPrintable(path)); return 1; }
