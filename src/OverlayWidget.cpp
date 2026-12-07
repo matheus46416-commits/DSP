@@ -1108,6 +1108,14 @@ void OverlayWidget::syncVisibleShape() {
         visible += QRegion(hit.toAlignedRect().intersected(rect()));
     if (qEnvironmentVariableIntValue("DSP_DIAGNOSTIC_RECT_MASK") == 1)
         visible = QRegion(rect());
+    // Diagnostic: retain a stable conservative envelope between shape updates.
+    if (qEnvironmentVariableIntValue("DSP_DIAGNOSTIC_ENVELOPE_MASK") == 1) {
+        visible = QRegion(visible.boundingRect().adjusted(-12, -12, 12, 12).intersected(rect()));
+        if (!mask().isEmpty() && mask().boundingRect().contains(visible.boundingRect()))
+            visible = mask();
+        else
+            visible |= mask();
+    }
     if (visible != mask()) {
         PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
         setMask(visible);
