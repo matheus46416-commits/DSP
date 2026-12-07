@@ -854,7 +854,11 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     if (!intro && (!m_hpText.isEmpty() || m_impactClock.isValid() ||
                    m_moveClock.isValid() || m_team || firing || showName || !battleReport.isEmpty())) {
         PerformanceProbe::Sample hud(hudPainterProbe, "hudPainter", true);
-        QPainter painter(this);
+        QPainter painter;
+        { PerformanceProbe::Sample begin(hudBeginProbe, "hudBegin", true);
+          painter.begin(this); }
+        {
+        PerformanceProbe::Sample draw(hudDrawProbe, "hudDraw", true);
         if (firing) {
             const auto muzzles = m_clips.muzzles();
             for (auto it = muzzles.begin(); it != muzzles.end(); ++it) {
@@ -1033,7 +1037,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 painter.drawImage(m_reportRect, panel);
             }
         }
-        painter.end();
+        }
+        { PerformanceProbe::Sample end(hudEndProbe, "hudEnd", true);
+          painter.end(); }
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
