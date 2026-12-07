@@ -1048,8 +1048,9 @@ void OverlayWidget::syncVisibleShape() {
         for (size_t i = 0; i < m_maskPbos.size(); ++i) {
             if (m_maskPboFences[i]) continue;
             glBindBuffer(GL_PIXEL_PACK_BUFFER, m_maskPbos[i]);
-            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
-                         GL_UNSIGNED_BYTE, nullptr);
+            { PerformanceProbe::Sample submit(maskSubmitProbe, "maskSubmit", true);
+              glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
+                           GL_UNSIGNED_BYTE, nullptr); }
             glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
             m_maskPboFences[i] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
             break;
