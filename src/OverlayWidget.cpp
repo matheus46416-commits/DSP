@@ -1102,6 +1102,27 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
     return true;
 }
 
+// External model textures are decoded once per process. GPU objects remain
+// context-local; only immutable CPU pixels are shared across character instances.
+namespace {
+QImage sharedTextureImage(const QString &path) {
+    static QCache<QString, QImage> cache(64 * 1024); // KiB
+    const QFileInfo info(path);
+    const QString key = info.absoluteFilePath() + QLatin1Char('#') +
+                        QString::number(info.size()) + QLatin1Char('#') +
+                        QString::number(info.lastModified().toMSecsSinceEpoch());
+    if (const auto *cached = cache.object(key))
+        return *cached;
+    QImage image(path);
+    if (!image.isNull()) {
+        const qsizetype cost = (image.sizeInBytes() + 1023) / 1024;
+        if (cost > 0 && cost <= cache.maxCost())
+            cache.insert(key, new QImage(image), int(cost));
+    }
+    return image;
+}
+} // namespace
+
 unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
                                                    bool &translucentOverlay, const QString &overrideImage) {
     const bool importedMaterials = m_staticModel || m_clips.usesImportedMaterials();
@@ -1117,7 +1138,7 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
 
     QImage image;
     if (!hasTexture && m_modelPath == "models/Minecraft/Creeper/Creeper.obj")
-        image.load(resolveTexturePath("creeper.png"));
+        image = sharedTextureImage(resolveTexturePath("creeper.png"));
     if (hasTexture) {
         const QString resolved = resolveTexturePath(QString::fromUtf8(importedPath.C_Str()).trimmed());
         if (const aiTexture *embedded = m_scene->GetEmbeddedTexture(importedPath.C_Str())) {
@@ -1138,7 +1159,7 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
                 }
             }
         } else {
-            image.load(resolved);
+            image = sharedTextureImage(resolved);
         }
         if (image.isNull() && m_modelPath == "models/Minecraft/Creeper/Creeper.obj")
             image.load(resolveTexturePath("creeper.png"));
@@ -1149,7 +1170,7 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     }
 
     if (overrideImage.isEmpty() && !gearTexture.isEmpty()) {
-        QImage replacement(resolveTexturePath(gearTexture));
+        QImage replacement = sharedTextureImage(resolveTexturePath(gearTexture));
         if (!replacement.isNull())
             image = std::move(replacement);
     }
@@ -1167,7 +1188,7 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     if (importedMaterials &&
         material->GetTexture(aiTextureType_OPACITY, 0, &opacityPath) == aiReturn_SUCCESS &&
         opacityPath != importedPath) {
-        const QImage mask(resolveTexturePath(QString::fromUtf8(opacityPath.C_Str())));
+        const QImage mask = sharedTextureImage(resolveTexturePath(QString::fromUtf8(opacityPath.C_Str())));
         if (!mask.isNull()) {
             translucentOverlay = true;
             const QSize size = image.size().expandedTo(mask.size());
@@ -1179,7 +1200,7 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
         }
     }
     if (!overrideImage.isEmpty()) {
-        image = QImage(resolveTexturePath(overrideImage));
+        image = sharedTextureImage(resolveTexturePath(overrideImage));
         if (image.isNull())
             return 0;
     }
