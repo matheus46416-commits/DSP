@@ -10,6 +10,7 @@
 #include "OverlayMotionTraits.h"
 
 #include <QApplication>
+#include <QCache>
 #include <QContextMenuEvent>
 #include <QCoreApplication>
 #include <QDebug>
