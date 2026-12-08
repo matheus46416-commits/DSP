@@ -1,7 +1,9 @@
 #pragma once
 #include <QJsonObject>
+#include <QMap>
 #include <QString>
 #include <glm/mat4x4.hpp>
+struct aiScene;
 class AnimationLibrary {
     QJsonObject clips;
     mutable QString sampledClip;
@@ -9,16 +11,19 @@ class AnimationLibrary {
     mutable bool sampleValid = false;
     mutable QJsonObject firstBones, secondBones;
     mutable float sampleWeight = 0.F;
+    const aiScene *importedScene = nullptr;
+    QMap<QString, QString> importedNames;
 
   public:
     bool load(const QString &path);
+    bool loadAssimp(const aiScene *scene, const QJsonObject &mapping);
+    bool usesImportedAnimations() const { return !importedNames.isEmpty(); }
+    bool hasImportedNodeChannel(const QString &action, const QString &node) const;
+    glm::mat4 sampleImportedNode(const QString &action, const QString &node, double time) const;
     bool contains(const QString &name) const {
-        return clips.contains(name);
+        return importedScene ? importedNames.contains(name) : clips.contains(name);
     }
-    double duration(const QString &clip, double fallback) const {
-        const double value = clips.value(clip).toObject().value("duration").toDouble();
-        return value > 0. ? value : fallback;
-    }
+    double duration(const QString &clip, double fallback) const;
     bool continuousIdle() const { return importedScene || clips["continuousIdle"].toBool(); }
     bool usesImportedMaterials() const { return clips["importedMaterials"].toBool(); }
     QJsonObject rig() const { return clips["rig"].toObject(); }
