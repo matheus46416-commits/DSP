@@ -216,6 +216,12 @@ QImage sharedSpriteFrame(const QString &path) {
 void OverlayWidget::initializeGL() {
     initializeOpenGLFunctions();
 
+    GLint depthBits = 0;
+    glGetIntegerv(GL_DEPTH_BITS, &depthBits);
+    qInfo() << "DSP OpenGL depth buffer:" << depthBits << "bits";
+    if (depthBits < 16)
+        qWarning() << "DSP 3D rendering has insufficient depth precision.";
+
     glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);

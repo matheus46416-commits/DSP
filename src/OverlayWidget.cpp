@@ -198,6 +198,13 @@ void applyStaticSkin(const aiScene &scene, const aiNode &node) {
 
 OverlayWidget::OverlayWidget(QWidget *parent)
     : QOpenGLWidget(parent), m_importer(std::make_unique<Assimp::Importer>()) {
+    // Request a real depth attachment for QOpenGLWidget's backing FBO.
+    // Do not depend on platform defaults for animated 3D mesh occlusion.
+    QSurfaceFormat surfaceFormat = QSurfaceFormat::defaultFormat();
+    surfaceFormat.setDepthBufferSize(std::max(surfaceFormat.depthBufferSize(), 24));
+    surfaceFormat.setStencilBufferSize(std::max(surfaceFormat.stencilBufferSize(), 8));
+    setFormat(surfaceFormat);
+
     m_asyncMaskPbo = qEnvironmentVariableIntValue("DSP_ASYNC_MASK_PBO") == 1;
 #ifdef Q_OS_WIN
     m_independentRequested = qEnvironmentVariableIntValue("DSP_WINDOWS_LAYERED_INDEPENDENT") == 1;
