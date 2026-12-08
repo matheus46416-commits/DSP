@@ -1,5 +1,8 @@
 #include "Core.h"
 #include "MoveTiming.h"
+#include <assimp/Importer.hpp>
+#include <assimp/postprocess.h>
+#include <assimp/scene.h>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -172,6 +175,28 @@ bool DemonCatalog::load(const QString &file, QString *error) {
             const double duration = clips.value(name).toObject().value("duration").toDouble();
             if (name != "idle" && std::isfinite(duration) && duration > 0.)
                 s.clipDurations.insert(name, duration);
+        }
+        if (!s.animationClips.isEmpty()) {
+            Assimp::Importer animationImporter;
+            const auto modelPath = assets.filePath(s.model).toUtf8();
+            const aiScene *animationScene = animationImporter.ReadFile(modelPath.constData(), aiProcess_ValidateDataStructure);
+            if (!animationScene || !animationScene->mRootNode)
+                return fail(error, "Modelo GLB não pôde ser lido para validar animações: " + s.id);
+            for (auto it = s.animationClips.begin(); it != s.animationClips.end(); ++it) {
+                const QByteArray clipName = it.value().toString().toUtf8();
+                const aiAnimation *selected = nullptr;
+                for (unsigned int index = 0; index < animationScene->mNumAnimations; ++index)
+                    if (animationScene->mAnimations[index] && animationScene->mAnimations[index]->mName == clipName.constData()) {
+                        selected = animationScene->mAnimations[index];
+                        break;
+                    }
+                if (!selected)
+                    return fail(error, "Clipe GLB não encontrado em " + s.id + ": " + it.value().toString());
+                const double rate = selected->mTicksPerSecond > 0. ? selected->mTicksPerSecond : 25.;
+                const double duration = selected->mDuration / rate;
+                if (it.key() != "idle" && std::isfinite(duration) && duration > 0.)
+                    s.clipDurations.insert(it.key(), duration);
+            }
         }
         auto a = j["affinities"].toObject();
         for (auto it = a.begin(); it != a.end(); ++it)

@@ -103,7 +103,7 @@ endif()
 
 add_library(dsp-core src/Core.cpp src/SimulationPolicies.cpp)
 target_include_directories(dsp-core PUBLIC src)
-target_link_libraries(dsp-core PUBLIC Qt6::Core)
+target_link_libraries(dsp-core PUBLIC Qt6::Core assimp::assimp)
 enable_testing()
 add_executable(dsp-core-tests tests/core_tests.cpp)
 target_link_libraries(dsp-core-tests PRIVATE dsp-core)
