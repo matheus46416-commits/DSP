@@ -50,7 +50,8 @@ int main(int argc, char **argv) {
         widget.setModelPath(species["model"].toString(), species["animations"].toArray().size() == 1, species["pitch"].toDouble(),
                             species["yaw"].toDouble(), species["clipPath"].toString(),
                             species["renderSize"].toDouble(),
-                            species["viewportScale"].toDouble(1));
+                            species["viewportScale"].toDouble(1),
+                            species["animationClips"].toObject());
         widget.setInteractionAnchors(species["interaction"].toObject());
     }
     widget.setProperty("previewTimeMs", 2400);

@@ -35,6 +35,7 @@ QJsonObject DemonSpecies::json() const {
             {"pitch", pitch},
             {"yaw", yaw},
             {"animations", QJsonArray::fromStringList(animations)},
+            {"animationClips", animationClips},
             {"skills", QJsonArray::fromStringList(skills)},
             {"skillDetails", skillDetails},
             {"minLevel", stats.level},
@@ -123,6 +124,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.race = j["race"].toString();
         s.alignment = j["alignment"].toString();
         s.clipPath = j["clipPath"].toString();
+        s.animationClips = j["animationClips"].toObject();
         s.renderSize = float(j["renderSize"].toDouble());
         s.viewportScale = std::clamp(float(j["viewportScale"].toDouble(1)), .75F, 4.F);
         s.interaction = j["interaction"].toObject();
@@ -191,6 +193,13 @@ bool DemonCatalog::load(const QString &file, QString *error) {
             s.stats = {base["hp"].toInt(), base["sp"].toInt(), base["str"].toInt(),
                        base["vit"].toInt(), base["agi"].toInt(), j["minLevel"].toInt(),
                        base["mag"].toInt(), base["luk"].toInt()};
+        }
+        if (!s.animationClips.isEmpty()) {
+            for (auto it = s.animationClips.begin(); it != s.animationClips.end(); ++it)
+                if (!s.animations.contains(it.key()) || !it.value().isString() || it.value().toString().isEmpty())
+                    return fail(error, "Mapeamento de animação GLB inválido em " + s.id);
+            if (!s.animationClips.contains("idle"))
+                return fail(error, "Mapeamento GLB precisa definir idle em " + s.id);
         }
         if (s.id.isEmpty() || s.model.isEmpty() || loaded.contains(s.id) ||
             !s.animations.contains("idle") || s.stats.hp <= 0 || s.stats.mp < 0 ||

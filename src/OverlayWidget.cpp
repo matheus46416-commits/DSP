@@ -855,6 +855,10 @@ bool OverlayWidget::loadModel() {
     // up-axis conversion. Bone offsets are expressed before that conversion,
     // so it must stay in the final skinning matrices. Cancelling it would
     // render this model about 39 times too large and entirely outside camera.
+    if (!m_animationClips.isEmpty() && !m_clips.loadAssimp(m_scene, m_animationClips)) {
+        qCritical() << "GLB animation mapping does not match embedded animation names in" << model;
+        return false;
+    }
     m_globalInverse = glm::mat4(1.0F);
     std::fill(m_boneMatrices.begin(), m_boneMatrices.end(), glm::mat4(1.0F));
 
@@ -1309,10 +1313,14 @@ void OverlayWidget::updatePose(float seconds) {
 void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTransform) {
     const std::string name = node->mName.C_Str();
     const QString boneName = QString::fromStdString(name);
-    glm::mat4 offset = m_clipPath.isEmpty() ? proceduralOffset(name) : glm::mat4(1.0F);
-    if (m_clips.contains(activeClip()))
-        offset *= m_clips.sample(activeClip(), boneName, m_inBattle && m_action == "idle" && !m_clips.continuousIdle() ? 0 : visualClipTime());
-    else if (!m_clipPath.isEmpty())
+    const bool importedAnimation = m_clips.usesImportedAnimations();
+    const double animationTime = m_inBattle && m_action == "idle" && !m_clips.continuousIdle()
+        ? 0. : visualClipTime();
+    glm::mat4 offset = importedAnimation || !m_clipPath.isEmpty()
+        ? glm::mat4(1.0F) : proceduralOffset(name);
+    if (!importedAnimation && m_clips.contains(activeClip()))
+        offset *= m_clips.sample(activeClip(), boneName, animationTime);
+    else if (!importedAnimation && !m_clipPath.isEmpty())
         offset *= m_clips.sample("idle", boneName, 0);
     if (m_modelPath.startsWith("models/Crash/") && boneName == "head" &&
         !m_inBattle && (m_action == "idle" || m_action == "walk" || m_action == "run" || m_action == "sit")) {
@@ -1406,7 +1414,11 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
                 std::sin(m_mobPoseSeconds * 4.5F), glm::vec3(0, 0, 1)) *
             glm::translate(glm::mat4(1.F), -pivot) * offset;
     }
-    const glm::mat4 nodeTransform = toGlm(node->mTransformation) * offset;
+    const QString poseClip = importedAnimation && !m_clips.contains(activeClip())
+        ? QStringLiteral("idle") : activeClip();
+    const glm::mat4 nodeTransform = importedAnimation && m_clips.hasImportedNodeChannel(poseClip, boneName)
+        ? m_clips.sampleImportedNode(poseClip, boneName, animationTime)
+        : toGlm(node->mTransformation) * offset;
     const glm::mat4 globalTransform = parentTransform * nodeTransform;
     if (boneName == m_chestJoint) {
         m_chestPose = glm::vec3(globalTransform[3]);

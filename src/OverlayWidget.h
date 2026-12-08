@@ -106,9 +106,10 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     void setModelPath(const QString &path, bool staticModel = false, float pitch = 0,
                       float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
-                      float viewportScale = 1) {
+                      float viewportScale = 1, const QJsonObject &animationClips = {}) {
         m_modelPath = path;
         m_clipPath = clipPath;
+        m_animationClips = animationClips;
         m_renderSize = renderSize;
         m_staticModel = staticModel;
         m_modelPitch = pitch;
@@ -296,6 +297,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     unsigned int m_ghastShootingTexture = 0;
     glm::mat4 m_globalInverse{1.0F};
     QString m_clipPath;
+    QJsonObject m_animationClips;
     float m_renderSize = 0, m_viewportScale = 1;
     bool m_staticModel = false;
     QString m_combatStatus;

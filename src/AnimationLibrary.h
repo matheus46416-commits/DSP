@@ -19,7 +19,7 @@ class AnimationLibrary {
         const double value = clips.value(clip).toObject().value("duration").toDouble();
         return value > 0. ? value : fallback;
     }
-    bool continuousIdle() const { return clips["continuousIdle"].toBool(); }
+    bool continuousIdle() const { return importedScene || clips["continuousIdle"].toBool(); }
     bool usesImportedMaterials() const { return clips["importedMaterials"].toBool(); }
     QJsonObject rig() const { return clips["rig"].toObject(); }
     QJsonObject rigidRigMeshes() const { return clips["rigMeshes"].toObject(); }
