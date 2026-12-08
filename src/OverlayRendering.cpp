@@ -216,6 +216,12 @@ QImage sharedSpriteFrame(const QString &path) {
 void OverlayWidget::initializeGL() {
     initializeOpenGLFunctions();
 
+    GLint depthBits = 0;
+    glGetIntegerv(GL_DEPTH_BITS, &depthBits);
+    qInfo() << "DSP OpenGL depth buffer:" << depthBits << "bits";
+    if (depthBits < 16)
+        qWarning() << "DSP 3D rendering has insufficient depth precision.";
+
     glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
@@ -561,22 +567,6 @@ void OverlayWidget::paintGL() {
     if (m_independentActive && !m_independentPaintDevice) return;
 #endif
     PerformanceProbe::Sample sample(performanceProbe, "paintGL");
-    // QOpenGLWidget's backing FBO is not available in initializeGL().
-    // Query depth only now, while paintGL() has that FBO bound.
-    if (!m_depthBufferReported) {
-        GLint depthBits = 0;
-        GLint framebuffer = 0;
-        glGetIntegerv(GL_DEPTH_BITS, &depthBits);
-        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &framebuffer);
-        const auto actualFormat = format();
-        qInfo() << "DSP OpenGL depth buffer (paint FBO):" << depthBits
-                << "bits; format:" << actualFormat.depthBufferSize()
-                << "bits; framebuffer:" << framebuffer
-                << "(widget FBO:" << defaultFramebufferObject() << ")";
-        if (depthBits < 16)
-            qWarning() << "DSP 3D rendering has insufficient depth precision.";
-        m_depthBufferReported = true;
-    }
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
     glDepthMask(GL_TRUE);
