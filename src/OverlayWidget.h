@@ -356,7 +356,6 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     float m_phase = 0.0F;
     bool m_dragging = false;
     bool m_ready = false;
-    bool m_depthBufferReported = false;
     QString m_action = "idle", m_mode = "normal", m_modelPath;
     double m_actionTime = 0;
     bool m_effects = true;
