@@ -1873,7 +1873,7 @@ void OverlayWidget::syncVisibleShape() {
                 m_shapeDirty=false;
                 return;
             }
-            const auto submit=[this,display,combine,flush,sync](unsigned long window,
+            const auto submit=[this,display](unsigned long window,
                 const QRegion &region,QSize pixelSize,qreal ratio,bool wait) {
                 std::vector<NativeRect> rectangles;
                 rectangles.reserve(region.rectCount());
@@ -1892,7 +1892,7 @@ void OverlayWidget::syncVisibleShape() {
             };
             if(reset) {
                 m_nativeShapeResetQueued=true;
-                QTimer::singleShot(0,this,[this,display,combineMask,submit] {
+                QTimer::singleShot(0,this,[this,display,submit] {
                     // This callback is outside paintGL. Keep the pending flag
                     // set while Qt synchronizes so a nested paint can update
                     // the sample, but cannot start another reset.
