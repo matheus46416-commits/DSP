@@ -157,6 +157,16 @@ void Service::tickWander(double dt) {
         const auto area = screen->availableGeometry();
         QRect bounds(QPoint(area.left() - footprint.left(), area.top() - footprint.top()),
                      QPoint(area.right() - footprint.right(), area.bottom() - footprint.bottom()));
+        // Grounded models must leave space for the HP/SP block below their
+        // actual feet. The nominal footprint alone is too short for tall GLBs.
+        if (!definition->airborne && window && unit.species != "Crash") {
+            const int foot = window->logicalVitalsFoot();
+            if (foot >= 0) {
+                constexpr int vitalsClearance = 40;
+                bounds.setBottom(std::max(bounds.top(), std::min(bounds.bottom(),
+                    area.bottom() - foot - vitalsClearance)));
+            }
+        }
         if (!unit.manuallyPlaced && unit.species == "Crash" && tickCrash(unit, window,
                 QRect(bounds.topLeft(), QPoint(bounds.right(), config.values["crash"].toObject().value("floor").toBool()
                     ? screen->geometry().bottom() - footprint.bottom() : bounds.bottom())), dt))
@@ -175,6 +185,12 @@ void Service::tickWander(double dt) {
                            type == InteractionEffect::Faint || type == InteractionEffect::Carried ||
                            type == InteractionEffect::Swallowed;
         }
+        // Also correct manually placed characters below the safe ground.
+        // Do not fight dragging, battle movement or another interaction.
+        if (!definition->airborne && unit.position.y() > bounds.bottom() &&
+            !immobilized && !(window && window->endermanHolding) &&
+            !wanderBlocked() && !interactions.isActive(unit.id) && !unit.removing && unit.age >= 1.6)
+            unit.position.setY(bounds.bottom());
         const bool hovered = window && window->mask().contains(window->mapFromGlobal(QCursor::pos()));
         const auto policy = wanderPolicy(bounds, unit.position, definition->airborne,
             unit.manuallyPlaced, dragging,
