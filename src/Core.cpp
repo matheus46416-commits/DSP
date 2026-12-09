@@ -266,8 +266,8 @@ bool AnimationController::play(const QString &name, const QStringList &available
     loop_ = name == "idle" || loop;
     duration_ = name == "dance" ? 6. : name == "wave" ? 3. : name == "sit" ? 10. :
                 name == "jump" || name == "thumbs" ? 2.5 : name == "victory"    ? 2.4
-                : name == "attack"   ? 1.2
-                : name == "hurt"     ? .65
+                : name == "attack" || name == "special_attack" ? 1.2
+                : name == "hurt" || name == "critical_hurt" ? .65
                 : name == "exorcise" ? 1.6
                                      : 2;
     if (std::isfinite(clipDuration) && clipDuration > 0.)
@@ -1217,15 +1217,20 @@ BattleEvent TeamBattleController::step(std::optional<CombatChoice> manual) {
             choice.target = living(1 - side).value(0);
     }
     target = choice.target;
-    if (choice.skill != "pass" && choice.skill != "lost" && manager.play(actor, "attack"))
+    const auto &definition = species(actor);
+    const auto selectedSkill = skillFor(actor, choice.skill);
+    const bool physicalAttack = selectedSkill["physical"].toBool() ||
+                                selectedSkill["element"].toString() == "physical";
+    const QString attackAction = !physicalAttack && definition.animationClips.contains("special_attack")
+        ? QStringLiteral("special_attack") : QStringLiteral("attack");
+    if (choice.skill != "pass" && choice.skill != "lost" && manager.play(actor, attackAction))
         playing = actor;
     pendingEffectTime.reset();
     timedAttacker.clear();
     if (playing == actor && choice.skill != "pass" && choice.skill != "lost") {
-        const auto &definition = species(actor);
         if (const auto timing = moveTiming(definition.moveAnimations.value(choice.skill), definition.spriteActions)) {
             auto &animation = manager.instances[actor].animation;
-            if (animation.play("attack", definition.animations, true, 1., false, timing->duration)) {
+            if (animation.play(attackAction, definition.animations, true, 1., false, timing->duration)) {
                 pendingEffectTime = timing->effect;
                 timedAttacker = actor;
                 timedRevision = animation.revision();
@@ -1270,7 +1275,7 @@ void TeamBattleController::resolve(CombatChoice choice) {
         impact.visual = key;
     };
     QStringList poisonedByDefeat;
-    const auto hitPoints = [&](const QString &id, int damage) {
+    const auto hitPoints = [&](const QString &id, int damage, bool critical = false) {
         auto &unit = manager.instances[id];
         const int dealt = std::min(unit.stats.hp, damage);
         if (dealt <= 0)
@@ -1292,7 +1297,8 @@ void TeamBattleController::resolve(CombatChoice choice) {
         if (impact.visual.isEmpty())
             impact.visual = visual;
         impact.damage += dealt;
-        impact.animation = unit.stats.hp == 0 ? "exorcise" : "hurt";
+        impact.animation = unit.stats.hp == 0 ? "exorcise" :
+            critical && species(id).animations.contains("critical_hurt") ? "critical_hurt" : "hurt";
     };
     const auto applyStatus = [&](const QString &id, const QString &source, const QString &status, int chance) {
         if (status.isEmpty() || manager.instances[id].stats.hp == 0)
@@ -1624,7 +1630,7 @@ void TeamBattleController::resolve(CombatChoice choice) {
                                              (skill.contains("deathBelowRatio") || affinity(receiver, "curse") != "null") &&
                                              roll(deathChance + luck / 2);
                         const int dealt = std::min(receiving.hp, shatter || instant ? receiving.hp : damage);
-                        hitPoints(receiver, dealt);
+                        hitPoints(receiver, dealt, critical);
                         if (!receiving.hp && teamOf(receiver) != side && attacker.stats.hp > 0) {
                             const auto &definition = species(actor);
                             const double heal = skillFor(actor, "rip and tear")["healOnDefeat"].toDouble();
