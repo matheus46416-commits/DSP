@@ -55,7 +55,8 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
             if (auto *window = windows.value(unit->id))
                 window->ghastMouthOpen = true;
         } else {
-            manager.play(unit->id, effect.variant == "hurt" ? "hurt" : "attack");
+            manager.play(unit->id, effect.variant == "hurt" ? "hurt" :
+                effect.variant == "special_attack" ? "special_attack" : "attack");
         }
     } else if (effect.type == InteractionEffect::Lightning) {
         if (unit->chargeFromLightning(*species)) {

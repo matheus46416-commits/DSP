@@ -108,14 +108,41 @@ static void thorSelectionTrace() {
     actors[3].available=true; actors[3].body=QRect();
     check(selectThorTarget(t.ctx,actors[0])==nullptr);
     actors[2].charged=false;
-    auto rule=thorInteraction(t.manager);
+    ThorInteraction rule(t.manager);
     check(rule.canTrigger(t.ctx,actors[0]));
     rule.start(t.ctx,actors[0]);
-    rule.update(t.ctx,actors[0],InteractionPhase::Running,.25);
-    check(t.effects.size()==1 && t.effects[0].type==InteractionEffect::PlayAttack);
-    rule.update(t.ctx,actors[0],InteractionPhase::Running,.31);
-    check(t.effects.size()==2 && t.effects[1].type==InteractionEffect::Lightning && t.effects[1].target=="b");
+    check(t.effects.size()==1 && t.effects[0].type==InteractionEffect::PlayAttack &&
+          t.effects[0].variant=="special_attack");
+    actors[0].animation="special_attack";
+    ++actors[0].animationRevision;
+    check(rule.update(t.ctx,actors[0],InteractionPhase::Running,.25)==InteractionPhase::Running);
+    check(rule.update(t.ctx,actors[0],InteractionPhase::Running,10.)==InteractionPhase::Running);
+    check(t.effects.size()==1 && t.particles()==0);
+    actors[0].animation="idle";
+    check(rule.update(t.ctx,actors[0],InteractionPhase::Running,.01)==InteractionPhase::Cooldown);
+    check(t.effects.size()==2 && t.effects[1].type==InteractionEffect::Lightning &&
+          t.effects[1].target=="b" && t.particles()==1);
     rule.update(t.ctx,actors[0],InteractionPhase::Running,.1);
     check(t.effects.size()==2);
+    // A different revision (interruption) must not launch lightning.
+    t.effects.clear();
+    rule.start(t.ctx,actors[0]);
+    actors[0].animation="hurt";
+    actors[0].animationRevision+=2;
+    check(rule.update(t.ctx,actors[0],InteractionPhase::Running,1.)==InteractionPhase::Cooldown);
+    rule.end(actors[0].id);
+    check(t.effects.size()==1 && t.particles()==1);
+    // A rejected animation and a removed target also must not strike.
+    actors[0].animation="idle"; t.effects.clear();
+    rule.start(t.ctx,actors[0]);
+    check(rule.update(t.ctx,actors[0],InteractionPhase::Running,.1)==InteractionPhase::Cooldown);
+    rule.end(actors[0].id);
+    check(t.effects.size()==1);
+    rule.start(t.ctx,actors[0]);
+    actors[0].animation="special_attack"; ++actors[0].animationRevision;
+    actors[2].available=false;
+    check(rule.update(t.ctx,actors[0],InteractionPhase::Running,.1)==InteractionPhase::Cooldown);
+    rule.end(actors[0].id);
+    check(t.effects.size()==2 && t.particles()==1);
 }
 int main(){thorSelectionTrace();creeperTrace();endermanTrace();ghastTrace();handTrace();std::puts("critical interaction traces passed");}

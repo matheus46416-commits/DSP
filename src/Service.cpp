@@ -1613,7 +1613,7 @@ void Service::configureInteractions() {
         DesktopActions::requestMinimizeActiveWindow(config.values["allowDesktopActions"].toBool(true));
     };
     interactions.add(creeperInteraction);
-    customInteractions.push_back(std::make_unique<MotionInteraction>(thorInteraction(interactions)));
+    customInteractions.push_back(std::make_unique<ThorInteraction>(interactions));
     const auto configured = [this](const QString &species, ImmediateInteraction fallback) {
         const auto *definition = catalog.find(species);
         if (!definition || definition->externalInteraction.isEmpty()) return fallback;
@@ -1689,6 +1689,8 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
                                          species->model.startsWith("models/Doom/"),
                                          unit.stats.hp <= unit.maxHp(*species) / 2, infected, unit.chargedCreeper, held, window->facesRight()});
         interactionDemons.back().effectOffset = dsp::visualEffectOffset(species->visual);
+        interactionDemons.back().animation = unit.animation.state();
+        interactionDemons.back().animationRevision = unit.animation.revision();
         if (species->id == "Ghast")
             if (const auto mouth = window->ghastMouth())
                 interactionDemons.back().mouth = window->mapToGlobal(*mouth);

@@ -38,6 +38,8 @@ struct InteractionDemon {
     bool dragging = false, available = true, doom = false, weak = false, infected = false, charged = false, held = false, facesRight = true;
     std::optional<QPoint> mouth;
     QPointF effectOffset;
+    QString animation = QStringLiteral("idle");
+    quint64 animationRevision = 0;
 };
 struct InteractionFallen { QString id, species; QPoint position; };
 struct InteractionContext {
