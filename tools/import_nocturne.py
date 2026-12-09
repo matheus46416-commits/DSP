@@ -5,6 +5,7 @@ Dry run by default. The source data is pinned in catalog/nocturne-source.json.
 No network, C++ build, deletion of shared assets, or editing of the renderer.
 """
 import argparse
+from nocturne_roster import canonical_codes, adjust_character
 import collections
 import copy
 import hashlib
@@ -150,6 +151,8 @@ def main():
     data=load(SOURCE); profiles=data["profiles"]; byskill=data["skillData"]
     char_dir=CAT/"characters"
     existing={p.stem:load(p) for p in char_dir.glob("*.json")}
+    if any(" (Nocturne 0x" in v["name"] for v in existing.values()):
+        raise ValueError("Execute tools/update_nocturne_roster.py --apply antes de reimportar.")
     current_names={slug(v["name"]):k for k,v in existing.items()}
     original=load(CAT/"demons.json")
     integrity_path=ROOT/"tests/asset-baseline.json"
@@ -174,10 +177,10 @@ def main():
         if set(members)-{"158"}!=set(profiles):
             raise ValueError("Inventário diferente do ZIP analisado: "+str(sorted((set(members)-{"158"})^set(profiles))))
         if "158" not in members:raise ValueError("Arquivo Lucifer esperado no ZIP original")
-        for code in sorted(profiles,key=lambda s:(int(s[:2],16) if s in ("c0r","c0d") else int(s,16),s)):
+        for code in canonical_codes(profiles):
             record=profiles[code]; name=record["name"]; primary=record["primary"]; p=record["profile"]
             base=ALIASES.get(slug(name),current_names.get(slug(name),ident(name)))
-            cid=base if primary else base+"Nocturne"+code.upper()
+            cid=base
             if cid in planned:raise ValueError("ID repetido: "+cid)
             planned.add(cid)
             previous=existing.get(cid,{})
@@ -206,7 +209,7 @@ def main():
                     skill_list.append(dict(name=sk,unlockLevel=unlock))
                     skill_details[sk]=details(sn,byskill.get(sn),{**oldskills,**previous.get("skillDetails",{})})
                 d.update(skills=skill_list,skillDetails=skill_details)
-            display=name if primary else name+" (Nocturne 0x"+code.upper()+")"
+            display=name
             if cid=="BeelzebubFly":display="Beelzebub (mosca)"
             d.update(id=cid,version=1,name=display,model=path,lore=record["lore"],description=record["lore"])
             d["nocturneSource"]=dict(modelCode="0x"+code,profileType=record["sourceType"],originalSha256=original_hash)
@@ -216,7 +219,7 @@ def main():
             d["animations"]=list(dict.fromkeys(["idle","attack","hurt","victory","exorcise",*m]))
             d["animationClips"]=m
             d["skillAnimations"]={s["name"]:("special_attack" if "special_attack" in m and s["name"]!="physical" else "attack") for s in d["skills"] if d["skillDetails"].get(s["name"],{}).get("effect")!="passive"}
-            if cid not in ("Thor","JackFrost","DemiFiend"):
+            if cid not in ("Thor","JackFrost","DemiFiend") and not previous.get("animationClips"):
                 size=1.45 if d["race"] in ("Fairy","Element","Mitama") else 2.4 if d["race"] in ("Tyrant","Dragon","Seraph","Kishin","Vast Light") else 2.0
                 d["renderSize"]=size;d["viewportScale"]=1.25 if size>2 else 1.
                 d["visual"]={}
@@ -226,6 +229,7 @@ def main():
                 # Preserve the validated short normal hit and full critical reaction.
                 d["animationClips"]["critical_hurt"]="b01"
                 if "critical_hurt" not in d["animations"]:d["animations"].append("critical_hurt")
+            adjust_character(d)
             if not d["lore"] or not d["model"] or not d["baseStats"]["hp"]:raise ValueError("Ficha inválida: "+cid)
             result[cid]=d
             report.append(dict(id=cid,name=display,code=code,profile=record["sourceType"],level=d["minLevel"],
@@ -240,11 +244,11 @@ def main():
             if cid in removed:continue
             updated.append(result.get(cid,row))
         original["demons"]=updated
-        summary=dict(models=len(result),replaced=sum(x["replaced"] for x in report),
+        summary=dict(models=len(result),canonical=True,replaced=sum(x["replaced"] for x in report),
                      new=sum(not x["replaced"] for x in report),
                      removed=sorted(removed & set(existing)),excluded=["Lucifer (0x158)"],
                      profiles=dict(collections.Counter(x["profile"] for x in report)),
-                     pendingVisualReview=["Ahriman 0x102","Ahriman 0x123: possible 160-bone palette limit"],
+                     pendingVisualReview=["Ahriman 0x102: possible 160-bone palette limit"],
                      characters=report)
         print(json.dumps({k:v for k,v in summary.items() if k!="characters"},ensure_ascii=False,indent=2))
         if not args.apply:

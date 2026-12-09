@@ -130,7 +130,12 @@ def main():
     if report_path.exists():
         report = read(report_path)
         require('JackFrost2D' not in seen and 'Lucifer' not in seen, 'Excluded characters present')
-        require(report['models'] == 231, 'Incomplete Nocturne import')
+        expected = 202 if report.get('canonical') else 231
+        require(report['models'] == expected, 'Incomplete Nocturne import')
+        if report.get('canonical'):
+            require(all(' (Nocturne 0x' not in read(p)['name'] for p in paths), 'Unexpected Nocturne variants')
+            require(read(ROOT / 'catalog/characters/DemiFiend.json')['minLevel'] == 1, 'Demi-Fiend starting level')
+            require(all(read(ROOT / ('catalog/characters/'+ident+'.json'))['renderSize'] == 1.25 for ident in ('Pixie','HighPixie')), 'Pixie size')
         for entry in report['characters']:
             require(entry['id'] in seen, 'Missing imported character: ' + entry['id'])
     missing = sorted(set(baseline) - seen)
