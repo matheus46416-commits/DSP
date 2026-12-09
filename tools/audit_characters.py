@@ -33,9 +33,10 @@ def png(path):
 def main():
     originals = read(ROOT / 'catalog/demons.json')['demons']
     baseline = {d['id']: d for d in originals}
-    fixed = (ROOT / 'catalog/visual-fixes-report.json').is_file()
-    require(len(originals) == len(baseline) and len(baseline) >= (124 if fixed else 125), 'Invalid baseline roster')
-    if fixed: require('Shadow' not in baseline, 'Removed Shadow in baseline')
+    retired_smt_sprites = {'Agares', 'Bellis', 'Betelgeuse', 'Bodyconian', 'Camael', 'Corpse', 'Depth', 'Gagison', 'Gaki', 'Garp', 'Ghoul', 'Ghouleh', 'HangedMan', 'Haniel', 'Inferno', 'Kushiel', 'ManEater', 'Ofanim', 'Poltergeist2D', 'Raguel', 'Ramiel', 'Sariel', 'Ukobac', 'Workaholic', 'Zakifiel', 'ZombieDog', 'ZombiePriest', 'ZombieSMT'}
+    retired = sum(not (ROOT / 'catalog/characters' / (ident + '.json')).exists() for ident in retired_smt_sprites)
+    require(len(originals) == len(baseline) and len(baseline) >= 124 - retired, 'Invalid baseline roster')
+    require('Shadow' not in baseline, 'Removed Shadow in baseline')
     paths = sorted((ROOT / 'catalog/characters').glob('*.json'))
     require(len(paths) >= len(baseline), 'Individual roster is missing original characters')
     counts = Counter()
@@ -142,7 +143,7 @@ def main():
             require(entry['id'] in seen, 'Missing imported character: ' + entry['id'])
     require('JackFrost2D' not in seen and 'JackFrost2D' not in baseline, 'Removed Jack Frost 2D still active')
     require('JackFrost' in seen, 'Jack Frost 3D missing')
-    if fixed: require('Shadow' not in seen, 'Removed Shadow still active')
+    require('Shadow' not in seen, 'Removed Shadow still active')
     missing = sorted(set(baseline) - seen)
     require(not missing, 'Original characters missing: ' + ', '.join(missing))
     print('Roster audit PASS:', len(paths), 'characters;', dict(sorted(counts.items())))

@@ -162,9 +162,7 @@ void Service::tickWander(double dt) {
         if (!definition->airborne && window && unit.species != "Crash") {
             const int foot = window->logicalVitalsFoot();
             if (foot >= 0) {
-                constexpr int vitalsClearance = 40;
-                bounds.setBottom(std::max(bounds.top(), std::min(bounds.bottom(),
-                    area.bottom() - foot - vitalsClearance)));
+                bounds.setBottom(hudSafeGround(bounds, area.bottom(), foot));
             }
         }
         if (!unit.manuallyPlaced && unit.species == "Crash" && tickCrash(unit, window,

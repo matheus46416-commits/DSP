@@ -220,7 +220,7 @@ Segunda leva de personagens 2D, com as mesmas fichas iniciais:
 
 `Marth`, `MasterHand`, `MegaMan`, `MetaKnight`, `Mewtwo`, `Morgana`,
 `Pikachu`, `ROB`, `RougeTheBat`, `Samus`, `Sandbag`,
-`Sandman`, `Shadow`.
+`Sandman`.
 
 Créditos das folhas fornecidas:
 
@@ -234,7 +234,7 @@ Créditos das folhas fornecidas:
 | Morgana e Sandman | KoharuSprite |
 | Pikachu | SemiJuggalo |
 | R.O.B. | Nemu (extração) e Tapika (edição) |
-| Rouge e Shadow | SEGA e Sonic Team. Extração por QuadFactor |
+| Rouge | SEGA e Sonic Team. Extração por QuadFactor |
 | Samus | Nintendo e ZinDinTimeYUM |
 | Sandbag | BlueFireLion15 |
 

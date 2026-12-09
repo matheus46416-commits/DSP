@@ -93,7 +93,6 @@ Cada personagem 2D tem uma cópia integral da folha enviada em sua pasta. Os qua
 | Samus | models/Roster2D/Samus/spritesheet.gif | samus.gif | 49f41211e20301097ae820a114928ddd3715b6366c443bb6c3920037bf30414d |
 | Sandbag | models/Roster2D/Sandbag/spritesheet.png | Sandbag.png | a5b77cc47294829f36803868de18147d027c29a972054e16db6dea7f906cae01 |
 | Sandman | models/Roster2D/Sandman/spritesheet.png | sandman.png | 7da16c102268951fc75146305ad3a85ff5b3387546674d5d89847db4df523b66 |
-| Shadow | models/Roster2D/Shadow/spritesheet.png | shadow.png | 5617f4a7d08f4a6c4f36b4987b6fe90f7a8b1206d42ddcf8dbde13a31db30d87 |
 | Sheik | models/Roster2D/Sheik/spritesheet.png | sheik.png | 717d9565bcb6187b723cbcd9bd027167095b83c8076d3edabf16c6cd5b016526 |
 | Solid Snake | models/Roster2D/SolidSnake/spritesheet.png | solidSnake.png | 84c7576a01ae79beab129c9f123e0e210ecd0de098a9d961b159fa9a736a33be |
 | Sonic | models/Roster2D/Sonic/spritesheet.png | sonic.png | 3cbb1a6c70c1307ac53545b6e0d01723afe63c90459345941162babb98e0384d |

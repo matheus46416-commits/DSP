@@ -4,6 +4,12 @@
 #include <algorithm>
 
 namespace dsp {
+inline int hudSafeGround(QRect bounds, int workAreaBottom, int logicalFoot) {
+    constexpr int vitalsClearance = 40;
+    if (logicalFoot < 0) return bounds.bottom();
+    return std::max(bounds.top(), std::min(bounds.bottom(),
+        workAreaBottom - logicalFoot - vitalsClearance));
+}
 struct WanderPolicy {
     QRect bounds;
     bool update;

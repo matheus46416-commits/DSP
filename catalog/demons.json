@@ -1432,7 +1432,7 @@
         },
         "detonacao": {
           "element": "almighty",
-          "power": 4.0,
+          "power": 4,
           "cost": 12,
           "target": "enemies",
           "sacrifice": true
@@ -1556,7 +1556,7 @@
       ],
       "clipPath": "animations/minecraft-rigid.json",
       "yaw": 180,
-      "renderSize": 4.0,
+      "renderSize": 4,
       "viewportScale": 1.65,
       "airborne": true
     },
@@ -4759,7 +4759,7 @@
         },
         "mazandyne": {
           "element": "force",
-          "power": 2.0,
+          "power": 2,
           "cost": 20,
           "target": "enemies"
         },
@@ -10000,92 +10000,6 @@
         "exorcise"
       ],
       "viewportScale": 1.187,
-      "airborne": false
-    },
-    {
-      "id": "Shadow",
-      "lore": "A forma de vida suprema criada em um laboratório orbital através de pactos profanos com entidades alienígenas malignas. Imortal e assombrado pelas memórias manipuladas da única pessoa que amou sendo executada diante de seus olhos, ele vaga pelo mundo como uma arma viva de vingança, dividido entre destruir a humanidade ou cumprir uma promessa feita no sangue.",
-      "name": "Shadow",
-      "race": "Fury",
-      "minLevel": 44,
-      "baseStats": {
-        "hp": 350,
-        "sp": 175,
-        "str": 21,
-        "mag": 15,
-        "vit": 15,
-        "agi": 26,
-        "luk": 11
-      },
-      "affinities": {
-        "physical": "resist"
-      },
-      "description": "A forma de vida suprema.",
-      "skills": [
-        {
-          "name": "physical",
-          "unlockLevel": 44
-        },
-        {
-          "name": "chaos control",
-          "unlockLevel": 44
-        },
-        {
-          "name": "lanca do caos",
-          "unlockLevel": 48
-        },
-        {
-          "name": "hassohappa",
-          "unlockLevel": 50
-        },
-        {
-          "name": "sukukaja",
-          "unlockLevel": 46
-        }
-      ],
-      "skillDetails": {
-        "physical": {
-          "element": "physical",
-          "power": 1,
-          "cost": 0,
-          "target": "enemy",
-          "physical": true
-        },
-        "chaos control": {
-          "effect": "extraTurn",
-          "target": "self",
-          "cost": 24
-        },
-        "lanca do caos": {
-          "element": "almighty",
-          "power": 1.65,
-          "cost": 9
-        },
-        "hassohappa": {
-          "element": "physical",
-          "power": 1.75,
-          "cost": 0,
-          "target": "enemies",
-          "physical": true,
-          "hpPercent": 16
-        },
-        "sukukaja": {
-          "effect": "stage",
-          "target": "allies",
-          "cost": 12,
-          "stage": "accuracy",
-          "delta": 1
-        }
-      },
-      "model": "models/Roster2D/Shadow/idle.png",
-      "animations": [
-        "idle",
-        "attack",
-        "hurt",
-        "victory",
-        "exorcise"
-      ],
-      "viewportScale": 0.75,
       "airborne": false
     },
     {

@@ -101,7 +101,6 @@ As famílias abaixo identificam o conjunto de recursos no projeto. A origem exat
 | Samus | Roster2D | `models/Roster2D/Samus/idle.png` |
 | Sandbag | Roster2D | `models/Roster2D/Sandbag/idle.png` |
 | Sandman | Roster2D | `models/Roster2D/Sandman/idle.png` |
-| Shadow | Roster2D | `models/Roster2D/Shadow/idle.png` |
 | Sheik | Roster2D | `models/Roster2D/Sheik/idle.png` |
 | Solid Snake | Roster2D | `models/Roster2D/SolidSnake/idle.png` |
 | Sonic | Roster2D | `models/Roster2D/Sonic/idle.png` |

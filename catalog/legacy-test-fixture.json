@@ -7440,7 +7440,7 @@
     "skillDetails": {
       "canhão de plasma": {
         "element": "elec",
-        "power": 3.0,
+        "power": 3,
         "physical": false,
         "charge": true,
         "cost": 12,
@@ -7581,72 +7581,6 @@
     },
     "airborne": false,
     "viewportScale": 1.187
-  },
-  {
-    "id": "Shadow",
-    "name": "Shadow",
-    "race": "Fury",
-    "description": "Personagem 2D.",
-    "model": "models/Roster2D/Shadow/idle.png",
-    "animations": [
-      "idle",
-      "attack",
-      "hurt",
-      "victory",
-      "exorcise"
-    ],
-    "skills": [
-      "chaos control",
-      "lança do caos",
-      "hassohappa",
-      "sukukaja"
-    ],
-    "stats": {
-      "level": 48,
-      "hp": 384,
-      "mp": 192,
-      "strength": 22,
-      "magic": 16,
-      "vitality": 16,
-      "agility": 28,
-      "luck": 12
-    },
-    "elementalRules": {
-      "physical": "resist"
-    },
-    "skillDetails": {
-      "chaos control": {
-        "effect": "extraTurn",
-        "target": "self",
-        "cost": 24,
-        "description": "concede turnos extras ao usuário"
-      },
-      "lança do caos": {
-        "element": "almighty",
-        "power": 1.65,
-        "physical": false,
-        "cost": 9,
-        "description": "Almighty, 1 alvo"
-      },
-      "hassohappa": {
-        "element": "physical",
-        "power": 1.75,
-        "cost": 0,
-        "target": "enemies",
-        "physical": true,
-        "hpPercent": 16
-      },
-      "sukukaja": {
-        "effect": "stage",
-        "target": "allies",
-        "cost": 12,
-        "stage": "accuracy",
-        "delta": 1,
-        "provoke": false
-      }
-    },
-    "airborne": false,
-    "viewportScale": 0.75
   },
   {
     "id": "Sheik",
@@ -8561,7 +8495,7 @@
       },
       "detonação": {
         "element": "almighty",
-        "power": 4.0,
+        "power": 4,
         "cost": 12,
         "physical": false,
         "target": "enemies",
@@ -8597,7 +8531,7 @@
     "description": "Modelo 3D fornecido para o DSP.",
     "model": "models/Minecraft/EnderDragon/ender_dragon.obj",
     "clipPath": "animations/minecraft-rigid.json",
-    "renderSize": 4.0,
+    "renderSize": 4,
     "airborne": true,
     "animations": [
       "idle",
@@ -8833,7 +8767,7 @@
       },
       "mazandyne": {
         "element": "force",
-        "power": 2.0,
+        "power": 2,
         "cost": 20,
         "physical": false,
         "target": "enemies"

@@ -78,10 +78,14 @@ int main(int argc, char **argv) {
     QFile original(source); check(original.open(QIODevice::ReadOnly));
     auto root = QJsonDocument::fromJson(original.readAll()).object();
     const auto baseline = root["demons"].toArray();
-    const bool fixed=QFile::exists(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/visual-fixes-report.json");
-    check(baseline.size() >= (fixed ? 124 : 125) && shippedIds.size() >= baseline.size());
+    // Intentional SMT II sprite retirements reduce the original roster, but
+    // all remaining baseline IDs must still load.
+    const QStringList optionalRetiredSprites{"Agares", "Bellis", "Betelgeuse", "Bodyconian", "Camael", "Corpse", "Depth", "Gagison", "Gaki", "Garp", "Ghoul", "Ghouleh", "HangedMan", "Haniel", "Inferno", "Kushiel", "ManEater", "Ofanim", "Poltergeist2D", "Raguel", "Ramiel", "Sariel", "Ukobac", "Workaholic", "Zakifiel", "ZombieDog", "ZombiePriest", "ZombieSMT"};
+    int retired = 0;
+    for (const auto &id : optionalRetiredSprites) if (!shippedIds.contains(id)) ++retired;
+    check(baseline.size() >= 124 - retired && shippedIds.size() >= baseline.size());
     check(!shippedIds.contains("JackFrost2D") && shippedIds.contains("JackFrost"));
-    if(fixed)check(!shippedIds.contains("Shadow"));
+    check(!shippedIds.contains("Shadow"));
     for (const auto &entry : baseline) {
         const auto id = entry.toObject()["id"].toString();
         if (!shippedIds.contains(id)) {

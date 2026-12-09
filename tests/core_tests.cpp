@@ -17,10 +17,15 @@ static void check(bool v, const char *m) {
 }
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    // Nominal body fits; tall body must land higher with room for both vitals.
+    const QRect groundBounds(QPoint(0,0), QPoint(500,700));
+    check(hudSafeGround(groundBounds, 1023, 280) == 700, "normal landing unchanged");
+    check(hudSafeGround(groundBounds, 1023, 360) == 623, "tall landing reserves vitals");
+    check(hudSafeGround(groundBounds, 1023, -1) == 700, "unknown feet fallback");
     QString e;
     DemonCatalog c;
     check(c.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/legacy-test-fixture.json", &e), "catalog");
-    check(c.find("jackfrost") && !c.find("JackFrost2D") && c.json().size() == 125 && c.find("Snowman") && c.find("BlackFrost") && c.find("HollowKnight"), "lookup");
+    check(c.find("jackfrost") && !c.find("JackFrost2D") && !c.find("Shadow") && c.json().size() == 124 && c.find("Snowman") && c.find("BlackFrost") && c.find("HollowKnight"), "lookup");
     for (const auto &id : QStringList{"Arsene", "Yakshini", "Nekomata",
                                       "Baal", "Ippon-Datara", "Dante", "Thanatos", "Loki",
                                       "Izanagi", "Demi-Fiend", "Kirby", "Ness", "Lucas",
