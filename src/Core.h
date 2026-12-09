@@ -24,7 +24,7 @@ struct DemonSpecies {
     Stats stats;
     float pitch = 0, yaw = 0;
     QString race, clipPath, alignment, progressionModel;
-    QString sex = QStringLiteral("unspecified");
+    QString sex = QStringLiteral("object");
     float renderSize = 0, viewportScale = 1, size = 1;
     int targetHeightPx = 0; // zero: legacy sizing for unconverted definitions
     QJsonObject skillDetails;

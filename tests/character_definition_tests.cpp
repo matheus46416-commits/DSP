@@ -198,11 +198,19 @@ int main(int argc, char **argv) {
     check(!catalog.find("ExternalTestCharacter")->airborne && catalog.find("ExternalTestCharacter")->sex=="male");
     character["sex"]="invalid"; write(path,character);
     check(!catalog.load(dir.filePath("demons.json"),&error));
-    character["sex"]="sexless"; character["airborne"]="false"; write(path,character);
+    character["sex"]="object"; write(path,character);
+    check(catalog.load(dir.filePath("demons.json"),&error));
+    check(catalog.find("Steve")->sex=="object");
+    for (const auto &legacy : {"sexless","unspecified"}) {
+        character["sex"]=QString::fromLatin1(legacy); write(path,character);
+        check(catalog.load(dir.filePath("demons.json"),&error));
+        check(catalog.find("Steve")->json().value("sex").toString()=="object");
+    }
+    character["sex"]="object"; character["airborne"]="false"; write(path,character);
     check(!catalog.load(dir.filePath("demons.json"),&error));
     character.remove("airborne"); character.remove("sex"); write(path,character);
     check(catalog.load(dir.filePath("demons.json"),&error));
-    check(!catalog.find("Steve")->airborne && catalog.find("Steve")->sex=="unspecified");
+    check(!catalog.find("Steve")->airborne && catalog.find("Steve")->sex=="object");
     character["size"]=0; write(path,character);
     check(!catalog.load(dir.filePath("demons.json"),&error));
     character["size"]=1.5;

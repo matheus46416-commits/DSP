@@ -39,8 +39,8 @@ def validate_character(data: object, expected_id: str) -> list[str]:
         errors.append("size must be a number between 0.25 and 3.")
     if type(data.get("airborne", False)) is not bool:
         errors.append("airborne must be true or false.")
-    if data.get("sex", "unspecified") not in ("male", "female", "sexless", "unspecified"):
-        errors.append("sex must be male, female, sexless or unspecified.")
+    if data.get("sex", "object") not in ("male", "female", "object"):
+        errors.append("sex must be male, female or object.")
     stats = data.get("baseStats")
     if isinstance(stats, dict):
         for key, value in stats.items():
@@ -151,6 +151,9 @@ class CharacterEditor(tk.Tk):
             data = json.loads(raw)
         except json.JSONDecodeError as exc:
             raise ValueError(f"JSON inválido na linha {exc.lineno}, coluna {exc.colno}: {exc.msg}") from exc
+        # Normalize retired values on save; do not guess male or female.
+        if isinstance(data, dict) and data.get("sex", "object") in ("sexless", "unspecified"):
+            data["sex"] = "object"
         errors = validate_character(data, self.current_id)
         if errors:
             raise ValueError("\n".join(errors))
@@ -178,11 +181,10 @@ class CharacterEditor(tk.Tk):
         panel.pack(fill=tk.BOTH, expand=True)
         size_var = tk.StringVar(value=str(data.get("targetHeightPx", 140)))
         flight_var = tk.BooleanVar(value=data.get("airborne", False) is True)
-        choices = {"Macho": "male", "Fêmea": "female",
-                   "Sem sexo": "sexless", "Não informado": "unspecified"}
+        choices = {"Macho": "male", "Fêmea": "female", "Objeto": "object"}
         sex_var = tk.StringVar(value=next(
             (label for label, value in choices.items() if value == data.get("sex")),
-            "Não informado"))
+            "Objeto"))
         ttk.Label(panel, text="Altura (48–260 px):").grid(row=0, column=0, sticky="w", pady=6)
         size_input = ttk.Spinbox(panel, from_=48, to=260, increment=1,
                                  textvariable=size_var, width=12)

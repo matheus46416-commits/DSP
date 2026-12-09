@@ -146,10 +146,12 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.airborne=flight.toBool(false);
         const auto sexValue=j.value("sex");
         if (!sexValue.isUndefined()) {
-            const auto value=sexValue.toString();
+            auto value=sexValue.toString();
+            // Read old files without exposing retired values in the catalog.
+            if (value=="sexless" || value=="unspecified") value="object";
             if (!sexValue.isString() ||
-                (value!="male" && value!="female" && value!="sexless" && value!="unspecified"))
-                return fail(error, "sex inválido em " + s.id);
+                (value!="male" && value!="female" && value!="object"))
+                return fail(error, "sex inválido em " + s.id + " (male, female, object)");
             s.sex=value;
         }
         s.race = j["race"].toString();
