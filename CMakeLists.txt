@@ -110,7 +110,8 @@ target_link_libraries(dsp-core-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-core-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME core COMMAND dsp-core-tests)
 
-install(DIRECTORY catalog animations models DESTINATION bin PATTERN "*.blend" EXCLUDE)
+install(DIRECTORY catalog animations models DESTINATION bin PATTERN "*.blend" EXCLUDE
+    PATTERN "*-test-fixture.json" EXCLUDE)
 install(DIRECTORY licenses DESTINATION .)
 if (UNIX AND NOT APPLE)
     install(FILES portable/dsp.desktop DESTINATION share/applications)

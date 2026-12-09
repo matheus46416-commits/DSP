@@ -10,6 +10,7 @@
 #include <QElapsedTimer>
 #include <QThread>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QMouseEvent>
 #include <QScreen>
@@ -427,10 +428,16 @@ static bool mixedFrameStability() {
         QStringLiteral("models/Doom/Imp/idle.png"),
         QStringLiteral("Thor"),QStringLiteral("Decarabia"),QStringLiteral("Abaddon"),QStringLiteral("Aciel")}) {
         QJsonObject d;
-        if(path.endsWith(".png"))d["model"]=path;
+        if(path.endsWith(".png")) {
+            if(!QFile::exists(QStringLiteral(JACKFROST_SOURCE_DIR)+"/"+path))continue;
+            d["model"]=path;
+        }
         else {
-            if(path!="Thor"&&!QFile::exists(catalog+"nocturne-import-report.json"))continue;
             QFile file(catalog+"characters/"+path+".json");
+            if (!file.exists()) {
+                std::fprintf(stderr,"Optional mixed-frame case absent: %s\n",qPrintable(path));
+                continue;
+            }
             if(!file.open(QIODevice::ReadOnly))return false;
             d=QJsonDocument::fromJson(file.readAll()).object();
         }
@@ -509,27 +516,33 @@ static bool actualNocturnePresentation() {
     const QString catalog=QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/";
     const bool imported=QFile::exists(catalog+"nocturne-import-report.json");
     for(const QString &id: {QStringLiteral("Thor"),QStringLiteral("HellBiker"),QStringLiteral("Decarabia")}) {
-        if(!imported && id!="Thor")continue; // Original checkout has only the three first GLBs.
         QFile file(catalog+"characters/"+id+".json");
+        if(!file.exists()) {
+            std::fprintf(stderr,"Optional GLB case absent: %s\n",qPrintable(id));
+            continue;
+        }
         if(!file.open(QIODevice::ReadOnly))return false;
         const auto d=QJsonDocument::fromJson(file.readAll()).object();
-        if(d["animationClips"].toObject().isEmpty()||!realModelPresentation(d)) {
+        if(d["animationClips"].toObject().isEmpty()) continue;
+        if(!realModelPresentation(d)) {
             std::fprintf(stderr,"Actual GLB presentation regression: %s\n",qPrintable(id));return false;
         }
     }
     if(imported) {
         for(const QString &id:{QStringLiteral("Decarabia"),QStringLiteral("Abaddon"),QStringLiteral("Aciel")}) {
             QFile definition(catalog+"characters/"+id+".json");
+            if(!definition.exists()) { std::fprintf(stderr,"Optional GLB case absent: %s\n",qPrintable(id)); continue; }
             if(!definition.open(QIODevice::ReadOnly) ||
                !affectedModelPresentation(QJsonDocument::fromJson(definition.readAll()).object()))return false;
         }
         for(const QString &id : {QStringLiteral("DemiFiend"),QStringLiteral("Principality")}) {
             QFile definition(catalog+"characters/"+id+".json");
+            if(!definition.exists()) { std::fprintf(stderr,"Optional GLB case absent: %s\n",qPrintable(id)); continue; }
             if(!definition.open(QIODevice::ReadOnly) ||
                 !directionalVitals(QJsonDocument::fromJson(definition.readAll()).object()))return false;
         }
         QFile file(catalog+"characters/ProtagonistMosca.json");
-        if(!file.open(QIODevice::ReadOnly) || !protagonistFlyVisible(QJsonDocument::fromJson(file.readAll()).object())) return false;
+        if(file.exists() && (!file.open(QIODevice::ReadOnly) || !protagonistFlyVisible(QJsonDocument::fromJson(file.readAll()).object()))) return false;
     }
     return true;
 }

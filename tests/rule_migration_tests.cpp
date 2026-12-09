@@ -50,11 +50,8 @@ void compare(Old oldFactory, New newFactory, InteractionContext context) {
     }
 }
 static ImmediateInteraction external(InteractionManager &m, const QString &species) {
-    // Retired desktop frost rules remain historical regression fixtures only.
-    const bool historical = species == "JackFrost2D" || species == "JackFrost" || species == "BlackFrost";
-    const QString path = QStringLiteral(JACKFROST_SOURCE_DIR) +
-        (historical ? (QStringLiteral("/tests/fixtures/") + species + "-rule.json")
-                    : QStringLiteral("/catalog/characters/") + species + ".json");
+    // Historical comparison fixtures must not depend on the editable roster.
+    const QString path = QStringLiteral(JACKFROST_SOURCE_DIR) + "/tests/fixtures/" + species + "-rule.json";
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) {
         std::fprintf(stderr, "Cannot open rule for %s: %s\n",
@@ -63,7 +60,7 @@ static ImmediateInteraction external(InteractionManager &m, const QString &speci
     }
     const auto document = QJsonDocument::fromJson(f.readAll());
     check(document.isObject());
-    const auto object = historical ? document.object() : document.object().value("externalInteraction").toObject();
+    const auto object = document.object();
     QString error;
     auto rule = parseExternalRule(QJsonDocument(object).toJson(), species, error);
     if (!rule) {

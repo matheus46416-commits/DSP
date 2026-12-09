@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "species": "HighPixie",
+  "cooldown_ms": 9000,
+  "nearby": 65,
+  "padding": 65,
+  "behaviors": [
+    {
+      "type": "heal",
+      "amount": 35
+    },
+    {
+      "type": "particle",
+      "kind": "aura",
+      "vx": 0,
+      "vy": -32,
+      "seconds": 0.7,
+      "color": 4285595616
+    }
+  ]
+}

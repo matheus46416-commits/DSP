@@ -32,18 +32,20 @@ int main(int argc, char **argv) {
         return 2;
     OverlayWidget widget;
     if (roster) {
-        QFile file(QDir(QCoreApplication::applicationDirPath()).filePath("catalog/demons.json"));
-        if (!file.open(QIODevice::ReadOnly)) {
-            file.setFileName(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json");
-            if (!file.open(QIODevice::ReadOnly))
-                return 2;
-        }
+        // Preview the live external definition, never the historical manifest.
+        QDir catalogDir(QDir(QCoreApplication::applicationDirPath()).filePath("catalog"));
+        if (!catalogDir.exists())
+            catalogDir = QDir(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog");
         QJsonObject species;
-        const auto catalog = QJsonDocument::fromJson(file.readAll());
-        const auto entries = catalog.isObject() ? catalog.object()["demons"].toArray() : catalog.array();
-        for (const auto &entry : entries) {
-            if (entry.toObject()["id"].toString() == app.arguments()[2])
-                species = entry.toObject();
+        QDir characters(catalogDir.filePath("characters"));
+        for (const auto &name : characters.entryList({"*.json"},QDir::Files,QDir::Name)) {
+            QFile file(characters.filePath(name));
+            if (!file.open(QIODevice::ReadOnly)) return 2;
+            const auto entry = QJsonDocument::fromJson(file.readAll()).object();
+            if (entry["id"].toString() == app.arguments()[2]) {
+                species = entry;
+                break;
+            }
         }
         if (species.isEmpty())
             return 2;
@@ -52,6 +54,8 @@ int main(int argc, char **argv) {
                             species["renderSize"].toDouble(),
                             species["viewportScale"].toDouble(1),
                             species["animationClips"].toObject());
+        widget.setVisualSettings(species["visual"].toObject());
+        widget.setSpriteDefinitions(species["spriteActions"].toObject(),species["moveAnimations"].toObject());
         widget.setInteractionAnchors(species["interaction"].toObject());
     }
     widget.setProperty("previewTimeMs", 2400);
