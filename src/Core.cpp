@@ -38,6 +38,8 @@ QJsonObject DemonSpecies::json() const {
             {"moveAnimations", moveAnimations},
             {"model", model},
             {"race", race},
+            {"sex", sex},
+            {"airborne", airborne},
             {"alignment", alignment},
             {"pitch", pitch},
             {"yaw", yaw},
@@ -137,7 +139,18 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.moveAnimations = j["moveAnimations"].toObject();
         s.externalInteraction = j["externalInteraction"].toObject();
         s.model = j["model"].toString();
-        s.airborne = j["airborne"].toBool();
+        const auto flight=j.value("airborne");
+        if (!flight.isUndefined() && !flight.isBool())
+            return fail(error, "airborne inválido em " + s.id + " (esperado true ou false)");
+        s.airborne=flight.toBool(false);
+        const auto sexValue=j.value("sex");
+        if (!sexValue.isUndefined()) {
+            const auto value=sexValue.toString();
+            if (!sexValue.isString() ||
+                (value!="male" && value!="female" && value!="sexless" && value!="unspecified"))
+                return fail(error, "sex inválido em " + s.id);
+            s.sex=value;
+        }
         s.race = j["race"].toString();
         s.alignment = j["alignment"].toString();
         s.progressionModel = j["progressionModel"].toString();

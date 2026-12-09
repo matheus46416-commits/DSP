@@ -44,6 +44,8 @@ def main():
         seen.add(ident)
         seen_folded.add(ident.casefold())
         require(d['version'] == 1, f'Invalid version: {ident}')
+        require(type(d.get('airborne', False)) is bool, f'Invalid airborne: {ident}')
+        require(d.get('sex', 'unspecified') in ('male','female','sexless','unspecified'), f'Invalid sex: {ident}')
         require(d['name'] and d['race'] and d['description'], f'Missing identity: {ident}')
         if not d.get('lore'):
             counts['missing_lore'] += 1

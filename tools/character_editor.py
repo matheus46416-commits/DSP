@@ -35,6 +35,10 @@ def validate_character(data: object, expected_id: str) -> list[str]:
     size = data.get("size", 1)
     if type(size) not in (int, float) or not .25 <= size <= 3:
         errors.append("size must be a number between 0.25 and 3.")
+    if type(data.get("airborne", False)) is not bool:
+        errors.append("airborne must be true or false.")
+    if data.get("sex", "unspecified") not in ("male", "female", "sexless", "unspecified"):
+        errors.append("sex must be male, female, sexless or unspecified.")
     stats = data.get("baseStats")
     if isinstance(stats, dict):
         for key, value in stats.items():
@@ -79,6 +83,7 @@ class CharacterEditor(tk.Tk):
 
         toolbar = ttk.Frame(right)
         toolbar.pack(fill=tk.X, pady=(0, 6))
+        ttk.Button(toolbar, text="Tamanho / voo / sexo", command=self.edit_properties).pack(side=tk.LEFT, padx=(0,6))
         ttk.Button(toolbar, text="Validar JSON", command=self.validate).pack(side=tk.LEFT)
         ttk.Button(toolbar, text="Salvar ficha", command=self.save).pack(side=tk.LEFT, padx=6)
         self.status = ttk.Label(toolbar, text="Selecione uma ficha.")
@@ -148,6 +153,67 @@ class CharacterEditor(tk.Tk):
         if errors:
             raise ValueError("\n".join(errors))
         return data
+
+    def edit_properties(self) -> None:
+        # Read the current text rather than the file, so uncommitted changes
+        # to skills, animations and arbitrary additional JSON fields survive.
+        if self.current_path is None:
+            messagebox.showerror("Propriedades", "Selecione uma ficha primeiro.")
+            return
+        try:
+            data = json.loads(self.editor.get("1.0", "end-1c"))
+            if not isinstance(data, dict):
+                raise ValueError("A ficha precisa ser um objeto JSON.")
+        except (ValueError, json.JSONDecodeError) as exc:
+            messagebox.showerror("JSON inválido", str(exc))
+            return
+
+        dialog = tk.Toplevel(self)
+        dialog.title("Propriedades do personagem")
+        dialog.transient(self)
+        dialog.resizable(False, False)
+        panel = ttk.Frame(dialog, padding=16)
+        panel.pack(fill=tk.BOTH, expand=True)
+        size_var = tk.StringVar(value=str(data.get("size", 1.0)))
+        flight_var = tk.BooleanVar(value=data.get("airborne", False) is True)
+        choices = {"Macho": "male", "Fêmea": "female",
+                   "Sem sexo": "sexless", "Não informado": "unspecified"}
+        sex_var = tk.StringVar(value=next(
+            (label for label, value in choices.items() if value == data.get("sex")),
+            "Não informado"))
+        ttk.Label(panel, text="Tamanho (0,25 a 3,0):").grid(row=0, column=0, sticky="w", pady=6)
+        size_input = ttk.Spinbox(panel, from_=.25, to=3., increment=.05,
+                                 textvariable=size_var, width=12)
+        size_input.grid(row=0, column=1, sticky="ew")
+        ttk.Checkbutton(panel, text="Voa / flutua (sem queda normal)",
+                        variable=flight_var).grid(row=1, column=0, columnspan=2, sticky="w", pady=6)
+        ttk.Label(panel, text="Sexo:").grid(row=2, column=0, sticky="w", pady=6)
+        ttk.Combobox(panel, textvariable=sex_var, values=list(choices),
+                     state="readonly", width=20).grid(row=2, column=1, sticky="ew")
+        ttk.Label(panel, text="Aplicar modifica o JSON; Salvar ficha grava o arquivo.",
+                  wraplength=330).grid(row=3, column=0, columnspan=2, sticky="w", pady=(8,12))
+
+        def apply():
+            try:
+                size = float(size_var.get().replace(",", "."))
+                if not .25 <= size <= 3.:
+                    raise ValueError("O tamanho precisa estar entre 0,25 e 3,0.")
+            except ValueError as exc:
+                messagebox.showerror("Tamanho inválido", str(exc), parent=dialog)
+                return
+            data.update(size=size, airborne=flight_var.get(), sex=choices[sex_var.get()])
+            self.editor.delete("1.0", tk.END)
+            self.editor.insert("1.0", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+            self.dirty = True
+            self.status.configure(text="Alterações não salvas")
+            dialog.destroy()
+
+        buttons = ttk.Frame(panel)
+        buttons.grid(row=4, column=0, columnspan=2, sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=dialog.destroy).pack(side=tk.LEFT, padx=6)
+        ttk.Button(buttons, text="Aplicar ao JSON", command=apply).pack(side=tk.LEFT)
+        dialog.grab_set()
+        size_input.focus_set()
 
     def validate(self) -> bool:
         try:

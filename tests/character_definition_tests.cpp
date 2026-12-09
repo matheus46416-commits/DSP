@@ -111,6 +111,8 @@ int main(int argc, char **argv) {
     check(!character.isEmpty());
     character["version"] = 1; character["lore"] = "custom lore";
     character["size"]=1.5;
+    character["airborne"]=true;
+    character["sex"]="female";
     character["portrait"] = "portrait.png";
     character["visual"] = QJsonObject{{"scale", 1.5}, {"width", 100}, {"animationOverrides", QJsonObject{{"walk", QJsonObject{{"scale", 2}}}}}};
     character["spriteActions"] = QJsonObject{{"custom", QJsonArray{"frame.png"}}};
@@ -121,6 +123,8 @@ int main(int argc, char **argv) {
     const auto *s = catalog.find(character["id"].toString());
     check(s && s->lore == "custom lore" && s->portrait == "portrait.png" && s->moveAnimations["bufu"] == "custom");
     check(s->size == 1.5F);
+    check(s->airborne && s->sex=="female");
+    check(s->json().value("airborne").toBool() && s->json().value("sex").toString()=="female");
     check(s->visual.value("scale").toDouble() == 1.5);
     check(visualSpriteSize(QSizeF(50,100), {}, "idle", .5)==QSizeF(25,50));
     check(visualSpriteSize(QSizeF(50,100), {}, "idle", 1.5)==QSizeF(75,150));
@@ -175,10 +179,20 @@ int main(int argc, char **argv) {
     extra["id"] = "ExternalTestCharacter";
     extra["name"] = "External test character";
     extra["size"]=.5;
+    extra["airborne"]=false;
+    extra["sex"]="male";
     write(dir.filePath("characters/ExternalTestCharacter.json"), extra);
     check(catalog.load(dir.filePath("demons.json"), &error));
     check(catalog.ids().size() == 2 && catalog.find("ExternalTestCharacter"));
     check(catalog.find("ExternalTestCharacter")->size==.5F);
+    check(!catalog.find("ExternalTestCharacter")->airborne && catalog.find("ExternalTestCharacter")->sex=="male");
+    character["sex"]="invalid"; write(path,character);
+    check(!catalog.load(dir.filePath("demons.json"),&error));
+    character["sex"]="sexless"; character["airborne"]="false"; write(path,character);
+    check(!catalog.load(dir.filePath("demons.json"),&error));
+    character.remove("airborne"); character.remove("sex"); write(path,character);
+    check(catalog.load(dir.filePath("demons.json"),&error));
+    check(!catalog.find("Steve")->airborne && catalog.find("Steve")->sex=="unspecified");
     character["size"]=0; write(path,character);
     check(!catalog.load(dir.filePath("demons.json"),&error));
     character["size"]=1.5;
