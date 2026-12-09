@@ -80,6 +80,7 @@ int main(int argc, char **argv) {
     const auto baseline = root["demons"].toArray();
     const bool fixed=QFile::exists(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/visual-fixes-report.json");
     check(baseline.size() >= (fixed ? 124 : 125) && shippedIds.size() >= baseline.size());
+    check(!shippedIds.contains("JackFrost2D") && shippedIds.contains("JackFrost"));
     if(fixed)check(!shippedIds.contains("Shadow"));
     for (const auto &entry : baseline) {
         const auto id = entry.toObject()["id"].toString();

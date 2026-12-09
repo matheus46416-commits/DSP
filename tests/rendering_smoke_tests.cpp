@@ -421,7 +421,7 @@ static bool mixedFrameStability() {
     for(const QString &path:{QStringLiteral("models/SMT2/Zombie/idle.png"),
         QStringLiteral("models/Doom/Zombieman/idle.png"),
         QStringLiteral("models/Doom/ArchVile/idle.png"),
-        QStringLiteral("models/SMT2/JackFrost2D/idle.png"),
+        QStringLiteral("models/Doom/Imp/idle.png"),
         QStringLiteral("Thor"),QStringLiteral("Decarabia"),QStringLiteral("Abaddon"),QStringLiteral("Aciel")}) {
         QJsonObject d;
         if(path.endsWith(".png"))d["model"]=path;
@@ -728,7 +728,7 @@ int main(int argc, char **argv) {
     qunsetenv("DSP_RENDER_FPS");
     for (const char *central : {"0", "1"}) {
         qputenv("DSP_CENTRAL_RENDER_TICK", central);
-        for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")})
+        for (const QString &path : {QStringLiteral("models/Doom/Imp/idle.png"), QStringLiteral("model.DAE")})
             if (!cadenceTest(path)) {
                 std::fprintf(stderr, "Per-animation cadence regression: %s, central=%s\n", qPrintable(path), central);
                 return 1;
@@ -742,7 +742,7 @@ int main(int argc, char **argv) {
     if (!summonAndMaskTest(QStringLiteral("models/Doom/ArchVile/idle.png"))) {
         std::fprintf(stderr,"Arch-Vile seal alignment or alpha synchronization failed\n"); return 1;
     }
-    if (!unlockNoticeTest(QStringLiteral("models/SMT2/JackFrost2D/idle.png"))) {
+    if (!unlockNoticeTest(QStringLiteral("models/Doom/Imp/idle.png"))) {
         std::fprintf(stderr,"Unlock notice rendering or five-second expiry failed\n"); return 1;
     }
 #ifdef Q_OS_WIN
@@ -766,7 +766,7 @@ int main(int argc, char **argv) {
         }
         std::fprintf(stderr, "WIN-02.5d native regression: begin\n");
         if (!nativeSurfaceTest()) { std::fprintf(stderr, "Native surface test failed\n"); return 1; }
-        for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")}) {
+        for (const QString &path : {QStringLiteral("models/Doom/Imp/idle.png"), QStringLiteral("model.DAE")}) {
             if (!independentRender(path)) { std::fprintf(stderr, "Independent rendering failed: %s\n", qPrintable(path)); return 1; }
         }
         std::fprintf(stderr, "WIN-02.5d native regression: both renderers verified\n");
@@ -781,7 +781,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 #endif
-    for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")}) {
+    for (const QString &path : {QStringLiteral("models/Doom/Imp/idle.png"), QStringLiteral("model.DAE")}) {
         if (!render(path)) { std::fprintf(stderr,"Rendering failed: %s\n",qPrintable(path)); return 1; }
     }
     return 0;

@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     QString e;
     DemonCatalog c;
     check(c.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/legacy-test-fixture.json", &e), "catalog");
-    check(c.find("jackfrost") && c.json().size() == 126 && c.find("Snowman") && c.find("BlackFrost") && c.find("HollowKnight"), "lookup");
+    check(c.find("jackfrost") && !c.find("JackFrost2D") && c.json().size() == 125 && c.find("Snowman") && c.find("BlackFrost") && c.find("HollowKnight"), "lookup");
     for (const auto &id : QStringList{"Arsene", "Yakshini", "Nekomata",
                                       "Baal", "Ippon-Datara", "Dante", "Thanatos", "Loki",
                                       "Izanagi", "Demi-Fiend", "Kirby", "Ness", "Lucas",

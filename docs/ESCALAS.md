@@ -32,7 +32,6 @@ Sprites mantêm proporção e escala inteira. O tamanho atual da imagem e o limi
 | Mancubus | 64 u. | [Doom](https://doombuilder.com/files/doombuilder1guide.pdf) | 1.015 |
 | Spectre | 56 u. | [Doom](https://doombuilder.com/files/doombuilder1guide.pdf) | 0.75 |
 | JackOLantern | 0.65 m | Estimativa DSP | 0.75 |
-| JackFrost2D | 0.55 m | Estimativa DSP | 0.75 |
 | HighPixie | 0.55 m | Estimativa DSP | 0.75 |
 | Corpse | 1.75 m | Estimativa DSP | 0.883 |
 | ZombiePriest | 1.75 m | Estimativa DSP | 0.856 |

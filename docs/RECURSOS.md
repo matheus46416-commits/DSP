@@ -30,7 +30,6 @@ As famílias abaixo identificam o conjunto de recursos no projeto. A origem exat
 | Mancubus | Doom | `models/Doom/Mancubus/idle.png` |
 | Spectre | Doom | `models/Doom/Spectre/idle.png` |
 | Jack O'Lantern | SMT2 | `models/SMT2/JackOLantern/idle.png` |
-| Jack Frost 2D | SMT2 | `models/SMT2/JackFrost2D/idle.png` |
 | High Pixie | SMT2 | `models/SMT2/HighPixie/idle.png` |
 | Corpse | SMT2 | `models/SMT2/Corpse/idle.png` |
 | Zombie Priest | SMT2 | `models/SMT2/ZombiePriest/idle.png` |

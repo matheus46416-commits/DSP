@@ -140,6 +140,8 @@ def main():
             require(all(read(ROOT / ('catalog/characters/'+ident+'.json'))['renderSize'] == 1.25 for ident in ('Pixie','HighPixie')), 'Pixie size')
         for entry in report['characters']:
             require(entry['id'] in seen, 'Missing imported character: ' + entry['id'])
+    require('JackFrost2D' not in seen and 'JackFrost2D' not in baseline, 'Removed Jack Frost 2D still active')
+    require('JackFrost' in seen, 'Jack Frost 3D missing')
     if fixed: require('Shadow' not in seen, 'Removed Shadow still active')
     missing = sorted(set(baseline) - seen)
     require(not missing, 'Original characters missing: ' + ', '.join(missing))

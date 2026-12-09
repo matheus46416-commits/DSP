@@ -22,7 +22,6 @@ Cada personagem 2D tem uma cópia integral da folha enviada em sua pasta. Os qua
 | Mancubus | models/Doom/Mancubus/spritesheet.gif | DoomMancubus.gif | 432312a15305e686bf32ae28ab6f753c56d81ff861c27fa8b8fa5fa184c12b30 |
 | Spectre | models/Doom/Spectre/spritesheet.png | Doom-Demon.png | 6a7335258d145fcf11cc1792b48da440310bd2cd9505038e574f96e7353864ed |
 | Jack O'Lantern | models/SMT2/JackOLantern/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Mazoku(1).png | 4047a774c1ef0a63e3bcbd1f7e4ef5d9449afb60bd0645ec1a090a4d6eedb744 |
-| Jack Frost 2D | models/SMT2/JackFrost2D/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Mazoku(1).png | 4047a774c1ef0a63e3bcbd1f7e4ef5d9449afb60bd0645ec1a090a4d6eedb744 |
 | High Pixie | models/SMT2/HighPixie/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Mazoku(1).png | 4047a774c1ef0a63e3bcbd1f7e4ef5d9449afb60bd0645ec1a090a4d6eedb744 |
 | Corpse | models/SMT2/Corpse/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
 | Zombie Priest | models/SMT2/ZombiePriest/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |

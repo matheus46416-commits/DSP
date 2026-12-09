@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix='dsp-smoke-') as data:
         after = json.loads(run('info', 'Pixie'))
         running = True
         assert after['description'] == changed['description'] and before['description'] != after['description']
-        run('summon', 'JackFrost2D')
+        run('summon', 'Imp')
         active = json.loads(run('list-active'))
         assert active
         stop()
