@@ -73,7 +73,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
                                     float viewportScale = 1);
     void setCombatStatus(const QString &status);
     void setAnimation(const QString &name, double time) {
-        m_takingDamage = name == "hurt" && !heldHurt;
+        m_takingDamage = (name == "hurt" || name == "critical_hurt") && !heldHurt;
         if (m_posePaused && name != "exorcise" && !heldHurt && !m_heldPose)
             return;
         m_heldPose = heldHurt;
