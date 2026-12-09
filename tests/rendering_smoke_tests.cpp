@@ -419,11 +419,14 @@ static bool mixedFrameStability() {
     std::vector<Entry> entries;
     const QString catalog=QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/";
     for(const QString &path:{QStringLiteral("models/SMT2/Zombie/idle.png"),
-        QStringLiteral("models/Doom/Zombieman/idle.png"),QStringLiteral("Thor"),QStringLiteral("Decarabia")}) {
+        QStringLiteral("models/Doom/Zombieman/idle.png"),
+        QStringLiteral("models/Doom/ArchVile/idle.png"),
+        QStringLiteral("models/SMT2/JackFrost2D/idle.png"),
+        QStringLiteral("Thor"),QStringLiteral("Decarabia"),QStringLiteral("Abaddon"),QStringLiteral("Aciel")}) {
         QJsonObject d;
         if(path.endsWith(".png"))d["model"]=path;
         else {
-            if(path=="Decarabia"&&!QFile::exists(catalog+"nocturne-import-report.json"))continue;
+            if(path!="Thor"&&!QFile::exists(catalog+"nocturne-import-report.json"))continue;
             QFile file(catalog+"characters/"+path+".json");
             if(!file.open(QIODevice::ReadOnly))return false;
             d=QJsonDocument::fromJson(file.readAll()).object();

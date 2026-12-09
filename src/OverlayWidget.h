@@ -252,12 +252,14 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void syncVisibleShape();
     QRegion qtPresentationMask(QRegion visible) const;
 #ifdef Q_OS_LINUX
+    void queueLinuxShapeCommit();
     void commitLinuxShape();
     void renderIsolatedLinuxFrame();
     bool m_nativeShapeCommitQueued = false;
     QSize m_nativeShapeSamplePixels;
     qreal m_nativeShapeSampleDpr = 1.;
     bool m_linuxFrameActive = false;
+    bool m_linuxShapeSamplePending = false;
     std::unique_ptr<QOpenGLFramebufferObject> m_linuxFrameFbo;
     std::unique_ptr<QOpenGLPaintDevice> m_linuxFrameDevice;
 #endif

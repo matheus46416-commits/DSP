@@ -227,6 +227,12 @@ QImage sharedSpriteFrame(const QString &path) {
 
 void OverlayWidget::initializeGL() {
     initializeOpenGLFunctions();
+#ifdef Q_OS_LINUX
+    // A recreated Qt context must never reuse an FBO from the old one.
+    m_linuxFrameDevice.reset();
+    m_linuxFrameFbo.reset();
+    m_linuxShapeSamplePending=false;
+#endif
     if (qEnvironmentVariableIntValue("DSP_PERF") == 1) {
         const auto string = [this](GLenum name) {
             const auto *value = glGetString(name);
@@ -338,8 +344,12 @@ void OverlayWidget::initializeGL() {
                               : std::min(150. / tallest, 160. / widest)) * m_viewportScale;
         if (m_modelPath == "models/Roster2D/Pikachu/idle.png")
             m_spriteScale = std::min(m_spriteScale * 1.45, std::min(185. / tallest, 220. / widest) * m_viewportScale);
+#ifdef Q_OS_LINUX
         // Never resize Qt's widget while initializeGL is constructing its FBO.
         QTimer::singleShot(0,this,[this]{setViewportScale(m_viewportScale);});
+#else
+        setViewportScale(m_viewportScale);
+#endif
         m_ready = true;
         m_clock.start();
         return;
@@ -663,6 +673,37 @@ void OverlayWidget::renderIsolatedLinuxFrame() {
     const GLuint destination=defaultFramebufferObject();
     const QSize pixels=size()*devicePixelRatioF();
     if(!destination || pixels.isEmpty() || m_linuxFrameActive)return;
+    // Guard against the precise old-size/new-size corruption reported on
+    // X11. The requested logical size alone is not proof of FBO dimensions.
+    glBindFramebuffer(GL_FRAMEBUFFER,destination);
+    GLint attachmentType=GL_NONE,attachmentName=0,w=0,h=0;
+    glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,
+        GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE,&attachmentType);
+    if(attachmentType==GL_TEXTURE || attachmentType==GL_RENDERBUFFER)
+        glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,
+            GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME,&attachmentName);
+    if(attachmentType==GL_TEXTURE && attachmentName) {
+        GLint previous=0;
+        glGetIntegerv(GL_TEXTURE_BINDING_2D,&previous);
+        glBindTexture(GL_TEXTURE_2D,GLuint(attachmentName));
+        glGetTexLevelParameteriv(GL_TEXTURE_2D,0,GL_TEXTURE_WIDTH,&w);
+        glGetTexLevelParameteriv(GL_TEXTURE_2D,0,GL_TEXTURE_HEIGHT,&h);
+        glBindTexture(GL_TEXTURE_2D,GLuint(previous));
+    } else if(attachmentType==GL_RENDERBUFFER && attachmentName) {
+        GLint previous=0;
+        glGetIntegerv(GL_RENDERBUFFER_BINDING,&previous);
+        glBindRenderbuffer(GL_RENDERBUFFER,GLuint(attachmentName));
+        glGetRenderbufferParameteriv(GL_RENDERBUFFER,GL_RENDERBUFFER_WIDTH,&w);
+        glGetRenderbufferParameteriv(GL_RENDERBUFFER,GL_RENDERBUFFER_HEIGHT,&h);
+        glBindRenderbuffer(GL_RENDERBUFFER,GLuint(previous));
+    }
+    if(QSize(w,h)!=pixels || glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE) {
+        if(property("_dspIsolatedFrameReady").toBool() || !property("_dspIsolatedFrameReady").isValid())
+            qWarning()<<"DSP presentation FBO not yet ready:"<<m_modelPath<<"actual"<<QSize(w,h)<<"expected"<<pixels;
+        setProperty("_dspIsolatedFrameReady",false);
+        m_shapeDirty=true;
+        return;
+    }
     if(!m_linuxFrameFbo || !m_linuxFrameFbo->isValid() || m_linuxFrameFbo->size()!=pixels) {
         m_linuxFrameDevice.reset();
         m_linuxFrameFbo.reset();
@@ -684,6 +725,7 @@ void OverlayWidget::renderIsolatedLinuxFrame() {
     }
     m_linuxFrameDevice->setDevicePixelRatio(devicePixelRatioF());
     m_linuxFrameActive=true;
+    m_linuxShapeSamplePending=false;
     renderFrame();
     m_linuxFrameActive=false;
     // Copy the completed color image as-is, preserving premultiplied alpha.
@@ -692,10 +734,22 @@ void OverlayWidget::renderIsolatedLinuxFrame() {
     glDisable(GL_SCISSOR_TEST);
     glDisable(GL_STENCIL_TEST);
     glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    // Do not associate a new native input shape with a failed presentation.
+    // Isolate the copy's error from any earlier GL state diagnostics.
+    for(int n=0;n<16 && glGetError()!=GL_NO_ERROR;++n){}
     glBlitFramebuffer(0,0,pixels.width(),pixels.height(),0,0,pixels.width(),pixels.height(),
                       GL_COLOR_BUFFER_BIT,GL_NEAREST);
+    const auto copyError=glGetError();
+    QOpenGLFramebufferObject::bindDefault();
     glBindFramebuffer(GL_FRAMEBUFFER,destination);
     glViewport(0,0,pixels.width(),pixels.height());
+    if(copyError!=GL_NO_ERROR) {
+        qWarning()<<"DSP complete-frame copy failed:"<<m_modelPath<<copyError;
+        setProperty("_dspIsolatedFrameReady",false);
+        m_shapeDirty=true;
+        return;
+    }
+    if(m_linuxShapeSamplePending)queueLinuxShapeCommit();
     setProperty("_dspIsolatedFrameReady",true);
 }
 #endif

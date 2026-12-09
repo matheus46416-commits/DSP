@@ -1834,10 +1834,8 @@ void OverlayWidget::syncVisibleShape() {
     // geometry and native shapes must never mutate a framebuffer in use.
     m_nativeShapeSamplePixels=pixels;
     m_nativeShapeSampleDpr=dpr;
-    if (!m_nativeShapeCommitQueued) {
-        m_nativeShapeCommitQueued=true;
-        QTimer::singleShot(0,this,&OverlayWidget::commitLinuxShape);
-    }
+    if(m_linuxFrameActive)m_linuxShapeSamplePending=true;
+    else queueLinuxShapeCommit();
     m_shapeDirty=false;
     return;
 #endif
@@ -1892,6 +1890,11 @@ QRegion OverlayWidget::qtPresentationMask(QRegion visible) const {
 }
 
 #ifdef Q_OS_LINUX
+void OverlayWidget::queueLinuxShapeCommit() {
+    if(m_nativeShapeCommitQueued)return;
+    m_nativeShapeCommitQueued=true;
+    QTimer::singleShot(0,this,&OverlayWidget::commitLinuxShape);
+}
 void OverlayWidget::commitLinuxShape() {
     if (!isVisible()) {m_nativeShapeCommitQueued=false;return;}
     auto pixels=size()*devicePixelRatioF();
