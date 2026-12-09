@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the user's exact 192 Nocturne heights to the live external catalog."""
+"""Apply the user's exact 197 Nocturne heights to the live external catalog."""
 import argparse
 import collections
 import json
@@ -15,8 +15,8 @@ def read_heights():
     pairs = json.loads(MAPPING.read_text(encoding="utf-8"),
                        object_pairs_hook=lambda items: items)
     heights = dict(pairs)
-    if len(pairs) != 192 or len(heights) != 192:
-        raise ValueError("Expected exactly 192 unique Nocturne IDs")
+    if len(pairs) != 197 or len(heights) != 197:
+        raise ValueError("Expected exactly 197 unique Nocturne IDs")
     for ident, value in heights.items():
         if not ident.isalnum() or type(value) is not int or not 48 <= value <= 260:
             raise ValueError(f"Invalid height entry: {ident}: {value}")
@@ -89,13 +89,13 @@ def self_test(heights):
             (folder / f"{ident}.json").write_text(json.dumps(dict(original_fields, id=ident)), encoding="utf-8")
         unrelated = folder / "CaveSpider.json"
         unrelated.write_text(json.dumps(dict(original_fields, id="CaveSpider")), encoding="utf-8")
-        omitted = folder / "Arahabaki.json"
-        omitted.write_text(json.dumps(dict(original_fields, id="Arahabaki")), encoding="utf-8")
+        omitted = folder / "UnlistedCharacter.json"
+        omitted.write_text(json.dumps(dict(original_fields, id="UnlistedCharacter")), encoding="utf-8")
         untouched = {p: p.read_bytes() for p in (unrelated, omitted)}
         changes = prepare(root, heights)
-        assert len(changes) == 192
+        assert len(changes) == 197
         backup = apply(changes, root / "backup")
-        assert len(list(backup.glob("*.json"))) == 192
+        assert len(list(backup.glob("*.json"))) == 197
         for ident, value in heights.items():
             assert json.loads((folder / f"{ident}.json").read_bytes()) == dict(original_fields, id=ident, targetHeightPx=value)
         assert all(p.read_bytes() == content for p, content in untouched.items())
@@ -108,12 +108,12 @@ def self_test(heights):
             assert "Pixie" in str(error)
         else:
             raise AssertionError("Missing JSON accepted")
-        print("PASS: 192 exact heights, other fields untouched, backup, idempotence and missing-file preflight")
+        print("PASS: 197 exact heights, other fields untouched, backup, idempotence and missing-file preflight")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--apply", action="store_true", help="update all 192 local JSONs")
+    modes.add_argument("--apply", action="store_true", help="update all 197 local JSONs")
     modes.add_argument("--self-test", action="store_true", help="test with temporary synthetic JSONs only")
     args = parser.parse_args()
     heights = read_heights()
@@ -130,12 +130,12 @@ def main():
             data = json.loads((ROOT / "catalog/characters" / f"{ident}.json").read_bytes())
             if data.get("targetHeightPx") != height:
                 raise ValueError(f"Verification failed: {ident}")
-        print(f"Verified {len(heights)}/192 JSON heights; changed {len(changes)}.")
+        print(f"Verified {len(heights)}/197 JSON heights; changed {len(changes)}.")
         if backup:
             print(f"Original JSON backups: {backup}")
         print("Restart DSP to load the updated heights. No rebuild needed.")
     else:
-        print(f"192 matched; {len(changes)} pending; no files changed. Use --apply.")
+        print(f"197 matched; {len(changes)} pending; no files changed. Use --apply.")
     print("Heights: " + ", ".join(f"{h}px: {n}" for h, n in sorted(collections.Counter(heights.values()).items())))
 
 if __name__ == "__main__":
