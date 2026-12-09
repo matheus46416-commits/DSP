@@ -1093,11 +1093,17 @@ void Service::syncWindows() {
         w->combatModifiers = battle.combatModifiers(id);
         const bool locomotion = (d.animation.state() == "idle" || (crash && w->isDragging())) && !wanderBlocked() &&
             !w->isDragging() && !d.wanderClip.isEmpty() && d.wanderClip != "idle";
-        w->setAnimation(w->heldHurt ? "hurt" : locomotion ? d.wanderClip : d.animation.state(),
-                        w->heldHurt ? 0. : locomotion ? std::fmod(d.age, 1.6) : d.animation.time());
-        w->setEffects(config.values["effects"].toBool());
         const auto *species = catalog.find(d.species);
         const int maxHp = d.maxHp(*species);
+        const bool lowHpIdle = d.animation.state() == "idle" && d.stats.hp > 0 &&
+            d.stats.hp <= maxHp / 2 && species->animationClips.contains("idle_low_hp");
+        const QString displayedAction = w->heldHurt ? QStringLiteral("hurt") :
+            locomotion ? d.wanderClip : lowHpIdle ? QStringLiteral("idle_low_hp") : d.animation.state();
+        const double displayedTime = w->heldHurt ? 0. : locomotion ? std::fmod(d.age, 1.6) :
+            lowHpIdle ? std::fmod(d.age, std::max(.001, species->clipDurations.value("idle_low_hp", 2.))) :
+            d.animation.time();
+        w->setAnimation(displayedAction, displayedTime);
+        w->setEffects(config.values["effects"].toBool());
         w->chargedCreeper = d.chargedCreeper;
         w->setVitals(d.stats.hp, maxHp, d.stats.mp, d.maxMp(*species));
         if (w->pos() != d.position)
