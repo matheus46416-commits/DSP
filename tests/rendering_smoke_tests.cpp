@@ -6,6 +6,10 @@
 #include <QSurfaceFormat>
 #include <QElapsedTimer>
 #include <QThread>
+#include <QFile>
+#include <QJsonDocument>
+#include <QMouseEvent>
+#include <QScreen>
 #include <cstdio>
 #ifdef Q_OS_WIN
 #include "WindowsLayeredSurface.h"
@@ -57,6 +61,111 @@ static bool render(const QString &path) {
             if (c.alpha() > 0 && (c.red() > 30 || c.green() > 30 || c.blue() > 30)) return true;
         }
     return false;
+}
+static QRect alphaBounds(const QImage &frame) {
+    QRect result;
+    for(int y=0;y<frame.height();++y)for(int x=0;x<frame.width();++x)
+        if(frame.pixelColor(x,y).alpha()>48) result|=QRect(x,y,1,1);
+    return result;
+}
+static QRect colorBounds(const QImage &frame,const QColor &color) {
+    QRect result;
+    for(int y=0;y<frame.height();++y)for(int x=0;x<frame.width();++x)
+        if(frame.pixelColor(x,y)==color)result|=QRect(x,y,1,1);
+    return result;
+}
+static bool realModelPresentation(const QJsonObject &d) {
+    OverlayWidget widget;
+    widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
+        float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+    auto visual=d["visual"].toObject();
+    widget.setVisualSettings(visual);
+    widget.setBattleFacing(true,true);
+    widget.setEffects(false);
+    widget.setProperty("previewTimeMs",2400);
+    widget.show();
+    if(!widget.rendererReady())return false;
+    // Let deferred canvas fitting and resize settle before sampling the pose.
+    for(int n=0;n<4;++n) { QApplication::processEvents(); widget.grabFramebuffer(); }
+    const auto initial=widget.grabFramebuffer();
+    const QRect body=alphaBounds(initial);
+    const auto dpr=widget.devicePixelRatioF();
+    const auto inside=[&](const QImage &frame,const QRect &b){
+        return !b.isEmpty() && b.left()>1 && b.top()>1 &&
+            b.right()<frame.width()-2 && b.bottom()<frame.height()-2;
+    };
+    if(!inside(initial,body)) {
+        std::fprintf(stderr,"GLB idle clipped: %s bounds=%d,%d %dx%d frame=%dx%d\n",
+            qPrintable(d["id"].toString()),body.x(),body.y(),body.width(),body.height(),initial.width(),initial.height());
+        return false;
+    }
+    const auto initialPad=widget.canvasOriginOffset();
+    visual["canvasPadding"]=512;
+    widget.setVisualSettings(visual);
+    for(int n=0;n<3;++n) { QApplication::processEvents(); widget.grabFramebuffer(); }
+    const auto enlarged=widget.grabFramebuffer();
+    const auto enlargedBody=alphaBounds(enlarged);
+    const auto offset=widget.canvasOriginOffset()-initialPad;
+    const QRect translated=body.translated(qRound(offset.x()*dpr),qRound(offset.y()*dpr));
+    if(!inside(enlarged,enlargedBody) || std::abs(enlargedBody.width()-body.width())>3 ||
+        std::abs(enlargedBody.height()-body.height())>3 ||
+        std::abs(enlargedBody.x()-translated.x())>3 || std::abs(enlargedBody.y()-translated.y())>3) {
+        std::fprintf(stderr,"GLB padding changed silhouette scale/position: %s\n",qPrintable(d["id"].toString()));
+        return false;
+    }
+    if(d["id"]=="HellBiker") {
+        // Select a real opaque model pixel, not a HUD label or the padded box.
+        QPoint local;bool found=false;
+        for(int y=enlargedBody.top();y<=enlargedBody.bottom()&&!found;++y)
+            for(int x=enlargedBody.left();x<=enlargedBody.right();++x)
+                if(enlarged.pixelColor(x,y).alpha()>200 &&
+                   widget.visualShape().contains(QPoint(int(x/dpr),int(y/dpr)))) {
+                    local=QPoint(int(x/dpr),int(y/dpr));found=true;break;
+                }
+        if(!found)return false;
+        const QPoint global=widget.mapToGlobal(local);
+        const QPoint delta(24,18);
+        int moves=0;widget.onMoved=[&](QPoint){++moves;};
+        QMouseEvent press(QEvent::MouseButtonPress,QPointF(local),QPointF(global),
+            Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(&widget,&press);
+        if(!widget.isDragging())return false;
+        QMouseEvent move(QEvent::MouseMove,QPointF(local+delta),QPointF(global+delta),
+            Qt::NoButton,Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(&widget,&move);
+        QMouseEvent release(QEvent::MouseButtonRelease,QPointF(local),QPointF(global+delta),
+            Qt::LeftButton,Qt::NoButton,Qt::NoModifier);
+        QApplication::sendEvent(&widget,&release);
+        if(!moves||widget.isDragging())return false;
+    }
+    widget.setVitals(74,78,42,45);
+    const auto hud=widget.grabFramebuffer();
+    const auto hp=colorBounds(hud,QColor("#51f777")),sp=colorBounds(hud,QColor("#ca83ff"));
+    if(hp.isEmpty()||sp.isEmpty()||hp.top()-enlargedBody.bottom()>qRound(25*dpr)) {
+        std::fprintf(stderr,"GLB vitals too far from idle silhouette: %s\n",qPrintable(d["id"].toString()));
+        return false;
+    }
+    // Fixed pose time makes this a deterministic HUD comparison across actions.
+    widget.setAnimation("attack",.25);
+    const auto attack=widget.grabFramebuffer();
+    if(colorBounds(attack,QColor("#51f777"))!=hp || colorBounds(attack,QColor("#ca83ff"))!=sp)
+        return false;
+    return true;
+}
+static bool actualNocturnePresentation() {
+    const QString catalog=QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/";
+    const bool imported=QFile::exists(catalog+"nocturne-import-report.json");
+    for(const QString &id: {QStringLiteral("Thor"),QStringLiteral("HellBiker"),QStringLiteral("Decarabia")}) {
+        if(!imported && id!="Thor")continue; // Original checkout has only the three first GLBs.
+        QFile file(catalog+"characters/"+id+".json");
+        if(!file.open(QIODevice::ReadOnly))return false;
+        const auto d=QJsonDocument::fromJson(file.readAll()).object();
+        if(d["animationClips"].toObject().isEmpty()||!realModelPresentation(d)) {
+            std::fprintf(stderr,"Actual GLB presentation regression: %s\n",qPrintable(id));return false;
+        }
+    }
+    return true;
 }
 static bool summonAndMaskTest(const QString &path) {
     OverlayWidget widget;
@@ -302,6 +411,7 @@ int main(int argc, char **argv) {
     }
     qunsetenv("DSP_WINDOWS_LAYERED_INDEPENDENT");
 #endif
+    if (!actualNocturnePresentation()) return 1;
     for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")}) {
         if (!render(path)) { std::fprintf(stderr,"Rendering failed: %s\n",qPrintable(path)); return 1; }
     }

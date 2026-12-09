@@ -1757,9 +1757,9 @@ void OverlayWidget::syncVisibleShape() {
     // Animated GLBs use input-only shaping when an X11 compositor is available.
     // Explicit environment settings retain the previous diagnostic override.
     const bool explicitInputShape = qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1;
-    // Keep the proven Qt shape path by default. Native input-only shapes
-    // are opt-in until real X11 pointer delivery is independently verified.
-    const bool autoInputShape = false;
+    // Keep the just-approved sprite presentation. Restore the earlier Qt
+    // silhouette path for 3D until real X11 pointer delivery is verified.
+    const bool autoInputShape = !m_spriteFrames.isEmpty() && !qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
     if ((explicitInputShape || autoInputShape) && isWindow()
         && QGuiApplication::platformName() == QStringLiteral("xcb")) {
         struct NativeRect { short x, y; unsigned short width, height; };
