@@ -1,5 +1,5 @@
 import unittest
-from benchmark_thor import parse_metrics, summarize, independent_validation, nocturne_pool, seeded_roster, render_summary
+from benchmark_thor import parse_metrics, summarize, independent_validation, nocturne_pool, seeded_roster, render_summary, qt_presentation_summary
 import tempfile, pathlib, json
 
 class BenchmarkTest(unittest.TestCase):
@@ -40,6 +40,17 @@ class BenchmarkTest(unittest.TestCase):
         self.assertTrue(render_summary(rows,1)['render_metrics_complete'])
         self.assertFalse(render_summary(rows,2)['render_metrics_complete'])
         self.assertEqual(render_summary(rows,1)['min_render_hz'],30.)
+    def test_qt_presentation_metrics_are_distinct(self):
+        rows = parse_metrics(
+            'DSP_PERF paintGL instance=a samples=120 hz=6 work_p50_ms=2 work_p99_ms=5 interval_p99_ms=180 interval_max_ms=200\n'
+            'DSP_PERF qtComposeToSwap instance=b samples=16 hz=6 work_p50_ms=16 work_p99_ms=25 interval_p99_ms=180 interval_max_ms=200\n'
+            'DSP_PERF qtFrameSwapped instance=c samples=16 hz=6 work_p50_ms=0 work_p99_ms=0 interval_p99_ms=180 interval_max_ms=200\n')
+        summary=qt_presentation_summary(rows,1)
+        self.assertEqual(summary['qtComposeToSwap']['worst_work_p99_ms'],25)
+        self.assertEqual(summary['qtFrameSwapped']['mean_hz'],6)
+        self.assertTrue(summary['qtFrameSwapped']['coverage_complete'])
+        self.assertFalse(summary['qtPaintEvent']['coverage_complete'])
+        self.assertFalse(qt_presentation_summary(rows,8)['qtFrameSwapped']['coverage_complete'])
     def test_legacy_and_empty(self):
         self.assertEqual(parse_metrics('noise'),[])
         self.assertEqual(parse_metrics('DSP_PERF mask instance=0x1 hz=2 work_p50_ms=1 work_p99_ms=2 interval_p99_ms=3 interval_max_ms=4')[0]['samples'],120)

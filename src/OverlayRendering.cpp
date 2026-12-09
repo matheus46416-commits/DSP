@@ -27,6 +27,7 @@
 #include <QScreen>
 #include <QShowEvent>
 #include <QSurfaceFormat>
+#include <QOpenGLContext>
 #include <QTimer>
 #include <glm/gtc/constants.hpp>
 
@@ -215,6 +216,16 @@ QImage sharedSpriteFrame(const QString &path) {
 
 void OverlayWidget::initializeGL() {
     initializeOpenGLFunctions();
+    if (qEnvironmentVariableIntValue("DSP_PERF") == 1) {
+        const auto string = [this](GLenum name) {
+            const auto *value = glGetString(name);
+            return value ? QString::fromLatin1(reinterpret_cast<const char *>(value)) : QString();
+        };
+        qInfo() << "DSP_PERF_CONTEXT" << m_modelPath << "vendor" << string(GL_VENDOR)
+                << "renderer" << string(GL_RENDERER) << "version" << string(GL_VERSION)
+                << "swapInterval" << context()->format().swapInterval()
+                << "platform" << QGuiApplication::platformName();
+    }
 
     GLint depthBits = 0;
     glGetIntegerv(GL_DEPTH_BITS, &depthBits);

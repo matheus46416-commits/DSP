@@ -1,6 +1,7 @@
 #include "AlphaMask.h"
 #include "MoveTiming.h"
 #include <QCursor>
+#include <QEvent>
 #include <QGuiApplication>
 #include <QLibrary>
 #include <QVariant>
@@ -233,9 +234,24 @@ OverlayWidget::OverlayWidget(QWidget *parent)
     m_renderTimer->setTimerType(Qt::PreciseTimer);
     m_renderTimer->setInterval(1000 / 30);
     connect(m_renderTimer, &QTimer::timeout, this, &OverlayWidget::renderTick);
+    // Observe Qt composition, without introducing a wait or changing cadence.
+    if (qEnvironmentVariableIntValue("DSP_PERF") == 1) {
+        qtComposeConnection = connect(this, &QOpenGLWidget::aboutToCompose, this, [this] {
+            if (qtComposeSample) qtComposeSample->cancel();
+            qtComposeSample.emplace(qtComposeProbe, "qtComposeToSwap", true);
+        });
+        qtSwapConnection = connect(this, &QOpenGLWidget::frameSwapped, this, [this] {
+            qtComposeSample.reset();
+            PerformanceProbe::Sample pulse(qtSwapProbe, "qtFrameSwapped", true);
+        });
+    }
 }
 
 OverlayWidget::~OverlayWidget() {
+    QObject::disconnect(qtComposeConnection);
+    QObject::disconnect(qtSwapConnection);
+    if (qtComposeSample) qtComposeSample->cancel();
+    qtComposeSample.reset();
 #ifdef Q_OS_WIN
     m_independentSurface.reset();
 #endif
@@ -433,8 +449,23 @@ void OverlayWidget::contextMenuEvent(QContextMenuEvent *event) {
     }
 }
 
+bool OverlayWidget::event(QEvent *event) {
+    if (event->type() == QEvent::UpdateRequest) {
+        PerformanceProbe::Sample sample(qtUpdateProbe, "qtUpdateRequest", true);
+        return QOpenGLWidget::event(event);
+    }
+    return QOpenGLWidget::event(event);
+}
+
+void OverlayWidget::paintEvent(QPaintEvent *event) {
+    PerformanceProbe::Sample sample(qtPaintProbe, "qtPaintEvent", true);
+    QOpenGLWidget::paintEvent(event);
+}
+
 void OverlayWidget::resizeEvent(QResizeEvent *event) {
     QOpenGLWidget::resizeEvent(event);
+    if (qEnvironmentVariableIntValue("DSP_PERF") == 1)
+        qInfo() << "DSP_PERF_CANVAS" << m_modelPath << size() << "dpr" << devicePixelRatioF();
     updateInputMask();
 }
 
@@ -477,6 +508,8 @@ void OverlayWidget::showEvent(QShowEvent *event) {
 }
 
 void OverlayWidget::hideEvent(QHideEvent *event) {
+    if (qtComposeSample) qtComposeSample->cancel();
+    qtComposeSample.reset();
     QObject::disconnect(m_centralRenderConnection);
     m_renderTimer->stop();
 #ifdef Q_OS_WIN
@@ -505,6 +538,7 @@ void OverlayWidget::setStraightAlphaBlend() {
 }
 
 void OverlayWidget::renderTick() {
+    PerformanceProbe::Sample tick(renderTickProbe, "renderTick", true);
 #ifdef Q_OS_WIN
     if (m_independentRequested && isWindow() && !property("previewTimeMs").isValid()
         && isVisible() && context() && m_ready) {
@@ -1745,7 +1779,8 @@ void OverlayWidget::syncVisibleShape() {
     {
         static thread_local PerformanceProbe scanProbe;
         PerformanceProbe::Sample scan(scanProbe, "alphaScan", true);
-        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
+        static const bool fastAlphaScan = qEnvironmentVariable("DSP_ALPHA_SCAN_FAST") != "0";
+        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands, fastAlphaScan);
     }
     {
         static thread_local PerformanceProbe buildProbe;

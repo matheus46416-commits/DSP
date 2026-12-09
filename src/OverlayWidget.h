@@ -198,6 +198,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void initializeGL() override;
     void resizeGL(int width, int height) override;
     void paintGL() override;
+    bool event(QEvent *event) override;
+    void paintEvent(QPaintEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
@@ -353,6 +355,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     PerformanceProbe modelPassProbe, spritePassProbe, overlayPassProbe, shapeRegionProbe, applyMaskProbe;
     PerformanceProbe hudPainterProbe, maskSubmitProbe;
     PerformanceProbe hudBeginProbe, hudDrawProbe, hudEndProbe;
+    PerformanceProbe qtUpdateProbe, qtPaintProbe, qtComposeProbe, qtSwapProbe, renderTickProbe;
+    std::optional<PerformanceProbe::Sample> qtComposeSample;
+    QMetaObject::Connection qtComposeConnection, qtSwapConnection;
     QElapsedTimer m_clock, m_unlockNoticeClock;
     QString m_unlockNotice;
     std::array<QImage, 16> m_sealFrames;

@@ -93,6 +93,18 @@ def render_summary(metrics, count):
                 max_render_interval_ms=max((x['max_interval_ms'] for x in rows),default=None))
 
 
+def qt_presentation_summary(metrics, count):
+    summary = summarize(metrics)
+    result = {}
+    for kind in ('renderTick', 'qtUpdateRequest', 'qtPaintEvent', 'qtComposeToSwap', 'qtFrameSwapped'):
+        rows = [row for row in summary if row['kind'] == kind]
+        result[kind] = dict(instances=len(rows), coverage_complete=len(rows)==count,
+            mean_hz=statistics.mean(x['mean_block_hz'] for x in rows) if rows else None,
+            worst_work_p99_ms=max((x['worst_block_work_p99_ms'] for x in rows),default=None),
+            max_interval_ms=max((x['max_interval_ms'] for x in rows),default=None))
+    return result
+
+
 def scenario(exe, output, count, mode, seconds, psutil, roster=None, seed=None, alpha_scan=None):
     output.mkdir(parents=True, exist_ok=False)
     samples = []
@@ -104,6 +116,9 @@ def scenario(exe, output, count, mode, seconds, psutil, roster=None, seed=None, 
         data = pathlib.Path(temp)
         env = dict(os.environ, DSP_DATA_DIR=temp, DSP_PERF='1', DSP_PERF_FILE=str(data/'performance.log'))
         if alpha_scan is not None: env['DSP_ALPHA_SCAN_FAST']='1' if alpha_scan=='fast' else '0'
+        report['render_environment'] = {key:env.get(key) for key in (
+            'DSP_RASTER_HUD','DSP_CENTRAL_RENDER_TICK','DSP_ALPHA_SCAN_FAST','DSP_RENDER_FPS',
+            '__GL_SYNC_TO_VBLANK','QT_XCB_GL_INTEGRATION','QT_QPA_PLATFORM','LIBGL_ALWAYS_SOFTWARE')}
         report['controlled_start_requested'] = env.get('DSP_BENCHMARK_CONTROLLED') == '1'
         report['benchmark_allow_overlap'] = env.get('DSP_BENCHMARK_ALLOW_OVERLAP') == '1'
         report['independent_expected'] = env.get('DSP_WINDOWS_LAYERED_INDEPENDENT', '1' if platform.system() == 'Windows' else '0') == '1'
@@ -182,6 +197,7 @@ def scenario(exe, output, count, mode, seconds, psutil, roster=None, seed=None, 
             else: metrics=[]
             report['metrics']=summarize(metrics)
             report.update(render_summary(metrics,count))
+            report['qt_presentation']=qt_presentation_summary(metrics,count)
             report['roster_unchanged']=Counter(report['final_species'])==Counter(requested)
             report['completed']=True
             report['full_duration']=report['actual_seconds']>=seconds
