@@ -860,6 +860,43 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         m_desktopScale,heightReferenceScreen());
     m_effectiveReferenceHeight=natural.height()*m_heightZoom;
     m_heightCalibrated=true;
+    // Reserve a stable locomotion envelope before any visible frame. Use
+    // the measured idle foot plus the change in the projected skin envelope,
+    // so conservative bone boxes do not become the character's floor.
+    if (const auto anchor=dsp::projectedAnchor(m_projection*view,glm::vec3(0.F),size())) {
+        const double probeCenter=estimate.isValid()?estimate.center().y():height()/2.;
+        const double rawBottom=probeCenter+((h-top)/devicePixelRatioF()-height()/2.)/probeScale;
+        double extra=0.;
+        if (estimate.isValid() && !m_staticModel) {
+            for (const QString &action : {QStringLiteral("idle"),QStringLiteral("walk"),QStringLiteral("run"),QStringLiteral("idle_low_hp")}) {
+                if (action!="idle" && !m_clips.contains(action)) continue;
+                m_action=action;
+                const double duration=std::max(.1,m_clips.duration(action,2.));
+                for(int i=0;i<=24;++i) {
+                    m_actionTime=duration*i/24.;
+                    updatePose(float(m_actionTime));
+                    for(float facing : {-DefaultYaw,0.F,DefaultYaw}) {
+                        const auto sampleModel=glm::rotate(glm::mat4(1.F),glm::radians(facing*
+                            (1.F-m_clips.frontalBlend(activeClip(),visualClipTime()))),glm::vec3(0,1,0))*m_modelFit;
+                        const auto bounds=projectedSkinBounds(m_projection*view*sampleModel);
+                        if(bounds.isValid()) {
+                            const double delta=bounds.bottom()-estimate.bottom()+
+                                dsp::visualModelOffset(m_visual,action).y();
+                            extra=std::max(extra,delta);
+                        }
+                    }
+                }
+            }
+            m_action=savedAction;
+            m_actionTime=savedTime;
+            updatePose(0.F);
+        }
+        const double floor=anchor->y()+(rawBottom-anchor->y()+extra)*m_heightZoom;
+        // Keep the anchor nonnegative even for models that hover above the
+        // logical origin. Nothing in the simulation treats a negative foot
+        // as a real reference.
+        m_groundFoot=std::max(0,int(std::ceil(floor))-canvasOriginOffset().y()+24);
+    }
     // Arrange any required initial padding before the visible summon starts.
     // A resize preserves the focal length and does not recalibrate the model.
     if (estimate.isValid()) {
@@ -919,7 +956,9 @@ void OverlayWidget::renderFrame() {
     constexpr float StretchDuration = 0.22F;
     constexpr float IntroDuration = 1.6F;
     const bool intro = seconds < IntroDuration;
-    const float poseSeconds = previewTime.isValid() ? seconds :
+    const QVariant previewPoseTime=property("previewPoseTimeMs");
+    const float poseSeconds = previewPoseTime.isValid() ? previewPoseTime.toFloat()/1000.F :
+        previewTime.isValid() ? seconds :
         float((m_posePaused ? m_pauseStarted : m_clock.elapsed()) - m_pausedTime) / 1000.f;
     const float playback = float(dsp::visualPlaybackRate(m_visual, m_action));
     const float motionSeconds = IntroDuration + (poseSeconds - IntroDuration) * playback;
@@ -1150,6 +1189,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     // Geometry of the actual rectangles painted in this completed overlay pass.
     m_vitalsPanelBounds = {};
     m_appliedVitalsLift=0;
+    m_renderedLogicalY.reset();
+    m_testBodyBeforeHud=QImage();
     // Measure the actual body of this frame before drawing any HUD. Rest-pose
     // anchors are useful for horizontal stability, not as a vertical ceiling
     // for every attack, recoil, turn or low-HP animation.
@@ -1188,8 +1229,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             m_restHudFacing,m_hudFacing,m_restHudCanvas,size());
         if (dsp::idleHudName(m_action) && !m_canvasResizeQueued && m_hudFacingSettled && refresh) {
             m_sampledFeet=dsp::vitalsAnchor(QPointF(frameBody.center().x(),frameBody.bottom()),width(),m_visualPadding);
-            if (!m_groundFoot && m_rawVitalsFoot>=0)
-                m_groundFoot=m_rawVitalsFoot+16;
+            if (!m_groundFoot)
+                m_groundFoot=std::max(0,m_rawVitalsFoot+16);
             m_restHudCanvas=size();
             m_restHudFacing=m_hudFacing;
             if(m_clips.usesImportedAnimations()) {
@@ -1260,7 +1301,23 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             }
         }
         m_appliedVitalsLift=frameLift;
+        m_renderedLogicalY=actualY-frameLift;
         m_inputBody=frameBody;
+    }
+    // A separately captured body-only image can belong to a different
+    // native window position during X11 movement. For regression tests,
+    // capture the actual post-compensation pixels of this very draw target.
+    if (property("captureBodyBeforeHud").toBool() && !intro && w>0 && h>0) {
+        glBindFramebuffer(GL_FRAMEBUFFER,drawTarget);
+        glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
+        glPixelStorei(GL_PACK_ALIGNMENT,4);
+        glPixelStorei(GL_PACK_ROW_LENGTH,0);
+        QImage raw(w,h,QImage::Format_RGBA8888);
+        if (!raw.isNull()) {
+            glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,raw.bits());
+            m_testBodyBeforeHud=raw.mirrored(false,true);
+            m_testHudOrigin=mapToGlobal(QPoint());
+        }
     }
     if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;

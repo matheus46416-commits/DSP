@@ -167,9 +167,13 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         return m_spriteFrames.isEmpty() ? m_heightZoom : m_spriteScale;
     }
     double effectiveReferenceHeight() const { return m_effectiveReferenceHeight; }
+    // Test-only pixel capture, taken from the same completed body pass
+    // that will receive the HUD, after any compositor compensation.
+    const QImage &bodyBeforeHudForTest() const { return m_testBodyBeforeHud; }
+    QPoint hudFrameOriginForTest() const { return m_testHudOrigin; }
     void setDesktopPosition(QPoint logical);
     int presentedLogicalY() const {
-        return mapToGlobal(canvasOriginOffset()).y()-m_appliedVitalsLift;
+        return m_renderedLogicalY.value_or(mapToGlobal(canvasOriginOffset()).y()-m_appliedVitalsLift);
     }
     void setSpriteDefinitions(const QJsonObject &actions, const QJsonObject &moves) {
         m_customSpriteActions = actions; m_customMoveAnimations = moves;
@@ -309,6 +313,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::optional<QPoint> m_desktopPosition, m_lastRequestedWindowPos;
     QRect m_lastLayoutArea;
     int m_appliedVitalsLift = 0;
+    std::optional<int> m_renderedLogicalY;
+    QImage m_testBodyBeforeHud;
+    QPoint m_testHudOrigin;
     std::unique_ptr<QOpenGLFramebufferObject> m_vitalsLiftFbo;
     int m_visualPadding = 0, m_animationPadding = 0;
     void prepareImportedCanvas();

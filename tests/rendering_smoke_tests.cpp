@@ -785,6 +785,7 @@ static QRect modelAlphaBounds(const QImage &image) {
 static bool rosterCharacter(const dsp::DemonSpecies &s) {
     OverlayWidget widget;
     widget.setWindowTitle("DSP roster test: "+s.id);
+    widget.setProperty("captureBodyBeforeHud",true);
     const auto fail = [&](const char *reason, const QString &action=QString()) {
         std::fprintf(stderr,"  FAIL %s: %s %s\n",qPrintable(s.id),reason,qPrintable(action));
         return false;
@@ -827,6 +828,9 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
     if (s.targetHeightPx>0) {
         const double expected=widget.effectiveReferenceHeight();
         int fullHeight=0, before=0;
+        // The summon clock advances independently of the pose clock. The
+        // latter is frozen ONLY for this shape-continuity comparison.
+        widget.setProperty("previewPoseTimeMs",1600);
         // Hold the same idle pose across the reveal and the intro boundary.
         // Natural motion is not a size change: the reference factor must be
         // identical even when the animated bounding box is different.
@@ -855,6 +859,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
             fail("invalid calibrated reference height"); ok=false;
         }
     }
+    widget.setProperty("previewPoseTimeMs",QVariant());
     widget.setProperty("previewTimeMs",2400);
     widget.setAnimation("idle",0.);
     auto idle=settle();
@@ -862,11 +867,12 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
     // A body-only framebuffer is measured independently of the HUD. Use the
     // rectangles actually passed to QPainter::fillRect, not the colored text
     // alone: black panel padding can overlap a model even if its glyphs do not.
-    const auto checkHud = [&](const QImage &bodyFrame, const QString &phase, bool repeat) {
-        const QRect body=modelAlphaBounds(bodyFrame);
-        if (body.isEmpty()) return fail("empty body for HUD check",phase);
+    const auto checkHud = [&](const QImage &, const QString &phase, bool repeat) {
         widget.setVitals(s.stats.hp,s.stats.hp,s.stats.mp,s.stats.mp);
         const auto frame=settle();
+        const QImage bodyFrame=widget.bodyBeforeHudForTest();
+        const QRect body=modelAlphaBounds(bodyFrame);
+        if (body.isEmpty()) { widget.clearVitals(); return fail("empty body for HUD check",phase); }
         const QRect panel=widget.vitalsPanelBounds();
         const qreal dpr=widget.devicePixelRatioF();
         const QRect panelPixels=QRectF(panel.x()*dpr,panel.y()*dpr,
@@ -875,7 +881,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
         const auto sp=changedColorBounds(bodyFrame,frame,QColor("#ca83ff"));
         const auto black=changedColorBounds(bodyFrame,frame,QColor(Qt::black)).intersected(panelPixels);
         const auto *display=widget.screen();
-        const QRect globalPanel(widget.mapToGlobal(panel.topLeft()),panel.size());
+        const QRect globalPanel(widget.hudFrameOriginForTest()+panel.topLeft(),panel.size());
         const int gap=panelPixels.top()-body.bottom()-1;
         const bool separate = !panel.isEmpty() && gap>=1;
         const bool contained = display && widget.rect().contains(panel) &&
@@ -901,10 +907,21 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
             for(int i=0;i<6;++i) {
                 QApplication::processEvents();
                 const auto next=widget.grabFramebuffer();
-                if(widget.vitalsPanelBounds()!=panel ||
-                   changedColorBounds(bodyFrame,next,QColor("#51f777"))!=hp ||
-                   changedColorBounds(bodyFrame,next,QColor("#ca83ff"))!=sp ||
-                   changedColorBounds(bodyFrame,next,QColor(Qt::black)).intersected(panelPixels)!=black) {
+                const auto nextBody=widget.bodyBeforeHudForTest();
+                const QRect nextBounds=modelAlphaBounds(nextBody);
+                const QRect nextPanel=widget.vitalsPanelBounds();
+                const QRect nextPixels=QRectF(nextPanel.x()*dpr,nextPanel.y()*dpr,
+                    nextPanel.width()*dpr,nextPanel.height()*dpr).toAlignedRect();
+                const auto nextHp=changedColorBounds(nextBody,next,QColor("#51f777"));
+                const auto nextSp=changedColorBounds(nextBody,next,QColor("#ca83ff"));
+                const QRect nextGlobal(widget.hudFrameOriginForTest()+nextPanel.topLeft(),nextPanel.size());
+                if(nextBounds.isEmpty() || nextPixels.top()<=nextBounds.bottom() ||
+                    nextHp.isEmpty() || nextSp.isEmpty() || !nextPixels.contains(nextHp) ||
+                    !nextPixels.contains(nextSp) || nextHp.bottom()>=nextSp.top() ||
+                    !display->availableGeometry().contains(nextGlobal) ||
+                    std::abs((nextPixels.top()-nextBounds.bottom())-(panelPixels.top()-body.bottom()))>1 ||
+                    nextHp.translated(-nextPixels.topLeft())!=hp.translated(-panelPixels.topLeft()) ||
+                    nextSp.translated(-nextPixels.topLeft())!=sp.translated(-panelPixels.topLeft())) {
                     fail("HP/SP panel changed at fixed pose",phase); pass=false; break;
                 }
             }
