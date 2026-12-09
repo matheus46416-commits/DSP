@@ -202,6 +202,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         unsigned int ebo = 0;
         unsigned int texture = 0;
         bool translucentOverlay = false;
+        bool cullBackFaces = false;
         int indexCount = 0;
     };
 
@@ -291,6 +292,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::unordered_map<std::string, std::vector<int>> m_importedBoneIndices;
     std::array<glm::mat4, MaxBones> m_boneMatrices{};
     unsigned int m_boneBuffer = 0;
+    bool m_importedDepthReported = false;
     QOpenGLTextureBlitter m_hudBlitter;
     unsigned int m_hudTexture = 0;
     QImage m_hudImage, m_hudUploaded;

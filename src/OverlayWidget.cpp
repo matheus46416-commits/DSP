@@ -1091,6 +1091,14 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
     }
 
     Mesh mesh;
+    if (imported) {
+        // glTF defaults to single-sided materials. Thor's cape has matching
+        // front/back surfaces with opposite winding; drawing both causes
+        // coplanar depth contention.
+        int doubleSided = 0;
+        m_scene->mMaterials[source->mMaterialIndex]->Get(AI_MATKEY_TWOSIDED, doubleSided);
+        mesh.cullBackFaces = !doubleSided;
+    }
     if (const auto cached = m_materialTextures.find(source->mMaterialIndex);
         cached != m_materialTextures.end()) {
         mesh.texture = cached->second.first;

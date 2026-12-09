@@ -49,7 +49,7 @@ def main():
         if ident in baseline:
             # Runtime character files may intentionally replace visual assets and animation
             # metadata without changing the original character's gameplay identity.
-            visual_fields = {'model', 'animations', 'clipPath', 'animationClips', 'skillAnimations'}
+            visual_fields = {'model', 'animations', 'clipPath', 'animationClips', 'skillAnimations', 'renderSize', 'viewportScale', 'visual'}
             for key, value in baseline[ident].items():
                 if key not in visual_fields:
                     require(d.get(key) == value, f'Original field changed: {ident}.{key}')
@@ -72,6 +72,8 @@ def main():
             require(skill in names and action in d['animations'],
                     f'Invalid skill animation mapping: {ident}.{skill} -> {action}')
         require(set(d['affinities'].values()) <= {'weak','null','resist','drain','repel'}, f'Invalid affinity: {ident}')
+        require(isinstance(d.get('renderSize', 0), (int, float)) and 0 <= d.get('renderSize', 0) <= 20, f'Invalid renderSize: {ident}')
+        require(isinstance(d.get('viewportScale', 1), (int, float)) and .75 <= d.get('viewportScale', 1) <= 4, f'Invalid viewportScale: {ident}')
         model = asset(d['model'])
         if d.get('portrait'):
             portrait = asset(d['portrait'])

@@ -376,6 +376,26 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
                                     const glm::mat4 &wanderModel, const QColor &tint,
                                     bool minecraftDeath, bool exorcising, bool intro,
                                     float reveal, float poseSeconds) {
+    if (m_clips.usesImportedAnimations()) {
+        // Query the actual drawing framebuffer, not the context's initial
+        // surface (initializeGL runs before Qt creates its widget FBO).
+        if (!m_importedDepthReported) {
+            GLint depthBits = 0;
+            glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+                                                  GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE, &depthBits);
+            qInfo() << "DSP GLB draw framebuffer depth:" << depthBits << "bits" << m_modelPath;
+            if (depthBits < 16) qWarning() << "DSP GLB drawing framebuffer lacks usable depth";
+            m_importedDepthReported = true;
+        }
+        // QPainter may have changed GL state during the summoning seal.
+        glEnable(GL_DEPTH_TEST);
+        glDepthMask(GL_TRUE);
+        glDepthFunc(GL_LESS);
+        glClearDepth(1.0);
+        glClear(GL_DEPTH_BUFFER_BIT);
+        glFrontFace(GL_CCW);
+        glCullFace(GL_BACK);
+    }
     m_program->bind();
     // GLM matrices are natively column-major, the layout required by OpenGL.
     // Uploading them directly also avoids any widget/toolkit matrix convention.
@@ -399,6 +419,10 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
         for (const Mesh &mesh : m_meshes) {
             if (mesh.translucentOverlay != translucentOverlay)
                 continue;
+            if (m_clips.usesImportedAnimations()) {
+                if (mesh.cullBackFaces) glEnable(GL_CULL_FACE);
+                else glDisable(GL_CULL_FACE);
+            }
             glBindTexture(GL_TEXTURE_2D, texture ? texture : (m_action == "attack" || ghastMouthOpen) && m_ghastShootingTexture ? m_ghastShootingTexture : mesh.texture);
             glBindVertexArray(mesh.vao);
             glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr);
@@ -424,6 +448,7 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
         glDepthMask(GL_TRUE);
     }
 
+    if (m_clips.usesImportedAnimations()) glDisable(GL_CULL_FACE);
     glBindVertexArray(0);
     m_program->release();
 }
