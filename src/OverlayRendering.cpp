@@ -860,11 +860,11 @@ void OverlayWidget::paintGL() {
     }
 
     PerformanceProbe::Sample pass(overlayPassProbe, "overlayPass", true);
-    renderOverlayPass(intro, exorcising, spriteHead, projection, view, model);
+    renderOverlayPass(intro, exorcising, spriteHead, projection, view, model, GLuint(drawTarget));
 }
 
 void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional<QPointF> spriteHead,
-    const glm::mat4 &projection, const glm::mat4 &view, const glm::mat4 &model) {
+    const glm::mat4 &projection, const glm::mat4 &view, const glm::mat4 &model, GLuint drawTarget) {
     if (m_impactClock.isValid() && m_impactClock.elapsed() >= 1000) {
         m_impactClock.invalidate();
         updateInputMask();

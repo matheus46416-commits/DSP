@@ -283,7 +283,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         bool intro, bool minecraftDeath, bool exorcising, float motionSeconds,
         float introDuration, float reveal, float verticalScale, float bob, float roll, float deathAngle);
     void renderOverlayPass(bool intro, bool exorcising, std::optional<QPointF> spriteHead,
-        const glm::mat4 &projection, const glm::mat4 &view, const glm::mat4 &model);
+        const glm::mat4 &projection, const glm::mat4 &view, const glm::mat4 &model, GLuint drawTarget);
     void renderModelPass(const glm::mat4 &projection, const glm::mat4 &view,
                          const glm::mat4 &wanderModel, const QColor &tint,
                          bool minecraftDeath, bool exorcising, bool intro,
