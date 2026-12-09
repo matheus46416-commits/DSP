@@ -28,6 +28,15 @@ int main(int argc, char **argv) {
         return 1;
     }
     const auto shippedIds = catalog.ids();
+    check(synchronousAlpha(true,false,false,false) && synchronousAlpha(false,false,true,false) &&
+          synchronousAlpha(false,true,false,false) && !synchronousAlpha(false,false,false,false));
+    check(vitalsAnchor(QPointF(17,300),280,0)==QPointF(140,300));
+    check(vitalsAnchor(QPointF(61,400),480,100)==QPointF(140,300));
+    check(summonShift(QPointF(80,120),QPointF(140,300),1.)==QPointF(60,180));
+    check(summonShift(QPointF(80,120),QPointF(140,300),0.)==QPointF());
+    const QJsonObject trim{{"animationOverrides",QJsonObject{{"attack",QJsonObject{{"clipEndSeconds",5.}}}}}};
+    check(importedReactionDuration(trim,"attack",7.)==5. && importedReactionTime(trim,"attack",7.,7.)==5.);
+    check(importedReactionDuration(trim,"hurt",3.)==3.);
     check(idleHudName("idle") && idleHudName("idle_low_hp") && !idleHudName("hurt") && !idleHudName("attack"));
     check(hudLaneY(200,HudLane::Team,4)==168 && hudLaneY(200,HudLane::Move,4)==152);
     check(hudLaneY(230,HudLane::Move,4)-hudLaneY(200,HudLane::Move,4)==30);

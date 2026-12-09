@@ -48,11 +48,11 @@ inline double importedReactionHalf(const QJsonObject &v, const QString &action, 
 }
 inline double importedReactionDuration(const QJsonObject &v, const QString &action, double clipDuration) {
     const double half = importedReactionHalf(v,action,clipDuration);
-    return half > 0. ? 2.*half : clipDuration;
+    return half > 0. ? 2.*half : visualNumber(visualAction(v,action),"clipEndSeconds",clipDuration,.05,clipDuration);
 }
 inline double importedReactionTime(const QJsonObject &v, const QString &action, double seconds, double clipDuration) {
     const double half = importedReactionHalf(v,action,clipDuration);
-    if (half <= 0.) return seconds;
+    if (half <= 0.) return std::min(seconds,importedReactionDuration(v,action,clipDuration));
     const double t = std::clamp(seconds,0.,2.*half);
     return t <= half ? t : 2.*half-t;
 }

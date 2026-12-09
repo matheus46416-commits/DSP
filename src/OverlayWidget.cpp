@@ -1670,7 +1670,7 @@ void OverlayWidget::syncVisibleShape() {
     const size_t byteCount = size_t(pitch) * size_t(pixels.height());
     m_shapePixels.resize(byteCount);
 
-    if (m_asyncMaskPbo && !m_clips.usesImportedAnimations() && pixels.width() > 0 && pixels.height() > 0) {
+    if (m_asyncMaskPbo && !dsp::synchronousAlpha(!m_spriteFrames.isEmpty(),m_clips.usesImportedAnimations(),!m_introFinished || m_action == "exorcise",!m_staticModel || m_action != "idle") && pixels.width() > 0 && pixels.height() > 0) {
         if (m_maskPboSize != pixels) {
             resetAsyncMaskReadback();
             m_maskPboSize = pixels;
@@ -1746,12 +1746,12 @@ void OverlayWidget::syncVisibleShape() {
         dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     }
     QRegion visible = m_visibleShape;
-#if defined(Q_OS_LINUX) && defined(QT_FEATURE_xcb) && QT_FEATURE_xcb == 1
+ #if defined(Q_OS_LINUX)
     // X11 distinguishes the input shape from the bounding (visual) shape.
     // Animated GLBs use input-only shaping when an X11 compositor is available.
     // Explicit environment settings retain the previous diagnostic override.
     const bool explicitInputShape = qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1;
-    const bool autoInputShape = m_clips.usesImportedAnimations() && !qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
+    const bool autoInputShape = !qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
     if ((explicitInputShape || autoInputShape) && isWindow()
         && QGuiApplication::platformName() == QStringLiteral("xcb")) {
         struct NativeRect { short x, y; unsigned short width, height; };
@@ -1763,7 +1763,15 @@ void OverlayWidget::syncVisibleShape() {
         static const auto combine = reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
         static const auto query = reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
         static const auto flush = reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
-        auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
+        using OpenDisplay = void *(*)(const char *);
+        using CloseDisplay = int (*)(void *);
+        static const auto openDisplay = reinterpret_cast<OpenDisplay>(xLibrary.resolve("XOpenDisplay"));
+        static const auto closeDisplay = reinterpret_cast<CloseDisplay>(xLibrary.resolve("XCloseDisplay"));
+        // Independent Xlib connection works even when Qt's xcb feature macro
+        // is absent from the public build headers.
+        static std::unique_ptr<void, void(*)(void*)> connection(openDisplay ? openDisplay(nullptr) : nullptr,
+            [](void *p){ if (p && closeDisplay) closeDisplay(p); });
+        void *display = connection.get();
         int eventBase = 0, errorBase = 0;
         if (autoInputShape && !property("_dspCompositorAvailable").isValid()) {
             using DefaultScreen = int (*)(void *);
@@ -1773,8 +1781,7 @@ void OverlayWidget::syncVisibleShape() {
             static const auto internAtom = reinterpret_cast<InternAtom>(xLibrary.resolve("XInternAtom"));
             static const auto selectionOwner = reinterpret_cast<SelectionOwner>(xLibrary.resolve("XGetSelectionOwner"));
             bool composited = false;
-            if (native && native->display() && defaultScreen && internAtom && selectionOwner) {
-                auto *display = native->display();
+            if (display && defaultScreen && internAtom && selectionOwner) {
                 const auto name = QByteArray("_NET_WM_CM_S") + QByteArray::number(defaultScreen(display));
                 const auto atom = internAtom(display,name.constData(),1);
                 composited = atom && selectionOwner(display,atom);
@@ -1782,11 +1789,11 @@ void OverlayWidget::syncVisibleShape() {
             setProperty("_dspCompositorAvailable",composited);
             qInfo() << "DSP GLB X11 compositor:" << composited << m_modelPath;
         }
-        if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && native && combine && query && flush && native->display()
-            && query(native->display(), &eventBase, &errorBase)) {
+        if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && display && combine && query && flush
+            && query(display, &eventBase, &errorBase)) {
             const auto id = winId();
             const bool reset = !mask().isEmpty();
-            if (reset) clearMask();
+            if (reset) { clearMask(); QGuiApplication::sync(); }
             if (reset || property("_dspInputWindow").toULongLong() != qulonglong(id)
                 || property("_dspInputRegion").value<QRegion>() != visible) {
                 std::vector<NativeRect> rectangles;
@@ -1799,9 +1806,9 @@ void OverlayWidget::syncVisibleShape() {
                                           static_cast<unsigned short>(p.height())});
                 }
                 // ShapeInput=2, ShapeSet=0, Unsorted=0.
-                combine(native->display(), id, 2, 0, 0, rectangles.data(),
+                combine(display, id, 2, 0, 0, rectangles.data(),
                         int(rectangles.size()), 0, 0);
-                flush(native->display());
+                flush(display);
                 setProperty("_dspInputWindow", QVariant::fromValue(qulonglong(id)));
                 setProperty("_dspInputRegion", QVariant::fromValue(visible));
             }

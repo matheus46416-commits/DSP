@@ -42,6 +42,16 @@ inline double animationExtentPadding(glm::vec3 p, QSize base, float scale=1.F) {
 inline int boundedCanvasPadding(double needed) {
     return int(std::clamp(std::ceil(needed),0.,768.));
 }
+// The vitals anchor is sampled once in logical (unpadded) coordinates.
+inline QPointF vitalsAnchor(QPointF sample, int width, int padding) {
+    return QPointF(width/2.0-padding,sample.y()-padding);
+}
+inline QPointF summonShift(QPointF base,QPointF seal,double release) {
+    return (seal-base)*std::clamp(release,0.,1.);
+}
+inline bool synchronousAlpha(bool sprite,bool imported,bool seal,bool animated) {
+    return sprite||imported||seal||animated;
+}
 inline bool idleHudName(const QString &action) {
     return action=="idle" || action=="idle_low_hp";
 }

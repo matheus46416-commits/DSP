@@ -82,7 +82,25 @@ static bool unlockNoticeTest(const QString &path) {
     widget.setUnlockNotice("Desbloqueou: Bufu");
     if (widget.activeUnlockNotice().isEmpty()) return false;
     widget.setUnlockNotice({});
-    return widget.activeUnlockNotice().isEmpty();
+    if (!widget.activeUnlockNotice().isEmpty()) return false;
+    widget.setVitals(74,78,42,45);
+    auto bounds=[](const QImage &img,const QColor &color) {
+        QRect b;for(int y=0;y<img.height();++y)for(int x=0;x<img.width();++x)
+            if(img.pixelColor(x,y)==color)b|=QRect(x,y,1,1);
+        return b;
+    };
+    widget.setAnimation("idle",0.);
+    const auto idle=widget.grabFramebuffer();
+    const auto hp=bounds(idle,QColor("#51f777")),sp=bounds(idle,QColor("#ca83ff"));
+    if(hp.isEmpty()||sp.isEmpty())return false;
+    for(const QString &label:{"CRÍTICO","WEAK"}) {
+        widget.setAnimation("attack",.4);
+        widget.showImpact(12,false,label);
+        const auto frame=widget.grabFramebuffer();
+        if(!dsp::test::containsColor(frame,QColor("#ffd36b")))return false;
+        if(bounds(frame,QColor("#51f777"))!=hp || bounds(frame,QColor("#ca83ff"))!=sp)return false;
+    }
+    return true;
 }
 #ifdef Q_OS_WIN
 static bool nativeSurfaceTest() {

@@ -33,6 +33,7 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
 
 void OverlayWidget::setViewportScale(float scale) {
     const QPoint previousOrigin=canvasOriginOffset();
+    const bool scaleChanged = m_viewportScale != scale;
     m_viewportScale = scale;
     const QSize base = OverlaySize * scale;
     m_visualPadding = dsp::visualPadding(m_visual, QSizeF(base));
@@ -58,7 +59,8 @@ void OverlayWidget::setViewportScale(float scale) {
         if(m_sampledHead) *m_sampledHead-=QPointF(displacement);
         if(isVisible()) move(pos()+displacement);
     }
-    m_sampledFeet.reset(); m_feetSampleClock.invalidate();
+    if (scaleChanged) m_sampledFeet.reset();
+    m_feetSampleClock.invalidate();
 }
 
 void OverlayWidget::expandCanvasIfNeeded(const QRectF &projected) {

@@ -384,6 +384,20 @@ void OverlayWidget::projectHudAnchors(const glm::mat4 &camera) {
     if(count) m_hudFeetScreen=QPointF(sumX/count,bottom);
 }
 
+QRectF OverlayWidget::projectedSkinBounds(const glm::mat4 &camera) const {
+    double minX=std::numeric_limits<double>::max(),minY=minX,maxX=-minX,maxY=-minX;
+    for(int slot=0;slot<MaxBones;++slot) if(m_skinBounds[slot].valid) {
+        const auto transform=camera*m_boneMatrices[slot];
+        m_skinBounds[slot].corners([&](glm::vec3 point){
+            if(const auto p=dsp::projectedAnchor(transform,point,size())) {
+                minX=std::min(minX,p->x());minY=std::min(minY,p->y());
+                maxX=std::max(maxX,p->x());maxY=std::max(maxY,p->y());
+            }
+        });
+    }
+    return maxX>minX && maxY>minY ? QRectF(QPointF(minX,minY),QPointF(maxX,maxY)) : QRectF{};
+}
+
 void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4 &view,
                                     const glm::mat4 &wanderModel, const QColor &tint,
                                     bool minecraftDeath, bool exorcising, bool intro,
@@ -509,7 +523,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     if (gripping && m_modelPath == "models/Roster2D/MasterHand/idle.png" &&
         !m_spriteFrames.value("exorcise").isEmpty())
         frame = m_spriteFrames.constFind("exorcise").value().first();
-    if (knight && intro)
+    if (intro)
         tint = QColor(255, 255, 255, qRound(255 * (1 - reveal)));
     if (tint.isValid()) {
         frame = frame.convertToFormat(QImage::Format_ARGB32_Premultiplied);
@@ -541,7 +555,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     pixels = pixels.expandedTo(QSize(1,1));
     if (interactionScale != 1.F)
         pixels *= interactionScale;
-    if (knight && intro)
+    if (intro)
         pixels.setHeight(std::max(1, qRound(pixels.height() * verticalScale)));
     const QPoint origin(qRound(center.x() * dpr - pixels.width() * (mirrorSprite ? 1-meta.anchor.x() : meta.anchor.x()) + meta.offset.x() * dpr * (mirrorSprite ? -1 : 1)),
                         qRound(center.y() * dpr - pixels.height() * meta.anchor.y() + meta.offset.y() * dpr));
@@ -581,9 +595,17 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
         if (right >= left) {
             const qreal sx = spriteRect.width() / frame.width();
             const qreal sy = spriteRect.height() / frame.height();
-            const auto body = painter.transform().mapRect(QRectF(
+            const QRectF untransformedBody(
                 spriteRect.topLeft() + QPointF(left * sx, top * sy),
-                QSizeF((right - left + 1) * sx, (bottom - top + 1) * sy)));
+                QSizeF((right - left + 1) * sx, (bottom - top + 1) * sy));
+            QRectF body = painter.transform().mapRect(untransformedBody);
+            if (intro) {
+                const double sec=property("previewTimeMs").isValid()?property("previewTimeMs").toDouble()/1000.:m_clock.elapsed()/1000.;
+                const auto delta=dsp::summonShift(QPointF(body.center().x(),body.bottom()),sealBounds().center(),(1.6-sec)/.20);
+                const auto inverse=painter.worldTransform().inverted();
+                painter.translate(inverse.map(delta)-inverse.map(QPointF()));
+                body=painter.transform().mapRect(untransformedBody);
+            }
             m_inputBody = body;
             spriteHead = QPointF(body.center().x(), body.top());
             if (m_battleEffectClock.isValid())
@@ -608,6 +630,9 @@ void OverlayWidget::paintGL() {
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
     glDepthMask(GL_TRUE);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_STENCIL_TEST);
+    glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
     glEnable(GL_BLEND);
     setStraightAlphaBlend();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -777,22 +802,20 @@ void OverlayWidget::paintGL() {
             m_ghastMouth = QPoint(qRound((1.F + clip.x / clip.w) * width() / 2.F),
                                   qRound((1.F - clip.y / clip.w) * height() / 2.F));
     }
+    if(m_spriteFrames.isEmpty() && intro) {
+        const auto bounds=projectedSkinBounds(projection*view*wanderModel);
+        const auto ground=dsp::projectedAnchor(projection*view,glm::vec3(0.F),size());
+        const QPointF base=bounds.isValid()?QPointF(bounds.center().x(),bounds.bottom()):ground.value_or(sealBounds().center());
+        const auto delta=dsp::summonShift(base,sealBounds().center(),(IntroDuration-seconds)/.20);
+        glm::mat4 shift(1.F);
+        shift[3][0]=float(2*delta.x()/std::max(width(),1));
+        shift[3][1]=float(-2*delta.y()/std::max(height(),1));
+        projection=shift*projection;
+    }
     projectInteraction(projection * view, model, yaw);
     projectHudAnchors(projection*view*wanderModel);
-    if(m_spriteFrames.isEmpty()&&!intro&&!dsp::idleHudName(m_action)&&m_visualPadding<768) {
-        const auto camera=projection*view*wanderModel;
-        double minX=std::numeric_limits<double>::max(),minY=minX,maxX=-minX,maxY=-minX;
-        for(int slot=0;slot<MaxBones;++slot) if(m_skinBounds[slot].valid) {
-            const auto transform=camera*m_boneMatrices[slot];
-            m_skinBounds[slot].corners([&](glm::vec3 point){
-                if(const auto p=dsp::projectedAnchor(transform,point,size())) {
-                    minX=std::min(minX,p->x());minY=std::min(minY,p->y());
-                    maxX=std::max(maxX,p->x());maxY=std::max(maxY,p->y());
-                }
-            });
-        }
-        if(maxX>minX&&maxY>minY) expandCanvasIfNeeded(QRectF(QPointF(minX,minY),QPointF(maxX,maxY)));
-    }
+    if(m_spriteFrames.isEmpty()&&!intro&&!dsp::idleHudName(m_action)&&m_visualPadding<768)
+        expandCanvasIfNeeded(projectedSkinBounds(projection*view*wanderModel));
 
     std::optional<QPointF> spriteHead;
     if (!m_spriteFrames.isEmpty()) {
@@ -821,27 +844,24 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     // A readback is reusable only until another draw changes the framebuffer.
     bool auxiliaryReadCurrent = false;
-    // Read only the model, before effects and HUD can pollute its silhouette.
-    // For models without anatomical feet use the lowest visible row.
-    if (!intro && m_spriteFrames.isEmpty() && !m_hudFeetScreen && !m_hpText.isEmpty()) {
-        if(!m_feetSampleClock.isValid()||m_feetSampleClock.elapsed()>=100) {
-            m_feetSampleClock.restart();
+    // Sample one resting anchor, then keep it fixed relative to the window.
+    // Neither the animated skeleton nor rotating silhouettes can drag the HUD.
+    if (!intro && !m_sampledFeet && dsp::idleHudName(m_action)) {
+        std::optional<QPointF> sample=m_hudFeetScreen;
+        if(!sample && m_inputBody.isValid()) sample=QPointF(m_inputBody.center().x(),m_inputBody.bottom());
+        if(!sample && m_spriteFrames.isEmpty()) {
             const qreal ratio=devicePixelRatioF();
             const int w=qRound(width()*ratio),h=qRound(height()*ratio);
             auto &pixels=auxiliaryReadPixels();pixels.resize(qsizetype(w)*h*4);
             { PerformanceProbe::Sample read(headReadProbe,"feetRead",true);
               glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data()); }
             auxiliaryReadCurrent=true;
-            m_sampledFeet.reset();
-            for(int y=0;y<h&&!m_sampledFeet;++y) {
+            for(int y=0;y<h&&!sample;++y) {
                 const auto *row=reinterpret_cast<const unsigned char*>(pixels.constData())+qsizetype(y)*w*4;
-                int left=0;while(left<w&&row[left*4+3]<=48)++left;
-                if(left==w)continue;
-                int right=w-1;while(right>left&&row[right*4+3]<=48)--right;
-                m_sampledFeet=QPointF((left+right)/(2.*ratio),(h-y)/ratio);
+                for(int x=0;x<w;++x) if(row[4*x+3]>48) {sample=QPointF(width()/2.,(h-y)/ratio);break;}
             }
         }
-        m_hudFeetScreen=m_sampledFeet;
+        if(sample) m_sampledFeet=dsp::vitalsAnchor(*sample,width(),m_visualPadding);
     }
     if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;
@@ -1001,9 +1021,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                                       : rect();
         if (!m_hpText.isEmpty()) {
             // Keep both lines readable even when the feet reach the screen edge.
-            const QPointF feet=m_hudFeetScreen.value_or(m_inputBody.isValid()
-                ?QPointF(m_inputBody.center().x(),m_inputBody.bottom())
-                :QPointF(center,m_visualPadding+RestingBounds.bottom()*m_viewportScale));
+            const QPointF feet=m_sampledFeet.value_or(QPointF((width()-2*m_visualPadding)/2.,RestingBounds.bottom()*m_viewportScale))
+                +QPointF(m_visualPadding,m_visualPadding);
             const int y=std::min(qRound(feet.y())+6,visible.bottom()-28);
             const int feetX=std::clamp(qRound(feet.x()),0,std::max(0,width()-1));
             drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
@@ -1102,20 +1121,20 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const int y=dsp::hudLaneY(head,dsp::HudLane::Impact,top);
             if (!m_impactIndicator.isEmpty()) {
                 const bool bonus = m_impactIndicator.startsWith("WEAK") || m_impactIndicator == "CRÍTICO";
-                painter.save();
-                QFont font = painter.font();
-            font.setStyleStrategy(QFont::NoAntialias);
-                font.setBold(true);
-                font.setPixelSize(15);
-                painter.setFont(font);
-                const QFontMetrics metrics(font);
-                const int labelWidth = metrics.horizontalAdvance(m_impactIndicator) + 8;
-                const int left = std::clamp(headCenter - labelWidth / 2, 0, std::max(0, width() - labelWidth));
-                const QRect label(left, y - 2, labelWidth, metrics.height() + 2);
-                painter.fillRect(label, Qt::black);
-                painter.setPen(bonus ? QColor("#ffd36b") : QColor("#b6e7ff"));
-                painter.drawText(label, Qt::AlignCenter, m_impactIndicator);
-                painter.restore();
+                QFont font=painter.font();
+                font.setStyleStrategy(QFont::PreferAntialias);
+                font.setBold(true);font.setPixelSize(14);
+                const int labelWidth=std::min(width(),QFontMetrics(font).horizontalAdvance(m_impactIndicator)+12);
+                const int labelHeight=QFontMetrics(font).height()+6;
+                const int left=std::clamp(headCenter-labelWidth/2,0,std::max(0,width()-labelWidth));
+                const QRect label(left,std::clamp(y-2,0,std::max(0,height()-labelHeight)),labelWidth,labelHeight);
+                const qreal dpr=devicePixelRatioF();
+                QImage panel(QSize(int(std::ceil(labelWidth*dpr)),int(std::ceil(labelHeight*dpr))),QImage::Format_RGB32);
+                panel.setDevicePixelRatio(dpr);panel.fill(Qt::black);
+                {QPainter text(&panel);text.setFont(font);text.setRenderHint(QPainter::TextAntialiasing,true);
+                 text.setPen(bonus?QColor("#ffd36b"):QColor("#b6e7ff"));
+                 text.drawText(QRect(0,0,labelWidth,labelHeight),Qt::AlignCenter,m_impactIndicator);}
+                painter.drawImage(label,panel);
             }
             if (!m_impactText.isEmpty())
                 drawPixelText(painter, m_impactText, headCenter,
@@ -1203,7 +1222,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     if (m_shapeDirty || !m_staticModel || intro || m_impactClock.isValid() || previousLabel != m_hoverLabel ||
         previousReport != m_reportRect || interactionScale != 1.F)
-        if (m_clips.usesImportedAnimations() || m_shapeDirty || !m_shapeRefresh.isValid() || m_shapeRefresh.elapsed() >= 32)
+        if (dsp::synchronousAlpha(!m_spriteFrames.isEmpty(),m_clips.usesImportedAnimations(),intro||exorcising,!m_staticModel) || m_shapeDirty || !m_shapeRefresh.isValid() || m_shapeRefresh.elapsed() >= 32)
             syncVisibleShape();
 }
 

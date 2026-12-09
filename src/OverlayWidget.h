@@ -126,6 +126,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void setModelPath(const QString &path, bool staticModel = false, float pitch = 0,
                       float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
                       float viewportScale = 1, const QJsonObject &animationClips = {}) {
+        if (m_modelPath != path) m_sampledFeet.reset();
         m_modelPath = path;
         m_clipPath = clipPath;
         m_animationClips = animationClips;
@@ -257,6 +258,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void expandCanvasIfNeeded(const QRectF &projected);
     bool m_canvasResizeQueued = false;
     void projectHudAnchors(const glm::mat4 &camera);
+    QRectF projectedSkinBounds(const glm::mat4 &camera) const;
     std::array<dsp::SkinBounds, MaxBones> m_skinBounds;
     QString m_hudHeadJoint;
     QStringList m_hudFootJoints;
