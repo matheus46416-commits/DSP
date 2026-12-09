@@ -58,6 +58,40 @@ static bool render(const QString &path) {
         }
     return false;
 }
+static bool summonAndMaskTest(const QString &path) {
+    OverlayWidget widget;
+    widget.setModelPath(path);
+    widget.setProperty("previewTimeMs",600);
+    widget.show();
+    if(!widget.rendererReady())return false;
+    const auto covered=[&](const QImage &frame) {
+        if(frame.isNull())return false;
+        const auto shape=widget.visualShape();
+        const double dpr=widget.devicePixelRatioF();
+        int count=0;
+        for(int y=0;y<frame.height();++y)for(int x=0;x<frame.width();++x)
+            if(frame.pixelColor(x,y).alpha()>48) {
+                ++count;
+                if(!shape.contains(QPoint(int(x/dpr),int(y/dpr))))return false;
+            }
+        return count>0;
+    };
+    for(int ms:{300,600,900,1000,1400,2400}) {
+        widget.setProperty("previewTimeMs",ms);
+        if(!covered(widget.grabFramebuffer()))return false;
+    }
+    widget.setEffects(false);
+    widget.setProperty("previewTimeMs",950);
+    const auto frame=widget.grabFramebuffer();
+    QRectF body;
+    const double dpr=widget.devicePixelRatioF();
+    for(int y=0;y<frame.height();++y)for(int x=0;x<frame.width();++x)
+        if(frame.pixelColor(x,y).alpha()>48)body|=QRectF(x/dpr,y/dpr,1./dpr,1./dpr);
+    if(body.isEmpty())return false;
+    const auto pad=widget.canvasOriginOffset();
+    const QPointF seal(widget.width()/2.,pad.y()+(widget.height()-2*pad.y())*.805);
+    return std::abs(body.center().x()-seal.x())<=3. && std::abs(body.bottom()-seal.y())<=3.;
+}
 static bool unlockNoticeTest(const QString &path) {
     OverlayWidget widget;
     widget.setModelPath(path);
@@ -233,6 +267,9 @@ int main(int argc, char **argv) {
     if (hadFps) qputenv("DSP_RENDER_FPS", originalFps);
     else qunsetenv("DSP_RENDER_FPS");
     std::fprintf(stderr, "9.3 per-animation cadence transitions verified\n");
+    if (!summonAndMaskTest(QStringLiteral("models/Doom/ArchVile/idle.png"))) {
+        std::fprintf(stderr,"Arch-Vile seal alignment or alpha synchronization failed\n"); return 1;
+    }
     if (!unlockNoticeTest(QStringLiteral("models/SMT2/JackFrost2D/idle.png"))) {
         std::fprintf(stderr,"Unlock notice rendering or five-second expiry failed\n"); return 1;
     }

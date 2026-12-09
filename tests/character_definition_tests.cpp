@@ -59,7 +59,9 @@ int main(int argc, char **argv) {
     QFile original(source); check(original.open(QIODevice::ReadOnly));
     auto root = QJsonDocument::fromJson(original.readAll()).object();
     const auto baseline = root["demons"].toArray();
-    check(baseline.size() >= 125 && shippedIds.size() >= baseline.size());
+    const bool fixed=QFile::exists(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/visual-fixes-report.json");
+    check(baseline.size() >= (fixed ? 124 : 125) && shippedIds.size() >= baseline.size());
+    if(fixed)check(!shippedIds.contains("Shadow"));
     for (const auto &entry : baseline) {
         const auto id = entry.toObject()["id"].toString();
         if (!shippedIds.contains(id)) {

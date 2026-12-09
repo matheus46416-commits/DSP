@@ -6,6 +6,7 @@ No network, C++ build, deletion of shared assets, or editing of the renderer.
 """
 import argparse
 from nocturne_roster import canonical_codes, adjust_character
+from nocturne_visual_fixes import configure_biker, repair_wheels
 import collections
 import copy
 import hashlib
@@ -163,7 +164,7 @@ def main():
     oldskills={}
     for d in original["demons"]:
         for k,v in d.get("skillDetails",{}).items():oldskills.setdefault(k.lower(),v)
-    result={}; report=[]; planned=set(); removed={"JackFrost2D"}
+    result={}; report=[]; planned=set(); removed={"JackFrost2D","Shadow"}
     with zipfile.ZipFile(args.archive) as z, tempfile.TemporaryDirectory(prefix="dsp-nocturne-") as td:
         stage=pathlib.Path(td)
         members={}
@@ -188,6 +189,8 @@ def main():
             doc,buf=glb(raw); m=mapping(doc,previous.get("animationClips",{}))
             if code=="5d":
                 raw=static_idle(doc,buf,m["idle"])
+            if cid=="HellBiker":
+                raw=repair_wheels(raw)
             if cid in ("Thor","JackFrost","DemiFiend"):
                 path=previous.get("model",{"Thor":"models/Thor.glb","JackFrost":"models/JackFrost.glb","DemiFiend":"models/Demi-Fiend.glb"}[cid])
             else:path="models/Nocturne/"+cid+".glb"
@@ -230,6 +233,7 @@ def main():
                 d["animationClips"]["critical_hurt"]="b01"
                 if "critical_hurt" not in d["animations"]:d["animations"].append("critical_hurt")
             adjust_character(d)
+            configure_biker(d)
             if not d["lore"] or not d["model"] or not d["baseStats"]["hp"]:raise ValueError("Ficha inválida: "+cid)
             result[cid]=d
             report.append(dict(id=cid,name=display,code=code,profile=record["sourceType"],level=d["minLevel"],
@@ -268,5 +272,6 @@ def main():
         integrity["catalog/demons.json"]=hashlib.sha256((CAT/"demons.json").read_bytes()).hexdigest()
         write(integrity_path,integrity)
         write(CAT/"nocturne-import-report.json",summary)
+        write(CAT/"visual-fixes-report.json",{"hellBikerWheels":True,"attackClipEndSeconds":{"attack":5.0,"special_attack":5.6},"removed":["Shadow"]})
         print("Importação concluída. Reinicie o DSP. Consulte catalog/nocturne-import-report.json.")
 if __name__=="__main__":main()

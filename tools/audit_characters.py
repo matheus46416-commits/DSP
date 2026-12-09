@@ -33,7 +33,9 @@ def png(path):
 def main():
     originals = read(ROOT / 'catalog/demons.json')['demons']
     baseline = {d['id']: d for d in originals}
-    require(len(originals) == len(baseline) and len(baseline) >= 125, 'Invalid baseline roster')
+    fixed = (ROOT / 'catalog/visual-fixes-report.json').is_file()
+    require(len(originals) == len(baseline) and len(baseline) >= (124 if fixed else 125), 'Invalid baseline roster')
+    if fixed: require('Shadow' not in baseline, 'Removed Shadow in baseline')
     paths = sorted((ROOT / 'catalog/characters').glob('*.json'))
     require(len(paths) >= len(baseline), 'Individual roster is missing original characters')
     counts = Counter()
@@ -138,6 +140,7 @@ def main():
             require(all(read(ROOT / ('catalog/characters/'+ident+'.json'))['renderSize'] == 1.25 for ident in ('Pixie','HighPixie')), 'Pixie size')
         for entry in report['characters']:
             require(entry['id'] in seen, 'Missing imported character: ' + entry['id'])
+    if fixed: require('Shadow' not in seen, 'Removed Shadow still active')
     missing = sorted(set(baseline) - seen)
     require(not missing, 'Original characters missing: ' + ', '.join(missing))
     print('Roster audit PASS:', len(paths), 'characters;', dict(sorted(counts.items())))

@@ -59,7 +59,8 @@ def migrate(root,apply=False):
             renamed.append((old,new))
         adjust_character(d);final[new]=d
         newrows.append(dict(row,id=new,name=d["name"],level=d["minLevel"]))
-    if "JackFrost2D" in final:discarded.append("JackFrost2D");final.pop("JackFrost2D")
+    for removed in ("JackFrost2D","Shadow"):
+        if removed in final:discarded.append(removed);final.pop(removed)
     if any(" (Nocturne 0x" in v["name"] for v in final.values()):
         raise ValueError("Variante não registrada no relatório.")
     # Assert that no other visual size or character definition was touched.
