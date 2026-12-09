@@ -263,7 +263,7 @@ bool AnimationController::play(const QString &name, const QStringList &available
     state_ = name;
     time_ = 0;
     speed_ = speed;
-    loop_ = name == "idle" || loop;
+    loop_ = name == "idle" || name == "idle_low_hp" || loop;
     duration_ = name == "dance" ? 6. : name == "wave" ? 3. : name == "sit" ? 10. :
                 name == "jump" || name == "thumbs" ? 2.5 : name == "victory"    ? 2.4
                 : name == "attack" || name == "special_attack" ? 1.2
