@@ -849,7 +849,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     // The initial idle silhouette is the reference, not an animated foot
     // joint (which can be outside the body). Cache only after canvas settles.
     if (!intro && dsp::idleHudName(m_action) && !m_canvasResizeQueued &&
-        (!m_sampledFeet || (m_spriteFrames.isEmpty() && m_restHudCanvas!=size()))) {
+        !m_sampledFeet) {
         std::optional<QPointF> sample;
         if(!m_spriteFrames.isEmpty() && m_inputBody.isValid())
             sample=QPointF(m_inputBody.center().x(),m_inputBody.bottom());
@@ -1050,7 +1050,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const QPointF feet=m_sampledFeet.value_or(QPointF((width()-2*m_visualPadding)/2.,RestingBounds.bottom()*m_viewportScale))
                 +QPointF(m_visualPadding,m_visualPadding);
             const int y=std::min(qRound(feet.y())+6,visible.bottom()-28);
-            const int feetX=std::clamp(qRound(feet.x()),0,std::max(0,width()-1));
+            const int feetX=qRound(feet.x());
             drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
             drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);
         }

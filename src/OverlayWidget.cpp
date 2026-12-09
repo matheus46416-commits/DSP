@@ -802,7 +802,8 @@ bool OverlayWidget::renderIndependentFrame() {
     // Preserve existing Service/effect geometry without applying an HWND mask.
     {
         PerformanceProbe::Sample shape(independentShapeProbe, "independentShape");
-        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
+        static const bool fastAlphaScan = qEnvironmentVariable("DSP_ALPHA_SCAN_FAST") != "0";
+        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands, fastAlphaScan);
         dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     }
     m_hasMaskSample = true;

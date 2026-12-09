@@ -39,8 +39,11 @@ int main(int argc, char **argv) {
     }
     check(synchronousAlpha(true,false,false,false) && synchronousAlpha(false,false,true,false) &&
           synchronousAlpha(false,true,false,false) && !synchronousAlpha(false,false,false,false));
-    check(vitalsAnchor(QPointF(17,300),280,0)==QPointF(140,300));
-    check(vitalsAnchor(QPointF(61,400),480,100)==QPointF(140,300));
+    check(vitalsAnchor(QPointF(17,300),280,0)==QPointF(17,300));
+    check(vitalsAnchor(QPointF(117,400),480,100)==QPointF(17,300));
+    // The silhouette can be off-center in the window. Moving the window or
+    // enlarging symmetric padding cannot recenter it on transparent space.
+    check(vitalsAnchor(QPointF(61,400),480,100)==QPointF(-39,300));
     check(summonShift(QPointF(80,120),QPointF(140,300),1.)==QPointF(60,180));
     check(summonShift(QPointF(80,120),QPointF(140,300),0.)==QPointF());
     const QJsonObject trim{{"animationOverrides",QJsonObject{{"attack",QJsonObject{{"clipEndSeconds",5.}}}}}};

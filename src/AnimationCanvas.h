@@ -54,7 +54,8 @@ inline int boundedCanvasPadding(double needed) {
 }
 // The vitals anchor is sampled once in logical (unpadded) coordinates.
 inline QPointF vitalsAnchor(QPointF sample, int width, int padding) {
-    return QPointF(width/2.0-padding,sample.y()-padding);
+    Q_UNUSED(width);
+    return sample-QPointF(padding,padding);
 }
 inline QPointF summonShift(QPointF base,QPointF seal,double release) {
     return (seal-base)*std::clamp(release,0.,1.);

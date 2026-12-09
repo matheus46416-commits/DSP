@@ -1,5 +1,7 @@
 """Real desktop benchmark. Requires Python 3 and psutil; use Release DSP."""
 import argparse
+from collections import Counter
+import random
 import csv
 import json
 import os
@@ -51,21 +53,64 @@ def independent_validation(metrics, count, full_duration, final_count, daemon_te
                     and all(instances[k] == count for k in kinds) and not fallbacks))
 
 
-def scenario(exe, output, count, mode, seconds, psutil):
+def nocturne_pool(catalog):
+    """Read the locally imported, canonical Nocturne roster only."""
+    catalog = pathlib.Path(catalog)
+    report = json.loads((catalog/'nocturne-import-report.json').read_text(encoding='utf-8'))
+    if not report.get('canonical'):
+        raise ValueError('Run the canonical Nocturne roster migration first')
+    result = []
+    for row in report['characters']:
+        ident = row['id']
+        d = json.loads((catalog/'characters'/f'{ident}.json').read_text(encoding='utf-8'))
+        model = pathlib.PurePosixPath(d['model'])
+        if (model.suffix.lower() != '.glb' or 'minecraft' in map(str.lower,model.parts)
+                or not d.get('animationClips') or not d.get('nocturneSource')):
+            raise ValueError(f'Unexpected non-Nocturne GLB in imported roster: {ident}')
+        if not (catalog.parent/model).is_file():
+            raise ValueError(f'Missing model: {model}')
+        if ident.casefold() == 'lucifer':
+            raise ValueError('Lucifer must remain excluded')
+        result.append(ident)
+    if len(result) != len(set(result)) or len(result) < 8:
+        raise ValueError('Incomplete or duplicated Nocturne roster')
+    return sorted(result)
+
+
+def seeded_roster(pool, count, seed):
+    if count > len(pool) or count < 1 or len(pool)!=len(set(pool)):
+        raise ValueError('Invalid roster size')
+    return random.Random(seed).sample(sorted(pool),count)
+
+
+def render_summary(metrics, count):
+    rows = [x for x in summarize(metrics) if x['kind']=='paintGL']
+    hz = [x['mean_block_hz'] for x in rows]
+    return dict(render_instances=len(rows),render_metrics_complete=len(rows)==count,
+                mean_render_hz=statistics.mean(hz) if hz else None,
+                min_render_hz=min(hz) if hz else None,
+                worst_render_interval_p99_ms=max((x['worst_block_interval_p99_ms'] for x in rows),default=None),
+                max_render_interval_ms=max((x['max_interval_ms'] for x in rows),default=None))
+
+
+def scenario(exe, output, count, mode, seconds, psutil, roster=None, seed=None, alpha_scan=None):
     output.mkdir(parents=True, exist_ok=False)
     samples = []
-    report = dict(count=count, mode=mode, requested_seconds=seconds, platform=platform.platform(),
+    requested = list(roster) if roster is not None else ['Thor']*count
+    if len(requested)!=count: raise ValueError('Roster count mismatch')
+    report = dict(species=requested, seed=seed, alpha_scan=alpha_scan, count=count, mode=mode, requested_seconds=seconds, platform=platform.platform(),
                   logical_cpus=psutil.cpu_count(), ram_bytes=psutil.virtual_memory().total, completed=False)
     with nullcontext(tempfile.mkdtemp(prefix='dsp-bench-', dir=output)) as temp:
         data = pathlib.Path(temp)
         env = dict(os.environ, DSP_DATA_DIR=temp, DSP_PERF='1', DSP_PERF_FILE=str(data/'performance.log'))
+        if alpha_scan is not None: env['DSP_ALPHA_SCAN_FAST']='1' if alpha_scan=='fast' else '0'
         report['controlled_start_requested'] = env.get('DSP_BENCHMARK_CONTROLLED') == '1'
         report['benchmark_allow_overlap'] = env.get('DSP_BENCHMARK_ALLOW_OVERLAP') == '1'
         report['independent_expected'] = env.get('DSP_WINDOWS_LAYERED_INDEPENDENT', '1' if platform.system() == 'Windows' else '0') == '1'
-        (data/'config.json').write_text(json.dumps({'bossUnlocks':['Thor'], 'allowDesktopActions':False,'limit':8,'restore':False,'wander':mode!='idle','automatic':False}))
+        (data/'config.json').write_text(json.dumps({'bossUnlocks':sorted(set(requested)), 'allowDesktopActions':False,'limit':8,'restore':False,'wander':mode!='idle','automatic':False}))
         def run(*args):
             with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-                r = subprocess.run([str(exe), *args], cwd=data, env=env, stdout=out, stderr=err, timeout=60)
+                r = subprocess.run([str(exe), *args], cwd=data, env=env, stdout=out, stderr=err, timeout=180)
                 out.seek(0); err.seek(0)
                 r.stdout = out.read().decode('utf-8', errors='replace')
                 r.stderr = err.read().decode('utf-8', errors='replace')
@@ -96,12 +141,16 @@ def scenario(exe, output, count, mode, seconds, psutil):
                     time.sleep(0.5)
             if json.loads(run('list-active')):
                 raise RuntimeError('Ainda existem demonios ativos')
-            print('Ambiente vazio. Invocando Thors.', flush=True)
-            run('summon','Thor',str(count))
+            print('Ambiente vazio. Invocando:', ', '.join(requested), flush=True)
+            if roster is None: run('summon','Thor',str(count))
+            else: run('summon-group',*requested)
             time.sleep(5)
             active = json.loads(run('list-active'))
             ids = [x['id'] for x in active]
             if len(ids)!=count: raise RuntimeError('Unexpected instance count')
+            report['initial_species']=[x['species'] for x in active]
+            if Counter(report['initial_species'])!=Counter(requested):
+                raise RuntimeError('Unexpected benchmark species')
             pid = int((data/'daemon.lock').read_text().splitlines()[0])
             proc = psutil.Process(pid)
             if mode=='battle': run('battle-team',*ids[:count//2],'vs',*ids[count//2:])
@@ -119,7 +168,9 @@ def scenario(exe, output, count, mode, seconds, psutil):
                         report['battle_ended_at_seconds']=elapsed
                         break
             report['actual_seconds']=time.monotonic()-start
-            report['final_active_count']=len(json.loads(run('list-active')))
+            final_active=json.loads(run('list-active'))
+            report['final_active_count']=len(final_active)
+            report['final_species']=[x['species'] for x in final_active]
             if mode=='battle': report['final_battle_status']=run('battle','status').strip()
             if log.exists():
                 with log.open('rb') as f:
@@ -127,9 +178,14 @@ def scenario(exe, output, count, mode, seconds, psutil):
                     metrics=parse_metrics(f.read().decode('utf-8',errors='replace'))
             else: metrics=[]
             report['metrics']=summarize(metrics)
+            report.update(render_summary(metrics,count))
+            report['roster_unchanged']=Counter(report['final_species'])==Counter(requested)
             report['completed']=True
             report['full_duration']=report['actual_seconds']>=seconds
             write_csv(output/'metrics.csv', metrics, ['kind','instance','samples','hz','work_p50_ms','work_p99_ms','interval_p99_ms','interval_max_ms'])
+            if roster is not None and mode!='battle' and (not report['render_metrics_complete'] or not report['roster_unchanged'] or not report['full_duration']):
+                report['completed']=False
+                raise RuntimeError('Missing render samples, roster changed, or incomplete scenario')
             if report['independent_expected'] and mode == 'idle':
                 daemon_log = data/'daemon.log'
                 daemon_text = daemon_log.read_text(encoding='utf-8', errors='replace') if daemon_log.exists() else ''

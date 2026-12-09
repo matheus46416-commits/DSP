@@ -1,5 +1,6 @@
 import unittest
-from benchmark_thor import parse_metrics, summarize, independent_validation
+from benchmark_thor import parse_metrics, summarize, independent_validation, nocturne_pool, seeded_roster, render_summary
+import tempfile, pathlib, json
 
 class BenchmarkTest(unittest.TestCase):
     def test_parse(self):
@@ -15,6 +16,30 @@ class BenchmarkTest(unittest.TestCase):
         self.assertFalse(independent_validation(metrics, 8, False, 8, '')['independent_valid'])
         self.assertFalse(independent_validation(metrics, 8, True, 7, '')['independent_valid'])
         self.assertFalse(independent_validation(metrics, 8, True, 8, 'DSP independent layered fallback: Thor')['independent_valid'])
+    def test_random_nocturne_roster(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=pathlib.Path(temp); cat=root/'catalog'; chars=cat/'characters'; chars.mkdir(parents=True)
+            (root/'models'/'Nocturne').mkdir(parents=True)
+            ids=[f'Demon{i}' for i in range(12)]
+            (cat/'nocturne-import-report.json').write_text(json.dumps({'canonical':True,'characters':[{'id':i} for i in ids]}))
+            for i in ids:
+                model=f'models/Nocturne/{i}.glb'; (root/model).touch()
+                (chars/f'{i}.json').write_text(json.dumps({'model':model,'animationClips':{'idle':'b00'},'nocturneSource':{'modelCode':i}}))
+            (chars/'Creeper.json').write_text(json.dumps({'model':'models/Minecraft/Creeper.glb'}))
+            pool=nocturne_pool(cat)
+            self.assertEqual(pool,sorted(ids)); self.assertNotIn('Creeper',pool)
+            first=seeded_roster(pool,8,941)
+            self.assertEqual(first,seeded_roster(list(reversed(pool)),8,941))
+            self.assertEqual(len(set(first)),8)
+            self.assertNotEqual(first,seeded_roster(pool,8,942))
+            self.assertTrue(set(first)<=set(ids))
+            (chars/f'{ids[0]}.json').write_text(json.dumps({'model':'models/Minecraft/Creeper.glb','animationClips':{'idle':'b00'},'nocturneSource':{}}))
+            with self.assertRaises(ValueError): nocturne_pool(cat)
+    def test_render_metrics_coverage(self):
+        rows=parse_metrics('DSP_PERF paintGL instance=a samples=120 hz=30 work_p50_ms=2 work_p99_ms=5 interval_p99_ms=35 interval_max_ms=40\n')
+        self.assertTrue(render_summary(rows,1)['render_metrics_complete'])
+        self.assertFalse(render_summary(rows,2)['render_metrics_complete'])
+        self.assertEqual(render_summary(rows,1)['min_render_hz'],30.)
     def test_legacy_and_empty(self):
         self.assertEqual(parse_metrics('noise'),[])
         self.assertEqual(parse_metrics('DSP_PERF mask instance=0x1 hz=2 work_p50_ms=1 work_p99_ms=2 interval_p99_ms=3 interval_max_ms=4')[0]['samples'],120)
