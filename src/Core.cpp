@@ -39,6 +39,7 @@ QJsonObject DemonSpecies::json() const {
             {"yaw", yaw},
             {"animations", QJsonArray::fromStringList(animations)},
             {"animationClips", animationClips},
+            {"skillAnimations", skillAnimations},
             {"skills", QJsonArray::fromStringList(skills)},
             {"skillDetails", skillDetails},
             {"minLevel", stats.level},
@@ -128,6 +129,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.alignment = j["alignment"].toString();
         s.clipPath = j["clipPath"].toString();
         s.animationClips = j["animationClips"].toObject();
+        s.skillAnimations = j["skillAnimations"].toObject();
         s.renderSize = float(j["renderSize"].toDouble());
         s.viewportScale = std::clamp(float(j["viewportScale"].toDouble(1)), .75F, 4.F);
         s.interaction = j["interaction"].toObject();
@@ -186,7 +188,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
                 const QByteArray clipName = it.value().toString().toUtf8();
                 const aiAnimation *selected = nullptr;
                 for (unsigned int index = 0; index < animationScene->mNumAnimations; ++index)
-                    if (animationScene->mAnimations[index] && animationScene->mAnimations[index]->mName == clipName.constData()) {
+                    if (animationScene->mAnimations[index] && animationScene->mAnimations[index]->mName == aiString(clipName.constData())) {
                         selected = animationScene->mAnimations[index];
                         break;
                     }
@@ -226,6 +228,10 @@ bool DemonCatalog::load(const QString &file, QString *error) {
             if (!s.animationClips.contains("idle"))
                 return fail(error, "Mapeamento GLB precisa definir idle em " + s.id);
         }
+        for (auto it = s.skillAnimations.begin(); it != s.skillAnimations.end(); ++it)
+            if (!s.skills.contains(it.key()) || !it.value().isString() ||
+                !s.animations.contains(it.value().toString()))
+                return fail(error, "Mapeamento de animação de habilidade inválido em " + s.id);
         if (s.id.isEmpty() || s.model.isEmpty() || loaded.contains(s.id) ||
             !s.animations.contains("idle") || s.stats.hp <= 0 || s.stats.mp < 0 ||
             s.stats.attack < 1 || s.stats.defense < 0 || s.stats.speed < 1 ||
@@ -1221,8 +1227,10 @@ BattleEvent TeamBattleController::step(std::optional<CombatChoice> manual) {
     const auto selectedSkill = skillFor(actor, choice.skill);
     const bool physicalAttack = selectedSkill["physical"].toBool() ||
                                 selectedSkill["element"].toString() == "physical";
-    const QString attackAction = !physicalAttack && definition.animationClips.contains("special_attack")
-        ? QStringLiteral("special_attack") : QStringLiteral("attack");
+    const QString configuredAction = definition.skillAnimations.value(choice.skill).toString();
+    const QString attackAction = !configuredAction.isEmpty() ? configuredAction :
+        !physicalAttack && definition.animationClips.contains("special_attack")
+            ? QStringLiteral("special_attack") : QStringLiteral("attack");
     if (choice.skill != "pass" && choice.skill != "lost" && manager.play(actor, attackAction))
         playing = actor;
     pendingEffectTime.reset();

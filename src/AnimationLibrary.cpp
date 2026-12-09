@@ -6,6 +6,8 @@
 #include <assimp/scene.h>
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <vector>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 bool AnimationLibrary::load(const QString &p) {
@@ -28,7 +30,7 @@ bool AnimationLibrary::load(const QString &p) {
 bool AnimationLibrary::loadAssimp(const aiScene *scene, const QJsonObject &mapping) {
     importedScene = nullptr;
     importedNames.clear();
-    if (!scene || mapping.isEmpty()) return false;
+    if (!scene || !scene->mRootNode || mapping.isEmpty()) return false;
     QMap<QString, QString> resolved;
     for (auto it = mapping.begin(); it != mapping.end(); ++it) {
         if (!it.value().isString() || it.value().toString().isEmpty()) return false;
@@ -36,13 +38,16 @@ bool AnimationLibrary::loadAssimp(const aiScene *scene, const QJsonObject &mappi
         bool found = false;
         for (unsigned int i = 0; i < scene->mNumAnimations; ++i) {
             const aiAnimation *animation = scene->mAnimations[i];
-            if (animation && animation->mName == wanted.constData()) {
+            if (animation && animation->mName == aiString(wanted.constData()) &&
+                std::isfinite(animation->mDuration) && animation->mDuration > 0. && animation->mNumChannels > 0) {
                 resolved.insert(it.key(), it.value().toString()); found = true; break;
             }
         }
         if (!found) return false;
     }
     if (!resolved.contains(QStringLiteral("idle"))) return false;
+    clips = QJsonObject{};
+    sampleValid = false;
     importedScene = scene; importedNames = resolved; return true;
 }
 
@@ -51,7 +56,7 @@ static const aiAnimation *findAnimation(const aiScene *scene, const QMap<QString
     if (!scene || !names.contains(action)) return nullptr;
     const QByteArray wanted = names.value(action).toUtf8();
     for (unsigned int i = 0; i < scene->mNumAnimations; ++i)
-        if (scene->mAnimations[i] && scene->mAnimations[i]->mName == wanted.constData())
+        if (scene->mAnimations[i] && scene->mAnimations[i]->mName == aiString(wanted.constData()))
             return scene->mAnimations[i];
     return nullptr;
 }
@@ -71,7 +76,7 @@ bool AnimationLibrary::hasImportedNodeChannel(const QString &action, const QStri
     if (!a) return false;
     const QByteArray wanted = node.toUtf8();
     for (unsigned int i = 0; i < a->mNumChannels; ++i)
-        if (a->mChannels[i] && a->mChannels[i]->mNodeName == wanted.constData()) return true;
+        if (a->mChannels[i] && a->mChannels[i]->mNodeName == aiString(wanted.constData())) return true;
     return false;
 }
 
@@ -99,23 +104,90 @@ static aiQuaternion sampleRotation(const aiQuatKey *keys, unsigned int count, do
     result.Normalize(); return result;
 }
 
-glm::mat4 AnimationLibrary::sampleImportedNode(const QString &action, const QString &node, double seconds) const {
+glm::mat4 AnimationLibrary::sampleImportedNode(const QString &action, const QString &node, double seconds, bool loop) const {
     const auto *a = findAnimation(importedScene, importedNames, action);
     if (!a) return glm::mat4(1.F);
     const QByteArray wanted = node.toUtf8(); const aiNodeAnim *channel = nullptr;
     for (unsigned int i = 0; i < a->mNumChannels; ++i)
-        if (a->mChannels[i] && a->mChannels[i]->mNodeName == wanted.constData()) { channel = a->mChannels[i]; break; }
+        if (a->mChannels[i] && a->mChannels[i]->mNodeName == aiString(wanted.constData())) { channel = a->mChannels[i]; break; }
     if (!channel) return glm::mat4(1.F);
     const double rate = a->mTicksPerSecond > 0. ? a->mTicksPerSecond : 25.;
-    double ticks = std::max(0., seconds) * rate;
-    if (a->mDuration > 0.) ticks = std::fmod(ticks, a->mDuration);
-    const aiVector3D p = sampleVector(channel->mPositionKeys, channel->mNumPositionKeys, ticks, aiVector3D(0,0,0));
-    const aiVector3D sc = sampleVector(channel->mScalingKeys, channel->mNumScalingKeys, ticks, aiVector3D(1,1,1));
-    const aiQuaternion r = sampleRotation(channel->mRotationKeys, channel->mNumRotationKeys, ticks, aiQuaternion());
+    double ticks = std::isfinite(seconds) ? std::max(0., seconds) * rate : 0.;
+    if (a->mDuration > 0.)
+        ticks = loop ? std::fmod(ticks, a->mDuration) : std::min(ticks, a->mDuration);
+    aiVector3D bindPosition(0,0,0), bindScale(1,1,1);
+    aiQuaternion bindRotation;
+    if (const auto *bindNode = importedScene->mRootNode->FindNode(channel->mNodeName))
+        bindNode->mTransformation.Decompose(bindScale, bindRotation, bindPosition);
+    const aiVector3D p = sampleVector(channel->mPositionKeys, channel->mNumPositionKeys, ticks, bindPosition);
+    const aiVector3D sc = sampleVector(channel->mScalingKeys, channel->mNumScalingKeys, ticks, bindScale);
+    const aiQuaternion r = sampleRotation(channel->mRotationKeys, channel->mNumRotationKeys, ticks, bindRotation);
     const glm::quat q(r.w, r.x, r.y, r.z);
     return glm::translate(glm::mat4(1.F), glm::vec3(p.x,p.y,p.z)) * glm::mat4_cast(glm::normalize(q)) *
            glm::scale(glm::mat4(1.F), glm::vec3(sc.x,sc.y,sc.z));
 }
+// Fit in the same world space as the imported skinning palette. Do not
+// flatten the live scene or apply the mesh transform a second time.
+bool AnimationLibrary::fitAssimp(const aiScene *scene, float renderSize,
+                                 const glm::mat4 &orientation, glm::mat4 &fit) {
+    if (!scene || !scene->mRootNode || !std::isfinite(renderSize) || renderSize <= 0.F)
+        return false;
+    const auto global = [](const aiNode *node) {
+        aiMatrix4x4 transform;
+        for (; node; node = node->mParent)
+            transform = node->mTransformation * transform;
+        return transform;
+    };
+    glm::vec3 low(std::numeric_limits<float>::max()), high(std::numeric_limits<float>::lowest());
+    bool any = false;
+    const auto visit = [&](auto &&self, const aiNode *node) -> bool {
+        for (unsigned int m = 0; m < node->mNumMeshes; ++m) {
+            if (node->mMeshes[m] >= scene->mNumMeshes) return false;
+            const auto *mesh = scene->mMeshes[node->mMeshes[m]];
+            if (!mesh || !mesh->mVertices) return false;
+            std::vector<aiVector3D> points(mesh->mNumVertices);
+            std::vector<float> weights(mesh->mNumVertices, 0.F);
+            for (unsigned int i = 0; i < mesh->mNumBones; ++i) {
+                const auto *bone = mesh->mBones[i];
+                if (!bone) return false;
+                const auto *joint = scene->mRootNode->FindNode(bone->mName);
+                if (!joint) return false;
+                const auto skin = global(joint) * bone->mOffsetMatrix;
+                for (unsigned int k = 0; k < bone->mNumWeights; ++k) {
+                    const auto &w = bone->mWeights[k];
+                    if (w.mVertexId >= mesh->mNumVertices || !std::isfinite(w.mWeight) || w.mWeight < 0.F)
+                        return false;
+                    points[w.mVertexId] += (skin * mesh->mVertices[w.mVertexId]) * w.mWeight;
+                    weights[w.mVertexId] += w.mWeight;
+                }
+            }
+            const auto rigid = global(node);
+            for (unsigned int i = 0; i < mesh->mNumVertices; ++i) {
+                const auto v = weights[i] > 0.F ? points[i] / weights[i] : rigid * mesh->mVertices[i];
+                const glm::vec3 point = orientation * glm::vec4(v.x, v.y, v.z, 1.F);
+                if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z))
+                    return false;
+                low = glm::min(low, point);
+                high = glm::max(high, point);
+                any = true;
+            }
+        }
+        for (unsigned int i = 0; i < node->mNumChildren; ++i)
+            if (!self(self, node->mChildren[i])) return false;
+        return true;
+    };
+    if (!visit(visit, scene->mRootNode) || !any) return false;
+    const auto size = high - low;
+    const float extent = std::max(size.y, std::hypot(size.x, size.z));
+    if (!std::isfinite(extent) || extent <= 0.F) return false;
+    const glm::vec3 ground(low.x + size.x / 2.F, low.y, low.z + size.z / 2.F);
+    const float scale = renderSize / extent;
+    if (!std::isfinite(scale) || scale <= 0.F) return false;
+    fit = glm::scale(glm::mat4(1.F), glm::vec3(scale)) *
+          glm::translate(glm::mat4(1.F), -ground) * orientation;
+    return true;
+}
+
 static void pose(const QJsonObject &j, glm::vec3 &p, glm::quat &q, glm::vec3 &s) {
     auto a = j["p"].toArray(), b = j["q"].toArray(), c = j["s"].toArray();
     p = a.size() == 3 ? glm::vec3(a[0].toDouble(), a[1].toDouble(), a[2].toDouble()) : glm::vec3(0);

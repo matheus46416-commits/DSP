@@ -18,7 +18,7 @@ struct Stats {
 };
 struct DemonSpecies {
     QString id, name, description, model, lore, portrait;
-    QJsonObject spriteActions, moveAnimations, externalInteraction, visual, animationClips;
+    QJsonObject spriteActions, moveAnimations, externalInteraction, visual, animationClips, skillAnimations;
     QStringList animations, skills;
     QMap<QString, double> affinities, clipDurations;
     Stats stats;
