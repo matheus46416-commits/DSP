@@ -5,7 +5,7 @@ Dry run by default. The source data is pinned in catalog/nocturne-source.json.
 No network, C++ build, deletion of shared assets, or editing of the renderer.
 """
 import argparse
-from nocturne_roster import canonical_codes, adjust_character
+from nocturne_roster import canonical_codes, adjust_character, RETIRED_IDS, RETIRED_NOTICES
 from nocturne_visual_fixes import configure_biker, repair_wheels, repair_fly
 import collections
 import copy
@@ -164,7 +164,7 @@ def main():
     oldskills={}
     for d in original["demons"]:
         for k,v in d.get("skillDetails",{}).items():oldskills.setdefault(k.lower(),v)
-    result={}; report=[]; planned=set(); removed={"JackFrost2D","Shadow","ShadowSMT"}
+    result={}; report=[]; planned=set(); removed=set(RETIRED_IDS)
     with zipfile.ZipFile(args.archive) as z, tempfile.TemporaryDirectory(prefix="dsp-nocturne-") as td:
         stage=pathlib.Path(td)
         members={}
@@ -252,7 +252,7 @@ def main():
         original["demons"]=updated
         summary=dict(models=len(result),canonical=True,replaced=sum(x["replaced"] for x in report),
                      new=sum(not x["replaced"] for x in report),
-                     removed=sorted(removed & set(existing)),excluded=["Lucifer (0x158)", "Shadow (0x84, 0x152)"],
+                     removed=sorted(removed & set(existing)),excluded=["Lucifer (0x158)", *RETIRED_NOTICES],
                      profiles=dict(collections.Counter(x["profile"] for x in report)),
                      pendingVisualReview=["Ahriman 0x102: possible 160-bone palette limit"],
                      characters=report)
@@ -270,7 +270,8 @@ def main():
             write(char_dir/(cid+".json"),d)
         for cid in removed:
             (char_dir/(cid+".json")).unlink(missing_ok=True)
-        (ROOT/"models/Nocturne/ShadowSMT.glb").unlink(missing_ok=True)
+        for cid in ("ShadowSMT", "Phantom", "SpecterSMT"):
+            (ROOT/"models/Nocturne"/(cid+".glb")).unlink(missing_ok=True)
         write(CAT/"demons.json",original)
         integrity["catalog/demons.json"]=hashlib.sha256((CAT/"demons.json").read_bytes()).hexdigest()
         write(integrity_path,integrity)

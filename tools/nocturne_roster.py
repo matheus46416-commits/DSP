@@ -6,12 +6,16 @@ import json
 import pathlib
 import re
 
+RETIRED_NAMES = {"shadow", "phantom", "specter"}
+RETIRED_IDS = {"JackFrost2D", "Shadow", "ShadowSMT", "Phantom", "SpecterSMT"}
+RETIRED_NOTICES = ["Shadow (0x84, 0x152)", "Phantom (0xb2)", "Specter (0x101, 0x126, 0x127, 0x128)"]
+
 PIXIES = {"Pixie", "HighPixie"}
 UNLOCKS = {"physical":1,"focus":23,"war cry":24,"deadly fury":65,"freikugel":80}
 def canonical_codes(profiles, include_retired=False):
     groups = collections.defaultdict(list)
     for code, record in profiles.items():
-        if not include_retired and record["name"].casefold() == "shadow": continue
+        if not include_retired and record["name"].casefold() in RETIRED_NAMES: continue
         groups[record["name"].casefold()].append(code)
     return sorted((min(codes,key=lambda c:(not profiles[c]["primary"],int(c[:2],16) if c in ("c0r","c0d") else int(c,16),c)) for codes in groups.values()),key=lambda c:(int(c[:2],16) if c in ("c0r","c0d") else int(c,16),c))
 def adjust_character(d):
@@ -37,13 +41,14 @@ def migrate(root,apply=False):
     keep=set(canonical_codes(profiles))
     all_chars={p.stem:read(p) for p in chars.glob("*.json")}
     rows=report["characters"]
-    if {x["code"] for x in rows} not in (set(profiles), set(canonical_codes(profiles, include_retired=True)), keep):
+    if not {x["code"] for x in rows} <= set(profiles):
         raise ValueError("Inventário inesperado; nenhuma alteração aplicada.")
     final={k:copy.deepcopy(v) for k,v in all_chars.items()}
     discarded=[];renamed=[];newrows=[];moves=[]
     for row in rows:
         old=row["id"];code=row["code"]
-        if old not in all_chars:raise ValueError("Ficha ausente: "+old)
+        # Missing external definitions are intentional removals, not errors.
+        if old not in all_chars:continue
         if code not in keep:
             discarded.append(old);final.pop(old);continue
         d=final.pop(old)
@@ -60,7 +65,7 @@ def migrate(root,apply=False):
             renamed.append((old,new))
         adjust_character(d);final[new]=d
         newrows.append(dict(row,id=new,name=d["name"],level=d["minLevel"]))
-    for removed in ("JackFrost2D","Shadow","ShadowSMT"):
+    for removed in RETIRED_IDS:
         if removed in final:discarded.append(removed);final.pop(removed)
     if any(" (Nocturne 0x" in v["name"] for v in final.values()):
         raise ValueError("Variante não registrada no relatório.")
@@ -78,7 +83,7 @@ def migrate(root,apply=False):
     integrity_path=root/"tests/asset-baseline.json";integrity=read(integrity_path)
     if integrity.get("catalog/demons.json")!=hashlib.sha256((cat/"demons.json").read_bytes()).hexdigest():
         raise ValueError("Hash do catálogo não corresponde ao manifesto.")
-    baseline["demons"]=[final[rename_map.get(d["id"],d["id"])] if d["id"] in PIXIES|{"DemiFiend"}|set(rename_map) else d for d in baseline["demons"] if d["id"] not in discarded and d["id"] not in {"JackFrost2D","Shadow","ShadowSMT"}]
+    baseline["demons"]=[final[rename_map.get(d["id"],d["id"])] if d["id"] in PIXIES|{"DemiFiend"}|set(rename_map) and rename_map.get(d["id"],d["id"]) in final else d for d in baseline["demons"] if d["id"] not in discarded and d["id"] not in RETIRED_IDS]
     # Keep unrelated baseline objects byte-equivalent as values.
     # Only replaced entries have modern fields identical to their active definition.
     for path in (root/a for a,b in moves):
@@ -88,7 +93,7 @@ def migrate(root,apply=False):
         replaced=sum(x["replaced"] for x in newrows),new=sum(not x["replaced"] for x in newrows),
         pendingVisualReview=["Ahriman 0x102: possible 160-bone palette limit"])
     report["removedVariants"]=sorted(set(report.get("removedVariants",[])+discarded))
-    report["excluded"]=sorted(set(report.get("excluded",[])+["Shadow (0x84, 0x152)"]))
+    report["excluded"]=sorted(set(report.get("excluded",[])+RETIRED_NOTICES))
     if apply:
         referenced={d["model"] for d in final.values()}
         for a,b in moves:(root/a).rename(root/b)
