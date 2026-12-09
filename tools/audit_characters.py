@@ -35,17 +35,21 @@ def main():
     baseline = {d['id']: d for d in originals}
     require(len(originals) == len(baseline) == 126, 'Unexpected original roster')
     paths = sorted((ROOT / 'catalog/characters').glob('*.json'))
-    require(len(paths) == len(baseline), 'Unexpected individual roster size')
+    require(len(paths) >= len(baseline), 'Individual roster is missing original characters')
     counts = Counter()
     seen = set()
     for path in paths:
         d = read(path)
         ident = d['id']
-        require(path.stem == ident and ident in baseline and ident.casefold() not in seen, f'Invalid ID: {ident}')
+        require(path.stem == ident and ident and ident.casefold() not in seen, f'Invalid ID: {ident}')
         seen.add(ident.casefold())
         require(d['version'] == 1, f'Invalid version: {ident}')
-        for key, value in baseline[ident].items():
-            require(d.get(key) == value, f'Original field changed: {ident}.{key}')
+        if ident in baseline:
+            for key, value in baseline[ident].items():
+                require(d.get(key) == value, f'Original field changed: {ident}.{key}')
+            counts['original_characters'] += 1
+        else:
+            counts['custom_characters'] += 1
         require(d['name'] and d['race'] and d['description'], f'Missing identity: {ident}')
         if not d.get('lore'):
             counts['missing_lore'] += 1
@@ -58,6 +62,9 @@ def main():
         for skill in d['skills']:
             require(1 <= skill['unlockLevel'] <= 99 and isinstance(d['skillDetails'].get(skill['name']), dict), f'Invalid skill: {ident}')
             counts['skills'] += 1
+        for skill, action in d.get('skillAnimations', {}).items():
+            require(skill in names and action in d['animations'],
+                    f'Invalid skill animation mapping: {ident}.{skill} -> {action}')
         require(set(d['affinities'].values()) <= {'weak','null','resist','drain','repel'}, f'Invalid affinity: {ident}')
         model = asset(d['model'])
         if d.get('portrait'):
@@ -79,6 +86,21 @@ def main():
                     frames = sorted(model.parent.glob('move-' + variant + '-*.png'))
                     require(frames, f'Missing move frames: {ident}.{move}')
                     for frame in frames: png(frame); counts['frames'] += 1
+        elif model.suffix.lower() == '.glb':
+            counts['glb'] += 1
+            raw = model.read_bytes()
+            require(len(raw) >= 20 and raw[:4] == b'glTF', f'Invalid GLB: {ident}')
+            version, total = struct.unpack_from('<II', raw, 4)
+            chunk_length, chunk_type = struct.unpack_from('<I4s', raw, 12)
+            require(version == 2 and total == len(raw) and chunk_type == b'JSON' and
+                    20 + chunk_length <= len(raw), f'Invalid GLB JSON chunk: {ident}')
+            gltf = json.loads(raw[20:20 + chunk_length].decode('utf-8').rstrip(' \\0'))
+            clip_names = {clip.get('name', '') for clip in gltf.get('animations', [])}
+            mapping = d.get('animationClips', {})
+            require(mapping and mapping.get('idle') in clip_names, f'Missing GLB idle mapping: {ident}')
+            for action, clip in mapping.items():
+                require(action in d['animations'] and clip in clip_names,
+                        f'Invalid GLB clip mapping: {ident}.{action} -> {clip}')
         else:
             counts['3d'] += 1
             clips = read(asset(d.get('clipPath') or 'animations/clips.json'))
