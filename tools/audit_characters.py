@@ -45,8 +45,12 @@ def main():
         seen.add(ident.casefold())
         require(d['version'] == 1, f'Invalid version: {ident}')
         if ident in baseline:
+            # Runtime character files may intentionally replace visual assets and animation
+            # metadata without changing the original character's gameplay identity.
+            visual_fields = {'model', 'animations', 'clipPath', 'animationClips', 'skillAnimations'}
             for key, value in baseline[ident].items():
-                require(d.get(key) == value, f'Original field changed: {ident}.{key}')
+                if key not in visual_fields:
+                    require(d.get(key) == value, f'Original field changed: {ident}.{key}')
             counts['original_characters'] += 1
         else:
             counts['custom_characters'] += 1
@@ -112,6 +116,7 @@ def main():
             rule = d['externalInteraction']
             require(rule['version'] == 1 and rule['species'] == ident, f'Invalid external interaction: {ident}')
             counts['external_rules'] += 1
+    require(set(baseline).issubset(seen), 'One or more original characters are missing')
     print('Roster audit PASS:', len(paths), 'characters;', dict(sorted(counts.items())))
 
 if __name__ == '__main__':
