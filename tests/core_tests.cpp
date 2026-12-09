@@ -175,6 +175,10 @@ int main(int argc, char **argv) {
     AnimationController criticalHurt;
     check(criticalHurt.play("critical_hurt", {"critical_hurt"}),
           "critical hurt action accepted");
+    DemonSpecies skillMapped;
+    skillMapped.skillAnimations.insert("freikugel", "special_attack");
+    check(skillMapped.json()["skillAnimations"].toObject()["freikugel"] == "special_attack",
+          "per-skill animation mapping serialized");
     DemonManager restored(c);
     restored.limit = 2;
     check(restored.restore(m.json()), "restore");
