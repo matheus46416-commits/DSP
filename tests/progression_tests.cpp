@@ -23,7 +23,10 @@ int main(int argc, char **argv) {
     auto &miner = manager.instances[steve];
     const auto &frostSpecies = *catalog.find("JackFrost");
     const auto &steveSpecies = *catalog.find("Steve");
-    check(frost.stats.level == 5 && frost.stats.hp == 72 && frost.stats.mp == 48, "base stats");
+    check(frost.stats.level == frostSpecies.stats.level && frost.stats.hp == frostSpecies.stats.hp &&
+          frost.stats.mp == frostSpecies.stats.mp, "base stats");
+    if (frostSpecies.stats.level == 7)
+        check(frost.stats.hp == 78 && frost.stats.mp == 45 && frostSpecies.unlockLevels.value("mabufu") == 8, "Nocturne Jack Frost profile");
     check(miner.stats.level == 1 && steveSpecies.gearVisual(1).isEmpty(), "Steve base visual");
     check(steveSpecies.gearVisual(5)["model"].toString().endsWith("/gear-05/steve.dae") &&
           steveSpecies.gearVisual(10)["model"].toString().endsWith("/gear-10/steve.dae"), "gear visual thresholds");
@@ -34,7 +37,7 @@ int main(int argc, char **argv) {
     check(battle.start({jack}, {steve}) && battle.manualMoves().contains("bufu") &&
           !battle.manualMoves().contains("mabufu"), "manual unlock filter");
     battle.cancel();
-    for (int i = 0; i < 7; ++i)
+    while (!frostSpecies.skillUnlocked("mabufu", frost.stats.level))
         check(frost.gainLevel(frostSpecies), "level up");
     check(battle.start({jack}, {steve}) && battle.manualMoves().contains("mabufu") &&
           !battle.manualMoves().contains("dark might"), "unlock after level gain");

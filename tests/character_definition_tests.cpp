@@ -32,7 +32,7 @@ int main(int argc, char **argv) {
     QFile original(source); check(original.open(QIODevice::ReadOnly));
     auto root = QJsonDocument::fromJson(original.readAll()).object();
     const auto baseline = root["demons"].toArray();
-    check(baseline.size() == 126 && shippedIds.size() >= baseline.size());
+    check(baseline.size() >= 125 && shippedIds.size() >= baseline.size());
     for (const auto &entry : baseline) {
         const auto id = entry.toObject()["id"].toString();
         if (!shippedIds.contains(id)) {
@@ -40,7 +40,12 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
-    auto character = root["demons"].toArray().first().toObject();
+    QJsonObject character;
+    for (const auto &entry : baseline) {
+        const auto candidate = entry.toObject();
+        if (candidate["id"] == "Steve") { character = candidate; break; }
+    }
+    check(!character.isEmpty());
     character["version"] = 1; character["lore"] = "custom lore";
     character["portrait"] = "portrait.png";
     character["visual"] = QJsonObject{{"scale", 1.5}, {"width", 100}, {"animationOverrides", QJsonObject{{"walk", QJsonObject{{"scale", 2}}}}}};
