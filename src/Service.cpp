@@ -1634,10 +1634,7 @@ void Service::configureInteractions() {
     }
     customInteractions.push_back(std::make_unique<MotionInteraction>(aliceInteraction(interactions)));
     customInteractions.push_back(std::make_unique<MotionInteraction>(ghastInteraction(interactions)));
-    for (const QString &species : {"JackFrost", "JackFrost2D", "BlackFrost"})
-        customInteractions.push_back(std::make_unique<ImmediateInteraction>(
-            configured(species, frostInteraction(interactions, species, species == "BlackFrost" ? 3. : 2.,
-                             species == "BlackFrost" ? 0xff9e80ff : 0xffaff2ff))));
+    // Frost spells are battle-only; do not register autonomous desktop frost rules.
     customInteractions.push_back(std::make_unique<MotionInteraction>(bowserInteraction(interactions)));
     customInteractions.push_back(std::make_unique<MotionInteraction>(rescueInteraction(interactions)));
     for (const QString &species : {"Slime", "MagmaCube"}) {
