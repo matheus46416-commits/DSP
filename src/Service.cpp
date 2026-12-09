@@ -589,7 +589,8 @@ void Service::openDemonStatus(const DemonSpecies &species, const DemonInstance *
         preview.setVisualSettings(species.visual);
         preview.setModelPath(species.model, species.isStatic(), species.pitch, species.yaw,
                              species.clipPath, species.renderSize, species.viewportScale,
-                             species.animationClips, species.size);
+                             species.animationClips, species.size, species.targetHeightPx,
+                             config.values["desktopScale"].toDouble(1.));
         preview.show();
         if (preview.rendererReady())
             portrait = preview.grabFramebuffer();
@@ -910,9 +911,11 @@ void Service::syncWindows() {
         const auto texture = visual.value("texture").toString(visual.value("skin").toString());
         // Empty gear objects serialize to "{}"; avoid a JSON document and
         // UTF-8 conversion for the common no-gear case on every tick.
-        const QString appearanceKey = crash ? appearance + skin + QString::number(size) :
+        const double desktopScale=config.values["desktopScale"].toDouble(1.);
+        const QString appearanceKey = (crash ? appearance + skin + QString::number(size) :
             appearance + (visual.isEmpty() ? QStringLiteral("{}") :
-                QString::fromUtf8(QJsonDocument(visual).toJson(QJsonDocument::Compact)));
+                QString::fromUtf8(QJsonDocument(visual).toJson(QJsonDocument::Compact)))) +
+            QStringLiteral("|desktopScale=")+QString::number(desktopScale);
         if (auto *old = windows.value(id); old && old->property("dspAppearance").toString() != appearanceKey &&
             !old->isDragging()) {
             old->hide();
@@ -928,7 +931,7 @@ void Service::syncWindows() {
             w->setModelPath(crash ? "models/Crash/" + skin + ".glb" : model, s->isStatic(),
                             s->pitch, s->yaw, s->clipPath, s->renderSize * (crash ? crashSizes[size] : 1.F),
                             s->viewportScale * (crash ? std::max(1.F, crashSizes[size]) : 1.F),
-                            s->animationClips, s->size);
+                            s->animationClips, s->size, s->targetHeightPx, desktopScale);
             w->setVisualSettings(s->visual);
             w->setSpriteDefinitions(s->spriteActions, s->moveAnimations);
             w->gearTexture = texture;

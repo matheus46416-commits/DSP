@@ -11,6 +11,18 @@ inline double visualNumber(const QJsonObject &o, const QString &key, double fall
     const double n = v.toDouble(fallback);
     return v.isDouble() && std::isfinite(n) && n >= low && n <= high ? n : fallback;
 }
+// One uniform scale: fit the reference silhouette to the requested height,
+ // monitor height, width and occupied-area budgets. Smaller monitors can
+ // reduce the nominal 48px minimum. Limits are in logical pixels.
+inline double desktopHeightScale(QSizeF natural, double requested, double global, QSizeF screen) {
+    if (natural.width()<=0 || natural.height()<=0 || requested<=0) return 1.;
+    if (screen.width()<=0 || screen.height()<=0) screen=QSizeF(1920,1080);
+    const double height=std::min({requested*std::clamp(global,.8,1.2),260.,screen.height()*.28});
+    const double width=screen.width()*.45;
+    const double area=screen.width()*screen.height()*.10;
+    return std::min({height/natural.height(),width/natural.width(),
+                     std::sqrt(area/(natural.width()*natural.height()))});
+}
 inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QString &action, double characterSize=1.) {
     const auto overrides = visual.value("animationOverrides").toObject().value(action).toObject();
     const double w = visualNumber(visual,"width",0,1,2000), h = visualNumber(visual,"height",0,1,2000);

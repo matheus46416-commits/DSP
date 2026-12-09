@@ -8,16 +8,17 @@ import shutil
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-CODES = {"b2", "101", "126", "127", "128", "88"}
-IDS = {"phantom", "spectersmt", "mouryo", "moryo"}
-NOTICES = {"Phantom (0xb2)", "Specter (0x101, 0x126, 0x127, 0x128)", "Mou-Ryo (0x88)"}
+CODES = {"b2", "101", "126", "127", "128", "88", "89"}
+IDS = {"phantom", "spectersmt", "mouryo", "moryo", "willowisp"}
+NOTICES = {"Phantom (0xb2)", "Specter (0x101, 0x126, 0x127, 0x128)", "Mou-Ryo (0x88)", "Will o' Wisp (0x89)"}
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 def retired(d):
-    ident = str(d.get("id", "")).casefold()
+    ident = "".join(c for c in str(d.get("id", "")).casefold() if c.isalnum())
     name = str(d.get("name", "")).casefold()
+    if "".join(c for c in name if c.isalnum())=="willowisp": return True
     code = str(d.get("nocturneSource", {}).get("modelCode", d.get("code", ""))).lower().removeprefix("0x")
     model = str(d.get("model", "")).lower()
     return ident in IDS or code in CODES or (
@@ -36,7 +37,7 @@ def main(root=ROOT):
     removals = {p for p, d in removed}
     ids = {d["id"] for p,d in removed}
     candidates = {d.get(k) for p,d in removed for k in ("model","portrait")}
-    candidates.update({"models/Nocturne/Phantom.glb", "models/Nocturne/SpecterSMT.glb", "models/Nocturne/MouRyo.glb"})
+    candidates.update({"models/Nocturne/Phantom.glb", "models/Nocturne/SpecterSMT.glb", "models/Nocturne/MouRyo.glb", "models/Nocturne/WillOWisp.glb", "models/Nocturne/Willowisp.glb"})
     for model in candidates - referenced - {None, ""}:
         p = root / model
         if p.is_file() and p.resolve().is_relative_to((root/"models/Nocturne").resolve()):
@@ -73,7 +74,7 @@ def main(root=ROOT):
             if key in manifest: manifest[key]=hashlib.sha256(encode(d)).hexdigest()
         if manifest!=original: updates[manifest_path]=manifest
     if not removals and not updates:
-        print("Phantom, SpecterSMT e MouRyo já estão ausentes.")
+        print("Personagens retirados já estão ausentes.")
         return
     backup_root=Path.home()/"DSP-backups"
     backup_root.mkdir(parents=True,exist_ok=True)

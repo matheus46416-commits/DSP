@@ -108,7 +108,7 @@ static bool realModelPresentation(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)),d["targetHeightPx"].toInt());
     auto visual=d["visual"].toObject();
     widget.setVisualSettings(visual);
     widget.setBattleFacing(true,true);
@@ -205,7 +205,7 @@ static bool directionalVitals(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)),d["targetHeightPx"].toInt());
     widget.setVisualSettings(d["visual"].toObject());
     widget.setEffects(false);
     widget.setWanderPose({},false,false,false);
@@ -242,7 +242,7 @@ static bool directionalVitals(const QJsonObject &d) {
     OverlayWidget reference;
     reference.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)),d["targetHeightPx"].toInt());
     reference.setVisualSettings(d["visual"].toObject());
     reference.setEffects(false);reference.setWanderPose({},false,false,false);
     reference.setProperty("previewTimeMs",2400);reference.setAnimation("idle",0.);
@@ -323,7 +323,7 @@ static bool affectedModelPresentation(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)),d["targetHeightPx"].toInt());
     auto visual=d["visual"].toObject();
     widget.setVisualSettings(visual);widget.setEffects(false);
     widget.setWanderPose({},false,false,false);
@@ -402,7 +402,7 @@ static bool protagonistFlyVisible(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)),d["targetHeightPx"].toInt());
     widget.setVisualSettings(d["visual"].toObject());
     widget.setEffects(false);
     widget.setBattleFacing(true,true);
@@ -470,7 +470,7 @@ static bool mixedFrameStability() {
         auto &w=*e.widget;
         w.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
             float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-            float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
+            float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)),d["targetHeightPx"].toInt());
         e.visual=d["visual"].toObject();e.visual["canvasPadding"]=0;
         w.setVisualSettings(e.visual);
         w.setEffects(false);w.setWanderPose({},false,false,false);
@@ -790,7 +790,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
         return false;
     };
     widget.setModelPath(s.model,s.isStatic(),s.pitch,s.yaw,s.clipPath,
-                        s.renderSize,s.viewportScale,s.animationClips,s.size);
+                        s.renderSize,s.viewportScale,s.animationClips,s.size,s.targetHeightPx);
     widget.setVisualSettings(s.visual);
     widget.setSpriteDefinitions(s.spriteActions,s.moveAnimations);
     widget.setInteractionAnchors(s.interaction);
@@ -1019,9 +1019,9 @@ static bool allRosterPresentation() {
 
 // Compare actual opaque body pixels, not the dimensions of the window.
 static bool characterSizePresentation(const QString &path) {
-    const auto measure=[&](float size) {
+    const auto measure=[&](int height) {
         OverlayWidget widget;
-        widget.setModelPath(path,false,0,0,{},0,1,{},size);
+        widget.setModelPath(path,false,0,0,{},0,1,{},1,height);
         widget.setEffects(false);
         widget.setProperty("previewTimeMs",2400);
         widget.setBattleFacing(true,true);
@@ -1038,12 +1038,15 @@ static bool characterSizePresentation(const QString &path) {
             QApplication::processEvents();
             widget.grabFramebuffer();
         }
-        return modelAlphaBounds(widget.grabFramebuffer());
+        const auto body=modelAlphaBounds(widget.grabFramebuffer());
+        const double dpr=widget.devicePixelRatioF();
+        return QRect(0,0,qRound(body.width()/dpr),qRound(body.height()/dpr));
     };
-    const auto small=measure(.75F);
-    const auto large=measure(1.25F);
+    const auto small=measure(80);
+    const auto large=measure(140);
     if (small.isEmpty() || large.isEmpty() ||
-        large.width()<=small.width()*1.1 || large.height()<=small.height()*1.1) {
+        std::abs(small.height()-80)>12 || std::abs(large.height()-140)>18 ||
+        std::abs(double(small.width())/small.height()-double(large.width())/large.height())>.18) {
         std::fprintf(stderr,"JSON size rendering regression %s: small=%dx%d large=%dx%d\n",
             qPrintable(path),small.width(),small.height(),large.width(),large.height());
         return false;

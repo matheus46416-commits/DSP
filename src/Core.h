@@ -26,6 +26,7 @@ struct DemonSpecies {
     QString race, clipPath, alignment, progressionModel;
     QString sex = QStringLiteral("unspecified");
     float renderSize = 0, viewportScale = 1, size = 1;
+    int targetHeightPx = 0; // zero: legacy sizing for unconverted definitions
     QJsonObject skillDetails;
     QMap<QString, int> unlockLevels;
     QMap<int, QJsonObject> gearProgression;

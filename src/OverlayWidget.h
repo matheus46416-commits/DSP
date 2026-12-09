@@ -125,13 +125,18 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     void setModelPath(const QString &path, bool staticModel = false, float pitch = 0,
                       float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
-                      float viewportScale = 1, const QJsonObject &animationClips = {}, float size = 1) {
+                      float viewportScale = 1, const QJsonObject &animationClips = {}, float size = 1, int targetHeightPx = 0,
+                      double desktopScale = 1.) {
         if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_rawVitalsFoot=-1; m_groundFoot.reset(); m_presentedY.reset(); }
         m_modelPath = path;
         m_clipPath = clipPath;
         m_animationClips = animationClips;
         if (m_characterSize != size) { m_groundFoot.reset(); m_presentedY.reset(); }
         m_characterSize = std::clamp(size,.25F,3.F);
+        m_targetHeightPx=targetHeightPx;
+        m_desktopScale=std::clamp(desktopScale,.8,1.2);
+        m_heightZoom=1.;
+        m_heightCalibrated=false;
         m_renderSize = renderSize;
         m_staticModel = staticModel && animationClips.isEmpty();
         m_modelPitch = pitch;
@@ -141,7 +146,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
     void setVisualSettings(const QJsonObject &visual);
-    QPoint canvasOriginOffset() const { const int pad = m_characterSize==1.F && m_animationClips.isEmpty() && !m_animationPadding ? dsp::animationCanvasPadding(m_visual) : m_visualPadding; return QPoint(pad,pad); }
+    QPoint canvasOriginOffset() const { const int pad = m_targetHeightPx==0 && m_characterSize==1.F && m_animationClips.isEmpty() && !m_animationPadding ? dsp::animationCanvasPadding(m_visual) : m_visualPadding; return QPoint(pad,pad); }
     QRect logicalVisualBounds() const {
         // Presentation alpha includes HP/SP, labels and effects. Using it for
         // landing feeds the HUD position back into the next simulation tick.
@@ -413,6 +418,10 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QMap<QString, QString> m_moveSprites;
     QString m_moveSprite;
     qreal m_spriteScale = 1;
+    int m_targetHeightPx=0;
+    double m_desktopScale=1., m_heightZoom=1.;
+    bool m_heightCalibrated=false;
+    QSizeF heightReferenceScreen() const;
     bool m_introFinished = false;
     QPoint m_dragOffset, m_pressGlobal;
     bool m_dragMoved = false, m_leftPressed = false;

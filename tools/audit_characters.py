@@ -62,6 +62,7 @@ def main():
             require(skill in names and action in d['animations'],
                     f'Invalid skill animation mapping: {ident}.{skill} -> {action}')
         require(set(d['affinities'].values()) <= {'weak','null','resist','drain','repel'}, f'Invalid affinity: {ident}')
+        require('targetHeightPx' not in d or (type(d['targetHeightPx']) is int and 48 <= d['targetHeightPx'] <= 260), f'Invalid targetHeightPx: {ident}')
         require(type(d.get('size', 1)) in (int, float) and .25 <= d.get('size', 1) <= 3, f'Invalid size: {ident}')
         require(isinstance(d.get('renderSize', 0), (int, float)) and 0 <= d.get('renderSize', 0) <= 20, f'Invalid renderSize: {ident}')
         require(isinstance(d.get('viewportScale', 1), (int, float)) and .75 <= d.get('viewportScale', 1) <= 4, f'Invalid viewportScale: {ident}')

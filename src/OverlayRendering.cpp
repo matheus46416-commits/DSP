@@ -346,6 +346,30 @@ void OverlayWidget::initializeGL() {
         const double fitHeight=dsp::visualNumber(m_visual,"spriteFitHeight",doom?200.:150.,1.,2000.);
         const double fitWidth=dsp::visualNumber(m_visual,"spriteFitWidth",doom?210.:160.,1.,2000.);
         m_spriteScale = std::min(fitHeight/tallest,fitWidth/widest)*m_viewportScale;
+        if (m_targetHeightPx>0) {
+            // Measure visible pixels, not transparent sheet padding. One
+            // reference factor for all frames keeps animations proportional.
+            double refW=0.,refH=0.;
+            const auto &idle=m_spriteFrames.constFind("idle").value();
+            for (const auto &image:idle) {
+                const auto alpha=image.convertToFormat(QImage::Format_Alpha8);
+                int left=alpha.width(),right=-1,top=alpha.height(),bottom=-1;
+                for(int y=0;y<alpha.height();++y) {
+                    const auto *row=alpha.constScanLine(y);
+                    for(int x=0;x<alpha.width();++x) if(row[x]>48) {
+                        left=std::min(left,x);right=std::max(right,x);
+                        top=std::min(top,y);bottom=std::max(bottom,y);
+                    }
+                }
+                if(right>=left) {
+                    refW=std::max(refW,double(right-left+1));
+                    refH=std::max(refH,double(bottom-top+1));
+                }
+            }
+            if(refH>0.) m_spriteScale=dsp::desktopHeightScale(QSizeF(refW,refH),
+                m_targetHeightPx,m_desktopScale,heightReferenceScreen());
+            m_heightCalibrated=true;
+        } else m_spriteScale*=m_desktopScale;
 #ifdef Q_OS_LINUX
         // Never resize Qt's widget while initializeGL is constructing its FBO.
         QTimer::singleShot(0,this,[this]{setViewportScale(m_viewportScale);});
@@ -581,8 +605,16 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
     const qreal dpr = painter.device()->devicePixelRatioF();
     const int scale = std::max(1, int(std::floor(m_spriteScale * dpr)));
-    QSize pixels = (dsp::visualSpriteSize(QSizeF(frame.size()) * (scale / dpr), m_visual, m_action,m_characterSize) * (dpr * meta.scale)).toSize();
-    if (m_visual.isEmpty() && m_characterSize==1.F) pixels = frame.size() * (scale * meta.scale);
+    QSize pixels;
+    if (m_targetHeightPx>0) {
+        // Fractional uniform scaling permits a requested height smaller than
+        // a source frame. Explicit width/height cannot stretch this mode.
+        pixels=(QSizeF(frame.size())*(m_spriteScale*dpr*meta.scale*
+            dsp::visualNumber(visualAction,"scale",1,.1,4))).toSize();
+    } else {
+        pixels=(dsp::visualSpriteSize(QSizeF(frame.size()) * (scale / dpr), m_visual, m_action,m_characterSize) * (dpr * meta.scale)).toSize();
+        if(m_visual.isEmpty() && m_characterSize==1.F) pixels=frame.size()*(scale*meta.scale);
+    }
     pixels = pixels.expandedTo(QSize(1,1));
     if (interactionScale != 1.F)
         pixels *= interactionScale;
@@ -874,6 +906,20 @@ void OverlayWidget::renderFrame() {
                                        glm::vec3(0.0F, 1.0F, 0.0F));
     glm::mat4 projection = m_projection;
     if (m_spriteFrames.isEmpty()) {
+        if (m_targetHeightPx>0 && m_heightCalibrated) {
+            // Uniform clip-space zoom around the model's ground anchor.
+            // Unlike world-space rescaling this is linear in logical pixels
+            // and preserves perspective, proportions and the original rig.
+            const auto anchor=projection*view*glm::vec4(0,0,0,1);
+            if (anchor.w>0.F) {
+                glm::mat4 zoom(1.F);
+                const float z=float(m_heightZoom);
+                zoom[0][0]=z; zoom[1][1]=z;
+                zoom[3][0]=(1.F-z)*anchor.x/anchor.w;
+                zoom[3][1]=(1.F-z)*anchor.y/anchor.w;
+                projection=zoom*projection;
+            }
+        }
         projection[2][0] -= float(2*modelOffset.x()/std::max(width(),1));
         projection[2][1] += float(2*modelOffset.y()/std::max(height(),1));
     }
@@ -898,7 +944,8 @@ void OverlayWidget::renderFrame() {
         std::abs(m_wanderYaw-desiredYaw)<3.F;
     const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
     const auto visualAction = m_visual.value("animationOverrides").toObject().value(m_action).toObject();
-    const float visualScale = m_characterSize * float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));
+    const float visualScale = (m_targetHeightPx>0 ? 1.F : m_characterSize*float(m_desktopScale)) *
+        float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));
     glm::mat4 model =
         glm::rotate(glm::scale(glm::mat4(1.0F), glm::vec3(creeperScale, verticalScale * creeperScale, creeperScale) * visualScale),
                     glm::radians(yaw), glm::vec3(0.0F, 1.0F, 0.0F)) * m_modelFit;
@@ -1039,13 +1086,27 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
     }
     int frameLift=0;
+    bool calibratingHeight=false;
+    if (frameBody.isValid() && m_targetHeightPx>0 && !m_heightCalibrated &&
+        m_spriteFrames.isEmpty() && !intro && !exorcising && !m_canvasResizeQueued &&
+        dsp::idleHudName(m_action) && frameBody.height()>1.) {
+        // Measure the first fully visible idle reference only, then freeze
+        // the zoom. Never normalize each animation frame or feed back to Y.
+        m_heightZoom=dsp::desktopHeightScale(frameBody.size(),m_targetHeightPx,
+            m_desktopScale,heightReferenceScreen());
+        m_heightCalibrated=true;
+        m_sampledFeet.reset();m_groundFoot.reset();m_presentedY.reset();m_restHudCanvas={};
+        calibratingHeight=true;
+        update();
+    }
     if (frameBody.isValid()) {
         // Keep physics in unpadded, unshifted coordinates. Otherwise the
         // visual lift would feed back into gravity and oscillate at the floor.
         m_rawVitalsFoot=int(std::ceil(frameBody.bottom()))-canvasOriginOffset().y();
         const bool refresh=dsp::hudReferenceChanged(m_sampledFeet.has_value(),
             m_restHudFacing,m_hudFacing,m_restHudCanvas,size());
-        if (dsp::idleHudName(m_action) && !m_canvasResizeQueued && m_hudFacingSettled && refresh) {
+        if (!calibratingHeight && (m_targetHeightPx==0 || m_heightCalibrated) &&
+            dsp::idleHudName(m_action) && !m_canvasResizeQueued && m_hudFacingSettled && refresh) {
             m_sampledFeet=dsp::vitalsAnchor(QPointF(frameBody.center().x(),frameBody.bottom()),width(),m_visualPadding);
             if (!m_groundFoot && m_rawVitalsFoot>=0)
                 m_groundFoot=m_rawVitalsFoot+16;

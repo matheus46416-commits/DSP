@@ -111,6 +111,7 @@ int main(int argc, char **argv) {
     check(!character.isEmpty());
     character["version"] = 1; character["lore"] = "custom lore";
     character["size"]=1.5;
+    character["targetHeightPx"]=140;
     character["airborne"]=true;
     character["sex"]="female";
     character["portrait"] = "portrait.png";
@@ -122,7 +123,11 @@ int main(int argc, char **argv) {
     check(catalog.load(dir.filePath("demons.json"), &error)); check(catalog.ids().size() == 1);
     const auto *s = catalog.find(character["id"].toString());
     check(s && s->lore == "custom lore" && s->portrait == "portrait.png" && s->moveAnimations["bufu"] == "custom");
-    check(s->size == 1.5F);
+    check(s->size == 1.5F && s->targetHeightPx==140);
+    check(std::abs(desktopHeightScale(QSizeF(80,100),150,1,QSizeF(1920,1080))-1.5)<1.e-8);
+    check(std::abs(desktopHeightScale(QSizeF(80,100),260,1,QSizeF(1920,600))-1.68)<1.e-8);
+    check(desktopHeightScale(QSizeF(1000,100),260,1,QSizeF(1000,600))<=.45);
+    check(desktopHeightScale(QSizeF(80,100),100,1.2,QSizeF(1920,1080))==1.2);
     check(s->airborne && s->sex=="female");
     check(s->json().value("airborne").toBool() && s->json().value("sex").toString()=="female");
     check(s->visual.value("scale").toDouble() == 1.5);
@@ -179,12 +184,17 @@ int main(int argc, char **argv) {
     extra["id"] = "ExternalTestCharacter";
     extra["name"] = "External test character";
     extra["size"]=.5;
+    extra["targetHeightPx"]=80;
     extra["airborne"]=false;
     extra["sex"]="male";
     write(dir.filePath("characters/ExternalTestCharacter.json"), extra);
     check(catalog.load(dir.filePath("demons.json"), &error));
     check(catalog.ids().size() == 2 && catalog.find("ExternalTestCharacter"));
-    check(catalog.find("ExternalTestCharacter")->size==.5F);
+    check(catalog.find("ExternalTestCharacter")->size==.5F &&
+          catalog.find("ExternalTestCharacter")->targetHeightPx==80);
+    character["targetHeightPx"]=400; write(path,character);
+    check(!catalog.load(dir.filePath("demons.json"),&error));
+    character["targetHeightPx"]=140;
     check(!catalog.find("ExternalTestCharacter")->airborne && catalog.find("ExternalTestCharacter")->sex=="male");
     character["sex"]="invalid"; write(path,character);
     check(!catalog.load(dir.filePath("demons.json"),&error));

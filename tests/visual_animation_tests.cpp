@@ -53,7 +53,7 @@ int main(int argc, char **argv) {
                             species["yaw"].toDouble(), species["clipPath"].toString(),
                             species["renderSize"].toDouble(),
                             species["viewportScale"].toDouble(1),
-                            species["animationClips"].toObject(),species["size"].toDouble(1.));
+                            species["animationClips"].toObject(),species["size"].toDouble(1.),species["targetHeightPx"].toInt());
         widget.setVisualSettings(species["visual"].toObject());
         widget.setSpriteDefinitions(species["spriteActions"].toObject(),species["moveAnimations"].toObject());
         widget.setInteractionAnchors(species["interaction"].toObject());

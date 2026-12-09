@@ -33,6 +33,7 @@ QJsonObject DemonSpecies::json() const {
             {"spriteActions", spriteActions},
             {"visual", visual},
             {"size", size},
+            {"targetHeightPx", targetHeightPx},
             {"renderSize", renderSize},
             {"viewportScale", viewportScale},
             {"moveAnimations", moveAnimations},
@@ -157,6 +158,11 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.clipPath = j["clipPath"].toString();
         s.animationClips = j["animationClips"].toObject();
         s.skillAnimations = j["skillAnimations"].toObject();
+        const auto heightValue=j.value("targetHeightPx");
+        if (!heightValue.isUndefined() && (!heightValue.isDouble() ||
+            heightValue.toDouble()!=heightValue.toInt() || heightValue.toInt()<48 || heightValue.toInt()>260))
+            return fail(error, "targetHeightPx inválido em " + s.id + " (inteiro de 48 a 260)");
+        s.targetHeightPx=heightValue.toInt(0);
         const auto sizeValue=j.value("size");
         if (!sizeValue.isUndefined() && (!sizeValue.isDouble() ||
             !std::isfinite(sizeValue.toDouble()) || sizeValue.toDouble()<.25 || sizeValue.toDouble()>3.))
@@ -530,7 +536,7 @@ ConfigurationManager::ConfigurationManager(QString file) : file_(std::move(file)
               {"limit", 8},
               {"wander", true}, {"automatic", false},
               {"frequency", 15},
-              {"effects", true},
+              {"effects", true}, {"desktopScale", 1.0},
               {"allowDesktopActions", true},
               {"interactionLimit", 3},
               {"interactionIntensity", "medium"},
@@ -599,6 +605,8 @@ bool ConfigurationManager::set(const QString &k, const QJsonValue &v, QString *e
         return fail(e, "limit: inteiro de 1 a 8");
     if (k == "frequency" && (!v.isDouble() || v.toDouble() < 3 || v.toDouble() > 3600))
         return fail(e, "frequency: 3 a 3600 segundos");
+    if (k == "desktopScale" && (!v.isDouble() || !std::isfinite(v.toDouble()) || v.toDouble()<.8 || v.toDouble()>1.2))
+        return fail(e, "desktopScale: 0.8 a 1.2");
     if (k == "volume" && (!v.isDouble() || v.toDouble() < 0 || v.toDouble() > 100))
         return fail(e, "volume: 0 a 100");
     if (values[k].type() != v.type())

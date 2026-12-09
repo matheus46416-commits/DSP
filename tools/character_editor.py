@@ -32,6 +32,8 @@ def validate_character(data: object, expected_id: str) -> list[str]:
             errors.append(f"{key} must be {kind.__name__}.")
     if data.get("id") != expected_id:
         errors.append(f"id must remain {expected_id!r}; use a separate file to add a character.")
+    if "targetHeightPx" in data and (type(data["targetHeightPx"]) is not int or not 48 <= data["targetHeightPx"] <= 260):
+        errors.append("targetHeightPx must be an integer between 48 and 260.")
     size = data.get("size", 1)
     if type(size) not in (int, float) or not .25 <= size <= 3:
         errors.append("size must be a number between 0.25 and 3.")
@@ -83,7 +85,7 @@ class CharacterEditor(tk.Tk):
 
         toolbar = ttk.Frame(right)
         toolbar.pack(fill=tk.X, pady=(0, 6))
-        ttk.Button(toolbar, text="Tamanho / voo / sexo", command=self.edit_properties).pack(side=tk.LEFT, padx=(0,6))
+        ttk.Button(toolbar, text="Altura / voo / sexo", command=self.edit_properties).pack(side=tk.LEFT, padx=(0,6))
         ttk.Button(toolbar, text="Validar JSON", command=self.validate).pack(side=tk.LEFT)
         ttk.Button(toolbar, text="Salvar ficha", command=self.save).pack(side=tk.LEFT, padx=6)
         self.status = ttk.Label(toolbar, text="Selecione uma ficha.")
@@ -174,15 +176,15 @@ class CharacterEditor(tk.Tk):
         dialog.resizable(False, False)
         panel = ttk.Frame(dialog, padding=16)
         panel.pack(fill=tk.BOTH, expand=True)
-        size_var = tk.StringVar(value=str(data.get("size", 1.0)))
+        size_var = tk.StringVar(value=str(data.get("targetHeightPx", 140)))
         flight_var = tk.BooleanVar(value=data.get("airborne", False) is True)
         choices = {"Macho": "male", "Fêmea": "female",
                    "Sem sexo": "sexless", "Não informado": "unspecified"}
         sex_var = tk.StringVar(value=next(
             (label for label, value in choices.items() if value == data.get("sex")),
             "Não informado"))
-        ttk.Label(panel, text="Tamanho (0,25 a 3,0):").grid(row=0, column=0, sticky="w", pady=6)
-        size_input = ttk.Spinbox(panel, from_=.25, to=3., increment=.05,
+        ttk.Label(panel, text="Altura (48–260 px):").grid(row=0, column=0, sticky="w", pady=6)
+        size_input = ttk.Spinbox(panel, from_=48, to=260, increment=1,
                                  textvariable=size_var, width=12)
         size_input.grid(row=0, column=1, sticky="ew")
         ttk.Checkbutton(panel, text="Voa / flutua (sem queda normal)",
@@ -195,13 +197,14 @@ class CharacterEditor(tk.Tk):
 
         def apply():
             try:
-                size = float(size_var.get().replace(",", "."))
-                if not .25 <= size <= 3.:
-                    raise ValueError("O tamanho precisa estar entre 0,25 e 3,0.")
+                size = int(size_var.get())
+                if not 48 <= size <= 260:
+                    raise ValueError("A altura precisa ser um inteiro entre 48 e 260 pixels.")
             except ValueError as exc:
                 messagebox.showerror("Tamanho inválido", str(exc), parent=dialog)
                 return
-            data.update(size=size, airborne=flight_var.get(), sex=choices[sex_var.get()])
+            data.pop("size", None)
+            data.update(targetHeightPx=size, airborne=flight_var.get(), sex=choices[sex_var.get()])
             self.editor.delete("1.0", tk.END)
             self.editor.insert("1.0", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
             self.dirty = True

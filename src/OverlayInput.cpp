@@ -31,19 +31,30 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
     QOpenGLWidget::mousePressEvent(event);
 }
 
+QSizeF OverlayWidget::heightReferenceScreen() const {
+    const auto *display=screen();
+    if (!display) display=QGuiApplication::primaryScreen();
+    return display ? QSizeF(display->availableGeometry().size()) : QSizeF(1920,1080);
+}
 void OverlayWidget::setViewportScale(float scale) {
     const QPoint previousOrigin=canvasOriginOffset();
     const bool scaleChanged = m_viewportScale != scale;
     m_viewportScale = scale;
     const QSize base = OverlaySize * scale;
     m_visualPadding = dsp::visualPadding(m_visual, QSizeF(base));
-    if (m_visual.value("autoExpand").toBool(false) || m_characterSize!=1.F) {
+    if (m_targetHeightPx>0) {
+        // Reserve room for the new target before the first painted frame.
+        m_visualPadding=std::max(m_visualPadding, std::max(0,m_targetHeightPx+40-base.height()/2));
+    }
+    if (m_visual.value("autoExpand").toBool(false) || m_characterSize!=1.F || m_targetHeightPx>0) {
         double extra = m_visualPadding;
         for (auto it = m_spriteFrames.cbegin(); it != m_spriteFrames.cend(); ++it) {
             const auto metadata = m_frameMetadata.value(it.key());
             for (qsizetype i = 0; i < it.value().size(); ++i) {
                 const auto frame = metadata.value(i);
-                const auto dimensions = dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key(),m_characterSize) * frame.scale;
+                const auto dimensions = (m_targetHeightPx>0
+                    ? QSizeF(it.value()[i].size())*m_spriteScale
+                    : dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key(),m_characterSize)) * frame.scale;
                 const auto offset = dsp::visualModelOffset(m_visual, it.key()) + frame.offset;
                 extra = std::max(extra, dsp::visualFrameExtent(dimensions, offset));
             }
