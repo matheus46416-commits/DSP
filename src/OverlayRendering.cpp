@@ -1213,13 +1213,16 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         const int center = width() / 2;
         const auto *display = screen();
-        const QRect visible = display ? display->geometry().translated(-mapToGlobal(QPoint()))
+        const QRect visible = display ? display->availableGeometry().translated(-mapToGlobal(QPoint()))
                                       : rect();
         if (!m_hpText.isEmpty()) {
             // Keep both lines readable even when the feet reach the screen edge.
             const QPointF feet=m_sampledFeet.value_or(QPointF((width()-2*m_visualPadding)/2.,RestingBounds.bottom()*m_viewportScale))
                 +QPointF(m_visualPadding,m_visualPadding);
-            const int y=dsp::vitalsTop(feet.y(),rect().intersected(visible));
+            // Reserve the entire two-line HUD above the desktop work-area edge.
+            // The ground simulation uses availableGeometry(), not geometry().
+            const QRect hudBounds = rect().intersected(visible);
+            const int y=dsp::vitalsTop(feet.y(),hudBounds);
             const int feetX=qRound(feet.x());
             drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
             drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);
