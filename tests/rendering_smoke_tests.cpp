@@ -932,7 +932,9 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
             for (int frame=0;frame<48;++frame) {
                 const double time=cycle*(frame%24)/24.;
                 widget.setProperty("previewTimeMs",2400+qRound(time*1000));
-                widget.setAnimation("idle",time);
+                const QString action=frame>=24 && s.animations.contains("walk")
+                    ? QStringLiteral("walk") : QStringLiteral("idle");
+                widget.setAnimation(action,time);
                 QRect current=nominal;
                 current.setBottom(dsp::hudSafeGround(nominal,area.bottom(),widget.logicalVitalsFoot()));
                 falling.advance(position,current,false,true,false,80.,.033,random);

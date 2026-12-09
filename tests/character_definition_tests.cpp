@@ -57,6 +57,17 @@ int main(int argc, char **argv) {
     check(vitalsTextBelow(304)==310);
     check(vitalsTextBelow(330-vitalsBodyLift(330,339))+27<=339);
     check(vitalsTextBelow(330-vitalsBodyLift(330,339))-2>330-vitalsBodyLift(330,339));
+    // Keep one root across changing silhouettes and native window offsets.
+    const int anchored=stableVitalsRoot(700,700,330,339);
+    check(anchored==662);
+    for (int frame=0;frame<120;++frame) {
+        const int actual=700+(frame%2?9:-9);
+        const int body=frame%2?330:310;
+        const int edge=339-(actual-700);
+        check(stableVitalsRoot(anchored,actual,body,edge)==anchored);
+    }
+    check(stableVitalsRoot(700,680,280,380)==700);
+    check(stableVitalsRoot(anchored,700,350,339)<anchored);
     check(summonShift(QPointF(80,120),QPointF(140,300),1.)==QPointF(60,180));
     check(summonShift(QPointF(80,120),QPointF(140,300),0.)==QPointF());
     const QJsonObject trim{{"animationOverrides",QJsonObject{{"attack",QJsonObject{{"clipEndSeconds",5.}}}}}};

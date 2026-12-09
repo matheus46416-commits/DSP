@@ -1081,10 +1081,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         if (!m_presentedY) m_presentedY=logicalY;
         if (!visible.isEmpty()) {
-            const int needed=dsp::vitalsBodyLift(frameBody.bottom(),visible.bottom());
-            const int highestAllowed=actualY-needed;
-            if (*m_presentedY>highestAllowed)
-                *m_presentedY=highestAllowed-(needed>0 ? 12 : 0);
+            *m_presentedY=dsp::stableVitalsRoot(*m_presentedY,actualY,
+                frameBody.bottom(),visible.bottom());
         }
         // Signed compensation keeps the global root stable even when Qt
         // repositions an oversized transparent window.

@@ -71,6 +71,15 @@ inline int vitalsBodyLift(double bodyBottom, int visibleBottom) {
     if (!std::isfinite(bodyBottom)) return 0;
     return std::max(0, int(std::ceil(bodyBottom))+VitalsBelowBody-1-visibleBottom);
 }
+// Use signed available space: a compositor may move the native window up
+// while its logical character position remains unchanged.
+inline int stableVitalsRoot(int previousRoot, int actualRoot, double bodyBottom, int visibleBottom) {
+    if (!std::isfinite(bodyBottom)) return previousRoot;
+    const int room=visibleBottom-(int(std::ceil(bodyBottom))+VitalsBelowBody-1);
+    const int highestAllowed=actualRoot+room;
+    if (previousRoot<=highestAllowed) return previousRoot;
+    return highestAllowed-12;
+}
 inline int vitalsTextBelow(double bodyBottom) {
     return int(std::ceil(bodyBottom))+VitalsGap+2;
 }
