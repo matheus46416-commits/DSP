@@ -8,9 +8,10 @@ import re
 
 PIXIES = {"Pixie", "HighPixie"}
 UNLOCKS = {"physical":1,"focus":23,"war cry":24,"deadly fury":65,"freikugel":80}
-def canonical_codes(profiles):
+def canonical_codes(profiles, include_retired=False):
     groups = collections.defaultdict(list)
     for code, record in profiles.items():
+        if not include_retired and record["name"].casefold() == "shadow": continue
         groups[record["name"].casefold()].append(code)
     return sorted((min(codes,key=lambda c:(not profiles[c]["primary"],int(c[:2],16) if c in ("c0r","c0d") else int(c,16),c)) for codes in groups.values()),key=lambda c:(int(c[:2],16) if c in ("c0r","c0d") else int(c,16),c))
 def adjust_character(d):
@@ -36,7 +37,7 @@ def migrate(root,apply=False):
     keep=set(canonical_codes(profiles))
     all_chars={p.stem:read(p) for p in chars.glob("*.json")}
     rows=report["characters"]
-    if {x["code"] for x in rows} not in (set(profiles),keep):
+    if {x["code"] for x in rows} not in (set(profiles), set(canonical_codes(profiles, include_retired=True)), keep):
         raise ValueError("Inventário inesperado; nenhuma alteração aplicada.")
     final={k:copy.deepcopy(v) for k,v in all_chars.items()}
     discarded=[];renamed=[];newrows=[];moves=[]
@@ -59,7 +60,7 @@ def migrate(root,apply=False):
             renamed.append((old,new))
         adjust_character(d);final[new]=d
         newrows.append(dict(row,id=new,name=d["name"],level=d["minLevel"]))
-    for removed in ("JackFrost2D","Shadow"):
+    for removed in ("JackFrost2D","Shadow","ShadowSMT"):
         if removed in final:discarded.append(removed);final.pop(removed)
     if any(" (Nocturne 0x" in v["name"] for v in final.values()):
         raise ValueError("Variante não registrada no relatório.")
@@ -77,7 +78,7 @@ def migrate(root,apply=False):
     integrity_path=root/"tests/asset-baseline.json";integrity=read(integrity_path)
     if integrity.get("catalog/demons.json")!=hashlib.sha256((cat/"demons.json").read_bytes()).hexdigest():
         raise ValueError("Hash do catálogo não corresponde ao manifesto.")
-    baseline["demons"]=[final[rename_map.get(d["id"],d["id"])] if d["id"] in PIXIES|{"DemiFiend"}|set(rename_map) else d for d in baseline["demons"] if d["id"] not in discarded and d["id"]!="JackFrost2D"]
+    baseline["demons"]=[final[rename_map.get(d["id"],d["id"])] if d["id"] in PIXIES|{"DemiFiend"}|set(rename_map) else d for d in baseline["demons"] if d["id"] not in discarded and d["id"] not in {"JackFrost2D","Shadow","ShadowSMT"}]
     # Keep unrelated baseline objects byte-equivalent as values.
     # Only replaced entries have modern fields identical to their active definition.
     for path in (root/a for a,b in moves):
@@ -87,6 +88,7 @@ def migrate(root,apply=False):
         replaced=sum(x["replaced"] for x in newrows),new=sum(not x["replaced"] for x in newrows),
         pendingVisualReview=["Ahriman 0x102: possible 160-bone palette limit"])
     report["removedVariants"]=sorted(set(report.get("removedVariants",[])+discarded))
+    report["excluded"]=sorted(set(report.get("excluded",[])+["Shadow (0x84, 0x152)"]))
     if apply:
         referenced={d["model"] for d in final.values()}
         for a,b in moves:(root/a).rename(root/b)

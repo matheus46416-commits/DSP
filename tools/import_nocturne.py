@@ -164,7 +164,7 @@ def main():
     oldskills={}
     for d in original["demons"]:
         for k,v in d.get("skillDetails",{}).items():oldskills.setdefault(k.lower(),v)
-    result={}; report=[]; planned=set(); removed={"JackFrost2D","Shadow"}
+    result={}; report=[]; planned=set(); removed={"JackFrost2D","Shadow","ShadowSMT"}
     with zipfile.ZipFile(args.archive) as z, tempfile.TemporaryDirectory(prefix="dsp-nocturne-") as td:
         stage=pathlib.Path(td)
         members={}
@@ -252,7 +252,7 @@ def main():
         original["demons"]=updated
         summary=dict(models=len(result),canonical=True,replaced=sum(x["replaced"] for x in report),
                      new=sum(not x["replaced"] for x in report),
-                     removed=sorted(removed & set(existing)),excluded=["Lucifer (0x158)"],
+                     removed=sorted(removed & set(existing)),excluded=["Lucifer (0x158)", "Shadow (0x84, 0x152)"],
                      profiles=dict(collections.Counter(x["profile"] for x in report)),
                      pendingVisualReview=["Ahriman 0x102: possible 160-bone palette limit"],
                      characters=report)
@@ -270,6 +270,7 @@ def main():
             write(char_dir/(cid+".json"),d)
         for cid in removed:
             (char_dir/(cid+".json")).unlink(missing_ok=True)
+        (ROOT/"models/Nocturne/ShadowSMT.glb").unlink(missing_ok=True)
         write(CAT/"demons.json",original)
         integrity["catalog/demons.json"]=hashlib.sha256((CAT/"demons.json").read_bytes()).hexdigest()
         write(integrity_path,integrity)

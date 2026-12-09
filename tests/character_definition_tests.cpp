@@ -85,7 +85,7 @@ int main(int argc, char **argv) {
     for (const auto &id : optionalRetiredSprites) if (!shippedIds.contains(id)) ++retired;
     check(baseline.size() >= 124 - retired && shippedIds.size() >= baseline.size());
     check(!shippedIds.contains("JackFrost2D") && shippedIds.contains("JackFrost"));
-    check(!shippedIds.contains("Shadow"));
+    check(!shippedIds.contains("Shadow") && !shippedIds.contains("ShadowSMT"));
     for (const auto &entry : baseline) {
         const auto id = entry.toObject()["id"].toString();
         if (!shippedIds.contains(id)) {

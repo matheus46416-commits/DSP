@@ -116,6 +116,9 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         DemonSpecies s;
         s.progressionCatalog = modern;
         s.id = j["id"].toString();
+        // A stale external catalog must not resurrect retired Shadow entries.
+        if (s.id.compare("Shadow", Qt::CaseInsensitive) == 0 ||
+            s.id.compare("ShadowSMT", Qt::CaseInsensitive) == 0) continue;
         s.name = j["name"].toString();
         s.description = j["description"].toString();
         s.lore = j["lore"].toString();
