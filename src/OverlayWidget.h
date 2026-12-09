@@ -9,6 +9,7 @@
 #include "SpriteAction.h"
 #include "VisualSettings.h"
 #include "AnimationCanvas.h"
+#include "UnlockNotice.h"
 #include <QStringList>
 #include <QColor>
 #include <QElapsedTimer>
@@ -62,8 +63,24 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     quintptr independentWindowId() const;
 #endif
     static void paintEffectText(QPainter &painter, const QString &text, const QRect &area, const QColor &color);
-    QString unlockNotice, gearTexture;
-    qreal unlockOpacity = 0.;
+    QString gearTexture;
+    void setUnlockNotice(const QString &text) {
+        // Repeated simulation updates cannot extend the same notification.
+        if (text == m_unlockNotice) return;
+        m_unlockNotice = text;
+        m_unlockNoticeClock.invalidate();
+        if (!text.isEmpty()) {
+            m_unlockNoticeClock.start();
+            QTimer::singleShot(int(dsp::UnlockNoticeDurationMs), this, [this] {
+                updateInputMask(); update();
+            });
+        }
+        updateInputMask(); update();
+    }
+    QString activeUnlockNotice() const {
+        return m_unlockNoticeClock.isValid() && dsp::unlockNoticeVisible(m_unlockNoticeClock.elapsed())
+            ? m_unlockNotice : QString{};
+    }
     void setLevelEffect(float shade, bool text, bool blocked) {
         m_levelShade = shade;
         m_levelText = text;
@@ -333,7 +350,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     PerformanceProbe modelPassProbe, spritePassProbe, overlayPassProbe, shapeRegionProbe, applyMaskProbe;
     PerformanceProbe hudPainterProbe, maskSubmitProbe;
     PerformanceProbe hudBeginProbe, hudDrawProbe, hudEndProbe;
-    QElapsedTimer m_clock;
+    QElapsedTimer m_clock, m_unlockNoticeClock;
+    QString m_unlockNotice;
     std::array<QImage, 16> m_sealFrames;
     QMap<QString, QList<QImage>> m_spriteFrames;
     QMap<QString, QList<SpriteAction::Frame>> m_frameMetadata;

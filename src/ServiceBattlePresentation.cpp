@@ -17,6 +17,7 @@ void Service::syncBattleEffects(qint64 now) {
         }
         if (auto *window = windows.value(it.key())) {
             window->battleReport.clear();
+            window->setUnlockNotice({});
             window->setLevelEffect(0, false, false);
         }
         battle.completeLevelUp(it.key());
@@ -34,17 +35,15 @@ void Service::syncBattleEffects(qint64 now) {
             levelEffectStarts[id] = now;
         const auto elapsed = now - levelEffectStarts.value(id);
         const bool promoted = battle.levelUpPending().contains(id);
-        constexpr qint64 noticeDuration = 1600, noticeFade = 280;
         const auto learned = battle.learnedSkills.value(id);
         const qint64 noticeElapsed = elapsed - fade - (promoted ? hold : 0);
-        window->unlockNotice.clear();
-        window->unlockOpacity = 0.;
-        if (noticeElapsed >= 0 && noticeElapsed < learned.size() * noticeDuration) {
-            const auto inNotice = noticeElapsed % noticeDuration;
-            window->unlockNotice = QString("Desbloqueou %1").arg(learned.at(noticeElapsed / noticeDuration));
-            window->unlockOpacity = std::min(1., std::min(inNotice, noticeDuration - inNotice) / double(noticeFade));
+        const qint64 noticeDuration = learned.isEmpty() ? 0 : UnlockNoticeDurationMs;
+        if (noticeElapsed >= 0 && noticeElapsed < noticeDuration) {
+            // One notice contains every newly learned skill and stays visible for 5s.
+            window->setUnlockNotice(QString("Desbloqueou: %1").arg(learned.join(", ")));
             window->setLevelEffect(.73F, false, true);
-        } else if (noticeElapsed >= learned.size() * noticeDuration) {
+        } else if (noticeElapsed >= noticeDuration) {
+            window->setUnlockNotice({});
             const auto report = battle.reports.value(id);
             window->battleReport = QString("Dano causado: %1\nDano recebido: %2\nHP curado: %3\nRessurreições: %4\nÍcones convertidos: %5\nÍcones gastos: %6")
                 .arg(report.damage).arg(report.received).arg(report.healing)
@@ -52,14 +51,16 @@ void Service::syncBattleEffects(qint64 now) {
             window->setLevelEffect(.73F, false, true);
             reportUntil[id] = now + 20000;
         } else {
+            window->setUnlockNotice({});
             const auto opacity = std::clamp(elapsed / double(fade), 0., 1.);
             window->setLevelEffect(float(.73 * opacity), promoted && elapsed >= fade, true);
         }
     }
     for (auto it = levelEffectStarts.begin(); it != levelEffectStarts.end();) {
-        if (!battle.postBattlePending().contains(it.key()))
+        if (!battle.postBattlePending().contains(it.key())) {
+            if (auto *window = windows.value(it.key())) window->setUnlockNotice({});
             it = levelEffectStarts.erase(it);
-        else
+        } else
             ++it;
     }
     const auto center = battle.drawReady();

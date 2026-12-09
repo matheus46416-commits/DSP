@@ -936,7 +936,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         if(spriteHead && (!m_sampledHead || dsp::idleHudName(m_action))) m_sampledHead=spriteHead;
         if(m_sampledHead) spriteHead=m_sampledHead;
     }
-    if (!intro && (!m_hpText.isEmpty() || m_impactClock.isValid() ||
+    const QString unlockNotice = activeUnlockNotice();
+    if (!intro && (!unlockNotice.isEmpty() || !m_hpText.isEmpty() || m_impactClock.isValid() ||
                    m_moveClock.isValid() || m_team || firing || showName || m_levelText || !battleReport.isEmpty())) {
         PerformanceProbe::Sample hud(hudPainterProbe, "hudPainter", true);
         // Experimental raster HUD: retain the legacy path for A/B and fallback.
@@ -1014,22 +1015,40 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         const int head = qRound(labelAnchor.y());
         const int headCenter = qRound(labelAnchor.x());
         const int top = std::max(5, visible.top() + 4);
-        if (!unlockNotice.isEmpty() && unlockOpacity > 0.) {
-            painter.save();
-            painter.setOpacity(unlockOpacity);
-            QFont font = painter.font();
-            font.setStyleStrategy(QFont::NoAntialias);
-            font.setBold(true);
-            font.setPixelSize(16);
-            painter.setFont(font);
-            const int span = std::max(1, width() - 12);
-            const QRect measured = painter.fontMetrics().boundingRect(
-                QRect(0, 0, span - 8, 100), Qt::AlignCenter | Qt::TextWordWrap, unlockNotice);
-            QRect box(6, std::max(3, head - measured.height() - 12), span, measured.height() + 8);
-            painter.fillRect(box, QColor(18, 15, 26, 238));
-            painter.setPen(QColor("#ffdf71"));
-            painter.drawText(box.adjusted(4, 4, -4, -4), Qt::AlignCenter | Qt::TextWordWrap, unlockNotice);
-            painter.restore();
+        if (!unlockNotice.isEmpty()) {
+            const QRect area = rect().intersected(visible).adjusted(4,4,-4,-4);
+            if (area.width() >= 32 && area.height() >= 24) {
+                QFont font = painter.font();
+                font.setBold(true);
+                font.setStyleStrategy(QFont::PreferAntialias);
+                const int span = std::min(420,area.width());
+                QRect measured;
+                constexpr int flags = Qt::AlignCenter | Qt::TextWordWrap | Qt::TextWrapAnywhere;
+                for (int px=16;px>=10;--px) {
+                    font.setPixelSize(px);
+                    measured = QFontMetrics(font).boundingRect(QRect(0,0,span-16,area.height()), flags, unlockNotice);
+                    if (measured.height()+12 <= area.height()) break;
+                }
+                const int panelWidth = std::min(span,std::max(32,measured.width()+16));
+                const int panelHeight = std::min(area.height(),measured.height()+12);
+                const int x = std::clamp(headCenter-panelWidth/2,area.left(),area.right()-panelWidth+1);
+                const int y = std::clamp(head-panelHeight-12,area.top(),area.bottom()-panelHeight+1);
+                const QRect box(x,y,panelWidth,panelHeight);
+                const qreal dpr = devicePixelRatioF();
+                QImage panel(QSize(int(std::ceil(panelWidth*dpr)),int(std::ceil(panelHeight*dpr))),QImage::Format_RGB32);
+                panel.setDevicePixelRatio(dpr);
+                panel.fill(QColor(18,15,26));
+                // Draw glyphs into CPU pixels, as for the proven battle report.
+                { QPainter notice(&panel);
+                  notice.setRenderHint(QPainter::TextAntialiasing,true);
+                  notice.setFont(font);
+                  notice.setPen(QColor("#ffdf71"));
+                  notice.drawText(QRect(8,6,panelWidth-16,panelHeight-12),flags,unlockNotice); }
+                painter.save();
+                painter.setOpacity(1.);
+                painter.drawImage(box,panel);
+                painter.restore();
+            }
         }
         if (showName) {
             const QString name = demonName.toUpper();

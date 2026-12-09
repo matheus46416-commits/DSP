@@ -58,6 +58,32 @@ static bool render(const QString &path) {
         }
     return false;
 }
+static bool unlockNoticeTest(const QString &path) {
+    OverlayWidget widget;
+    widget.setModelPath(path);
+    widget.setProperty("previewTimeMs",2400);
+    widget.show();
+    if (!widget.rendererReady()) return false;
+    widget.setUnlockNotice("Desbloqueou: Mabufu, Cura");
+    auto frame=widget.grabFramebuffer();
+    if (widget.activeUnlockNotice().isEmpty() ||
+        !dsp::test::containsColor(frame,QColor("#ffdf71"))) return false;
+    QElapsedTimer timer; timer.start();
+    while (timer.elapsed()<5100) {
+        // Simulate the repeated calls from battle presentation.
+        widget.setUnlockNotice("Desbloqueou: Mabufu, Cura");
+        QApplication::processEvents();
+        QThread::msleep(20);
+    }
+    if (!widget.activeUnlockNotice().isEmpty()) return false;
+    frame=widget.grabFramebuffer();
+    if (dsp::test::containsColor(frame,QColor("#ffdf71"))) return false;
+    widget.setUnlockNotice({});
+    widget.setUnlockNotice("Desbloqueou: Bufu");
+    if (widget.activeUnlockNotice().isEmpty()) return false;
+    widget.setUnlockNotice({});
+    return widget.activeUnlockNotice().isEmpty();
+}
 #ifdef Q_OS_WIN
 static bool nativeSurfaceTest() {
     const unsigned char rgba[] = { 10,20,30,40, 90,80,70,0, 50,40,30,60, 4,3,2,255 };
@@ -189,6 +215,9 @@ int main(int argc, char **argv) {
     if (hadFps) qputenv("DSP_RENDER_FPS", originalFps);
     else qunsetenv("DSP_RENDER_FPS");
     std::fprintf(stderr, "9.3 per-animation cadence transitions verified\n");
+    if (!unlockNoticeTest(QStringLiteral("models/SMT2/JackFrost2D/idle.png"))) {
+        std::fprintf(stderr,"Unlock notice rendering or five-second expiry failed\n"); return 1;
+    }
 #ifdef Q_OS_WIN
     const bool defaults = app.arguments().contains("--defaults");
     if (defaults || app.arguments().contains("--independent")) {

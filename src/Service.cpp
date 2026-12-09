@@ -221,8 +221,12 @@ bool Service::start(QString *error) {
     QString catalogPath = QCoreApplication::applicationDirPath() + "/catalog/demons.json";
     if (!QFileInfo::exists(catalogPath))
         catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
+    QElapsedTimer catalogLoadTime;
+    catalogLoadTime.start();
+    qInfo() << "DSP_STARTUP validating catalog" << catalogPath;
     if (!catalog.load(catalogPath, error))
         return false;
+    qInfo() << "DSP_STARTUP catalog validated in ms:" << catalogLoadTime.elapsed();
     if (!config.load(&startupError)) {
         if (error)
             *error = startupError;
@@ -439,6 +443,7 @@ bool Service::start(QString *error) {
     });
     ready = true;
     syncWindows();
+    qInfo() << "DSP_STARTUP ready in ms:" << catalogLoadTime.elapsed();
     return true;
 }
 void Service::setPaused(bool enabled) {
@@ -981,6 +986,7 @@ void Service::syncWindows() {
                     for (const auto &fighter : pending) {
                         if (auto *window = windows.value(fighter)) {
                             window->battleReport.clear();
+                            window->setUnlockNotice({});
                             window->setLevelEffect(0, false, false);
                         }
                         battle.completeLevelUp(fighter);
