@@ -147,6 +147,12 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
             return m_inputBody.toAlignedRect().translated(-canvasOriginOffset());
         return visualShape().boundingRect().translated(-canvasOriginOffset());
     }
+    // Stable model-local floor reference, excluding HUD and transient effects.
+    int logicalVitalsFoot() const {
+        if (m_sampledFeet) return qRound(m_sampledFeet->y()) + 1;
+        if (m_inputBody.isValid()) return m_inputBody.toAlignedRect().bottom() - m_visualPadding + 1;
+        return -1;
+    }
     void setSpriteDefinitions(const QJsonObject &actions, const QJsonObject &moves) {
         m_customSpriteActions = actions; m_customMoveAnimations = moves;
     }
