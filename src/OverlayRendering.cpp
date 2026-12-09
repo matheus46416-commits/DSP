@@ -1009,6 +1009,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     // Geometry of the actual rectangles painted in this completed overlay pass.
     m_vitalsPanelBounds = {};
+    m_appliedVitalsLift=0;
     // Measure the actual body of this frame before drawing any HUD. Rest-pose
     // anchors are useful for horizontal stability, not as a vertical ceiling
     // for every attack, recoil, turn or low-HP animation.
@@ -1047,6 +1048,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             m_restHudFacing,m_hudFacing,m_restHudCanvas,size());
         if (dsp::idleHudName(m_action) && !m_canvasResizeQueued && m_hudFacingSettled && refresh) {
             m_sampledFeet=dsp::vitalsAnchor(QPointF(frameBody.center().x(),frameBody.bottom()),width(),m_visualPadding);
+            if (!m_groundFoot && m_rawVitalsFoot>=0)
+                m_groundFoot=m_rawVitalsFoot+16;
             m_restHudCanvas=size();
             m_restHudFacing=m_hudFacing;
             if(m_clips.usesImportedAnimations()) {
@@ -1065,9 +1068,28 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         const auto *display=screen();
         const QRect visible=display ? rect().intersected(
             display->availableGeometry().translated(-mapToGlobal(QPoint()))) : rect();
-        if (!visible.isEmpty())
-            frameLift=dsp::vitalsBodyLift(frameBody.bottom(),visible.bottom());
-        if (frameLift>0) {
+        const int actualY=mapToGlobal(canvasOriginOffset()).y();
+        const int logicalY=m_desktopPosition && !isDragging() ? m_desktopPosition->y() : actualY;
+        const QRect workArea=display ? display->availableGeometry() : QRect(mapToGlobal(QPoint()),size());
+        // Keep one presentation origin for a stationary character. A pose
+        // which contracts must never lower the root again (the old sawtooth
+        // oscillation). Real movement and monitor changes start a new layout.
+        if (!m_lastLayoutY || *m_lastLayoutY!=logicalY || m_lastLayoutArea!=workArea) {
+            m_lastLayoutY=logicalY;
+            m_lastLayoutArea=workArea;
+            m_presentedY=logicalY;
+        }
+        if (!m_presentedY) m_presentedY=logicalY;
+        if (!visible.isEmpty()) {
+            const int needed=dsp::vitalsBodyLift(frameBody.bottom(),visible.bottom());
+            const int highestAllowed=actualY-needed;
+            if (*m_presentedY>highestAllowed)
+                *m_presentedY=highestAllowed-(needed>0 ? 12 : 0);
+        }
+        // Signed compensation keeps the global root stable even when Qt
+        // repositions an oversized transparent window.
+        frameLift=actualY-*m_presentedY;
+        if (frameLift!=0) {
             const QSize pixels(w,h);
             if(!m_vitalsLiftFbo || m_vitalsLiftFbo->size()!=pixels) {
                 QOpenGLFramebufferObjectFormat format;
@@ -1075,8 +1097,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 format.setInternalTextureFormat(GL_RGBA8);
                 m_vitalsLiftFbo=std::make_unique<QOpenGLFramebufferObject>(pixels,format);
             }
-            const int dy=std::min(h-1,int(std::ceil(frameLift*ratio)));
-            if(m_vitalsLiftFbo->isValid() && dy>0) {
+            const int dy=std::clamp(qRound(frameLift*ratio),1-h,h-1);
+            if(m_vitalsLiftFbo->isValid() && dy!=0) {
                 glDisable(GL_SCISSOR_TEST);
                 glDisable(GL_STENCIL_TEST);
                 glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
@@ -1087,7 +1109,10 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 glClearColor(0,0,0,0);
                 glClear(GL_COLOR_BUFFER_BIT);
                 glBindFramebuffer(GL_READ_FRAMEBUFFER,m_vitalsLiftFbo->handle());
-                glBlitFramebuffer(0,0,w,h-dy,0,dy,w,h,GL_COLOR_BUFFER_BIT,GL_NEAREST);
+                if (dy>0)
+                    glBlitFramebuffer(0,0,w,h-dy,0,dy,w,h,GL_COLOR_BUFFER_BIT,GL_NEAREST);
+                else
+                    glBlitFramebuffer(0,-dy,w,h,0,0,w,h+dy,GL_COLOR_BUFFER_BIT,GL_NEAREST);
                 glBindFramebuffer(GL_FRAMEBUFFER,drawTarget);
                 frameBody.translate(0,-dy/ratio);
                 frameLift=qRound(dy/ratio);
@@ -1096,6 +1121,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 frameLift=0;
             }
         }
+        m_appliedVitalsLift=frameLift;
         m_inputBody=frameBody;
     }
     if (m_battleEffectClock.isValid()) {

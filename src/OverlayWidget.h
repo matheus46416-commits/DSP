@@ -126,7 +126,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void setModelPath(const QString &path, bool staticModel = false, float pitch = 0,
                       float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
                       float viewportScale = 1, const QJsonObject &animationClips = {}) {
-        if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_rawVitalsFoot=-1; }
+        if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_rawVitalsFoot=-1; m_groundFoot.reset(); m_presentedY.reset(); }
         m_modelPath = path;
         m_clipPath = clipPath;
         m_animationClips = animationClips;
@@ -149,10 +149,13 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     // Stable model-local floor reference, excluding HUD and transient effects.
     int logicalVitalsFoot() const {
-        if (m_sampledFeet) return qRound(m_sampledFeet->y()) + 1;
-        if (m_rawVitalsFoot >= 0) return m_rawVitalsFoot;
-        if (m_inputBody.isValid()) return m_inputBody.toAlignedRect().bottom() - m_visualPadding + 1;
-        return -1;
+        // Physical ground does not depend on facing, individual animation
+        // frames, framebuffer recreation or transparent canvas padding.
+        return m_groundFoot.value_or(-1);
+    }
+    void setDesktopPosition(QPoint logical);
+    int presentedLogicalY() const {
+        return mapToGlobal(canvasOriginOffset()).y()-m_appliedVitalsLift;
     }
     void setSpriteDefinitions(const QJsonObject &actions, const QJsonObject &moves) {
         m_customSpriteActions = actions; m_customMoveAnimations = moves;
@@ -287,6 +290,10 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QRectF m_inputBody;
     // Raw (unshifted) silhouette for movement; presentation may lift the frame.
     int m_rawVitalsFoot = -1;
+    std::optional<int> m_groundFoot, m_presentedY, m_lastLayoutY;
+    std::optional<QPoint> m_desktopPosition, m_lastRequestedWindowPos;
+    QRect m_lastLayoutArea;
+    int m_appliedVitalsLift = 0;
     std::unique_ptr<QOpenGLFramebufferObject> m_vitalsLiftFbo;
     int m_visualPadding = 0, m_animationPadding = 0;
     void prepareImportedCanvas();

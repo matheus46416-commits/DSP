@@ -60,10 +60,23 @@ void OverlayWidget::setViewportScale(float scale) {
         if(isVisible()) move(pos()+displacement);
     }
     if (scaleChanged || !displacement.isNull()) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
+    if (scaleChanged) { m_groundFoot.reset(); m_presentedY.reset(); }
+    if (m_desktopPosition && !isDragging()) setDesktopPosition(*m_desktopPosition);
     updateInputMask();
     m_feetSampleClock.invalidate();
 }
 
+void OverlayWidget::setDesktopPosition(QPoint logical) {
+    m_desktopPosition=logical;
+    if (isDragging()) { m_lastRequestedWindowPos.reset(); return; }
+    const QPoint target=logical-canvasOriginOffset();
+    // Do not continuously fight the window manager over a large transparent
+    // canvas. A new physical position or canvas origin is a new request.
+    if (!m_lastRequestedWindowPos || *m_lastRequestedWindowPos!=target) {
+        m_lastRequestedWindowPos=target;
+        move(target);
+    }
+}
 void OverlayWidget::expandCanvasIfNeeded(const QRectF &projected) {
     if(!projected.isValid()) return;
     const double over=std::max({0.,-projected.left(),-projected.top(),
@@ -186,7 +199,7 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
 
 
 void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
-    if (m_visual != visual) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
+    if (m_visual != visual) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_groundFoot.reset(); m_presentedY.reset(); }
     m_visual = visual;
     refreshRenderInterval();
     setViewportScale(m_viewportScale);

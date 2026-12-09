@@ -937,7 +937,7 @@ void Service::syncWindows() {
             w->setWindowTitle("DSP · " + s->name + " · " + id);
             if (!d.manuallyPlaced)
                 d.position = OverlayWidget::constrainPosition(d.position, nullptr, s->viewportScale);
-            w->move(d.position - w->canvasOriginOffset());
+            w->setDesktopPosition(d.position);
             if (d.species == "Snowman")
                 w->onClick = [this, id] {
                     if (mode == "normal" && !wanderBlocked()) {
@@ -1117,8 +1117,7 @@ void Service::syncWindows() {
         w->setEffects(config.values["effects"].toBool());
         w->chargedCreeper = d.chargedCreeper;
         w->setVitals(d.stats.hp, maxHp, d.stats.mp, d.maxMp(*species));
-        if (w->pos() != d.position - w->canvasOriginOffset())
-            w->move(d.position - w->canvasOriginOffset());
+        w->setDesktopPosition(d.position);
     }
 }
 void Service::configureShortcuts(OverlayWidget *w) {

@@ -884,7 +884,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
         const QRect area=screen->availableGeometry();
         const qreal dpr=widget.devicePixelRatioF();
         const QString direction=right ? "right" : "left";
-        widget.move(area.center()-QPoint(qRound(body.center().x()/dpr),qRound(body.center().y()/dpr)));
+        widget.setDesktopPosition(area.center()-QPoint(qRound(body.center().x()/dpr),qRound(body.center().y()/dpr))+widget.canvasOriginOffset());
         bodyFrame=settle();
         if (!checkHud(bodyFrame,"raised idle "+direction,true)) ok=false;
         // Simulate a normal fall using the same limits and movement state as
@@ -903,20 +903,57 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
             QPoint position(x+pad.x(),std::max(movement.top(),ground-160));
             dsp::WanderState falling;
             QRandomGenerator random(1234u);
-            widget.move(position-pad);
+            widget.setDesktopPosition(position);
             if (!checkHud(settle(),"fall start "+direction,false)) ok=false;
             bool sampledDescent=false;
             for(int tick=0;tick<120 && position.y()<ground;++tick) {
                 falling.advance(position,movement,false,false,false,80.,.033,random);
-                widget.move(position-pad);
+                widget.setDesktopPosition(position);
                 if (!sampledDescent && position.y()>=ground-80 && position.y()<ground) {
                     if (!checkHud(settle(),"descending "+direction,false)) ok=false;
                     sampledDescent=true;
                 }
             }
             if (position.y()!=ground) { fail("fall failed to reach ground",direction); ok=false; }
-            widget.move(position-pad);
+            widget.setDesktopPosition(position);
             if (!checkHud(settle(),"landed idle "+direction,true)) ok=false;
+
+            // Run through changing idle phases and real movement ticks at
+            // the floor. Re-read the current physical anchor on every tick,
+            // as Service::tickWander does. Also compare the global visual
+            // root, not the animated feet or a frozen screenshot.
+            widget.setVitals(s.stats.hp,s.stats.hp,s.stats.mp,s.stats.mp);
+            const int landedY=position.y();
+            const int stableFoot=widget.logicalVitalsFoot();
+            int minRoot=widget.presentedLogicalY(),maxRoot=minRoot;
+            int minPhysical=landedY,maxPhysical=landedY;
+            int lastRoot=minRoot, lastDirection=0, reversals=0;
+            const double cycle=std::max(.1,s.clipDurations.value("idle",2.));
+            for (int frame=0;frame<48;++frame) {
+                const double time=cycle*(frame%24)/24.;
+                widget.setProperty("previewTimeMs",2400+qRound(time*1000));
+                widget.setAnimation("idle",time);
+                QRect current=nominal;
+                current.setBottom(dsp::hudSafeGround(nominal,area.bottom(),widget.logicalVitalsFoot()));
+                falling.advance(position,current,false,true,false,80.,.033,random);
+                widget.setDesktopPosition(position);
+                QApplication::processEvents();
+                widget.grabFramebuffer();
+                const int root=widget.presentedLogicalY();
+                minRoot=std::min(minRoot,root);maxRoot=std::max(maxRoot,root);
+                minPhysical=std::min(minPhysical,position.y());maxPhysical=std::max(maxPhysical,position.y());
+                const int direction=(root>lastRoot)-(root<lastRoot);
+                if (direction && lastDirection && direction!=lastDirection) ++reversals;
+                if (direction) lastDirection=direction;
+                lastRoot=root;
+            }
+            if (minPhysical!=maxPhysical || widget.logicalVitalsFoot()!=stableFoot ||
+                reversals || maxRoot-minRoot>1) {
+                std::fprintf(stderr,"  FAIL %s: stationary vertical drift %s physical=%d..%d visual=%d..%d reversals=%d\n",
+                    qPrintable(s.id),qPrintable(direction),minPhysical,maxPhysical,minRoot,maxRoot,reversals);
+                ok=false;
+            }
+            widget.clearVitals();
         }
         // Keep the character at its landing position (or centered when
         // airborne). The HUD must remain below the silhouette in each action.

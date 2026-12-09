@@ -341,6 +341,7 @@ void WanderState::advance(QPoint &current, const QRect &bounds, bool airborne, b
                        std::clamp(p.y(), double(bounds.top()), double(bounds.bottom())));
     };
     position = clamped(position);
+    if (!airborne) destination.setY(bounds.bottom());
     cooldown = std::max(0., cooldown - dt);
     if (!airborne && position.y() < bounds.bottom()) {
         phase = Falling;
