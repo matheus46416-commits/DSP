@@ -50,11 +50,10 @@ void compare(Old oldFactory, New newFactory, InteractionContext context) {
     }
 }
 static ImmediateInteraction external(InteractionManager &m, const QString &species) {
-    // JackFrost2D was intentionally removed from the live catalog.
-    // Preserve its original rule as a historical regression fixture only.
-    const bool historical = species == "JackFrost2D";
+    // Retired desktop frost rules remain historical regression fixtures only.
+    const bool historical = species == "JackFrost2D" || species == "JackFrost" || species == "BlackFrost";
     const QString path = QStringLiteral(JACKFROST_SOURCE_DIR) +
-        (historical ? QStringLiteral("/tests/fixtures/JackFrost2D-rule.json")
+        (historical ? (QStringLiteral("/tests/fixtures/") + species + "-rule.json")
                     : QStringLiteral("/catalog/characters/") + species + ".json");
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) {
