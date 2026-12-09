@@ -855,7 +855,7 @@ bool OverlayWidget::loadModel() {
     // up-axis conversion. Bone offsets are expressed before that conversion,
     // so it must stay in the final skinning matrices. Cancelling it would
     // render this model about 39 times too large and entirely outside camera.
-    if (!m_animationClips.isEmpty() && !m_clips.loadAssimp(m_scene, m_animationClips)) {
+    if (!m_animationClips.isEmpty() && !m_clips.loadAssimp(m_scene, m_animationClips, model)) {
         qCritical() << "GLB animation mapping does not match embedded animation names in" << model;
         return false;
     }

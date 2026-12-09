@@ -13,6 +13,7 @@
 bool AnimationLibrary::load(const QString &p) {
     importedScene = nullptr;
     importedNames.clear();
+    nativeTracks.clips.clear();
     QFile f(p);
     if (!f.open(QIODevice::ReadOnly))
         return false;
@@ -27,9 +28,10 @@ bool AnimationLibrary::load(const QString &p) {
     return !clips.isEmpty();
 }
 
-bool AnimationLibrary::loadAssimp(const aiScene *scene, const QJsonObject &mapping) {
+bool AnimationLibrary::loadAssimp(const aiScene *scene, const QJsonObject &mapping, const QString &glbPath) {
     importedScene = nullptr;
     importedNames.clear();
+    nativeTracks.clips.clear();
     if (!scene || !scene->mRootNode || mapping.isEmpty()) return false;
     QMap<QString, QString> resolved;
     for (auto it = mapping.begin(); it != mapping.end(); ++it) {
@@ -46,6 +48,12 @@ bool AnimationLibrary::loadAssimp(const aiScene *scene, const QJsonObject &mappi
         if (!found) return false;
     }
     if (!resolved.contains(QStringLiteral("idle"))) return false;
+    if (!glbPath.isEmpty()) {
+        if (!nativeTracks.load(glbPath, mapping)) return false;
+        for (auto clip=nativeTracks.clips.cbegin();clip!=nativeTracks.clips.cend();++clip)
+            for(auto node=clip.value().nodes.cbegin();node!=clip.value().nodes.cend();++node)
+                if(!scene->mRootNode->FindNode(aiString(node.key().toUtf8().constData()))) return false;
+    }
     clips = QJsonObject{};
     sampleValid = false;
     importedScene = scene; importedNames = resolved; return true;
@@ -62,6 +70,7 @@ static const aiAnimation *findAnimation(const aiScene *scene, const QMap<QString
 }
 
 double AnimationLibrary::duration(const QString &clip, double fallback) const {
+    if (const auto it = nativeTracks.clips.constFind(clip); it != nativeTracks.clips.cend()) return it.value().duration;
     if (const auto *a = findAnimation(importedScene, importedNames, clip)) {
         const double rate = a->mTicksPerSecond > 0. ? a->mTicksPerSecond : 25.;
         const double value = a->mDuration / rate;
@@ -72,6 +81,7 @@ double AnimationLibrary::duration(const QString &clip, double fallback) const {
 }
 
 bool AnimationLibrary::hasImportedNodeChannel(const QString &action, const QString &node) const {
+    if (const auto it = nativeTracks.clips.constFind(action); it != nativeTracks.clips.cend()) return it.value().nodes.contains(node);
     const auto *a = findAnimation(importedScene, importedNames, action);
     if (!a) return false;
     const QByteArray wanted = node.toUtf8();
@@ -105,6 +115,13 @@ static aiQuaternion sampleRotation(const aiQuatKey *keys, unsigned int count, do
 }
 
 glm::mat4 AnimationLibrary::sampleImportedNode(const QString &action, const QString &node, double seconds, bool loop) const {
+    if (const auto clip = nativeTracks.clips.constFind(action); clip != nativeTracks.clips.cend()) {
+        const auto track = clip.value().nodes.constFind(node);
+        if (track == clip.value().nodes.cend()) return glm::mat4(1.F);
+        const double t = std::isfinite(seconds) ? std::max(0., seconds) : 0.;
+        const double d = clip.value().duration;
+        return track.value().sample(loop ? std::fmod(t,d) : std::min(t,d));
+    }
     const auto *a = findAnimation(importedScene, importedNames, action);
     if (!a) return glm::mat4(1.F);
     const QByteArray wanted = node.toUtf8(); const aiNodeAnim *channel = nullptr;

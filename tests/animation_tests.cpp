@@ -84,7 +84,7 @@ static bool externalModelRegression(const QString &id) {
     const auto *scene = importer.ReadFile(path.toStdString(), 0);
     AnimationLibrary library;
     glm::mat4 fit(1.F);
-    if (!library.loadAssimp(scene, mapping) ||
+    if (!library.loadAssimp(scene, mapping, path) ||
         !AnimationLibrary::fitAssimp(scene, float(data.value("renderSize").toDouble()), glm::mat4(1.F), fit))
         return false;
     for (int c = 0; c < 4; ++c)
@@ -171,6 +171,17 @@ int main(int argc, char **argv) {
         renderIntervalMs(false, 61) != 25 || renderIntervalMs(true, -1) != 33)
         return 11;
     if (!importedRegression()) return 12;
+    GlbAnimationTracks::Track cubic;
+    cubic.mode = GlbAnimationTracks::Mode::Cubic;
+    cubic.time = {0.,2.};
+    cubic.value = {glm::vec4(0),glm::vec4(1),glm::vec4(2),glm::vec4(0),glm::vec4(3),glm::vec4(0)};
+    if (cubic.sample(0.).x != 1.F || cubic.sample(2.).x != 3.F ||
+        std::abs(cubic.sample(1.).x-2.5F)>1.e-5F) return 14;
+    GlbAnimationTracks::Track step;
+    step.mode = GlbAnimationTracks::Mode::Step;
+    step.time = {0.,2.};
+    step.value = {glm::vec4(1),glm::vec4(3)};
+    if (step.sample(1.).x != 1.F || step.sample(2.).x != 3.F) return 15;
     for (const QString &id : {QStringLiteral("Thor"), QStringLiteral("JackFrost"), QStringLiteral("DemiFiend")})
         if (!externalModelRegression(id)) return 13;
     std::cout << samples
