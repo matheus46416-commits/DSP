@@ -163,6 +163,18 @@ int main(int argc, char **argv) {
     check(!ac.play("hurt", {"hurt"}, false), "controlled interruption");
     ac.advance(-1);
     check(ac.time() == 0, "negative time");
+    AnimationController lowHpIdle;
+    check(lowHpIdle.play("idle_low_hp", {"idle_low_hp"}, true, 1., false, .5),
+          "low-HP idle action accepted");
+    lowHpIdle.advance(1.25);
+    check(lowHpIdle.state() == "idle_low_hp" && lowHpIdle.time() < .5,
+          "low-HP idle loops");
+    AnimationController specialAttack;
+    check(specialAttack.play("special_attack", {"special_attack"}),
+          "special attack action accepted");
+    AnimationController criticalHurt;
+    check(criticalHurt.play("critical_hurt", {"critical_hurt"}),
+          "critical hurt action accepted");
     DemonManager restored(c);
     restored.limit = 2;
     check(restored.restore(m.json()), "restore");
