@@ -152,6 +152,11 @@ def main():
     existing={p.stem:load(p) for p in char_dir.glob("*.json")}
     current_names={slug(v["name"]):k for k,v in existing.items()}
     original=load(CAT/"demons.json")
+    integrity_path=ROOT/"tests/asset-baseline.json"
+    integrity=load(integrity_path)
+    before_hash=hashlib.sha256((CAT/"demons.json").read_bytes()).hexdigest()
+    if integrity.get("catalog/demons.json") != before_hash:
+        raise ValueError("Catálogo baseline foi alterado fora do importador; revise antes de importar.")
     oldskills={}
     for d in original["demons"]:
         for k,v in d.get("skillDetails",{}).items():oldskills.setdefault(k.lower(),v)
@@ -256,6 +261,8 @@ def main():
         for cid in removed:
             (char_dir/(cid+".json")).unlink(missing_ok=True)
         write(CAT/"demons.json",original)
+        integrity["catalog/demons.json"]=hashlib.sha256((CAT/"demons.json").read_bytes()).hexdigest()
+        write(integrity_path,integrity)
         write(CAT/"nocturne-import-report.json",summary)
         print("Importação concluída. Reinicie o DSP. Consulte catalog/nocturne-import-report.json.")
 if __name__=="__main__":main()
