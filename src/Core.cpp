@@ -188,7 +188,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
                 const QByteArray clipName = it.value().toString().toUtf8();
                 const aiAnimation *selected = nullptr;
                 for (unsigned int index = 0; index < animationScene->mNumAnimations; ++index)
-                    if (animationScene->mAnimations[index] && animationScene->mAnimations[index]->mName == clipName.constData()) {
+                    if (animationScene->mAnimations[index] && animationScene->mAnimations[index]->mName == aiString(clipName.constData())) {
                         selected = animationScene->mAnimations[index];
                         break;
                     }

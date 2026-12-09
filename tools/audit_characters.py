@@ -101,10 +101,16 @@ def main():
             gltf = json.loads(raw[20:20 + chunk_length].decode('utf-8').rstrip(' \\0'))
             clip_names = {clip.get('name', '') for clip in gltf.get('animations', [])}
             mapping = d.get('animationClips', {})
-            require(mapping and mapping.get('idle') in clip_names, f'Missing GLB idle mapping: {ident}')
-            for action, clip in mapping.items():
-                require(action in d['animations'] and clip in clip_names,
-                        f'Invalid GLB clip mapping: {ident}.{action} -> {clip}')
+            if mapping:
+                require(mapping.get('idle') in clip_names, f'Missing GLB idle mapping: {ident}')
+                for action, clip in mapping.items():
+                    require(action in d['animations'] and clip in clip_names,
+                            f'Invalid GLB clip mapping: {ident}.{action} -> {clip}')
+            else:
+                # Existing GLBs (e.g. Crash and Snowman) use external JSON
+                # animation data, not embedded animation channels.
+                clips = read(asset(d.get('clipPath') or 'animations/clips.json'))
+                require(isinstance(clips, dict) and clips, f'Empty clips: {ident}')
         else:
             counts['3d'] += 1
             clips = read(asset(d.get('clipPath') or 'animations/clips.json'))

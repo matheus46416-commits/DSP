@@ -38,7 +38,7 @@ bool AnimationLibrary::loadAssimp(const aiScene *scene, const QJsonObject &mappi
         bool found = false;
         for (unsigned int i = 0; i < scene->mNumAnimations; ++i) {
             const aiAnimation *animation = scene->mAnimations[i];
-            if (animation && animation->mName == wanted.constData() &&
+            if (animation && animation->mName == aiString(wanted.constData()) &&
                 std::isfinite(animation->mDuration) && animation->mDuration > 0. && animation->mNumChannels > 0) {
                 resolved.insert(it.key(), it.value().toString()); found = true; break;
             }
@@ -56,7 +56,7 @@ static const aiAnimation *findAnimation(const aiScene *scene, const QMap<QString
     if (!scene || !names.contains(action)) return nullptr;
     const QByteArray wanted = names.value(action).toUtf8();
     for (unsigned int i = 0; i < scene->mNumAnimations; ++i)
-        if (scene->mAnimations[i] && scene->mAnimations[i]->mName == wanted.constData())
+        if (scene->mAnimations[i] && scene->mAnimations[i]->mName == aiString(wanted.constData()))
             return scene->mAnimations[i];
     return nullptr;
 }
@@ -76,7 +76,7 @@ bool AnimationLibrary::hasImportedNodeChannel(const QString &action, const QStri
     if (!a) return false;
     const QByteArray wanted = node.toUtf8();
     for (unsigned int i = 0; i < a->mNumChannels; ++i)
-        if (a->mChannels[i] && a->mChannels[i]->mNodeName == wanted.constData()) return true;
+        if (a->mChannels[i] && a->mChannels[i]->mNodeName == aiString(wanted.constData())) return true;
     return false;
 }
 
@@ -109,7 +109,7 @@ glm::mat4 AnimationLibrary::sampleImportedNode(const QString &action, const QStr
     if (!a) return glm::mat4(1.F);
     const QByteArray wanted = node.toUtf8(); const aiNodeAnim *channel = nullptr;
     for (unsigned int i = 0; i < a->mNumChannels; ++i)
-        if (a->mChannels[i] && a->mChannels[i]->mNodeName == wanted.constData()) { channel = a->mChannels[i]; break; }
+        if (a->mChannels[i] && a->mChannels[i]->mNodeName == aiString(wanted.constData())) { channel = a->mChannels[i]; break; }
     if (!channel) return glm::mat4(1.F);
     const double rate = a->mTicksPerSecond > 0. ? a->mTicksPerSecond : 25.;
     double ticks = std::isfinite(seconds) ? std::max(0., seconds) * rate : 0.;
