@@ -18,11 +18,26 @@
   },
   "affinities": {},
   "skills": [
-    { "name": "physical", "unlockLevel": 99 },
-    { "name": "focus", "unlockLevel": 99 },
-    { "name": "war cry", "unlockLevel": 99 },
-    { "name": "deadly fury", "unlockLevel": 99 },
-    { "name": "freikugel", "unlockLevel": 99 }
+    {
+      "name": "physical",
+      "unlockLevel": 99
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 99
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 99
+    },
+    {
+      "name": "deadly fury",
+      "unlockLevel": 99
+    },
+    {
+      "name": "freikugel",
+      "unlockLevel": 99
+    }
   ],
   "skillDetails": {
     "physical": {
@@ -82,8 +97,8 @@
   },
   "skillAnimations": {
     "physical": "attack",
-    "focus": "special_attack",
-    "war cry": "special_attack",
+    "focus": "idle",
+    "war cry": "idle",
     "deadly fury": "special_attack",
     "freikugel": "special_attack"
   },
@@ -108,8 +123,8 @@
   "unassignedAnimationClips": [
     "b1a"
   ],
-  "renderSize": 1.0,
-  "viewportScale": 1.0,
+  "renderSize": 1,
+  "viewportScale": 1,
   "airborne": false,
   "visual": {}
 }
