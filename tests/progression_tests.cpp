@@ -14,8 +14,39 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     dsp::DemonCatalog catalog;
     check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "load");
-    check(catalog.ids().size() >= 126 && catalog.find("ZombieSMT") &&
-          catalog.find("JackFrost") && catalog.find("Steve"), "catalog roster");
+    check(catalog.find("JackFrost") && catalog.find("Steve") &&
+          catalog.find("Alice") && catalog.find("Zombieman") &&
+          !catalog.find("Shadow") && !catalog.find("ShadowSMT"), "catalog roster");
+    // Exercise progression and serialization independently for every active ID.
+    for (const auto &speciesId : catalog.ids()) {
+        const auto *species = catalog.find(speciesId);
+        if (!species || species->id != speciesId) {
+            std::cerr << "Species lookup: " << qPrintable(speciesId) << '\n';
+            return 1;
+        }
+        dsp::DemonManager single(catalog), roundTrip(catalog);
+        const auto id = single.summon(speciesId, QPoint(12,34));
+        if (id.isEmpty()) {
+            std::cerr << "Summon: " << qPrintable(speciesId) << '\n';
+            return 1;
+        }
+        auto &unit = single.instances[id];
+        const int initialLevel = unit.stats.level;
+        const bool initialValid = initialLevel == species->stats.level &&
+            unit.stats.hp == unit.maxHp(*species) && unit.stats.mp == unit.maxMp(*species);
+        int gains = 0;
+        while (gains < 99 && unit.gainLevel(*species)) ++gains;
+        const bool valid = initialValid && unit.stats.level == initialLevel + species->gainLimit() &&
+            gains == species->gainLimit() && !unit.gainLevel(*species) &&
+            roundTrip.restore(single.json()) && roundTrip.instances.contains(id) &&
+            roundTrip.instances.value(id).species == speciesId &&
+            roundTrip.instances.value(id).stats.level == unit.stats.level &&
+            roundTrip.instances.value(id).position == QPoint(12,34);
+        if (!valid) {
+            std::cerr << "Progression/round trip: " << qPrintable(speciesId) << '\n';
+            return 1;
+        }
+    }
     dsp::DemonManager manager(catalog);
     const auto jack = manager.summon("JackFrost", {});
     const auto steve = manager.summon("Steve", {});

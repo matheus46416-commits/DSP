@@ -21,7 +21,11 @@ struct ModuleBoundaryTestAccess {
         check(s.config.load(), "reload config");
         auto entries = s.config.values["instances"].toArray();
         check(entries.size() == 1, "saved entry");
+        const bool hasLegacyZombie = s.catalog.find("ZombieSMT") != nullptr;
         entries.append(QJsonObject{{"id","zzzzz"},{"species","Zombie"}});
+        entries.append(QJsonObject{{"id","wwwww"},{"species","Zombieman"}});
+        entries.append(QJsonObject{{"id","shado"},{"species","Shadow"}});
+        entries.append(QJsonObject{{"id","shasm"},{"species","ShadowSMT"}});
         entries.append(QJsonObject{{"id","yyyyy"},{"species","Thor"}});
         entries.append(QJsonObject{{"id","xxxxx"},{"species","UnknownSpecies"}});
         s.config.values["instances"] = entries;
@@ -31,16 +35,23 @@ struct ModuleBoundaryTestAccess {
         s.manager.instances.clear();
         s.config.values["restore"] = true;
         check(s.restoreSnapshots(nullptr), "restore");
-        check(s.manager.instances.size() == 2, "filter locked and unknown species");
+        const int expected = 2 + int(hasLegacyZombie);
+        check(s.manager.instances.size() == expected, "filter locked, retired and unknown species");
+        check(!s.manager.instances.contains("shado") && !s.manager.instances.contains("shasm"),
+              "retired Shadow snapshots ignored");
+        check(s.manager.instances.value("wwwww").species == "Zombieman", "preserved Doom character");
         check(s.manager.instances.contains(id) && s.manager.instances.value(id).position == QPoint(12,34), "round trip identity and position");
-        check(s.manager.instances.value("zzzzz").species == "ZombieSMT", "legacy alias");
+        if (hasLegacyZombie)
+            check(s.manager.instances.value("zzzzz").species == "ZombieSMT", "legacy alias");
+        else
+            check(!s.manager.instances.contains("zzzzz"), "retired SMT zombie snapshot ignored");
         s.config.values["bossUnlocks"] = QJsonArray{QStringLiteral("Thor")};
         check(s.restoreSnapshots(nullptr) && s.manager.instances.contains("yyyyy"), "unlocked boss");
         entries.append(entries.at(0));
         s.config.values["instances"] = entries;
         QString error;
         check(!s.restoreSnapshots(&error) && !error.isEmpty(), "reject duplicate id");
-        check(s.manager.instances.size() == 3 && s.manager.instances.contains(id), "failed restore preserves state");
+        check(s.manager.instances.size() == expected + 1 && s.manager.instances.contains(id), "failed restore preserves state");
     }
 };
 }

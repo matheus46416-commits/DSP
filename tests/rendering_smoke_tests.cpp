@@ -1,4 +1,7 @@
 #include "OverlayWidget.h"
+#include "Core.h"
+#include "WanderPolicy.h"
+#include <algorithm>
 #include "HudFrameChecks.h"
 #include "WindowsRenderDefaults.h"
 #include <QApplication>
@@ -711,6 +714,164 @@ static bool independentRender(const QString &path) {
     return waitFrames(before+2, 4000) && IsWindowVisible(hwnd) && widget.independentWindowId() == reinterpret_cast<quintptr>(hwnd);
 }
 #endif
+
+static QRect changedColorBounds(const QImage &body, const QImage &hud, const QColor &color) {
+    if (body.size() != hud.size()) return {};
+    const auto before = body.convertToFormat(QImage::Format_ARGB32);
+    const auto after = hud.convertToFormat(QImage::Format_ARGB32);
+    const QRgb target = color.rgba();
+    QRect result;
+    for (int y = 0; y < after.height(); ++y) {
+        const auto *a = reinterpret_cast<const QRgb *>(after.constScanLine(y));
+        const auto *b = reinterpret_cast<const QRgb *>(before.constScanLine(y));
+        for (int x = 0; x < after.width(); ++x)
+            if (a[x] == target && b[x] != target) result |= QRect(x,y,1,1);
+    }
+    return result;
+}
+static QRect modelAlphaBounds(const QImage &image) {
+    const auto frame = image.convertToFormat(QImage::Format_ARGB32);
+    int l=frame.width(), r=-1, t=frame.height(), b=-1;
+    for (int y=0; y<frame.height(); ++y) {
+        const auto *row = reinterpret_cast<const QRgb *>(frame.constScanLine(y));
+        for (int x=0; x<frame.width(); ++x)
+            if (qAlpha(row[x])>48) {
+                l=std::min(l,x); r=std::max(r,x); t=std::min(t,y); b=std::max(b,y);
+            }
+    }
+    return r>=l && b>=t ? QRect(QPoint(l,t), QPoint(r,b)) : QRect{};
+}
+static bool rosterCharacter(const dsp::DemonSpecies &s) {
+    OverlayWidget widget;
+    widget.setWindowTitle("DSP roster test: "+s.id);
+    const auto fail = [&](const char *reason, const QString &action=QString()) {
+        std::fprintf(stderr,"  FAIL %s: %s %s\n",qPrintable(s.id),reason,qPrintable(action));
+        return false;
+    };
+    widget.setModelPath(s.model,s.isStatic(),s.pitch,s.yaw,s.clipPath,
+                        s.renderSize,s.viewportScale,s.animationClips);
+    widget.setVisualSettings(s.visual);
+    widget.setSpriteDefinitions(s.spriteActions,s.moveAnimations);
+    widget.setInteractionAnchors(s.interaction);
+    widget.setEffects(false);
+    widget.setWanderPose({},false,false,false);
+    widget.setBattleFacing(true,true);
+    widget.setAnimation("idle",0.);
+    widget.setProperty("previewTimeMs",2400);
+    widget.show();
+    QElapsedTimer timer; timer.start();
+    while (!widget.rendererReady() && timer.elapsed()<5000) {
+        QApplication::processEvents(); QThread::msleep(10);
+    }
+    if (!widget.rendererReady()) return fail("renderer initialization");
+    const auto settle = [&]() {
+        for(int i=0;i<4;++i) {
+            QApplication::processEvents();
+            widget.grabFramebuffer();
+        }
+        return widget.grabFramebuffer();
+    };
+    auto idle=settle();
+    if (idle.isNull() || modelAlphaBounds(idle).isEmpty()) return fail("empty idle frame");
+    if (auto *screen=widget.screen())
+        widget.move(screen->availableGeometry().center()-widget.rect().center());
+    bool ok=true;
+    for (bool right : {true,false}) {
+        widget.setBattleFacing(right,true);
+        for (const auto &action : s.animations) {
+            bool visible=false;
+            const double duration=std::max(.1,s.clipDurations.value(action,1.));
+            for (double fraction : {.05,.35,.7}) {
+                const double time=duration*fraction;
+                widget.setProperty("previewTimeMs",2400+qRound(time*1000));
+                widget.setAnimation(action,time);
+                QApplication::processEvents();
+                const auto frame=widget.grabFramebuffer();
+                if (!frame.isNull() && !modelAlphaBounds(frame).isEmpty()) visible=true;
+            }
+            if (!visible && action!="exorcise") {
+                fail("empty action in all sampled frames",action);
+                ok=false;
+            }
+        }
+    }
+    widget.setBattleFacing(true,true);
+    widget.setProperty("previewTimeMs",2400);
+    widget.setAnimation("idle",0.);
+    idle=settle();
+    auto body=modelAlphaBounds(idle);
+    const qreal dpr=widget.devicePixelRatioF();
+    if (body.isEmpty()) return fail("idle after animation cycle");
+    auto *screen=widget.screen();
+    if (!screen) return fail("no screen for HUD test");
+    const QRect area=screen->availableGeometry();
+    const QPoint pad=widget.canvasOriginOffset();
+    // Use exactly the ground policy used by Service::tickWander. Move the
+    // visible window to that floor, rather than testing only mid-screen HUD.
+    if (!s.airborne) {
+        const auto footprint=OverlayWidget::spawnBounds(s.viewportScale);
+        const QRect nominal(QPoint(area.left()-footprint.left(),area.top()-footprint.top()),
+                            QPoint(area.right()-footprint.right(),area.bottom()-footprint.bottom()));
+        const int foot=widget.logicalVitalsFoot();
+        if (foot<0) { fail("missing resting foot reference"); ok=false; }
+        const int ground=dsp::hudSafeGround(nominal,area.bottom(),foot);
+        widget.move(area.center().x()-qRound(body.center().x()/dpr),ground-pad.y());
+        idle=settle();
+        body=modelAlphaBounds(idle);
+        if (body.isEmpty()) return fail("empty body at ground");
+        if (widget.mapToGlobal(QPoint(0,qRound(body.bottom()/dpr))).y()>area.bottom()-30) {
+            fail("body lands without sufficient HUD clearance"); ok=false;
+        }
+    } else {
+        widget.move(area.center()-QPoint(qRound(body.center().x()/dpr),qRound(body.center().y()/dpr)));
+        idle=settle();
+        body=modelAlphaBounds(idle);
+    }
+    widget.setVitals(s.stats.hp,s.stats.hp,s.stats.mp,s.stats.mp);
+    const auto first=settle();
+    const auto hp=changedColorBounds(idle,first,QColor("#51f777"));
+    const auto sp=changedColorBounds(idle,first,QColor("#ca83ff"));
+    if (hp.isEmpty() || sp.isEmpty()) return fail("missing HP/SP");
+    const auto validHud=[&](const QRect &h,const QRect &m) {
+        return !h.isEmpty() && !m.isEmpty() &&
+            h.top()>body.bottom() && m.top()>h.bottom() &&
+            area.contains(widget.mapToGlobal(QPoint(qRound(h.left()/dpr),qRound(h.top()/dpr)))) &&
+            area.contains(widget.mapToGlobal(QPoint(qRound(m.right()/dpr),qRound(m.bottom()/dpr))));
+    };
+    if (!validHud(hp,sp)) { fail("HUD overlaps body or work-area edge"); ok=false; }
+    for(int i=0;i<6;++i) {
+        QApplication::processEvents();
+        const auto frame=widget.grabFramebuffer();
+        const auto h=changedColorBounds(idle,frame,QColor("#51f777"));
+        const auto m=changedColorBounds(idle,frame,QColor("#ca83ff"));
+        if(h!=hp || m!=sp) {
+            fail("HP/SP changed at fixed pose"); ok=false; break;
+        }
+    }
+    widget.hide();
+    return ok;
+}
+static bool allRosterPresentation() {
+    dsp::DemonCatalog catalog;
+    QString error;
+    if (!catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/demons.json",&error)) {
+        std::fprintf(stderr,"Cannot load roster: %s\n",qPrintable(error)); return false;
+    }
+    const auto ids=catalog.ids();
+    QStringList failures;
+    int index=0;
+    for(const auto &id : ids) {
+        std::fprintf(stderr,"[%d/%d] %s\n",++index,int(ids.size()),qPrintable(id));
+        const auto *species=catalog.find(id);
+        if (!species || species->id!=id || !rosterCharacter(*species)) failures<<id;
+        else std::fprintf(stderr,"  PASS %s\n",qPrintable(id));
+        QApplication::processEvents();
+    }
+    std::fprintf(stderr,"Roster rendering: %d/%d passed; failed: %s\n",
+        int(ids.size()-failures.size()),int(ids.size()),qPrintable(failures.join(", ")));
+    return !ids.isEmpty() && failures.isEmpty();
+}
+
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -720,6 +881,12 @@ int main(int argc, char **argv) {
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
+    if (app.arguments().contains("--all-characters")) {
+#ifdef Q_OS_WIN
+        qunsetenv("DSP_WINDOWS_LAYERED_INDEPENDENT");
+#endif
+        return allRosterPresentation() ? 0 : 1;
+    }
     // Exercise both scheduling modes, including transitions while visible.
     const auto originalCentral = qgetenv("DSP_CENTRAL_RENDER_TICK");
     const bool hadCentral = qEnvironmentVariableIsSet("DSP_CENTRAL_RENDER_TICK");
