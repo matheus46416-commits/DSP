@@ -59,7 +59,8 @@ void OverlayWidget::setViewportScale(float scale) {
         if(m_sampledHead) *m_sampledHead-=QPointF(displacement);
         if(isVisible()) move(pos()+displacement);
     }
-    if (scaleChanged) m_sampledFeet.reset();
+    if (scaleChanged) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
+    updateInputMask();
     m_feetSampleClock.invalidate();
 }
 

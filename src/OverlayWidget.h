@@ -126,7 +126,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void setModelPath(const QString &path, bool staticModel = false, float pitch = 0,
                       float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
                       float viewportScale = 1, const QJsonObject &animationClips = {}) {
-        if (m_modelPath != path) m_sampledFeet.reset();
+        if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
         m_modelPath = path;
         m_clipPath = clipPath;
         m_animationClips = animationClips;
@@ -264,7 +264,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QStringList m_hudFootJoints;
     std::optional<glm::vec3> m_hudHeadWorld;
     std::vector<glm::vec3> m_hudFeetWorld;
-    std::optional<QPointF> m_hudHeadScreen, m_hudFeetScreen, m_sampledFeet;
+    std::optional<QPointF> m_hudHeadScreen, m_hudFeetScreen, m_sampledFeet, m_restHudHead;
+    QSize m_restHudCanvas;
     QElapsedTimer m_feetSampleClock;
     double proceduralTime() const { return dsp::visualMotionTime(m_visual, m_action, m_actionTime); }
     double visualClipTime() const { return m_actionTime * dsp::visualPlaybackRate(m_visual, activeClip()); }

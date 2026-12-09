@@ -162,7 +162,6 @@ void Service::finishBossProgress() {
                     const auto *species = catalog.find(encounterBossSpecies);
                     auto *item = new QListWidgetItem(species->name + " · " + species->race, entries);
                     item->setData(Qt::UserRole, species->id);
-                    item->setToolTip(species->description);
                 }
                 logEvent("Chefe desbloqueado: " + encounterBossSpecies);
                 if (encounterBossSpecies == "Herobrine")
@@ -678,7 +677,6 @@ void Service::showPanel() {
             const auto *species = catalog.find(id);
             auto *item = new QListWidgetItem(QString("%1 · %2").arg(species->name, species->race), entries);
             item->setData(Qt::UserRole, id);
-            item->setToolTip(species->description);
         }
         connect(search, &QLineEdit::textChanged, this, [entries](const QString &query) {
             for (int i = 0; i < entries->count(); ++i) {

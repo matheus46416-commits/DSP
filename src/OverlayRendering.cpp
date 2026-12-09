@@ -337,13 +337,8 @@ void OverlayWidget::initializeGL() {
 }
 
 void OverlayWidget::resizeGL(int width, int height) {
-    const float aspect =
-        static_cast<float>(std::max(width - 2*m_visualPadding, 1)) / static_cast<float>(std::max(height - 2*m_visualPadding, 1));
-    // Allow overhead hammer poses to use the full viewport.
     const float fieldOfView = m_clipPath.isEmpty() || m_clips.usesImportedMaterials() ? 42.0F : 46.0F;
-    m_projection = glm::perspective(glm::radians(fieldOfView), aspect, 0.1F, 100.0F);
-    m_projection[0][0] *= float(width-2*m_visualPadding)/std::max(width,1);
-    m_projection[1][1] *= float(height-2*m_visualPadding)/std::max(height,1);
+    m_projection = dsp::canvasProjection(OverlaySize*m_viewportScale,QSize(width,height),fieldOfView);
 }
 
 void OverlayWidget::projectInteraction(const glm::mat4 &camera, const glm::mat4 &model, float yaw) {
@@ -627,6 +622,10 @@ void OverlayWidget::paintGL() {
     if (m_independentActive && !m_independentPaintDevice) return;
 #endif
     PerformanceProbe::Sample sample(performanceProbe, "paintGL");
+    const auto framePixels=size()*devicePixelRatioF();
+    glViewport(0,0,framePixels.width(),framePixels.height());
+    resizeGL(width(),height());
+    glClearColor(0.F,0.F,0.F,0.F);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
     glDepthMask(GL_TRUE);
@@ -694,7 +693,10 @@ void OverlayWidget::paintGL() {
                                                : static_cast<int>(seconds * 10.0F),
                                     0, 15)]);
         painter.end();
-        glEnable(GL_DEPTH_TEST);
+        glViewport(0,0,framePixels.width(),framePixels.height());
+        glDisable(GL_SCISSOR_TEST); glDisable(GL_STENCIL_TEST);
+        glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+        glEnable(GL_DEPTH_TEST); glDepthMask(GL_TRUE);
         glEnable(GL_BLEND);
         setStraightAlphaBlend();
     }
@@ -814,7 +816,7 @@ void OverlayWidget::paintGL() {
     }
     projectInteraction(projection * view, model, yaw);
     projectHudAnchors(projection*view*wanderModel);
-    if(m_spriteFrames.isEmpty()&&!intro&&!dsp::idleHudName(m_action)&&m_visualPadding<768)
+    if(m_spriteFrames.isEmpty()&&!intro&&m_visualPadding<768)
         expandCanvasIfNeeded(projectedSkinBounds(projection*view*wanderModel));
 
     std::optional<QPointF> spriteHead;
@@ -844,21 +846,43 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     // A readback is reusable only until another draw changes the framebuffer.
     bool auxiliaryReadCurrent = false;
-    // Sample one resting anchor, then keep it fixed relative to the window.
-    // Neither the animated skeleton nor rotating silhouettes can drag the HUD.
-    if (!intro && !m_sampledFeet && dsp::idleHudName(m_action)) {
-        std::optional<QPointF> sample=m_hudFeetScreen;
-        if(!sample && m_inputBody.isValid()) sample=QPointF(m_inputBody.center().x(),m_inputBody.bottom());
-        if(!sample && m_spriteFrames.isEmpty()) {
+    // The initial idle silhouette is the reference, not an animated foot
+    // joint (which can be outside the body). Cache only after canvas settles.
+    if (!intro && dsp::idleHudName(m_action) && !m_canvasResizeQueued &&
+        (!m_sampledFeet || (m_spriteFrames.isEmpty() && m_restHudCanvas!=size()))) {
+        std::optional<QPointF> sample;
+        if(!m_spriteFrames.isEmpty() && m_inputBody.isValid())
+            sample=QPointF(m_inputBody.center().x(),m_inputBody.bottom());
+        if(m_spriteFrames.isEmpty()) {
             const qreal ratio=devicePixelRatioF();
             const int w=qRound(width()*ratio),h=qRound(height()*ratio);
             auto &pixels=auxiliaryReadPixels();pixels.resize(qsizetype(w)*h*4);
             { PerformanceProbe::Sample read(headReadProbe,"feetRead",true);
               glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data()); }
             auxiliaryReadCurrent=true;
-            for(int y=0;y<h&&!sample;++y) {
+            int left=w,right=-1,top=h,bottom=-1;
+            for(int y=0;y<h;++y) {
                 const auto *row=reinterpret_cast<const unsigned char*>(pixels.constData())+qsizetype(y)*w*4;
-                for(int x=0;x<w;++x) if(row[4*x+3]>48) {sample=QPointF(width()/2.,(h-y)/ratio);break;}
+                for(int x=0;x<w;++x) if(row[4*x+3]>48) {
+                    left=std::min(left,x);right=std::max(right,x);
+                    top=std::min(top,h-1-y);bottom=std::max(bottom,h-1-y);
+                }
+            }
+            if(right>=left && bottom>=top) {
+                const QRectF silhouette(QPointF(left/ratio,top/ratio),
+                    QSizeF((right-left+1)/ratio,(bottom-top+1)/ratio));
+                m_inputBody=silhouette;
+                sample=QPointF(silhouette.center().x(),silhouette.bottom());
+                if(m_clips.usesImportedAnimations()) {
+                    QPointF head(silhouette.center().x(),silhouette.top());
+                    if(m_hudHeadScreen && silhouette.adjusted(-8,-8,8,8).contains(*m_hudHeadScreen) &&
+                        m_hudHeadScreen->y()<=silhouette.top()+silhouette.height()*.42) {
+                        head=*m_hudHeadScreen;
+                        head.ry()-=std::clamp(silhouette.height()*.07,4.,18.);
+                    }
+                    m_restHudHead=head-QPointF(m_visualPadding,m_visualPadding);
+                }
+                m_restHudCanvas=size();
             }
         }
         if(sample) m_sampledFeet=dsp::vitalsAnchor(*sample,width(),m_visualPadding);
@@ -951,7 +975,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     // Imported GLBs use the anatomical head helper, not wings/weapons.
     // Legacy 3D models retain their configured interaction head anchor.
     // Sprites retain a fixed idle reference for non-idle labels.
-    if(m_hudHeadScreen) spriteHead=m_hudHeadScreen;
+    if(m_clips.usesImportedAnimations() && m_restHudHead)
+        spriteHead=*m_restHudHead+QPointF(m_visualPadding,m_visualPadding);
+    else if(m_hudHeadScreen) spriteHead=m_hudHeadScreen;
     else if(!m_spriteFrames.isEmpty()) {
         if(spriteHead && (!m_sampledHead || dsp::idleHudName(m_action))) m_sampledHead=spriteHead;
         if(m_sampledHead) spriteHead=m_sampledHead;

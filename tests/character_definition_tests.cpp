@@ -28,6 +28,15 @@ int main(int argc, char **argv) {
         return 1;
     }
     const auto shippedIds = catalog.ids();
+    // A symmetric expansion cannot change the apparent model size.
+    const QSize logical(280,375), enlarged(1816,1911);
+    const auto p0=canvasProjection(logical,logical,42.F);
+    const auto p1=canvasProjection(logical,enlarged,42.F);
+    for(const auto pt:{glm::vec3(-1.F,1.F,-7.F),glm::vec3(1.F,2.F,-6.F)}) {
+        const auto normal=projectedAnchor(p0,pt,logical), padded=projectedAnchor(p1,pt,enlarged);
+        check(normal && padded && std::abs(normal->x()-(padded->x()-768.))<.001 &&
+            std::abs(normal->y()-(padded->y()-768.))<.001);
+    }
     check(synchronousAlpha(true,false,false,false) && synchronousAlpha(false,false,true,false) &&
           synchronousAlpha(false,true,false,false) && !synchronousAlpha(false,false,false,false));
     check(vitalsAnchor(QPointF(17,300),280,0)==QPointF(140,300));

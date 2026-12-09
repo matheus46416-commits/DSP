@@ -5,6 +5,7 @@
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -28,6 +29,15 @@ struct SkinBounds {
 };
 // Bound all yaw angles, rather than just the facing direction at startup.
 // Padding changes the framebuffer, never the base projection's pixel scale.
+// Projection is derived from the original logical canvas, not from the
+// latest window resize event. Its focal length in logical pixels is invariant.
+inline glm::mat4 canvasProjection(QSize logical, QSize actual, float fieldOfView) {
+    const float lw=float(std::max(1,logical.width())),lh=float(std::max(1,logical.height()));
+    auto p=glm::perspective(glm::radians(fieldOfView),lw/lh,.1F,100.F);
+    p[0][0]*=lw/std::max(1,actual.width());
+    p[1][1]*=lh/std::max(1,actual.height());
+    return p;
+}
 inline double animationExtentPadding(glm::vec3 p, QSize base, float scale=1.F) {
     p *= scale;
     const double radius=std::hypot(double(p.x),double(p.z));

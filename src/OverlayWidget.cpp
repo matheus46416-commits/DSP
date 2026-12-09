@@ -1292,7 +1292,12 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     if (image.isNull()) {
         image = QImage(1, 1, QImage::Format_RGBA8888);
         aiColor3D diffuse(1, 1, 1);
-        if (importedMaterials)
+        if (m_clips.usesImportedAnimations()) {
+            aiColor4D baseColor(1.F,1.F,1.F,1.F);
+            if (material->Get(AI_MATKEY_BASE_COLOR,baseColor)==aiReturn_SUCCESS)
+                diffuse=aiColor3D(baseColor.r,baseColor.g,baseColor.b);
+            else material->Get(AI_MATKEY_COLOR_DIFFUSE,diffuse);
+        } else if (importedMaterials)
             material->Get(AI_MATKEY_COLOR_DIFFUSE, diffuse);
         image.fill(QColor::fromRgbF(std::clamp(diffuse.r, 0.f, 1.f),
                                     std::clamp(diffuse.g, 0.f, 1.f),
@@ -1355,7 +1360,8 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     };
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode(modes[0]));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode(modes[1]));
-    const bool smooth = nativeGlb && m_visual.value("smoothMaterials").toObject().value(materialKey).toBool(false);
+    const bool smooth = nativeGlb && (m_modelPath.endsWith("/HellBiker.glb",Qt::CaseInsensitive) ||
+        m_visual.value("smoothMaterials").toObject().value(materialKey).toBool(false));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, smooth ? GL_LINEAR : GL_NEAREST);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -1751,7 +1757,9 @@ void OverlayWidget::syncVisibleShape() {
     // Animated GLBs use input-only shaping when an X11 compositor is available.
     // Explicit environment settings retain the previous diagnostic override.
     const bool explicitInputShape = qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1;
-    const bool autoInputShape = !qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
+    // Keep the proven Qt shape path by default. Native input-only shapes
+    // are opt-in until real X11 pointer delivery is independently verified.
+    const bool autoInputShape = false;
     if ((explicitInputShape || autoInputShape) && isWindow()
         && QGuiApplication::platformName() == QStringLiteral("xcb")) {
         struct NativeRect { short x, y; unsigned short width, height; };

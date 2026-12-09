@@ -3,6 +3,8 @@
 #include <QTemporaryDir>
 #include <QFile>
 #include <QJsonDocument>
+#include <QDialog>
+#include <QListWidget>
 #include <cstdio>
 #include <cstdlib>
 namespace dsp {
@@ -44,6 +46,12 @@ struct ModuleBoundaryTestAccess {
         check(UnlockNoticeDurationMs == 5000 && !unlockNoticeVisible(-1) &&
               unlockNoticeVisible(0) && unlockNoticeVisible(4999) && !unlockNoticeVisible(5000) &&
               !unlockNoticeVisible(10000), "unlock notice deadline");
+        s.showPanel();
+        const auto *entries=s.panel->findChild<QListWidget*>("catalogEntries");
+        check(entries && entries->count()>0,"catalog panel contains entries");
+        for(int n=0;n<entries->count();++n)
+            check(entries->item(n)->toolTip().isEmpty(),"no catalog description tooltip");
+        s.panel->hide();
         check(OverlayWidget::spawnBounds(1.F) == QRect(55,39,170,285), "original footprint");
         check(OverlayWidget::spawnBounds(2.F) == QRect(115,114,330,504), "scaled footprint");
     }
