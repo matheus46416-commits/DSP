@@ -149,7 +149,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     // Stable model-local floor reference, excluding HUD and transient effects.
     int logicalVitalsFoot() const {
-        if (m_sampledFeet) return std::max(qRound(m_sampledFeet->y()) + 1, m_rawVitalsFoot);
+        if (m_sampledFeet) return qRound(m_sampledFeet->y()) + 1;
         if (m_rawVitalsFoot >= 0) return m_rawVitalsFoot;
         if (m_inputBody.isValid()) return m_inputBody.toAlignedRect().bottom() - m_visualPadding + 1;
         return -1;

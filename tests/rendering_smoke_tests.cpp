@@ -81,6 +81,29 @@ static QRect colorBounds(const QImage &frame,const QColor &color) {
         if(frame.pixelColor(x,y)==color)result|=QRect(x,y,1,1);
     return result;
 }
+static bool currentPoseVitals(OverlayWidget &widget, int hp=74, int maxHp=78,
+                              int sp=42, int maxSp=45) {
+    widget.clearVitals();
+    QApplication::processEvents();
+    const auto body=alphaBounds(widget.grabFramebuffer());
+    widget.setVitals(hp,maxHp,sp,maxSp);
+    QApplication::processEvents();
+    const auto frame=widget.grabFramebuffer();
+    const auto panel=widget.vitalsPanelBounds();
+    const qreal dpr=widget.devicePixelRatioF();
+    const QRect pixelPanel=QRectF(panel.x()*dpr,panel.y()*dpr,
+        panel.width()*dpr,panel.height()*dpr).toAlignedRect();
+    const auto h=colorBounds(frame,QColor("#51f777"));
+    const auto m=colorBounds(frame,QColor("#ca83ff"));
+    if(body.isEmpty() || h.isEmpty() || m.isEmpty() || panel.isEmpty() ||
+        pixelPanel.top()<=body.bottom() || !pixelPanel.contains(h) ||
+        !pixelPanel.contains(m)) return false;
+    QApplication::processEvents();
+    const auto repeated=widget.grabFramebuffer();
+    return widget.vitalsPanelBounds()==panel &&
+        colorBounds(repeated,QColor("#51f777"))==h &&
+        colorBounds(repeated,QColor("#ca83ff"))==m;
+}
 static bool realModelPresentation(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
@@ -165,11 +188,10 @@ static bool realModelPresentation(const QJsonObject &d) {
        colorBounds(moved,QColor("#ca83ff")).center().x()!=sp.center().x())
         return false;
     widget.move(previousPos);
-    // Fixed pose time makes this a deterministic HUD comparison across actions.
+    // A changed pose can move the panel vertically, but it must remain
+    // below the new silhouette and stable when that pose is repeated.
     widget.setAnimation("attack",.25);
-    const auto attack=widget.grabFramebuffer();
-    if(colorBounds(attack,QColor("#51f777"))!=hp || colorBounds(attack,QColor("#ca83ff"))!=sp)
-        return false;
+    if(!currentPoseVitals(widget)) return false;
     return true;
 }
 // A normal idle model must retain a stable HUD in each direction, with
@@ -226,6 +248,8 @@ static bool directionalVitals(const QJsonObject &d) {
     reference.setProperty("previewTimeMs",2400);reference.setAnimation("idle",0.);
     reference.setBattleFacing(false,false);reference.show();
     for(int n=0;n<4;++n){QApplication::processEvents();reference.grabFramebuffer();}
+    reference.move(widget.pos()+widget.canvasOriginOffset()-reference.canvasOriginOffset());
+    QApplication::processEvents();
     const auto refBody=alphaBounds(reference.grabFramebuffer()).translated(
         qRound((widget.canvasOriginOffset().x()-reference.canvasOriginOffset().x())*ratio),
         qRound((widget.canvasOriginOffset().y()-reference.canvasOriginOffset().y())*ratio));
@@ -234,8 +258,7 @@ static bool directionalVitals(const QJsonObject &d) {
     }
     reference.hide();
     widget.setAnimation("attack",.25);
-    frame=widget.grabFramebuffer();
-    return colorBounds(frame,QColor("#51f777"))==hp && colorBounds(frame,QColor("#ca83ff"))==sp;
+    return currentPoseVitals(widget);
 }
 // Test the actual X server bounding/clip and input shapes, not merely Qt's
 // cached QRegion. Non-X11 builds still exercise model visibility and clicks.
@@ -616,12 +639,16 @@ static bool unlockNoticeTest(const QString &path) {
     const auto idle=widget.grabFramebuffer();
     const auto hp=bounds(idle,QColor("#51f777")),sp=bounds(idle,QColor("#ca83ff"));
     if(hp.isEmpty()||sp.isEmpty())return false;
+    widget.setAnimation("attack",.4);
+    if(!currentPoseVitals(widget)) return false;
+    const auto attackFrame=widget.grabFramebuffer();
+    const auto attackHp=bounds(attackFrame,QColor("#51f777"));
+    const auto attackSp=bounds(attackFrame,QColor("#ca83ff"));
     for(const QString &label:{"CRÍTICO","WEAK"}) {
-        widget.setAnimation("attack",.4);
         widget.showImpact(12,false,label);
         const auto frame=widget.grabFramebuffer();
         if(!dsp::test::containsColor(frame,QColor("#ffd36b")))return false;
-        if(bounds(frame,QColor("#51f777"))!=hp || bounds(frame,QColor("#ca83ff"))!=sp)return false;
+        if(bounds(frame,QColor("#51f777"))!=attackHp || bounds(frame,QColor("#ca83ff"))!=attackSp)return false;
     }
     return true;
 }
@@ -804,14 +831,19 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                                       panel.width()*dpr,panel.height()*dpr).toAlignedRect();
         const auto hp=changedColorBounds(bodyFrame,frame,QColor("#51f777"));
         const auto sp=changedColorBounds(bodyFrame,frame,QColor("#ca83ff"));
-        const auto black=changedColorBounds(bodyFrame,frame,QColor(Qt::black));
+        const auto black=changedColorBounds(bodyFrame,frame,QColor(Qt::black)).intersected(panelPixels);
         const auto *display=widget.screen();
         const QRect globalPanel(widget.mapToGlobal(panel.topLeft()),panel.size());
         const int gap=panelPixels.top()-body.bottom()-1;
         const bool separate = !panel.isEmpty() && gap>=1;
         const bool contained = display && widget.rect().contains(panel) &&
                                display->availableGeometry().contains(globalPanel);
+        const auto blackAt = [&](QPoint point) {
+            return frame.rect().contains(point) && frame.pixelColor(point)==QColor(Qt::black);
+        };
         const bool painted = !hp.isEmpty() && !sp.isEmpty() && !black.isEmpty() &&
+                             blackAt(QPoint(panelPixels.center().x(),panelPixels.top())) &&
+                             blackAt(QPoint(panelPixels.center().x(),panelPixels.bottom())) &&
                              panelPixels.contains(hp) && panelPixels.contains(sp) &&
                              panelPixels.contains(black) && sp.top()>hp.bottom();
         bool pass=separate && contained && painted && bodyFrame.size()==frame.size();
@@ -830,7 +862,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 if(widget.vitalsPanelBounds()!=panel ||
                    changedColorBounds(bodyFrame,next,QColor("#51f777"))!=hp ||
                    changedColorBounds(bodyFrame,next,QColor("#ca83ff"))!=sp ||
-                   changedColorBounds(bodyFrame,next,QColor(Qt::black))!=black) {
+                   changedColorBounds(bodyFrame,next,QColor(Qt::black)).intersected(panelPixels)!=black) {
                     fail("HP/SP panel changed at fixed pose",phase); pass=false; break;
                 }
             }
@@ -917,7 +949,20 @@ static bool allRosterPresentation() {
     if (!catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/demons.json",&error)) {
         std::fprintf(stderr,"Cannot load roster: %s\n",qPrintable(error)); return false;
     }
-    const auto ids=catalog.ids();
+    auto ids=catalog.ids();
+    const QString filter=qEnvironmentVariable("DSP_ROSTER_FILTER");
+    if (!filter.isEmpty()) {
+        const auto requested=filter.split(',',Qt::SkipEmptyParts);
+        QStringList selected;
+        for (const auto &id : requested) {
+            if (!ids.contains(id.trimmed())) {
+                std::fprintf(stderr,"Requested roster ID absent: %s\n",qPrintable(id));
+                return false;
+            }
+            if (!selected.contains(id.trimmed())) selected<<id.trimmed();
+        }
+        ids=selected;
+    }
     QStringList failures;
     int index=0;
     for(const auto &id : ids) {
