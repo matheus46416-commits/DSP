@@ -4,6 +4,35 @@ O catálogo em `catalog/characters/*.json` é carregado na inicialização quand
 
 Campos opcionais: `portrait` (caminho relativo à raiz), `spriteActions` (objeto ação → lista ordenada de caminhos PNG), `moveAnimations` (objeto nome interno da habilidade → ação de sprite). Sem configuração específica, as animações existentes continuam em uso. Exemplo: `"spriteActions": {"ice_cast": ["models/example/frame-01.png"]}, "moveAnimations": {"bufu": "ice_cast"}`. Os tempos atuais são mantidos. `externalInteraction` contém a regra versionada de Pixie/HighPixie; outras interações ainda usam C++. `clipPath` aponta para o arquivo de clipes 3D existente. Retrato explícito tem prioridade; sem retrato 2D usa idle e 3D mantém a apresentação anterior.
 
+## Animações GLB
+
+Para modelos GLB, `animationClips` associa cada ação semântica ao nome exato do clipe embutido no arquivo. O carregador valida esses nomes ao abrir o catálogo.
+
+Ações reconhecidas nesta integração:
+- `idle`: repouso normal.
+- `idle_low_hp`: repouso alternativo quando HP está em 50% ou menos; só substitui o repouso quando o personagem não está andando nem executando outra ação.
+- `attack`: ataque padrão, usado para habilidades físicas.
+- `special_attack`: usado para habilidades não físicas quando o personagem possui esse mapeamento.
+- `hurt`: dano comum.
+- `critical_hurt`: dano recebido de um golpe crítico físico; se não estiver mapeado, o DSP usa `hurt`.
+- `victory`: comemoração após vencer.
+
+Exemplo:
+```json
+"animations": ["idle", "idle_low_hp", "attack", "special_attack", "hurt", "critical_hurt", "victory", "exorcise"],
+"animationClips": {
+  "idle": "b00",
+  "idle_low_hp": "b02",
+  "attack": "b03",
+  "special_attack": "b04",
+  "hurt": "b01",
+  "critical_hurt": "b201",
+  "victory": "b05"
+}
+```
+
+`exorcise` pode continuar na lista de ações sem um clipe GLB próprio; nesse caso, a apresentação usa o repouso como pose-base enquanto a rotina de remoção existente termina. Ações não mapeadas não são inferidas a partir de nomes de clipe.
+
 Pendências: migração de outros behaviors, validação mais abrangente de recursos e habilidades, duração/ancoragem por frame, animações 3D por habilidade, testes gráficos e CI. Não há sistema de mods.
 
 ## Fase 8.4
