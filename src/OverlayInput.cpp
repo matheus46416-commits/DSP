@@ -211,7 +211,13 @@ bool OverlayWidget::acceptsVisualInput(QPoint point) const {
 #endif
     // The independent X11 input shape deliberately clears QWidget's visual mask.
     const QVariant nativeRegion = property("_dspInputRegion");
+#ifdef Q_OS_LINUX
+    // Native input changes follow the completed frame on the GUI event loop.
+    if(!rect().contains(point) || !m_hasMaskSample)return false;
+    const QRegion input=nativeRegion.isValid() ? m_visibleShape : qtPresentationMask(m_visibleShape);
+#else
     const QRegion input = nativeRegion.isValid() ? nativeRegion.value<QRegion>() : mask();
+#endif
     if (!input.contains(point)) return false;
     if (m_reportRect.contains(point)) return true;
     // Imported models already have an exact alpha-derived region. A fallback

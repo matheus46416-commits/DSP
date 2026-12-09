@@ -24,6 +24,9 @@
 #include <QMenu>
 #include <QMouseEvent>
 #include <QOpenGLShaderProgram>
+#include <QOpenGLFramebufferObject>
+#include <QOpenGLPaintDevice>
+#include <QPointer>
 #include <QPainter>
 #include <QPolygon>
 #include <QRegion>
@@ -205,6 +208,9 @@ OverlayWidget::OverlayWidget(QWidget *parent)
     QSurfaceFormat surfaceFormat = QSurfaceFormat::defaultFormat();
     surfaceFormat.setDepthBufferSize(std::max(surfaceFormat.depthBufferSize(), 24));
     surfaceFormat.setStencilBufferSize(std::max(surfaceFormat.stencilBufferSize(), 8));
+#ifdef Q_OS_LINUX
+    surfaceFormat.setSamples(0);
+#endif
     setFormat(surfaceFormat);
 
     m_asyncMaskPbo = qEnvironmentVariableIntValue("DSP_ASYNC_MASK_PBO") == 1;
@@ -223,7 +229,11 @@ OverlayWidget::OverlayWidget(QWidget *parent)
     setAttribute(Qt::WA_NoSystemBackground);
     setAutoFillBackground(false);
     setFocusPolicy(Qt::NoFocus);
+#ifdef Q_OS_LINUX
+    setUpdateBehavior(QOpenGLWidget::PartialUpdate);
+#else
     setUpdateBehavior(QOpenGLWidget::NoPartialUpdate);
+#endif
     // A compact initial size keeps the demon unobtrusive while preserving a
     // readable silhouette on ordinary desktop resolutions.
     setFixedSize(OverlaySize);
@@ -259,6 +269,10 @@ OverlayWidget::~OverlayWidget() {
         makeCurrent();
 #ifdef Q_OS_WIN
         releaseIndependentGl();
+#endif
+#ifdef Q_OS_LINUX
+        m_linuxFrameDevice.reset();
+        m_linuxFrameFbo.reset();
 #endif
         resetAsyncMaskReadback();
         destroyGlResources();
@@ -531,6 +545,9 @@ void OverlayWidget::hideEvent(QHideEvent *event) {
 }
 
 QPaintDevice *OverlayWidget::renderPaintDevice() {
+#ifdef Q_OS_LINUX
+    if (m_linuxFrameActive && m_linuxFrameDevice) return m_linuxFrameDevice.get();
+#endif
 #ifdef Q_OS_WIN
     if (m_independentPaintDevice) return m_independentPaintDevice;
 #endif
@@ -538,6 +555,12 @@ QPaintDevice *OverlayWidget::renderPaintDevice() {
 }
 
 void OverlayWidget::setStraightAlphaBlend() {
+#ifdef Q_OS_LINUX
+    if (m_linuxFrameActive) {
+        glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+        return;
+    }
+#endif
 #ifdef Q_OS_WIN
     if (m_independentPaintDevice) {
         // Straight shader output over premultiplied pixels; avoid squaring alpha.
@@ -1806,124 +1829,17 @@ void OverlayWidget::syncVisibleShape() {
         dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     }
     QRegion visible = m_visibleShape;
- #if defined(Q_OS_LINUX)
-    // X11 distinguishes the input shape from the bounding (visual) shape.
-    // Animated GLBs use input-only shaping when an X11 compositor is available.
-    // Explicit environment settings retain the previous diagnostic override.
-    const bool explicitInputShape = qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1;
-    // Keep the just-approved sprite presentation. Restore the earlier Qt
-    // silhouette path for 3D until real X11 pointer delivery is verified.
-    const bool autoInputShape = !m_spriteFrames.isEmpty() && !qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
-    if ((explicitInputShape || autoInputShape) && isWindow()
-        && QGuiApplication::platformName() == QStringLiteral("xcb")) {
-        struct NativeRect { short x, y; unsigned short width, height; };
-        using Combine = void (*)(void *, unsigned long, int, int, int, NativeRect *, int, int, int);
-        using CombineMask = void (*)(void *, unsigned long, int, int, int, unsigned long, int);
-        using Query = int (*)(void *, int *, int *);
-        using Flush = int (*)(void *);
-        using Sync = int (*)(void *, int);
-        static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
-        static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
-        static const auto combine = reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
-        static const auto combineMask = reinterpret_cast<CombineMask>(shapeLibrary.resolve("XShapeCombineMask"));
-        static const auto query = reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
-        static const auto flush = reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
-        static const auto sync = reinterpret_cast<Sync>(xLibrary.resolve("XSync"));
-        using OpenDisplay = void *(*)(const char *);
-        using CloseDisplay = int (*)(void *);
-        static const auto openDisplay = reinterpret_cast<OpenDisplay>(xLibrary.resolve("XOpenDisplay"));
-        static const auto closeDisplay = reinterpret_cast<CloseDisplay>(xLibrary.resolve("XCloseDisplay"));
-        // Independent Xlib connection works even when Qt's xcb feature macro
-        // is absent from the public build headers.
-        static std::unique_ptr<void, void(*)(void*)> connection(openDisplay ? openDisplay(nullptr) : nullptr,
-            [](void *p){ if (p && closeDisplay) closeDisplay(p); });
-        void *display = connection.get();
-        int eventBase = 0, errorBase = 0;
-        if (autoInputShape && !property("_dspCompositorAvailable").isValid()) {
-            using DefaultScreen = int (*)(void *);
-            using InternAtom = unsigned long (*)(void *, const char *, int);
-            using SelectionOwner = unsigned long (*)(void *, unsigned long);
-            static const auto defaultScreen = reinterpret_cast<DefaultScreen>(xLibrary.resolve("XDefaultScreen"));
-            static const auto internAtom = reinterpret_cast<InternAtom>(xLibrary.resolve("XInternAtom"));
-            static const auto selectionOwner = reinterpret_cast<SelectionOwner>(xLibrary.resolve("XGetSelectionOwner"));
-            bool composited = false;
-            if (display && defaultScreen && internAtom && selectionOwner) {
-                const auto name = QByteArray("_NET_WM_CM_S") + QByteArray::number(defaultScreen(display));
-                const auto atom = internAtom(display,name.constData(),1);
-                composited = atom && selectionOwner(display,atom);
-            }
-            setProperty("_dspCompositorAvailable",composited);
-            qInfo() << "DSP GLB X11 compositor:" << composited << m_modelPath;
-        }
-        if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && display && combine && combineMask && query && flush && sync
-            && query(display, &eventBase, &errorBase)) {
-            const auto id = winId();
-            m_nativeShapeSamplePixels=pixels;
-            m_nativeShapeSampleDpr=dpr;
-            // The native bounding/clip shapes must be rectangular defaults,
-            // not the old small silhouette. The input shape is independent.
-            // Reapply after canvas resize even if the alpha runs are unchanged.
-            const bool reset = !mask().isEmpty() ||
-                property("_dspInputWindow").toULongLong() != qulonglong(id) ||
-                property("_dspInputCanvas").toSize() != pixels;
-            // Never call clearMask() or QGuiApplication::sync() while a GL
-            // frame is on the stack: sync can dispatch resize/paint events,
-            // changing the FBO and leaving Qt's readback on the wrong target.
-            if (m_nativeShapeResetQueued) {
-                m_shapeDirty=false;
-                return;
-            }
-            const auto submit=[this,display](unsigned long window,
-                const QRegion &region,QSize pixelSize,qreal ratio,bool wait) {
-                std::vector<NativeRect> rectangles;
-                rectangles.reserve(region.rectCount());
-                for (const QRect &r:region) {
-                    const QRect p=QRectF(r.x()*ratio,r.y()*ratio,
-                        r.width()*ratio,r.height()*ratio).toAlignedRect();
-                    rectangles.push_back({short(p.x()),short(p.y()),
-                        static_cast<unsigned short>(p.width()),
-                        static_cast<unsigned short>(p.height())});
-                }
-                combine(display,window,2,0,0,rectangles.data(),int(rectangles.size()),0,0);
-                if(wait) sync(display,0); else flush(display);
-                setProperty("_dspInputWindow",QVariant::fromValue(qulonglong(window)));
-                setProperty("_dspInputCanvas",pixelSize);
-                setProperty("_dspInputRegion",QVariant::fromValue(region));
-            };
-            if(reset) {
-                m_nativeShapeResetQueued=true;
-                QTimer::singleShot(0,this,[this,display,submit] {
-                    // This callback is outside paintGL. Keep the pending flag
-                    // set while Qt synchronizes so a nested paint can update
-                    // the sample, but cannot start another reset.
-                    if(!isVisible()) {m_nativeShapeResetQueued=false;return;}
-                    if(!mask().isEmpty())clearMask();
-                    QGuiApplication::sync();
-                    if(!isVisible()) {m_nativeShapeResetQueued=false;return;}
-                    const auto window=winId();
-                    const auto currentPixels=size()*devicePixelRatioF();
-                    if(m_nativeShapeSamplePixels!=currentPixels ||
-                       m_nativeShapeSampleDpr!=devicePixelRatioF()) {
-                        m_nativeShapeResetQueued=false;
-                        updateInputMask();update();
-                        return;
-                    }
-                    combineMask(display,window,0,0,0,0,0);
-                    combineMask(display,window,1,0,0,0,0);
-                    submit(window,m_visibleShape,currentPixels,m_nativeShapeSampleDpr,true);
-                    m_nativeShapeResetQueued=false;
-                });
-            } else if (property("_dspInputRegion").value<QRegion>()!=visible) {
-                submit(id,visible,pixels,dpr,property("previewTimeMs").isValid());
-            }
-            m_shapeDirty = false;
-            return;
-        }
+#ifdef Q_OS_LINUX
+    // Coalesce input changes after the full GL callback returns. Window
+    // geometry and native shapes must never mutate a framebuffer in use.
+    m_nativeShapeSamplePixels=pixels;
+    m_nativeShapeSampleDpr=dpr;
+    if (!m_nativeShapeCommitQueued) {
+        m_nativeShapeCommitQueued=true;
+        QTimer::singleShot(0,this,&OverlayWidget::commitLinuxShape);
     }
-    // Do not consult a previous native input region when falling back to Qt.
-    setProperty("_dspInputRegion",QVariant());
-    setProperty("_dspInputCanvas",QVariant());
-    setProperty("_dspInputWindow",QVariant());
+    m_shapeDirty=false;
+    return;
 #endif
 #ifdef Q_OS_WIN
     if (qEnvironmentVariableIntValue("DSP_WINDOWS_LAYERED") == 1 && !m_asyncMaskPbo) {
@@ -1949,6 +1865,16 @@ void OverlayWidget::syncVisibleShape() {
         return;
     }
 #endif
+    visible=qtPresentationMask(visible);
+    if (visible != mask()) {
+        PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
+        setMask(visible);
+    }
+    m_shapeDirty = false;
+}
+
+
+QRegion OverlayWidget::qtPresentationMask(QRegion visible) const {
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
     if (m_introFinished && m_action != "exorcise" && hit.isValid())
         visible += QRegion(hit.toAlignedRect().intersected(rect()));
@@ -1962,10 +1888,115 @@ void OverlayWidget::syncVisibleShape() {
         else
             visible |= mask();
     }
-    if (visible != mask()) {
-        PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
-        setMask(visible);
-    }
-    m_shapeDirty = false;
+    return visible;
 }
 
+#ifdef Q_OS_LINUX
+void OverlayWidget::commitLinuxShape() {
+    if (!isVisible()) {m_nativeShapeCommitQueued=false;return;}
+    auto pixels=size()*devicePixelRatioF();
+    auto dpr=devicePixelRatioF();
+    if (m_nativeShapeSamplePixels!=pixels || m_nativeShapeSampleDpr!=dpr) {
+        m_nativeShapeCommitQueued=false;
+        updateInputMask();update();return;
+    }
+    const bool explicitInputShape=qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE")==1;
+    const bool autoInputShape=!qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
+    if ((explicitInputShape || autoInputShape) && isWindow() &&
+        QGuiApplication::platformName()==QStringLiteral("xcb")) {
+        struct NativeRect {short x,y;unsigned short width,height;};
+        using Combine=void(*)(void*,unsigned long,int,int,int,NativeRect*,int,int,int);
+        using CombineMask=void(*)(void*,unsigned long,int,int,int,unsigned long,int);
+        using Query=int(*)(void*,int*,int*);
+        using Flush=int(*)(void*);
+        using Sync=int(*)(void*,int);
+        using OpenDisplay=void*(*)(const char*);
+        using CloseDisplay=int(*)(void*);
+        using DefaultScreen=int(*)(void*);
+        using InternAtom=unsigned long(*)(void*,const char*,int);
+        using SelectionOwner=unsigned long(*)(void*,unsigned long);
+        static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
+        static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
+        static const auto combine=reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
+        static const auto combineMask=reinterpret_cast<CombineMask>(shapeLibrary.resolve("XShapeCombineMask"));
+        static const auto query=reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
+        static const auto flush=reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
+        static const auto sync=reinterpret_cast<Sync>(xLibrary.resolve("XSync"));
+        static const auto openDisplay=reinterpret_cast<OpenDisplay>(xLibrary.resolve("XOpenDisplay"));
+        static const auto closeDisplay=reinterpret_cast<CloseDisplay>(xLibrary.resolve("XCloseDisplay"));
+        static const auto defaultScreen=reinterpret_cast<DefaultScreen>(xLibrary.resolve("XDefaultScreen"));
+        static const auto internAtom=reinterpret_cast<InternAtom>(xLibrary.resolve("XInternAtom"));
+        static const auto selectionOwner=reinterpret_cast<SelectionOwner>(xLibrary.resolve("XGetSelectionOwner"));
+        static std::unique_ptr<void,void(*)(void*)> connection(openDisplay?openDisplay(nullptr):nullptr,
+            [](void *p){if(p&&closeDisplay)closeDisplay(p);});
+        auto *display=connection.get();
+        if(autoInputShape && !property("_dspCompositorAvailable").isValid()) {
+            bool composited=false;
+            if(display&&defaultScreen&&internAtom&&selectionOwner) {
+                const auto name=QByteArray("_NET_WM_CM_S")+QByteArray::number(defaultScreen(display));
+                const auto atom=internAtom(display,name.constData(),1);
+                composited=atom&&selectionOwner(display,atom);
+            }
+            setProperty("_dspCompositorAvailable",composited);
+            qInfo()<<"DSP X11 compositor:"<<composited<<m_modelPath;
+        }
+        static const bool shapeAvailable=[&] {
+            int eventBase=0,errorBase=0;
+            return display&&query&&query(display,&eventBase,&errorBase);
+        }();
+        if((explicitInputShape || property("_dspCompositorAvailable").toBool()) &&
+            shapeAvailable && combine && combineMask && flush && sync) {
+            auto window=winId();
+            const bool reset=!mask().isEmpty() ||
+                property("_dspInputWindow").toULongLong()!=qulonglong(window) ||
+                property("_dspInputCanvas").toSize()!=pixels;
+            if(reset) {
+                QPointer<OverlayWidget> guard(this);
+                if(!mask().isEmpty())clearMask();
+                QGuiApplication::sync();
+                if(!guard)return;
+                if(!isVisible()) {m_nativeShapeCommitQueued=false;return;}
+                window=winId();
+                pixels=size()*devicePixelRatioF();
+                dpr=devicePixelRatioF();
+                if(m_nativeShapeSamplePixels!=pixels || m_nativeShapeSampleDpr!=dpr) {
+                    m_nativeShapeCommitQueued=false;
+                    updateInputMask();update();return;
+                }
+                // Visual and clip shapes are rectangular; only the input
+                // region follows the alpha of the completed RGBA frame.
+                combineMask(display,window,0,0,0,0,0);
+                combineMask(display,window,1,0,0,0,0);
+            }
+            const QRegion visible=m_visibleShape;
+            if(reset || property("_dspInputRegion").value<QRegion>()!=visible) {
+                std::vector<NativeRect> rectangles;
+                rectangles.reserve(visible.rectCount());
+                for(const QRect &r:visible) {
+                    const auto p=QRectF(r.x()*dpr,r.y()*dpr,r.width()*dpr,r.height()*dpr).toAlignedRect();
+                    rectangles.push_back({short(p.x()),short(p.y()),
+                        static_cast<unsigned short>(p.width()),static_cast<unsigned short>(p.height())});
+                }
+                combine(display,window,2,0,0,rectangles.data(),int(rectangles.size()),0,0);
+                if(reset || property("previewTimeMs").isValid())sync(display,0);
+                else flush(display);
+                setProperty("_dspInputWindow",QVariant::fromValue(qulonglong(window)));
+                setProperty("_dspInputCanvas",pixels);
+                setProperty("_dspInputRegion",QVariant::fromValue(visible));
+            }
+            m_nativeShapeCommitQueued=false;
+            return;
+        }
+    }
+    // Non-composited desktops retain the legacy silhouette presentation.
+    setProperty("_dspInputRegion",QVariant());
+    setProperty("_dspInputCanvas",QVariant());
+    setProperty("_dspInputWindow",QVariant());
+    const auto visible=qtPresentationMask(m_visibleShape);
+    if(visible!=mask()) {
+        PerformanceProbe::Sample apply(applyMaskProbe,"applyMask",true);
+        setMask(visible);
+    }
+    m_nativeShapeCommitQueued=false;
+}
+#endif

@@ -43,10 +43,10 @@ class QResizeEvent;
 class QShowEvent;
 class QScreen;
 class QPaintDevice;
-#ifdef Q_OS_WIN
-class QOffscreenSurface;
 class QOpenGLFramebufferObject;
 class QOpenGLPaintDevice;
+#ifdef Q_OS_WIN
+class QOffscreenSurface;
 namespace dsp { class WindowsLayeredSurface; }
 #endif
 
@@ -250,11 +250,18 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void updatePose(float seconds);
     void updateInputMask() { m_shapeDirty = true; }
     void syncVisibleShape();
+    QRegion qtPresentationMask(QRegion visible) const;
 #ifdef Q_OS_LINUX
-    bool m_nativeShapeResetQueued = false;
+    void commitLinuxShape();
+    void renderIsolatedLinuxFrame();
+    bool m_nativeShapeCommitQueued = false;
     QSize m_nativeShapeSamplePixels;
     qreal m_nativeShapeSampleDpr = 1.;
+    bool m_linuxFrameActive = false;
+    std::unique_ptr<QOpenGLFramebufferObject> m_linuxFrameFbo;
+    std::unique_ptr<QOpenGLPaintDevice> m_linuxFrameDevice;
 #endif
+    void renderFrame();
     void resetAsyncMaskReadback();
     void setViewportScale(float scale);
     bool acceptsVisualInput(QPoint point) const;

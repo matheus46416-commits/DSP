@@ -395,6 +395,110 @@ static bool protagonistFlyVisible(const QJsonObject &d) {
     }
     return true;
 }
+#ifdef Q_OS_LINUX
+// Reproduce the reported 2D/3D flicker across several simultaneously visible
+// contexts, then enlarge and restore each canvas without changing the pose.
+static bool mixedFrameStability() {
+    struct Restore {
+        QByteArray isolate=qgetenv("DSP_LINUX_ISOLATED_FRAME"),
+            input=qgetenv("DSP_X11_INPUT_SHAPE"),hud=qgetenv("DSP_RASTER_HUD");
+        ~Restore(){
+            if(isolate.isNull())qunsetenv("DSP_LINUX_ISOLATED_FRAME");else qputenv("DSP_LINUX_ISOLATED_FRAME",isolate);
+            if(input.isNull())qunsetenv("DSP_X11_INPUT_SHAPE");else qputenv("DSP_X11_INPUT_SHAPE",input);
+            if(hud.isNull())qunsetenv("DSP_RASTER_HUD");else qputenv("DSP_RASTER_HUD",hud);
+        }
+    } restore;
+    qputenv("DSP_LINUX_ISOLATED_FRAME","1");
+    qputenv("DSP_X11_INPUT_SHAPE","1");
+    qputenv("DSP_RASTER_HUD","1");
+    struct Entry {
+        std::unique_ptr<OverlayWidget> widget;
+        QJsonObject visual;
+        QImage baseline;
+    };
+    std::vector<Entry> entries;
+    const QString catalog=QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/";
+    for(const QString &path:{QStringLiteral("models/SMT2/Zombie/idle.png"),
+        QStringLiteral("models/Doom/Zombieman/idle.png"),QStringLiteral("Thor"),QStringLiteral("Decarabia")}) {
+        QJsonObject d;
+        if(path.endsWith(".png"))d["model"]=path;
+        else {
+            if(path=="Decarabia"&&!QFile::exists(catalog+"nocturne-import-report.json"))continue;
+            QFile file(catalog+"characters/"+path+".json");
+            if(!file.open(QIODevice::ReadOnly))return false;
+            d=QJsonDocument::fromJson(file.readAll()).object();
+        }
+        Entry e;
+        e.widget=std::make_unique<OverlayWidget>();
+        auto &w=*e.widget;
+        w.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
+            float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
+            float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+        e.visual=d["visual"].toObject();e.visual["canvasPadding"]=0;
+        w.setVisualSettings(e.visual);
+        w.setEffects(false);w.setWanderPose({},false,false,false);
+        w.setAnimation("idle",0.);w.setBattleFacing(true,false);
+        w.setProperty("previewTimeMs",2400);w.show();
+        entries.push_back(std::move(e));
+    }
+    const auto settle=[&] {
+        for(int n=0;n<4;++n){
+            QApplication::processEvents();
+            for(auto &e:entries)e.widget->grabFramebuffer();
+        }
+        QApplication::processEvents();
+    };
+    settle();
+    for(auto &e:entries) {
+        auto &w=*e.widget;
+        if(!w.rendererReady() || !w.property("_dspIsolatedFrameReady").toBool())return false;
+        if(auto *screen=w.screen())w.move(screen->geometry().center()-w.rect().center());
+        w.setVitals(74,78,42,45);
+    }
+    settle();
+    for(auto &e:entries) {
+        e.baseline=e.widget->grabFramebuffer();
+        if(alphaBounds(e.baseline).isEmpty() ||
+           colorBounds(e.baseline,QColor("#51f777")).isEmpty() ||
+           colorBounds(e.baseline,QColor("#ca83ff")).isEmpty())return false;
+    }
+    for(int cycle=0;cycle<8;++cycle) {
+        for(auto &e:entries) {
+            auto &w=*e.widget;
+            const auto frame=w.grabFramebuffer();
+            if(frame!=e.baseline || !w.property("_dspIsolatedFrameReady").toBool()) {
+                const bool saved=frame.save(QStringLiteral("dsp-render-regression-mixed-%1.png").arg(cycle));
+                std::fprintf(stderr,"Mixed frame changed at fixed pose, cycle=%d dump=%d\n",cycle,int(saved));
+                return false;
+            }
+        }
+        QApplication::processEvents();
+        for(auto &e:entries)if(!nativeShapeMatches(*e.widget))return false;
+    }
+    for(auto &e:entries) {
+        auto visual=e.visual;visual["canvasPadding"]=384;
+        e.widget->setVisualSettings(visual);
+    }
+    settle();
+    for(auto &e:entries) {
+        const auto frame=e.widget->grabFramebuffer();
+        const auto body=alphaBounds(frame);
+        if(!e.widget->property("_dspIsolatedFrameReady").toBool() ||
+           body.isEmpty() || body.left()<=1 || body.top()<=1 ||
+           body.right()>=frame.width()-2 || body.bottom()>=frame.height()-2)return false;
+        e.widget->setVisualSettings(e.visual);
+    }
+    settle();
+    for(auto &e:entries) {
+        if(e.widget->grabFramebuffer()!=e.baseline ||
+           !e.widget->property("_dspIsolatedFrameReady").toBool()) {
+            std::fprintf(stderr,"Mixed frame changed after resize round trip\n");return false;
+        }
+    }
+    return true;
+}
+#endif
+
 static bool actualNocturnePresentation() {
     const QString catalog=QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/";
     const bool imported=QFile::exists(catalog+"nocturne-import-report.json");
@@ -668,6 +772,12 @@ int main(int argc, char **argv) {
     qunsetenv("DSP_WINDOWS_LAYERED_INDEPENDENT");
 #endif
     if (!actualNocturnePresentation()) return 1;
+#ifdef Q_OS_LINUX
+    if (!mixedFrameStability()) {
+        std::fprintf(stderr,"Mixed 2D/3D complete-frame stability failed\n");
+        return 1;
+    }
+#endif
     for (const QString &path : {QStringLiteral("models/SMT2/JackFrost2D/idle.png"), QStringLiteral("model.DAE")}) {
         if (!render(path)) { std::fprintf(stderr,"Rendering failed: %s\n",qPrintable(path)); return 1; }
     }

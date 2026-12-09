@@ -28,6 +28,8 @@
 #include <QShowEvent>
 #include <QSurfaceFormat>
 #include <QOpenGLContext>
+#include <QOpenGLFramebufferObject>
+#include <QOpenGLPaintDevice>
 #include <QTimer>
 #include <glm/gtc/constants.hpp>
 
@@ -49,6 +51,15 @@
 #include <string_view>
 
 namespace {
+#ifdef Q_OS_LINUX
+class LinuxFramePaintDevice final : public QOpenGLPaintDevice {
+    QOpenGLFramebufferObject &m_target;
+public:
+    explicit LinuxFramePaintDevice(QOpenGLFramebufferObject &target)
+        : QOpenGLPaintDevice(target.size()),m_target(target) {}
+    void ensureActiveTarget() override {m_target.bind();}
+};
+#endif
 // Both readbacks run sequentially on the GUI thread; no per-character duplication.
 QByteArray &auxiliaryReadPixels() { static QByteArray buffer; return buffer; }
 
@@ -327,7 +338,8 @@ void OverlayWidget::initializeGL() {
                               : std::min(150. / tallest, 160. / widest)) * m_viewportScale;
         if (m_modelPath == "models/Roster2D/Pikachu/idle.png")
             m_spriteScale = std::min(m_spriteScale * 1.45, std::min(185. / tallest, 220. / widest) * m_viewportScale);
-        setViewportScale(m_viewportScale);
+        // Never resize Qt's widget while initializeGL is constructing its FBO.
+        QTimer::singleShot(0,this,[this]{setViewportScale(m_viewportScale);});
         m_ready = true;
         m_clock.start();
         return;
@@ -633,7 +645,62 @@ void OverlayWidget::paintGL() {
 #ifdef Q_OS_WIN
     if (m_independentActive && !m_independentPaintDevice) return;
 #endif
-    PerformanceProbe::Sample sample(performanceProbe, "paintGL");
+    PerformanceProbe::Sample sample(performanceProbe,"paintGL");
+#ifdef Q_OS_LINUX
+    if(!qEnvironmentVariableIsSet("DSP_LINUX_ISOLATED_FRAME") ||
+       qEnvironmentVariableIntValue("DSP_LINUX_ISOLATED_FRAME")==1) {
+        renderIsolatedLinuxFrame();
+        return;
+    }
+#endif
+    renderFrame();
+}
+
+#ifdef Q_OS_LINUX
+void OverlayWidget::renderIsolatedLinuxFrame() {
+    // Qt owns only the presentation destination. All draws and readbacks
+    // for the model, sprite, seal and HUD use our own complete RGBA8 FBO.
+    const GLuint destination=defaultFramebufferObject();
+    const QSize pixels=size()*devicePixelRatioF();
+    if(!destination || pixels.isEmpty() || m_linuxFrameActive)return;
+    if(!m_linuxFrameFbo || !m_linuxFrameFbo->isValid() || m_linuxFrameFbo->size()!=pixels) {
+        m_linuxFrameDevice.reset();
+        m_linuxFrameFbo.reset();
+        QOpenGLFramebufferObjectFormat format;
+        format.setSamples(0);
+        format.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);
+        format.setInternalTextureFormat(GL_RGBA8);
+        m_linuxFrameFbo=std::make_unique<QOpenGLFramebufferObject>(pixels,format);
+        if(m_linuxFrameFbo->isValid())
+            m_linuxFrameDevice=std::make_unique<LinuxFramePaintDevice>(*m_linuxFrameFbo);
+        m_sampledFeet.reset();m_restHudHead.reset();m_restHudCanvas={};
+        m_shapeDirty=true;
+    }
+    if(!m_linuxFrameDevice || !m_linuxFrameFbo->bind()) {
+        qWarning()<<"DSP isolated Linux framebuffer unavailable:"<<m_modelPath<<pixels;
+        glBindFramebuffer(GL_FRAMEBUFFER,destination);
+        setProperty("_dspIsolatedFrameReady",false);
+        return;
+    }
+    m_linuxFrameDevice->setDevicePixelRatio(devicePixelRatioF());
+    m_linuxFrameActive=true;
+    renderFrame();
+    m_linuxFrameActive=false;
+    // Copy the completed color image as-is, preserving premultiplied alpha.
+    glBindFramebuffer(GL_READ_FRAMEBUFFER,m_linuxFrameFbo->handle());
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER,destination);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_STENCIL_TEST);
+    glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    glBlitFramebuffer(0,0,pixels.width(),pixels.height(),0,0,pixels.width(),pixels.height(),
+                      GL_COLOR_BUFFER_BIT,GL_NEAREST);
+    glBindFramebuffer(GL_FRAMEBUFFER,destination);
+    glViewport(0,0,pixels.width(),pixels.height());
+    setProperty("_dspIsolatedFrameReady",true);
+}
+#endif
+
+void OverlayWidget::renderFrame() {
     const auto framePixels=size()*devicePixelRatioF();
     // Snapshot the actual drawing target. Qt owns the widget FBO (the Windows
     // independent backend owns a different one). Never bind framebuffer 0.
@@ -859,6 +926,13 @@ void OverlayWidget::paintGL() {
                         exorcising, intro, reveal, poseSeconds);
     }
 
+    // Sprite QPainter has finished. Sample only the same complete draw target.
+    glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
+    glPixelStorei(GL_PACK_ALIGNMENT,4);
+    glPixelStorei(GL_PACK_ROW_LENGTH,0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS,0);
+    glPixelStorei(GL_PACK_SKIP_ROWS,0);
     PerformanceProbe::Sample pass(overlayPassProbe, "overlayPass", true);
     renderOverlayPass(intro, exorcising, spriteHead, projection, view, model, GLuint(drawTarget));
 }
@@ -1027,7 +1101,11 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         // Experimental raster HUD: retain the legacy path for A/B and fallback.
         const qreal hudDpr = devicePixelRatioF();
         const QSize hudSize(qRound(width() * hudDpr), qRound(height() * hudDpr));
-        const bool rasterHud = qEnvironmentVariableIntValue("DSP_RASTER_HUD") == 1 &&
+        const bool rasterHud = (qEnvironmentVariableIntValue("DSP_RASTER_HUD") == 1
+#ifdef Q_OS_LINUX
+            || (m_linuxFrameActive && !qEnvironmentVariableIsSet("DSP_RASTER_HUD"))
+#endif
+            ) &&
             !hudSize.isEmpty() && (m_hudBlitter.isCreated() || m_hudBlitter.create());
         if (rasterHud) {
             if (m_hudImage.size() != hudSize)
