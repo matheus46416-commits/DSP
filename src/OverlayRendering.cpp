@@ -966,8 +966,11 @@ void OverlayWidget::renderFrame() {
     }
     projectInteraction(projection * view, model, yaw);
     projectHudAnchors(projection*view*wanderModel);
-    if(m_spriteFrames.isEmpty()&&!intro&&m_visualPadding<768)
-        expandCanvasIfNeeded(projectedSkinBounds(projection*view*wanderModel));
+    if(m_spriteFrames.isEmpty() && !intro) {
+        const auto bodyBounds = projectedSkinBounds(projection*view*wanderModel);
+        if(bodyBounds.isValid()) m_inputBody = bodyBounds;
+        if(m_visualPadding<768) expandCanvasIfNeeded(bodyBounds);
+    }
 
     std::optional<QPointF> spriteHead;
     if (!m_spriteFrames.isEmpty()) {
