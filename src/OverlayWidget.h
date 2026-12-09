@@ -140,7 +140,13 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
     void setVisualSettings(const QJsonObject &visual);
     QPoint canvasOriginOffset() const { const int pad = m_animationClips.isEmpty() && !m_animationPadding ? dsp::animationCanvasPadding(m_visual) : m_visualPadding; return QPoint(pad,pad); }
-    QRect logicalVisualBounds() const { return visualShape().boundingRect().translated(-canvasOriginOffset()); }
+    QRect logicalVisualBounds() const {
+        // Presentation alpha includes HP/SP, labels and effects. Using it for
+        // landing feeds the HUD position back into the next simulation tick.
+        if (m_introFinished && m_action != "exorcise" && m_inputBody.isValid())
+            return m_inputBody.toAlignedRect().translated(-canvasOriginOffset());
+        return visualShape().boundingRect().translated(-canvasOriginOffset());
+    }
     void setSpriteDefinitions(const QJsonObject &actions, const QJsonObject &moves) {
         m_customSpriteActions = actions; m_customMoveAnimations = moves;
     }
