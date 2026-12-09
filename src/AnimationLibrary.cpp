@@ -28,7 +28,7 @@ bool AnimationLibrary::load(const QString &p) {
 bool AnimationLibrary::loadAssimp(const aiScene *scene, const QJsonObject &mapping) {
     importedScene = nullptr;
     importedNames.clear();
-    if (!scene || mapping.isEmpty()) return false;
+    if (!scene || !scene->mRootNode || mapping.isEmpty()) return false;
     QMap<QString, QString> resolved;
     for (auto it = mapping.begin(); it != mapping.end(); ++it) {
         if (!it.value().isString() || it.value().toString().isEmpty()) return false;
@@ -36,13 +36,16 @@ bool AnimationLibrary::loadAssimp(const aiScene *scene, const QJsonObject &mappi
         bool found = false;
         for (unsigned int i = 0; i < scene->mNumAnimations; ++i) {
             const aiAnimation *animation = scene->mAnimations[i];
-            if (animation && animation->mName == wanted.constData()) {
+            if (animation && animation->mName == wanted.constData() &&
+                std::isfinite(animation->mDuration) && animation->mDuration > 0. && animation->mNumChannels > 0) {
                 resolved.insert(it.key(), it.value().toString()); found = true; break;
             }
         }
         if (!found) return false;
     }
     if (!resolved.contains(QStringLiteral("idle"))) return false;
+    clips = QJsonObject{};
+    sampleValid = false;
     importedScene = scene; importedNames = resolved; return true;
 }
 
@@ -99,7 +102,7 @@ static aiQuaternion sampleRotation(const aiQuatKey *keys, unsigned int count, do
     result.Normalize(); return result;
 }
 
-glm::mat4 AnimationLibrary::sampleImportedNode(const QString &action, const QString &node, double seconds) const {
+glm::mat4 AnimationLibrary::sampleImportedNode(const QString &action, const QString &node, double seconds, bool loop) const {
     const auto *a = findAnimation(importedScene, importedNames, action);
     if (!a) return glm::mat4(1.F);
     const QByteArray wanted = node.toUtf8(); const aiNodeAnim *channel = nullptr;
@@ -107,11 +110,16 @@ glm::mat4 AnimationLibrary::sampleImportedNode(const QString &action, const QStr
         if (a->mChannels[i] && a->mChannels[i]->mNodeName == wanted.constData()) { channel = a->mChannels[i]; break; }
     if (!channel) return glm::mat4(1.F);
     const double rate = a->mTicksPerSecond > 0. ? a->mTicksPerSecond : 25.;
-    double ticks = std::max(0., seconds) * rate;
-    if (a->mDuration > 0.) ticks = std::fmod(ticks, a->mDuration);
-    const aiVector3D p = sampleVector(channel->mPositionKeys, channel->mNumPositionKeys, ticks, aiVector3D(0,0,0));
-    const aiVector3D sc = sampleVector(channel->mScalingKeys, channel->mNumScalingKeys, ticks, aiVector3D(1,1,1));
-    const aiQuaternion r = sampleRotation(channel->mRotationKeys, channel->mNumRotationKeys, ticks, aiQuaternion());
+    double ticks = std::isfinite(seconds) ? std::max(0., seconds) * rate : 0.;
+    if (a->mDuration > 0.)
+        ticks = loop ? std::fmod(ticks, a->mDuration) : std::min(ticks, a->mDuration);
+    aiVector3D bindPosition(0,0,0), bindScale(1,1,1);
+    aiQuaternion bindRotation;
+    if (const auto *bindNode = importedScene->mRootNode->FindNode(channel->mNodeName))
+        bindNode->mTransformation.Decompose(bindScale, bindRotation, bindPosition);
+    const aiVector3D p = sampleVector(channel->mPositionKeys, channel->mNumPositionKeys, ticks, bindPosition);
+    const aiVector3D sc = sampleVector(channel->mScalingKeys, channel->mNumScalingKeys, ticks, bindScale);
+    const aiQuaternion r = sampleRotation(channel->mRotationKeys, channel->mNumRotationKeys, ticks, bindRotation);
     const glm::quat q(r.w, r.x, r.y, r.z);
     return glm::translate(glm::mat4(1.F), glm::vec3(p.x,p.y,p.z)) * glm::mat4_cast(glm::normalize(q)) *
            glm::scale(glm::mat4(1.F), glm::vec3(sc.x,sc.y,sc.z));

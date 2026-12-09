@@ -321,15 +321,15 @@ void OverlayWidget::initializeGL() {
         m_clock.start();
         return;
     }
-    if (!m_staticModel) {
+    if (!m_staticModel && m_animationClips.isEmpty()) {
         const QString path = m_clipPath.isEmpty() ? QStringLiteral("animations/clips.json") : m_clipPath;
         if (!m_clips.load(QDir(QCoreApplication::applicationDirPath()).filePath(path)))
             m_clips.load(QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath(path));
     }
-    for (auto it = m_customMoveAnimations.begin(); it != m_customMoveAnimations.end(); ++it)
-        if (m_clips.contains(dsp::moveAction(it.value()))) m_moveSprites.insert(it.key(), dsp::moveAction(it.value()));
     m_ready = loadShaders() && loadModel();
     if (m_ready) {
+        for (auto it = m_customMoveAnimations.begin(); it != m_customMoveAnimations.end(); ++it)
+            if (m_clips.contains(dsp::moveAction(it.value()))) m_moveSprites.insert(it.key(), dsp::moveAction(it.value()));
         m_clock.start();
     } else {
         qCritical() << "Could not initialize Jack Frost's renderer.";

@@ -2,8 +2,91 @@
 #include "OverlayMotionTraits.h"
 #include <QCoreApplication>
 #include <cmath>
+#include <assimp/scene.h>
+#include <assimp/Importer.hpp>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <iostream>
+static bool importedRegression() {
+    aiScene scene;
+    scene.mRootNode = new aiNode("root");
+    scene.mRootNode->mTransformation.b2 = 2.F;
+    scene.mNumAnimations = 1;
+    scene.mAnimations = new aiAnimation*[1]{new aiAnimation};
+    auto *animation = scene.mAnimations[0];
+    animation->mName = aiString("b00");
+    animation->mDuration = 4.;
+    animation->mTicksPerSecond = 2.;
+    animation->mNumChannels = 1;
+    animation->mChannels = new aiNodeAnim*[1]{new aiNodeAnim};
+    auto *channel = animation->mChannels[0];
+    channel->mNodeName = aiString("root");
+    channel->mNumPositionKeys = 2;
+    channel->mPositionKeys = new aiVectorKey[2];
+    channel->mPositionKeys[0].mTime = 0.;
+    channel->mPositionKeys[0].mValue = aiVector3D(10, 0, 0);
+    channel->mPositionKeys[1].mTime = 4.;
+    channel->mPositionKeys[1].mValue = aiVector3D(14, 0, 0);
+    AnimationLibrary library;
+    if (!library.loadAssimp(&scene, QJsonObject{{"idle", "b00"}, {"attack", "b00"}}) ||
+        library.duration("idle", 0.) != 2.) return false;
+    const auto a = library.sampleImportedNode("idle", "root", 0.);
+    const auto b = library.sampleImportedNode("idle", "root", 1.);
+    const auto end = library.sampleImportedNode("attack", "root", 2., false);
+    const auto loop = library.sampleImportedNode("idle", "root", 2., true);
+    if (a[1][1] != 2.F || b[1][1] != 2.F || b[3][0] != 12.F ||
+        end[3][0] != 14.F || loop != a) return false;
+    for (const auto &m : {a, b, end, loop})
+        for (int c = 0; c < 4; ++c)
+            for (int r = 0; r < 4; ++r)
+                if (!std::isfinite(m[c][r])) return false;
+    return true;
+}
+
+static bool externalModelRegression(const QString &id) {
+    const QString root = QStringLiteral(JACKFROST_SOURCE_DIR) + "/";
+    QFile file(root + "catalog/characters/" + id + ".json");
+    if (!file.open(QIODevice::ReadOnly)) return false;
+    const auto data = QJsonDocument::fromJson(file.readAll()).object();
+    const auto mapping = data.value("animationClips").toObject();
+    if (mapping.isEmpty()) return false;
+    const auto path = root + data.value("model").toString();
+    if (!QFileInfo::exists(path)) {
+        std::cout << "External asset unavailable (not validated): " << path.toStdString() << '\n';
+        return true;
+    }
+    Assimp::Importer importer;
+    const auto *scene = importer.ReadFile(path.toStdString(), 0);
+    AnimationLibrary library;
+    if (!library.loadAssimp(scene, mapping)) return false;
+    for (auto it = mapping.begin(); it != mapping.end(); ++it) {
+        const double duration = library.duration(it.key(), 0.);
+        if (!std::isfinite(duration) || duration <= 0.) return false;
+        bool changed = false;
+        const auto visit = [&](auto &&self, const aiNode *node) -> bool {
+            const QString name = QString::fromUtf8(node->mName.C_Str());
+            if (library.hasImportedNodeChannel(it.key(), name)) {
+                const auto initial = library.sampleImportedNode(it.key(), name, 0., false);
+                for (int frame = 0; frame <= 8; ++frame) {
+                    const auto m = library.sampleImportedNode(it.key(), name, duration * frame / 8., false);
+                    for (int c = 0; c < 4; ++c)
+                        for (int r = 0; r < 4; ++r) {
+                            if (!std::isfinite(m[c][r])) return false;
+                            if (std::abs(m[c][r] - initial[c][r]) > 1.e-5F) changed = true;
+                        }
+                }
+            }
+            for (unsigned int i = 0; i < node->mNumChildren; ++i)
+                if (!self(self, node->mChildren[i])) return false;
+            return true;
+        };
+        if (!visit(visit, scene->mRootNode) || !changed) return false;
+    }
+    return true;
+}
+
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     AnimationLibrary library;
@@ -58,6 +141,9 @@ int main(int argc, char **argv) {
         renderIntervalMs(true, 60) != 17 || renderIntervalMs(false, 30) != 33 ||
         renderIntervalMs(false, 61) != 25 || renderIntervalMs(true, -1) != 33)
         return 11;
+    if (!importedRegression()) return 12;
+    for (const QString &id : {QStringLiteral("Thor"), QStringLiteral("JackFrost"), QStringLiteral("DemiFiend")})
+        if (!externalModelRegression(id)) return 13;
     std::cout << samples
               << " animation samples finite and rigid; missing animation returns identity\n";
 }

@@ -864,7 +864,7 @@ bool OverlayWidget::loadModel() {
 
     Assimp::Importer fittingImporter;
     const aiScene *fittingScene = m_scene;
-    if (m_staticModel || !m_clipPath.isEmpty()) {
+    if (m_clips.usesImportedAnimations() || m_staticModel || !m_clipPath.isEmpty()) {
         auto &importer = m_staticModel || !m_clips.rig().isEmpty() ? *m_importer : fittingImporter;
         const auto rig = m_clips.rig();
         if (!rig.isEmpty()) {
@@ -1033,6 +1033,7 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
         for (unsigned int weightNumber = 0; weightNumber < sourceBone->mNumWeights;
              ++weightNumber) {
             const aiVertexWeight &weight = sourceBone->mWeights[weightNumber];
+            if (weight.mVertexId >= vertices.size()) return false;
             Vertex &vertex = vertices[weight.mVertexId];
             for (int slot = 0; slot < 4; ++slot) {
                 if (vertex.weights[slot] == 0.0F) {
@@ -1052,6 +1053,15 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
 
     // A mesh with no bones is valid in Assimp. Give it an identity influence.
     for (Vertex &vertex : vertices) {
+        if (m_clips.usesImportedAnimations()) {
+            const float total = vertex.weights.x + vertex.weights.y + vertex.weights.z + vertex.weights.w;
+            if (!std::isfinite(total) || total < 0.F) return false;
+            if (total > 0.F) vertex.weights /= total;
+            else if (owner) {
+                vertex.boneIds[0] = boneIndex(owner->mName.C_Str());
+                vertex.weights.x = 1.F;
+            }
+        }
         if (vertex.weights.x == 0.0F && vertex.weights.y == 0.0F && vertex.weights.z == 0.0F &&
             vertex.weights.w == 0.0F) {
             vertex.boneIds[0] = MaxBones - 1;
@@ -1416,8 +1426,13 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
     }
     const QString poseClip = importedAnimation && !m_clips.contains(activeClip())
         ? QStringLiteral("idle") : activeClip();
-    const glm::mat4 nodeTransform = importedAnimation && m_clips.hasImportedNodeChannel(poseClip, boneName)
-        ? m_clips.sampleImportedNode(poseClip, boneName, animationTime)
+    const bool importedLoop = poseClip == "idle" || poseClip == "idle_low_hp" ||
+                              poseClip == "walk" || poseClip == "run";
+    const double importedTime = importedLoop ? m_mobPoseSeconds : animationTime;
+    const glm::mat4 nodeTransform = importedAnimation
+        ? (m_clips.hasImportedNodeChannel(poseClip, boneName)
+            ? m_clips.sampleImportedNode(poseClip, boneName, importedTime, importedLoop)
+            : toGlm(node->mTransformation))
         : toGlm(node->mTransformation) * offset;
     const glm::mat4 globalTransform = parentTransform * nodeTransform;
     if (boneName == m_chestJoint) {

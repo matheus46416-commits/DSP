@@ -46,3 +46,10 @@ Adicionar um personagem, trocar seu modelo, ajustar seus atributos, escolher hab
 As interações fora de batalha são diferentes: `externalInteraction` pode configurar os comportamentos que o DSP já implementa. Uma interação inédita que exija um novo comportamento C++ precisa ser programada e compilada. O mesmo princípio vale para um efeito de batalha realmente novo que não possa ser descrito pelos efeitos genéricos já suportados; habilidades que usam esses efeitos existentes continuam sendo apenas dados.
 
 O catálogo e o audit de CI validam as definições e os mapeamentos. Modelos e demais arquivos binários precisam estar presentes nos caminhos declarados.
+
+
+## Escala e reprodução dos modelos GLB
+
+Quando há `animationClips`, o modelo é enquadrado usando uma cópia independente da geometria na pose de repouso, incluindo o skinning. `renderSize` passa a indicar a extensão visual pretendida (o maior valor entre a altura e a diagonal horizontal), não um multiplicador das unidades do GLB. A cena original e suas animações são preservadas. Poses extremas precisam de validação visual para verificar cortes.
+
+O idle importado usa o relógio contínuo do renderizador; ações não cíclicas mantêm o último quadro ao atingir a duração do clip. Componentes ausentes preservam os valores originais do nó. Ações sem clip associado recorrem ao idle. Modelos externos ausentes são relatados como não validados pelos testes de animação; os arquivos devem estar presentes para a validação completa do catálogo.
