@@ -635,6 +635,16 @@ void OverlayWidget::paintGL() {
 #endif
     PerformanceProbe::Sample sample(performanceProbe, "paintGL");
     const auto framePixels=size()*devicePixelRatioF();
+    // Snapshot the actual drawing target. Qt owns the widget FBO (the Windows
+    // independent backend owns a different one). Never bind framebuffer 0.
+    GLint drawTarget=0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,&drawTarget);
+    glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
+    glPixelStorei(GL_PACK_ALIGNMENT,4);
+    glPixelStorei(GL_PACK_ROW_LENGTH,0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS,0);
+    glPixelStorei(GL_PACK_SKIP_ROWS,0);
     glViewport(0,0,framePixels.width(),framePixels.height());
     resizeGL(width(),height());
     glClearColor(0.F,0.F,0.F,0.F);
@@ -705,6 +715,7 @@ void OverlayWidget::paintGL() {
                                                : static_cast<int>(seconds * 10.0F),
                                     0, 15)]);
         painter.end();
+        glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
         glViewport(0,0,framePixels.width(),framePixels.height());
         glDisable(GL_SCISSOR_TEST); glDisable(GL_STENCIL_TEST);
         glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
@@ -1247,6 +1258,12 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
           painter.end(); }
         if (rasterHud) {
             PerformanceProbe::Sample composite(hudCompositeProbe, "hudComposite", true);
+            glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
+            glBindBuffer(GL_PIXEL_UNPACK_BUFFER,0);
+            glPixelStorei(GL_UNPACK_ALIGNMENT,4);
+            glPixelStorei(GL_UNPACK_ROW_LENGTH,0);
+            glPixelStorei(GL_UNPACK_SKIP_PIXELS,0);
+            glPixelStorei(GL_UNPACK_SKIP_ROWS,0);
             if (!m_hudTexture) glGenTextures(1, &m_hudTexture);
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, m_hudTexture);
@@ -1286,6 +1303,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         glEnable(GL_BLEND);
         setStraightAlphaBlend();
     }
+    glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
     if (m_shapeDirty || !m_staticModel || intro || m_impactClock.isValid() || previousLabel != m_hoverLabel ||
         previousReport != m_reportRect || interactionScale != 1.F)
         if (dsp::synchronousAlpha(!m_spriteFrames.isEmpty(),m_clips.usesImportedAnimations(),intro||exorcising,!m_staticModel) || m_shapeDirty || !m_shapeRefresh.isValid() || m_shapeRefresh.elapsed() >= 32)

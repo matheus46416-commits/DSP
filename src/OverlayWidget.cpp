@@ -1721,6 +1721,13 @@ void OverlayWidget::syncVisibleShape() {
     const int pitch = 4 * pixels.width();
     const size_t byteCount = size_t(pitch) * size_t(pixels.height());
     m_shapePixels.resize(byteCount);
+    // Qt and QPainter share the context. Do not inherit pixel-pack strides
+    // or a buffer binding from another pass.
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
+    glPixelStorei(GL_PACK_ALIGNMENT,4);
+    glPixelStorei(GL_PACK_ROW_LENGTH,0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS,0);
+    glPixelStorei(GL_PACK_SKIP_ROWS,0);
 
     if (m_asyncMaskPbo && !dsp::synchronousAlpha(!m_spriteFrames.isEmpty(),m_clips.usesImportedAnimations(),!m_introFinished || m_action == "exorcise",!m_staticModel || m_action != "idle") && pixels.width() > 0 && pixels.height() > 0) {
         if (m_maskPboSize != pixels) {
@@ -1851,42 +1858,63 @@ void OverlayWidget::syncVisibleShape() {
         if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && display && combine && combineMask && query && flush && sync
             && query(display, &eventBase, &errorBase)) {
             const auto id = winId();
+            m_nativeShapeSamplePixels=pixels;
+            m_nativeShapeSampleDpr=dpr;
             // The native bounding/clip shapes must be rectangular defaults,
             // not the old small silhouette. The input shape is independent.
             // Reapply after canvas resize even if the alpha runs are unchanged.
             const bool reset = !mask().isEmpty() ||
                 property("_dspInputWindow").toULongLong() != qulonglong(id) ||
                 property("_dspInputCanvas").toSize() != pixels;
-            if (reset) {
-                if (!mask().isEmpty()) clearMask();
-                // Synchronize Qt's geometry and mask requests before using the
-                // separate X connection. Only on initialization/resize.
-                QGuiApplication::sync();
-                // ShapeBounding=0, ShapeClip=1, ShapeSet=0, None pixmap=0.
-                combineMask(display,id,0,0,0,0,0);
-                combineMask(display,id,1,0,0,0,0);
+            // Never call clearMask() or QGuiApplication::sync() while a GL
+            // frame is on the stack: sync can dispatch resize/paint events,
+            // changing the FBO and leaving Qt's readback on the wrong target.
+            if (m_nativeShapeResetQueued) {
+                m_shapeDirty=false;
+                return;
             }
-            if (reset || property("_dspInputRegion").value<QRegion>() != visible) {
+            const auto submit=[this,display,combine,flush,sync](unsigned long window,
+                const QRegion &region,QSize pixelSize,qreal ratio,bool wait) {
                 std::vector<NativeRect> rectangles;
-                rectangles.reserve(visible.rectCount());
-                for (const QRect &r : visible) {
-                    const QRect p = QRectF(r.x()*dpr, r.y()*dpr,
-                                           r.width()*dpr, r.height()*dpr).toAlignedRect();
-                    rectangles.push_back({short(p.x()), short(p.y()),
-                                          static_cast<unsigned short>(p.width()),
-                                          static_cast<unsigned short>(p.height())});
+                rectangles.reserve(region.rectCount());
+                for (const QRect &r:region) {
+                    const QRect p=QRectF(r.x()*ratio,r.y()*ratio,
+                        r.width()*ratio,r.height()*ratio).toAlignedRect();
+                    rectangles.push_back({short(p.x()),short(p.y()),
+                        static_cast<unsigned short>(p.width()),
+                        static_cast<unsigned short>(p.height())});
                 }
-                // ShapeInput=2, ShapeSet=0, Unsorted=0.
-                combine(display, id, 2, 0, 0, rectangles.data(),
-                        int(rectangles.size()), 0, 0);
-                // XFlush only queues requests. On a surface transition or a
-                // deterministic preview, wait for the server to apply them.
-                // Normal animation frames stay asynchronous.
-                if (reset || property("previewTimeMs").isValid()) sync(display,0);
-                else flush(display);
-                setProperty("_dspInputWindow", QVariant::fromValue(qulonglong(id)));
-                setProperty("_dspInputCanvas",pixels);
-                setProperty("_dspInputRegion", QVariant::fromValue(visible));
+                combine(display,window,2,0,0,rectangles.data(),int(rectangles.size()),0,0);
+                if(wait) sync(display,0); else flush(display);
+                setProperty("_dspInputWindow",QVariant::fromValue(qulonglong(window)));
+                setProperty("_dspInputCanvas",pixelSize);
+                setProperty("_dspInputRegion",QVariant::fromValue(region));
+            };
+            if(reset) {
+                m_nativeShapeResetQueued=true;
+                QTimer::singleShot(0,this,[this,display,combineMask,submit] {
+                    // This callback is outside paintGL. Keep the pending flag
+                    // set while Qt synchronizes so a nested paint can update
+                    // the sample, but cannot start another reset.
+                    if(!isVisible()) {m_nativeShapeResetQueued=false;return;}
+                    if(!mask().isEmpty())clearMask();
+                    QGuiApplication::sync();
+                    if(!isVisible()) {m_nativeShapeResetQueued=false;return;}
+                    const auto window=winId();
+                    const auto currentPixels=size()*devicePixelRatioF();
+                    if(m_nativeShapeSamplePixels!=currentPixels ||
+                       m_nativeShapeSampleDpr!=devicePixelRatioF()) {
+                        m_nativeShapeResetQueued=false;
+                        updateInputMask();update();
+                        return;
+                    }
+                    combineMask(display,window,0,0,0,0,0);
+                    combineMask(display,window,1,0,0,0,0);
+                    submit(window,m_visibleShape,currentPixels,m_nativeShapeSampleDpr,true);
+                    m_nativeShapeResetQueued=false;
+                });
+            } else if (property("_dspInputRegion").value<QRegion>()!=visible) {
+                submit(id,visible,pixels,dpr,property("previewTimeMs").isValid());
             }
             m_shapeDirty = false;
             return;

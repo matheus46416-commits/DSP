@@ -250,6 +250,11 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void updatePose(float seconds);
     void updateInputMask() { m_shapeDirty = true; }
     void syncVisibleShape();
+#ifdef Q_OS_LINUX
+    bool m_nativeShapeResetQueued = false;
+    QSize m_nativeShapeSamplePixels;
+    qreal m_nativeShapeSampleDpr = 1.;
+#endif
     void resetAsyncMaskReadback();
     void setViewportScale(float scale);
     bool acceptsVisualInput(QPoint point) const;

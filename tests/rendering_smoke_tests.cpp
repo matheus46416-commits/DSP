@@ -310,6 +310,11 @@ static bool affectedModelPresentation(const QJsonObject &d) {
             widget.setBattleFacing(right,false);
             for(double time:{0.,.35,.8}) {
                 widget.setAnimation("idle",time);
+                // Native window mutations run after the GL callback returns.
+                // Drain the queued reset and capture the same deterministic
+                // pose again before comparing pixels and server input shape.
+                widget.grabFramebuffer();
+                QApplication::processEvents();
                 const auto frame=widget.grabFramebuffer();
                 const auto body=alphaBounds(frame);
                 const auto dpr=widget.devicePixelRatioF();
@@ -354,6 +359,8 @@ static bool affectedModelPresentation(const QJsonObject &d) {
     widget.setVitals(74,78,42,45);
     widget.setUnlockNotice("Desbloqueou: Freikugel, Deadly Fury, War Cry, Focus, Megidolaon, Mediarahan, Mana Refill");
     widget.showMoveName("MEGIDOLAON");
+    widget.grabFramebuffer();
+    QApplication::processEvents();
     const auto frame=widget.grabFramebuffer();
     const auto panel=colorBounds(frame,QColor(18,15,26)),gold=colorBounds(frame,QColor("#ffdf71"));
     const auto dpr=widget.devicePixelRatioF();
