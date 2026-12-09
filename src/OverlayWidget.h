@@ -157,6 +157,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         m_customSpriteActions = actions; m_customMoveAnimations = moves;
     }
     void setVitals(int hp, int maxHp, int sp, int maxSp);
+    void clearVitals();
+    QRect vitalsPanelBounds() const { return m_vitalsPanelBounds; }
     void showBattleEffect(const QString &effect);
     void showImpact(int damage, bool missed, const QString &indicator = {});
     void showMoveName(const QString &name);
@@ -410,7 +412,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::optional<glm::vec3> m_chestRest;
     bool m_hasChestPose = false;
     QString m_tactic;
-    QRect m_hoverLabel, m_reportRect;
+    QRect m_hoverLabel, m_reportRect, m_vitalsPanelBounds;
     bool m_menuBattle = false, m_manualTurn = false;
     int m_team = 0, m_assignedTeam = 0;
     QString m_moveName;

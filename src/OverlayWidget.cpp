@@ -290,6 +290,13 @@ void OverlayWidget::setVitals(int hp, int maxHp, int sp, int maxSp) {
     }
 }
 
+void OverlayWidget::clearVitals() {
+    if (m_hpText.isEmpty() && m_spText.isEmpty()) return;
+    m_hpText.clear();
+    m_spText.clear();
+    m_vitalsPanelBounds = {};
+    updateInputMask();
+}
 void OverlayWidget::showBattleEffect(const QString &effect) {
     static const auto rows = [] {
         QMap<QString, int> result;

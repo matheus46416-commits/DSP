@@ -64,7 +64,7 @@ public:
 QByteArray &auxiliaryReadPixels() { static QByteArray buffer; return buffer; }
 
 // Three-by-five bitmap glyphs keep the HUD sharp without a system font.
-void drawPixelText(QPainter &painter, const QString &text, int center, int y, int scale,
+QRect drawPixelText(QPainter &painter, const QString &text, int center, int y, int scale,
                    const QColor &color, bool panel) {
     constexpr std::string_view alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/ &-'";
     constexpr std::array<unsigned, 41> glyphs{
@@ -73,11 +73,11 @@ void drawPixelText(QPainter &painter, const QString &text, int center, int y, in
         055655,044447,057555,075555,025552,065644,025573,065655,074717,072222,
         055557,055552,055775,055255,055222,071247,011244,0,026357,006000,022000};
     if (text.isEmpty())
-        return;
+        return {};
     const int cells = 4 * int(text.size()) - 1;
     scale = std::min(scale, (painter.window().width() - 8) / cells);
     if (scale < 1)
-        return;
+        return {};
     const int width = cells * scale;
     const int left = std::clamp(center - width / 2, 4, std::max(4, painter.window().width() - width - 4));
     const QString normalized = text.normalized(QString::NormalizationForm_C);
@@ -119,14 +119,17 @@ void drawPixelText(QPainter &painter, const QString &text, int center, int y, in
             painter.restore();
         }
     };
+    QRect panelBounds;
     if (panel) {
         const bool accented = normalized.normalized(QString::NormalizationForm_D) != normalized;
         const int padding = accented ? 2 * scale : 0;
-        painter.fillRect(left - 4, y - 2 - padding, width + 8, 5 * scale + 4 + 2 * padding, Qt::black);
+        panelBounds = QRect(left - 4, y - 2 - padding, width + 8, 5 * scale + 4 + 2 * padding);
+        painter.fillRect(panelBounds, Qt::black);
     }
     if (!panel)
         draw(true);
     draw(false);
+    return panelBounds;
 }
 
 constexpr char VertexShader[] = R"GLSL(
@@ -1004,6 +1007,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         m_moveClock.invalidate();
         updateInputMask();
     }
+    // Geometry of the actual rectangles painted in this completed overlay pass.
+    m_vitalsPanelBounds = {};
     // A readback is reusable only until another draw changes the framebuffer.
     bool auxiliaryReadCurrent = false;
     // Cache the model-only silhouette after the canvas and facing settle.
@@ -1227,8 +1232,10 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const QRect hudBounds = rect().intersected(visible);
             const int y=dsp::vitalsTop(feet.y(),hudBounds);
             const int feetX=qRound(feet.x());
-            drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
-            drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);
+            const auto hpPanel=drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
+            const auto spPanel=drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);
+            if (!hpPanel.isEmpty() && !spPanel.isEmpty())
+                m_vitalsPanelBounds=hpPanel.united(spPanel);
         }
         const QPointF labelAnchor = stableDragonLabel
             ? QPointF(width() / 2., m_visualPadding + RestingBounds.top() * m_viewportScale)

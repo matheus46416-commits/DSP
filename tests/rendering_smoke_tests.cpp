@@ -8,6 +8,7 @@
 #include <QImage>
 #include <QSurfaceFormat>
 #include <QElapsedTimer>
+#include <QRandomGenerator>
 #include <QThread>
 #include <QFile>
 #include <QFileInfo>
@@ -789,76 +790,122 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
     if (auto *screen=widget.screen())
         widget.move(screen->availableGeometry().center()-widget.rect().center());
     bool ok=true;
+    // A body-only framebuffer is measured independently of the HUD. Use the
+    // rectangles actually passed to QPainter::fillRect, not the colored text
+    // alone: black panel padding can overlap a model even if its glyphs do not.
+    const auto checkHud = [&](const QImage &bodyFrame, const QString &phase, bool repeat) {
+        const QRect body=modelAlphaBounds(bodyFrame);
+        if (body.isEmpty()) return fail("empty body for HUD check",phase);
+        widget.setVitals(s.stats.hp,s.stats.hp,s.stats.mp,s.stats.mp);
+        const auto frame=settle();
+        const QRect panel=widget.vitalsPanelBounds();
+        const qreal dpr=widget.devicePixelRatioF();
+        const QRect panelPixels=QRectF(panel.x()*dpr,panel.y()*dpr,
+                                      panel.width()*dpr,panel.height()*dpr).toAlignedRect();
+        const auto hp=changedColorBounds(bodyFrame,frame,QColor("#51f777"));
+        const auto sp=changedColorBounds(bodyFrame,frame,QColor("#ca83ff"));
+        const auto black=changedColorBounds(bodyFrame,frame,QColor(Qt::black));
+        const auto *display=widget.screen();
+        const QRect globalPanel(widget.mapToGlobal(panel.topLeft()),panel.size());
+        const int gap=panelPixels.top()-body.bottom()-1;
+        const bool separate = !panel.isEmpty() && gap>=1;
+        const bool contained = display && widget.rect().contains(panel) &&
+                               display->availableGeometry().contains(globalPanel);
+        const bool painted = !hp.isEmpty() && !sp.isEmpty() && !black.isEmpty() &&
+                             panelPixels.contains(hp) && panelPixels.contains(sp) &&
+                             panelPixels.contains(black) && sp.top()>hp.bottom();
+        bool pass=separate && contained && painted && bodyFrame.size()==frame.size();
+        if (!pass) {
+            std::fprintf(stderr,
+                "  FAIL %s: HUD %s bodyBottom=%d panelTop=%d panelBottom=%d gap=%d px "
+                "panelGlobal=%d,%d %dx%d separate=%d inside=%d painted=%d\n",
+                qPrintable(s.id),qPrintable(phase),body.bottom(),panelPixels.top(),
+                panelPixels.bottom(),gap,globalPanel.x(),globalPanel.y(),
+                globalPanel.width(),globalPanel.height(),int(separate),int(contained),int(painted));
+        }
+        if (repeat) {
+            for(int i=0;i<6;++i) {
+                QApplication::processEvents();
+                const auto next=widget.grabFramebuffer();
+                if(widget.vitalsPanelBounds()!=panel ||
+                   changedColorBounds(bodyFrame,next,QColor("#51f777"))!=hp ||
+                   changedColorBounds(bodyFrame,next,QColor("#ca83ff"))!=sp ||
+                   changedColorBounds(bodyFrame,next,QColor(Qt::black))!=black) {
+                    fail("HP/SP panel changed at fixed pose",phase); pass=false; break;
+                }
+            }
+        }
+        widget.clearVitals();
+        return pass;
+    };
     for (bool right : {true,false}) {
+        widget.clearVitals();
         widget.setBattleFacing(right,true);
+        widget.setProperty("previewTimeMs",2400);
+        widget.setAnimation("idle",0.);
+        auto bodyFrame=settle();
+        auto body=modelAlphaBounds(bodyFrame);
+        auto *screen=widget.screen();
+        if (!screen || body.isEmpty()) {
+            fail("missing idle silhouette or screen"); ok=false; continue;
+        }
+        const QRect area=screen->availableGeometry();
+        const qreal dpr=widget.devicePixelRatioF();
+        const QString direction=right ? "right" : "left";
+        widget.move(area.center()-QPoint(qRound(body.center().x()/dpr),qRound(body.center().y()/dpr)));
+        bodyFrame=settle();
+        if (!checkHud(bodyFrame,"raised idle "+direction,true)) ok=false;
+        // Simulate a normal fall using the same limits and movement state as
+        // the service. Sample the raised, descending and landed positions.
+        if (!s.airborne) {
+            const auto footprint=OverlayWidget::spawnBounds(s.viewportScale);
+            const QRect nominal(QPoint(area.left()-footprint.left(),area.top()-footprint.top()),
+                                QPoint(area.right()-footprint.right(),area.bottom()-footprint.bottom()));
+            const int foot=widget.logicalVitalsFoot();
+            if (foot<0) { fail("missing resting foot reference",direction); ok=false; }
+            const int ground=dsp::hudSafeGround(nominal,area.bottom(),foot);
+            QRect movement=nominal;
+            movement.setBottom(ground);
+            const QPoint pad=widget.canvasOriginOffset();
+            const int x=area.center().x()-qRound(body.center().x()/dpr);
+            QPoint position(x+pad.x(),std::max(movement.top(),ground-160));
+            dsp::WanderState falling;
+            QRandomGenerator random(1234u);
+            widget.move(position-pad);
+            if (!checkHud(settle(),"fall start "+direction,false)) ok=false;
+            bool sampledDescent=false;
+            for(int tick=0;tick<120 && position.y()<ground;++tick) {
+                falling.advance(position,movement,false,false,false,80.,.033,random);
+                widget.move(position-pad);
+                if (!sampledDescent && position.y()>=ground-80 && position.y()<ground) {
+                    if (!checkHud(settle(),"descending "+direction,false)) ok=false;
+                    sampledDescent=true;
+                }
+            }
+            if (position.y()!=ground) { fail("fall failed to reach ground",direction); ok=false; }
+            widget.move(position-pad);
+            if (!checkHud(settle(),"landed idle "+direction,true)) ok=false;
+        }
+        // Keep the character at its landing position (or centered when
+        // airborne). The HUD must remain below the silhouette in each action.
         for (const auto &action : s.animations) {
             bool visible=false;
             const double duration=std::max(.1,s.clipDurations.value(action,1.));
             for (double fraction : {.05,.35,.7}) {
                 const double time=duration*fraction;
+                widget.clearVitals();
                 widget.setProperty("previewTimeMs",2400+qRound(time*1000));
                 widget.setAnimation(action,time);
-                QApplication::processEvents();
-                const auto frame=widget.grabFramebuffer();
-                if (!frame.isNull() && !modelAlphaBounds(frame).isEmpty()) visible=true;
+                const auto frame=settle();
+                if (frame.isNull() || modelAlphaBounds(frame).isEmpty()) continue;
+                visible=true;
+                const QString phase=action+" "+direction+" t="+QString::number(time,'f',3);
+                if (!checkHud(frame,phase,false)) ok=false;
             }
             if (!visible && action!="exorcise") {
                 fail("empty action in all sampled frames",action);
                 ok=false;
             }
-        }
-    }
-    widget.setBattleFacing(true,true);
-    widget.setProperty("previewTimeMs",2400);
-    widget.setAnimation("idle",0.);
-    idle=settle();
-    auto body=modelAlphaBounds(idle);
-    const qreal dpr=widget.devicePixelRatioF();
-    if (body.isEmpty()) return fail("idle after animation cycle");
-    auto *screen=widget.screen();
-    if (!screen) return fail("no screen for HUD test");
-    const QRect area=screen->availableGeometry();
-    const QPoint pad=widget.canvasOriginOffset();
-    // Use exactly the ground policy used by Service::tickWander. Move the
-    // visible window to that floor, rather than testing only mid-screen HUD.
-    if (!s.airborne) {
-        const auto footprint=OverlayWidget::spawnBounds(s.viewportScale);
-        const QRect nominal(QPoint(area.left()-footprint.left(),area.top()-footprint.top()),
-                            QPoint(area.right()-footprint.right(),area.bottom()-footprint.bottom()));
-        const int foot=widget.logicalVitalsFoot();
-        if (foot<0) { fail("missing resting foot reference"); ok=false; }
-        const int ground=dsp::hudSafeGround(nominal,area.bottom(),foot);
-        widget.move(area.center().x()-qRound(body.center().x()/dpr),ground-pad.y());
-        idle=settle();
-        body=modelAlphaBounds(idle);
-        if (body.isEmpty()) return fail("empty body at ground");
-        if (widget.mapToGlobal(QPoint(0,qRound(body.bottom()/dpr))).y()>area.bottom()-30) {
-            fail("body lands without sufficient HUD clearance"); ok=false;
-        }
-    } else {
-        widget.move(area.center()-QPoint(qRound(body.center().x()/dpr),qRound(body.center().y()/dpr)));
-        idle=settle();
-        body=modelAlphaBounds(idle);
-    }
-    widget.setVitals(s.stats.hp,s.stats.hp,s.stats.mp,s.stats.mp);
-    const auto first=settle();
-    const auto hp=changedColorBounds(idle,first,QColor("#51f777"));
-    const auto sp=changedColorBounds(idle,first,QColor("#ca83ff"));
-    if (hp.isEmpty() || sp.isEmpty()) return fail("missing HP/SP");
-    const auto validHud=[&](const QRect &h,const QRect &m) {
-        return !h.isEmpty() && !m.isEmpty() &&
-            h.top()>body.bottom() && m.top()>h.bottom() &&
-            area.contains(widget.mapToGlobal(QPoint(qRound(h.left()/dpr),qRound(h.top()/dpr)))) &&
-            area.contains(widget.mapToGlobal(QPoint(qRound(m.right()/dpr),qRound(m.bottom()/dpr))));
-    };
-    if (!validHud(hp,sp)) { fail("HUD overlaps body or work-area edge"); ok=false; }
-    for(int i=0;i<6;++i) {
-        QApplication::processEvents();
-        const auto frame=widget.grabFramebuffer();
-        const auto h=changedColorBounds(idle,frame,QColor("#51f777"));
-        const auto m=changedColorBounds(idle,frame,QColor("#ca83ff"));
-        if(h!=hp || m!=sp) {
-            fail("HP/SP changed at fixed pose"); ok=false; break;
         }
     }
     widget.hide();
