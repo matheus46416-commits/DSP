@@ -1159,7 +1159,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     if (m_shapeDirty || !m_staticModel || intro || m_impactClock.isValid() || previousLabel != m_hoverLabel ||
         previousReport != m_reportRect || interactionScale != 1.F)
-        if (m_shapeDirty || !m_shapeRefresh.isValid() || m_shapeRefresh.elapsed() >= 32)
+        if (m_clips.usesImportedAnimations() || m_shapeDirty || !m_shapeRefresh.isValid() || m_shapeRefresh.elapsed() >= 32)
             syncVisibleShape();
 }
 

@@ -1,4 +1,5 @@
 #include "Core.h"
+#include "VisualSettings.h"
 #include "MoveTiming.h"
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
@@ -197,7 +198,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
                 const double rate = selected->mTicksPerSecond > 0. ? selected->mTicksPerSecond : 25.;
                 const double duration = selected->mDuration / rate;
                 if (it.key() != "idle" && std::isfinite(duration) && duration > 0.)
-                    s.clipDurations.insert(it.key(), duration);
+                    s.clipDurations.insert(it.key(), importedReactionDuration(s.visual,it.key(),duration));
             }
         }
         auto a = j["affinities"].toObject();
@@ -1306,7 +1307,7 @@ void TeamBattleController::resolve(CombatChoice choice) {
             impact.visual = visual;
         impact.damage += dealt;
         impact.animation = unit.stats.hp == 0 ? "exorcise" :
-            critical && species(id).animations.contains("critical_hurt") ? "critical_hurt" : "hurt";
+            (critical || impact.animation == "critical_hurt") && species(id).animations.contains("critical_hurt") ? "critical_hurt" : "hurt";
     };
     const auto applyStatus = [&](const QString &id, const QString &source, const QString &status, int chance) {
         if (status.isEmpty() || manager.instances[id].stats.hp == 0)

@@ -87,6 +87,13 @@ int main(int argc, char **argv) {
     check(visualPadding({},QSizeF(280,375)) == 0);
     check(visualPadding(QJsonObject{{"autoExpand",true},{"scale",2}},QSizeF(280,375)) == 375);
     check(visualPadding(QJsonObject{{"autoExpand",true},{"scale",4}},QSizeF(280,375)) == 768);
+    const QJsonObject reaction{{"canvasPadding",220},{"animationOverrides",QJsonObject{{"hurt",QJsonObject{{"reactionHalfSeconds",.26}}}}}};
+    check(animationCanvasPadding(reaction)==220 && animationCanvasPadding({})==0);
+    check(std::abs(importedReactionDuration(reaction,"hurt",2.9)-.52)<1.e-8);
+    check(std::abs(importedReactionTime(reaction,"hurt",.39,2.9)-.13)<1.e-8);
+    check(importedReactionTime(reaction,"hurt",.52,2.9)==0.);
+    check(importedReactionDuration(reaction,"critical_hurt",2.9)==2.9);
+    check(importedReactionTime(reaction,"critical_hurt",1.2,2.9)==1.2);
     check(visualMotionTime(settings,"idle",.5) == 1);
     check(visualMotionTime(settings,"walk",.5) == .5);
     check(visualFrameExtent(QSizeF(30,40), QPointF(3,4)) == 105);

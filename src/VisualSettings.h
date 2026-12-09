@@ -41,6 +41,24 @@ inline int visualRenderFps(const QJsonObject &v, const QString &action, int glob
 inline double visualPlaybackRate(const QJsonObject &v, const QString &action) {
     return visualNumber(v,"animationSpeed",1,.25,4) * visualNumber(visualAction(v,action),"animationSpeed",1,.25,4);
 }
+// Optional short reaction derived from the beginning of a longer embedded clip.
+// Return to its first pose rather than abruptly cutting away mid-reaction.
+inline double importedReactionHalf(const QJsonObject &v, const QString &action, double clipDuration) {
+    return visualNumber(visualAction(v,action),"reactionHalfSeconds",0.,.05,clipDuration/2.);
+}
+inline double importedReactionDuration(const QJsonObject &v, const QString &action, double clipDuration) {
+    const double half = importedReactionHalf(v,action,clipDuration);
+    return half > 0. ? 2.*half : clipDuration;
+}
+inline double importedReactionTime(const QJsonObject &v, const QString &action, double seconds, double clipDuration) {
+    const double half = importedReactionHalf(v,action,clipDuration);
+    if (half <= 0.) return seconds;
+    const double t = std::clamp(seconds,0.,2.*half);
+    return t <= half ? t : 2.*half-t;
+}
+inline int animationCanvasPadding(const QJsonObject &v) {
+    return int(std::ceil(visualNumber(v,"canvasPadding",0.,0.,512.)));
+}
 inline double visualMotionTime(const QJsonObject &v, const QString &action, double seconds) {
     return seconds * visualPlaybackRate(v, action);
 }

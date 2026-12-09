@@ -1256,6 +1256,23 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
             return 0;
     }
     image = image.convertToFormat(QImage::Format_RGBA8888);
+    aiString materialName;
+    material->Get(AI_MATKEY_NAME,materialName);
+    const QString materialKey = QString::fromUtf8(materialName.C_Str());
+    const bool nativeGlb = m_clips.usesImportedAnimations();
+    if (nativeGlb) {
+        const double lighten = dsp::visualNumber(m_visual.value("materialLighten").toObject(),materialKey,0.,0.,1.);
+        if (lighten > 0.) {
+            for (int y=0;y<image.height();++y) {
+                auto *row=image.scanLine(y);
+                for (int x=0;x<image.width();++x)
+                    for (int channel=0;channel<3;++channel) {
+                        auto &v=row[4*x+channel];
+                        v=uchar(qRound(v+(255-v)*lighten));
+                    }
+            }
+        }
+    }
     // The Crash GLBs carry atlas UVs in the image's top-left convention.
     if (!m_modelPath.startsWith("models/Crash/"))
         image = image.mirrored(false, true);
@@ -1274,11 +1291,13 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     };
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode(modes[0]));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode(modes[1]));
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    const bool smooth = nativeGlb && m_visual.value("smoothMaterials").toObject().value(materialKey).toBool(false);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, smooth ? GL_LINEAR : GL_NEAREST);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width(), image.height(), 0, GL_RGBA,
                  GL_UNSIGNED_BYTE, image.constBits());
+    if (smooth) glGenerateMipmap(GL_TEXTURE_2D);
     return texture;
 }
 
@@ -1472,7 +1491,8 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
         ? QStringLiteral("idle") : activeClip();
     const bool importedLoop = poseClip == "idle" || poseClip == "idle_low_hp" ||
                               poseClip == "walk" || poseClip == "run";
-    const double importedTime = importedLoop ? m_mobPoseSeconds : animationTime;
+    const double importedTime = importedLoop ? m_mobPoseSeconds :
+        dsp::importedReactionTime(m_visual,poseClip,animationTime,m_clips.duration(poseClip,0.));
     const glm::mat4 nodeTransform = importedAnimation
         ? (m_clips.hasImportedNodeChannel(poseClip, boneName)
             ? m_clips.sampleImportedNode(poseClip, boneName, importedTime, importedLoop)
@@ -1581,7 +1601,7 @@ void OverlayWidget::syncVisibleShape() {
     const size_t byteCount = size_t(pitch) * size_t(pixels.height());
     m_shapePixels.resize(byteCount);
 
-    if (m_asyncMaskPbo && pixels.width() > 0 && pixels.height() > 0) {
+    if (m_asyncMaskPbo && !m_clips.usesImportedAnimations() && pixels.width() > 0 && pixels.height() > 0) {
         if (m_maskPboSize != pixels) {
             resetAsyncMaskReadback();
             m_maskPboSize = pixels;
@@ -1659,8 +1679,11 @@ void OverlayWidget::syncVisibleShape() {
     QRegion visible = m_visibleShape;
 #if defined(Q_OS_LINUX) && defined(QT_FEATURE_xcb) && QT_FEATURE_xcb == 1
     // X11 distinguishes the input shape from the bounding (visual) shape.
-    // Keep this opt-in until compositor and interaction tests are complete.
-    if (qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1 && isWindow()
+    // Animated GLBs use input-only shaping when an X11 compositor is available.
+    // Explicit environment settings retain the previous diagnostic override.
+    const bool explicitInputShape = qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1;
+    const bool autoInputShape = m_clips.usesImportedAnimations() && !qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
+    if ((explicitInputShape || autoInputShape) && isWindow()
         && QGuiApplication::platformName() == QStringLiteral("xcb")) {
         struct NativeRect { short x, y; unsigned short width, height; };
         using Combine = void (*)(void *, unsigned long, int, int, int, NativeRect *, int, int, int);
@@ -1673,7 +1696,24 @@ void OverlayWidget::syncVisibleShape() {
         static const auto flush = reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
         auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
         int eventBase = 0, errorBase = 0;
-        if (native && combine && query && flush && native->display()
+        if (autoInputShape && !property("_dspCompositorAvailable").isValid()) {
+            using DefaultScreen = int (*)(void *);
+            using InternAtom = unsigned long (*)(void *, const char *, int);
+            using SelectionOwner = unsigned long (*)(void *, unsigned long);
+            static const auto defaultScreen = reinterpret_cast<DefaultScreen>(xLibrary.resolve("XDefaultScreen"));
+            static const auto internAtom = reinterpret_cast<InternAtom>(xLibrary.resolve("XInternAtom"));
+            static const auto selectionOwner = reinterpret_cast<SelectionOwner>(xLibrary.resolve("XGetSelectionOwner"));
+            bool composited = false;
+            if (native && native->display() && defaultScreen && internAtom && selectionOwner) {
+                auto *display = native->display();
+                const auto name = QByteArray("_NET_WM_CM_S") + QByteArray::number(defaultScreen(display));
+                const auto atom = internAtom(display,name.constData(),1);
+                composited = atom && selectionOwner(display,atom);
+            }
+            setProperty("_dspCompositorAvailable",composited);
+            qInfo() << "DSP GLB X11 compositor:" << composited << m_modelPath;
+        }
+        if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && native && combine && query && flush && native->display()
             && query(native->display(), &eventBase, &errorBase)) {
             const auto id = winId();
             const bool reset = !mask().isEmpty();

@@ -118,6 +118,7 @@
     "attack",
     "special_attack",
     "hurt",
+    "critical_hurt",
     "victory",
     "exorcise"
   ],
@@ -145,10 +146,16 @@
   },
   "version": 1,
   "portrait": "catalog/portraits/Thor.png",
-  "visual": {},
+  "visual": {
+    "canvasPadding": 220,
+    "materialLighten": {"mant1_Ba6": 0.90},
+    "smoothMaterials": {"ham11": true, "ham43": true, "ham22": true, "ham34": true},
+    "animationOverrides": {"hurt": {"reactionHalfSeconds": 0.26}}
+  },
   "animationClips": {
     "idle": "b00",
     "hurt": "b01",
+    "critical_hurt": "b01",
     "idle_low_hp": "b02",
     "attack": "b03",
     "special_attack": "b04",

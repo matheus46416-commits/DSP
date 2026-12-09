@@ -50,6 +50,7 @@ void OverlayWidget::setViewportScale(float scale) {
         if (hit.isValid()) extra = std::max(extra, std::max(hit.width(), hit.height()) + 2 * QLineF(hit.center(), QRectF(QPointF(), QSizeF(base)).center()).length());
         m_visualPadding = int(std::clamp(std::ceil(extra), 0., 768.));
     }
+    m_visualPadding = std::max(m_visualPadding,dsp::animationCanvasPadding(m_visual));
     setFixedSize(base + QSize(2*m_visualPadding,2*m_visualPadding));
 }
 
@@ -95,7 +96,7 @@ void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
         // Keep the resting silhouette on the monitor, while allowing transparent
         // padding outside its edges. Apply equally to native and Qt input.
         const QScreen *target = QGuiApplication::screenAt(cursor);
-        position = constrainPosition(position, target, m_viewportScale);
+        position = constrainPosition(position + canvasOriginOffset(), target, m_viewportScale) - canvasOriginOffset();
 #endif
         move(position);
         if (onMoved)
