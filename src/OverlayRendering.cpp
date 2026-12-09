@@ -559,6 +559,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
         painter.translate(-center);
     }
     const QRectF spriteRect(QPointF(origin) / dpr, QSizeF(pixels) / dpr);
+    expandCanvasIfNeeded(painter.worldTransform().mapRect(spriteRect));
     m_cacoMouth.reset();
     if (m_modelPath == "models/Doom/Cacodemon/idle.png" && m_action == "attack" &&
         index == frames.size() - 1) {
@@ -778,6 +779,20 @@ void OverlayWidget::paintGL() {
     }
     projectInteraction(projection * view, model, yaw);
     projectHudAnchors(projection*view*wanderModel);
+    if(m_spriteFrames.isEmpty()&&!intro&&!dsp::idleHudName(m_action)&&m_visualPadding<768) {
+        const auto camera=projection*view*wanderModel;
+        double minX=std::numeric_limits<double>::max(),minY=minX,maxX=-minX,maxY=-minX;
+        for(int slot=0;slot<MaxBones;++slot) if(m_skinBounds[slot].valid) {
+            const auto transform=camera*m_boneMatrices[slot];
+            m_skinBounds[slot].corners([&](glm::vec3 point){
+                if(const auto p=dsp::projectedAnchor(transform,point,size())) {
+                    minX=std::min(minX,p->x());minY=std::min(minY,p->y());
+                    maxX=std::max(maxX,p->x());maxY=std::max(maxY,p->y());
+                }
+            });
+        }
+        if(maxX>minX&&maxY>minY) expandCanvasIfNeeded(QRectF(QPointF(minX,minY),QPointF(maxX,maxY)));
+    }
 
     std::optional<QPointF> spriteHead;
     if (!m_spriteFrames.isEmpty()) {

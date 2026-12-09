@@ -121,7 +121,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
     void setVisualSettings(const QJsonObject &visual);
-    QPoint canvasOriginOffset() const { const int pad = m_animationClips.isEmpty() ? dsp::animationCanvasPadding(m_visual) : m_visualPadding; return QPoint(pad,pad); }
+    QPoint canvasOriginOffset() const { const int pad = m_animationClips.isEmpty() && !m_animationPadding ? dsp::animationCanvasPadding(m_visual) : m_visualPadding; return QPoint(pad,pad); }
+    QRect logicalVisualBounds() const { return visualShape().boundingRect().translated(-canvasOriginOffset()); }
     void setSpriteDefinitions(const QJsonObject &actions, const QJsonObject &moves) {
         m_customSpriteActions = actions; m_customMoveAnimations = moves;
     }
@@ -236,6 +237,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QRectF m_inputBody;
     int m_visualPadding = 0, m_animationPadding = 0;
     void prepareImportedCanvas();
+    void expandCanvasIfNeeded(const QRectF &projected);
+    bool m_canvasResizeQueued = false;
     void projectHudAnchors(const glm::mat4 &camera);
     std::array<dsp::SkinBounds, MaxBones> m_skinBounds;
     QString m_hudHeadJoint;

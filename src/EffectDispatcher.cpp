@@ -23,7 +23,7 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
         return;
     if (effect.type == InteractionEffect::Afterimage) {
         if (auto *window = windows.value(unit->id); window && !window->currentSprite.isNull()) {
-            const auto body = window->visualShape().boundingRect();
+            const auto body = window->logicalVisualBounds();
             QImage image = window->currentSprite.scaled(body.size(),Qt::KeepAspectRatio,Qt::FastTransformation);
             QPainter tint(&image);
             tint.setCompositionMode(QPainter::CompositionMode_SourceAtop);
@@ -87,7 +87,7 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
             interactions.publish({InteractionEventType::Damage, {}, unit->id, before - unit->stats.hp, effect.area});
             if (!unit->stats.hp) {
                 const auto *fallenWindow = windows.value(unit->id);
-                const auto center = fallenWindow ? fallenWindow->visualShape().boundingRect().center() : QPoint();
+                const auto center = fallenWindow ? fallenWindow->logicalVisualBounds().center() : QPoint();
                 interactionFallen.insert(unit->id, {unit->species, unit->position, now + 8000, unit->position + center});
                 unit->levelsGained = 0;
                 unit->recalculate(*species);

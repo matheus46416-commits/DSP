@@ -1756,7 +1756,7 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
             actor->stats.hp <= 0 || target->stats.hp <= 0 || carrier->isDragging() ||
             passenger->isDragging())
             return true;
-        const QRect body = carrier->visualShape().boundingRect();
+        const QRect body = carrier->logicalVisualBounds();
         if (it.value().expires <= now) {
             const auto *screen = QGuiApplication::screenAt(actor->position + body.center());
             if (!screen)
@@ -1769,13 +1769,13 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
                 std::max(1, qRound(descentPixelsPerSecond * dt))));
             if (actor->position.y() == ground) {
                 target->position.setY(screen->availableGeometry().bottom() -
-                                      passenger->visualShape().boundingRect().bottom());
+                                      passenger->logicalVisualBounds().bottom());
                 return true;
             }
         }
         const QPoint grip(body.center().x() + (carrier->facesRight() ? 1 : -1) * body.height() / 10,
                           body.top() + body.height() * 45 / 100);
-        target->position = actor->position + grip - passenger->visualShape().boundingRect().center();
+        target->position = actor->position + grip - passenger->logicalVisualBounds().center();
         carrier->endermanHolding = true;
         passenger->heldHurt = true;
         passenger->raise();

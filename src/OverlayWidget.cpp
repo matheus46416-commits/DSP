@@ -1150,10 +1150,10 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
         }
     }
 
-    if (imported)
-        for (const auto &vertex : vertices)
-            for (int slot=0;slot<4;++slot)
-                if (vertex.weights[slot]>0.F) m_skinBounds[vertex.boneIds[slot]].include(vertex.position);
+    for (const auto &vertex : vertices)
+        for (int slot=0;slot<4;++slot)
+            if (vertex.weights[slot]>0.F && vertex.boneIds[slot]>=0 && vertex.boneIds[slot]<MaxBones)
+                m_skinBounds[vertex.boneIds[slot]].include(vertex.position);
     Mesh mesh;
     if (imported) {
         // glTF defaults to single-sided materials. Thor's cape has matching

@@ -54,8 +54,26 @@ void OverlayWidget::setViewportScale(float scale) {
     m_visualPadding = std::max({m_visualPadding,dsp::animationCanvasPadding(m_visual),m_animationPadding});
     setFixedSize(base + QSize(2*m_visualPadding,2*m_visualPadding));
     const QPoint displacement=previousOrigin-canvasOriginOffset();
-    if(isVisible()&&!displacement.isNull()) move(pos()+displacement);
+    if(!displacement.isNull()) {
+        if(m_sampledHead) *m_sampledHead-=QPointF(displacement);
+        if(isVisible()) move(pos()+displacement);
+    }
     m_sampledFeet.reset(); m_feetSampleClock.invalidate();
+}
+
+void OverlayWidget::expandCanvasIfNeeded(const QRectF &projected) {
+    if(!projected.isValid()) return;
+    const double over=std::max({0.,-projected.left(),-projected.top(),
+                              projected.right()-width(),projected.bottom()-height()});
+    if(over<=0. || m_visualPadding>=768 || m_canvasResizeQueued) return;
+    m_canvasResizeQueued=true;
+    const int wanted=dsp::boundedCanvasPadding(m_visualPadding+over+48.);
+    QTimer::singleShot(0,this,[this,wanted]{
+        m_canvasResizeQueued=false;
+        m_animationPadding=std::max(m_animationPadding,wanted);
+        setViewportScale(m_viewportScale);
+        update();
+    });
 }
 
 QRect OverlayWidget::spawnBounds(float scale) {

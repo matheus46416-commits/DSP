@@ -254,6 +254,7 @@ target_compile_definitions(dsp-move-timing-tests PRIVATE JACKFROST_SOURCE_DIR="$
 add_test(NAME move-timing COMMAND dsp-move-timing-tests)
 
 add_test(NAME catalog-audit COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_characters.py)
+add_test(NAME nocturne-roster COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_nocturne_roster.py)
 add_test(NAME benchmark-report COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_benchmark_thor.py)
 set_tests_properties(catalog-audit PROPERTIES TIMEOUT 120)
 
