@@ -10,6 +10,8 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 TRIM={"attack":5.0,"special_attack":5.6}
 REMOVED={"Shadow"}
 TAG="dspHellBikerWheelsV1"
+FLY_TAG="dspProtagonistFlyLocalMotionV1"
+FLY_SHA="fb7d71afa434c58c0bd4ee064e22d27b2fa952557a142069fdfe1bc85d06c7ed"
 def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def write(p,obj):p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 def unpack_glb(raw):
@@ -25,6 +27,46 @@ def pack_glb(doc,buf):
     j=json.dumps(doc,ensure_ascii=False,separators=(",",":")).encode()
     j+=b" "*(-len(j)%4);buf.extend(b"\0"*(-len(buf)%4))
     return struct.pack("<4sII",b"glTF",2,28+len(j)+len(buf))+struct.pack("<I4s",len(j),b"JSON")+j+struct.pack("<I4s",len(buf),b"BIN\0")+buf
+def normalize_fly_key(value, rest, origin, tangent=False):
+    # Retarget the original game-space trajectory to the small desktop model.
+    # Hermite tangents are vectors: scale them but never add an offset.
+    gain=rest[2]/origin[2]
+    return tuple(gain*x if tangent else rest[k]+gain*(x-origin[k])
+                 for k,x in enumerate(value))
+
+def repair_fly(raw):
+    doc,buf=unpack_glb(raw)
+    if doc.get("extras",{}).get(FLY_TAG):
+        return raw
+    if hashlib.sha256(raw).hexdigest()!=FLY_SHA:
+        raise ValueError("Unexpected ProtagonistMosca GLB; refusing to modify unknown asset")
+    joint=next(k for k,node in enumerate(doc["nodes"]) if node["name"]=="b pelvis")
+    rest=doc["nodes"][joint]["translation"]
+    tracks={}
+    for animation in doc["animations"]:
+        channels=[c for c in animation["channels"] if c["target"]=={"node":joint,"path":"translation"}]
+        if len(channels)!=1:raise ValueError("Unexpected fly translation layout")
+        sampler=animation["samplers"][channels[0]["sampler"]]
+        a=doc["accessors"][sampler["output"]];view=doc["bufferViews"][a["bufferView"]]
+        if sampler["interpolation"]!="CUBICSPLINE" or a["type"]!="VEC3" or a["componentType"]!=5126 or a["count"]%3 or view.get("byteStride",12)!=12:
+            raise ValueError("Unexpected fly cubic translation accessor")
+        off=view.get("byteOffset",0)+a.get("byteOffset",0)
+        if off+12*a["count"]>len(buf):raise ValueError("Fly translation out of bounds")
+        tracks[animation["name"]]=(a,off)
+    if set(tracks)!={"b00","b01","b02","b04","b13"}:raise ValueError("Unexpected fly clips")
+    origin=struct.unpack_from("<fff",buf,tracks["b00"][1]+12)
+    if not (.07<rest[2]<.08 and 1.7<origin[2]<1.8):raise ValueError("Unexpected fly rest/idle height")
+    for a,off in tracks.values():
+        vals=[]
+        for k in range(a["count"]):
+            value=struct.unpack_from("<fff",buf,off+12*k)
+            value=normalize_fly_key(value,rest,origin,k%3!=1)
+            struct.pack_into("<fff",buf,off+12*k,*value);vals.append(value)
+        if "min" in a:a["min"]=[min(x[j] for x in vals) for j in range(3)]
+        if "max" in a:a["max"]=[max(x[j] for x in vals) for j in range(3)]
+    doc.setdefault("extras",{})[FLY_TAG]=True
+    return pack_glb(doc,buf)
+
 def repair_wheels(raw):
     doc,buf=unpack_glb(raw)
     nodes=doc["nodes"]
@@ -88,6 +130,10 @@ def migrate(root,apply=False):
     model=root/d["model"]
     if not model.resolve().is_relative_to(root.resolve()):raise ValueError("Invalid model path")
     raw=model.read_bytes();patched=repair_wheels(raw);configure_biker(d)
+    fly=read(chars/"ProtagonistMosca.json")
+    fly_model=root/fly["model"]
+    if not fly_model.resolve().is_relative_to(root.resolve()):raise ValueError("Invalid fly model path")
+    fly_raw=fly_model.read_bytes();fly_patched=repair_fly(fly_raw)
     baseline_path=cat/"demons.json";manifest_path=root/"tests/asset-baseline.json"
     baseline=read(baseline_path);manifest=read(manifest_path)
     if manifest["catalog/demons.json"]!=hashlib.sha256(baseline_path.read_bytes()).hexdigest():raise ValueError("Catalog hash mismatch")
@@ -95,14 +141,15 @@ def migrate(root,apply=False):
     if len(before)-len(baseline["demons"])>1:raise ValueError("Duplicate Shadow")
     if apply:
         if patched!=raw:model.write_bytes(patched)
+        if fly_patched!=fly_raw:fly_model.write_bytes(fly_patched)
         write(biker_path,d)
         for ident in REMOVED:(chars/(ident+".json")).unlink(missing_ok=True)
         if before!=baseline["demons"]:
             write(baseline_path,baseline)
             manifest["catalog/demons.json"]=hashlib.sha256(baseline_path.read_bytes()).hexdigest()
             write(manifest_path,manifest)
-        write(cat/"visual-fixes-report.json",{"hellBikerWheels":True,"attackClipEndSeconds":TRIM,"removed":sorted(REMOVED)})
-    return {"wheelMeshesAdded":patched!=raw,"attackClipEndSeconds":TRIM,"removed":sorted(REMOVED),"applied":apply}
+        write(cat/"visual-fixes-report.json",{"hellBikerWheels":True,"protagonistFlyLocalMotion":True,"attackClipEndSeconds":TRIM,"removed":sorted(REMOVED)})
+    return {"flyMotionNormalized":fly_patched!=fly_raw,"wheelMeshesAdded":patched!=raw,"attackClipEndSeconds":TRIM,"removed":sorted(REMOVED),"applied":apply}
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--apply",action="store_true")

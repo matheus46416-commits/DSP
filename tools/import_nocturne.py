@@ -6,7 +6,7 @@ No network, C++ build, deletion of shared assets, or editing of the renderer.
 """
 import argparse
 from nocturne_roster import canonical_codes, adjust_character
-from nocturne_visual_fixes import configure_biker, repair_wheels
+from nocturne_visual_fixes import configure_biker, repair_wheels, repair_fly
 import collections
 import copy
 import hashlib
@@ -191,6 +191,8 @@ def main():
                 raw=static_idle(doc,buf,m["idle"])
             if cid=="HellBiker":
                 raw=repair_wheels(raw)
+            if code=="ff":
+                raw=repair_fly(raw)
             if cid in ("Thor","JackFrost","DemiFiend"):
                 path=previous.get("model",{"Thor":"models/Thor.glb","JackFrost":"models/JackFrost.glb","DemiFiend":"models/Demi-Fiend.glb"}[cid])
             else:path="models/Nocturne/"+cid+".glb"

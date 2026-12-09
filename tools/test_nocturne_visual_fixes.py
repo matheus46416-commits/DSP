@@ -4,6 +4,7 @@ import sys
 import unittest
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 from nocturne_visual_fixes import ROOT, TAG, TRIM, pack_glb, unpack_glb, repair_wheels, configure_biker, read
+from nocturne_visual_fixes import FLY_TAG, repair_fly, normalize_fly_key
 import math
 class VisualAssetTests(unittest.TestCase):
     def test_wheels_and_idempotence(self):
@@ -30,6 +31,14 @@ class VisualAssetTests(unittest.TestCase):
                 self.assertGreater(a["max"][0],.15)
         for i in range(len(nodes)):
             self.assertEqual({k:v for k,v in doc["nodes"][i].items() if k!="mesh"},nodes[i])
+    def test_fly_translation_and_tangents(self):
+        rest=(-.000224,.014111,.073572)
+        origin=(-.000224,.014111,1.744)
+        self.assertEqual(normalize_fly_key(origin,rest,origin),rest)
+        self.assertEqual(normalize_fly_key((0.,0.,0.),rest,origin,True),(0.,0.,0.))
+        delta=normalize_fly_key((origin[0]+.4,origin[1]-.5,origin[2]+.49),rest,origin)
+        self.assertAlmostEqual(delta[0]-rest[0],.4*rest[2]/origin[2])
+        self.assertAlmostEqual(delta[2]-rest[2],.49*rest[2]/origin[2])
     def test_trim_only_biker(self):
         for ident in ("HellBiker","Thor","Pixie"):
             d={"id":ident,"renderSize":2.,"animationClips":{"attack":"b03","special_attack":"b04"}}
@@ -52,6 +61,11 @@ class VisualAssetTests(unittest.TestCase):
             node=next(n for n in doc["nodes"] if n["name"]==name)
             self.assertEqual(len(doc["meshes"][node["mesh"]]["primitives"]),2)
         for a,end in TRIM.items():self.assertEqual(d["visual"]["animationOverrides"][a]["clipEndSeconds"],end)
+        fly=read(ROOT/"catalog/characters/ProtagonistMosca.json")
+        raw=(ROOT/fly["model"]).read_bytes()
+        doc,_=unpack_glb(raw)
+        self.assertTrue(doc["extras"][FLY_TAG])
+        self.assertEqual(repair_fly(raw),raw)
         self.assertFalse((ROOT/"catalog/characters/Shadow.json").exists())
         self.assertNotIn("Shadow",{x["id"] for x in read(ROOT/"catalog/demons.json")["demons"]})
 if __name__=="__main__":unittest.main()

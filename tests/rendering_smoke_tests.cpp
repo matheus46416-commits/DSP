@@ -165,6 +165,31 @@ static bool realModelPresentation(const QJsonObject &d) {
         return false;
     return true;
 }
+static bool protagonistFlyVisible(const QJsonObject &d) {
+    OverlayWidget widget;
+    widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
+        float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+    widget.setVisualSettings(d["visual"].toObject());
+    widget.setEffects(false);
+    widget.setBattleFacing(true,true);
+    widget.setProperty("previewTimeMs",2400);
+    widget.show();
+    for(int n=0;n<4;++n) { QApplication::processEvents(); widget.grabFramebuffer(); }
+    if(!widget.rendererReady() || widget.canvasOriginOffset().x()>=768) {
+        std::fprintf(stderr,"ProtagonistMosca renderer or canvas invalid\n");return false;
+    }
+    for(int ms : {1800,2000,2400,2800,3400,4000}) {
+        widget.setProperty("previewTimeMs",ms);
+        const auto frame=widget.grabFramebuffer();
+        const auto body=alphaBounds(frame);
+        if(body.width()<8 || body.height()<8 || body.left()<=1 || body.top()<=1 ||
+           body.right()>=frame.width()-2 || body.bottom()>=frame.height()-2) {
+            std::fprintf(stderr,"ProtagonistMosca absent or clipped at %d ms\n",ms);return false;
+        }
+    }
+    return true;
+}
 static bool actualNocturnePresentation() {
     const QString catalog=QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/";
     const bool imported=QFile::exists(catalog+"nocturne-import-report.json");
@@ -176,6 +201,10 @@ static bool actualNocturnePresentation() {
         if(d["animationClips"].toObject().isEmpty()||!realModelPresentation(d)) {
             std::fprintf(stderr,"Actual GLB presentation regression: %s\n",qPrintable(id));return false;
         }
+    }
+    if(imported) {
+        QFile file(catalog+"characters/ProtagonistMosca.json");
+        if(!file.open(QIODevice::ReadOnly) || !protagonistFlyVisible(QJsonDocument::fromJson(file.readAll()).object())) return false;
     }
     return true;
 }
