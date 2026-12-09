@@ -1,0 +1,931 @@
+{
+  "maxLevel": 99,
+  "demons": [
+    {
+      "id": "JackFrost",
+      "lore": "Uma fada da neve do folclore europeu que cria padrões de geada nas janelas durante o inverno. Apesar de sua aparência fofa e personalidade infantil, pode congelar humanos até a morte sem perceber a gravidade de seus atos.",
+      "name": "Jack Frost",
+      "race": "Fairy",
+      "minLevel": 5,
+      "baseStats": {
+        "hp": 72,
+        "sp": 48,
+        "str": 5,
+        "mag": 10,
+        "vit": 6,
+        "agi": 7,
+        "luk": 7
+      },
+      "affinities": {
+        "ice": "drain",
+        "fire": "weak"
+      },
+      "description": "Espírito de gelo brincalhão. Hee-ho!",
+      "skills": [
+        {
+          "name": "physical",
+          "unlockLevel": 5
+        },
+        {
+          "name": "bufu",
+          "unlockLevel": 5
+        },
+        {
+          "name": "mabufu",
+          "unlockLevel": 12
+        },
+        {
+          "name": "ice breath",
+          "unlockLevel": 18
+        },
+        {
+          "name": "dark might",
+          "unlockLevel": 25
+        },
+        {
+          "name": "bufula",
+          "unlockLevel": 32
+        },
+        {
+          "name": "mabufula",
+          "unlockLevel": 42
+        },
+        {
+          "name": "bufudyne",
+          "unlockLevel": 55
+        }
+      ],
+      "skillDetails": {
+        "physical": {
+          "element": "physical",
+          "power": 1,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true
+        },
+        "bufu": {
+          "element": "ice",
+          "power": 1,
+          "cost": 3,
+          "target": "enemy",
+          "status": "freeze",
+          "chance": 20
+        },
+        "mabufu": {
+          "element": "ice",
+          "power": 1,
+          "cost": 8,
+          "target": "enemies",
+          "status": "freeze",
+          "chance": 10
+        },
+        "ice breath": {
+          "element": "ice",
+          "power": 0.72,
+          "cost": 9,
+          "target": "random",
+          "hits": 3,
+          "status": "freeze",
+          "chance": 17
+        },
+        "dark might": {
+          "effect": "passive"
+        },
+        "bufula": {
+          "element": "ice",
+          "power": 1.55,
+          "cost": 6,
+          "target": "enemy",
+          "status": "freeze",
+          "chance": 25
+        },
+        "mabufula": {
+          "element": "ice",
+          "power": 1.55,
+          "cost": 15,
+          "target": "enemies",
+          "status": "freeze",
+          "chance": 12
+        },
+        "bufudyne": {
+          "element": "ice",
+          "power": 2.1,
+          "cost": 10,
+          "target": "enemy",
+          "status": "freeze",
+          "chance": 30
+        }
+      },
+      "model": "model.DAE",
+      "animations": [
+        "idle",
+        "attack",
+        "hurt",
+        "victory",
+        "exorcise"
+      ],
+      "renderSize": 0.64,
+      "viewportScale": 0.75,
+      "airborne": false,
+      "interaction": {
+        "right": [
+          145,
+          242,
+          152,
+          154
+        ],
+        "left": [
+          135,
+          242,
+          128,
+          154
+        ],
+        "size": [
+          22,
+          14
+        ],
+        "joint": "node-Bone5"
+      }
+    },
+    {
+      "id": "Thor",
+      "lore": "O poderoso deus nórdico do trovão, da tempestade e da força, filho de Odin. Empunhando seu martelo mágico Mjölnir, ele protege Asgard e Midgard contra os gigantes, muitas vezes alinhando-se às forças da Ordem como um executor implacável.",
+      "name": "Thor",
+      "race": "Kishin",
+      "minLevel": 32,
+      "baseStats": {
+        "hp": 420,
+        "sp": 180,
+        "str": 28,
+        "mag": 20,
+        "vit": 24,
+        "agi": 16,
+        "luk": 14
+      },
+      "affinities": {
+        "elec": "repel",
+        "expel": "repel",
+        "curse": "null",
+        "ailments": "null"
+      },
+      "description": "Guerreiro do trovão armado com um martelo.",
+      "skills": [
+        {
+          "name": "physical",
+          "unlockLevel": 32
+        },
+        {
+          "name": "zionga",
+          "unlockLevel": 32
+        },
+        {
+          "name": "mazio",
+          "unlockLevel": 36
+        },
+        {
+          "name": "mazionga",
+          "unlockLevel": 42
+        },
+        {
+          "name": "ziodyne",
+          "unlockLevel": 48
+        },
+        {
+          "name": "diarama",
+          "unlockLevel": 52
+        },
+        {
+          "name": "dekaja",
+          "unlockLevel": 58
+        },
+        {
+          "name": "dekunda",
+          "unlockLevel": 58
+        }
+      ],
+      "skillDetails": {
+        "physical": {
+          "element": "physical",
+          "power": 1,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true
+        },
+        "zionga": {
+          "element": "elec",
+          "power": 1.45,
+          "cost": 6,
+          "target": "enemy",
+          "status": "shock",
+          "chance": 25
+        },
+        "mazio": {
+          "element": "elec",
+          "power": 1,
+          "cost": 8,
+          "target": "enemies",
+          "status": "shock",
+          "chance": 10
+        },
+        "mazionga": {
+          "element": "elec",
+          "power": 1.45,
+          "cost": 15,
+          "target": "enemies",
+          "status": "shock",
+          "chance": 13
+        },
+        "ziodyne": {
+          "element": "elec",
+          "power": 2.1,
+          "cost": 10,
+          "target": "enemy",
+          "status": "shock",
+          "chance": 30
+        },
+        "diarama": {
+          "effect": "heal",
+          "target": "ally",
+          "cost": 7,
+          "heal": 0.5
+        },
+        "dekaja": {
+          "effect": "clearPositive",
+          "target": "enemies",
+          "cost": 10
+        },
+        "dekunda": {
+          "effect": "clearNegative",
+          "target": "allies",
+          "cost": 10
+        }
+      },
+      "model": "models/Thor/model.DAE",
+      "animations": [
+        "idle",
+        "attack",
+        "hurt",
+        "victory"
+      ],
+      "clipPath": "animations/thor.json",
+      "renderSize": 3.3,
+      "viewportScale": 2.1,
+      "airborne": false,
+      "interaction": {
+        "right": [
+          144,
+          146,
+          151,
+          107
+        ],
+        "left": [
+          109,
+          144,
+          113,
+          112
+        ],
+        "size": [
+          18,
+          22
+        ],
+        "joint": "node-Bone8"
+      }
+    },
+    {
+      "id": "Steve",
+      "lore": "O último remanescente de uma linhagem esquecida de construtores que moldaram o mundo antes da grande praga. Desprovido de voz ou expressão facial, sua mente opera em uma lógica fria e incompreensível: ele devasta florestas inteiras, escraviza vilarejos e profana tumbas ancestrais apenas para acumular riquezas e erguer monumentos grotescos à sua própria vontade. Acredita-se que ele não possa verdadeiramente morrer; cada vez que seu corpo é despedaçado, sua alma é arrastada de volta à carne para continuar sua eterna e silenciosa marcha de conquista.",
+      "name": "Steve",
+      "race": "Fiend",
+      "minLevel": 1,
+      "baseStats": {
+        "hp": 95,
+        "sp": 40,
+        "str": 8,
+        "mag": 5,
+        "vit": 9,
+        "agi": 8,
+        "luk": 7
+      },
+      "affinities": {
+        "physical": "resist",
+        "bless": "null",
+        "curse": "null"
+      },
+      "description": "O construtor padrão do Overworld.",
+      "gearProgression": [
+        {
+          "level": 1,
+          "gear": "none",
+          "bonus": {},
+          "weapon": null
+        },
+        {
+          "level": 5,
+          "gear": "wooden_sword",
+          "bonus": {
+            "str": 2
+          },
+          "weapon": "wooden_sword",
+          "visualId": "wooden_sword",
+          "model": "models/Minecraft/Steve/gear-05/steve.dae"
+        },
+        {
+          "level": 10,
+          "gear": "leather_boots",
+          "bonus": {
+            "agi": 2
+          },
+          "weapon": "wooden_sword",
+          "visualId": "leather_boots",
+          "model": "models/Minecraft/Steve/gear-10/steve.dae"
+        },
+        {
+          "level": 15,
+          "gear": "leather_leggings",
+          "bonus": {
+            "vit": 2,
+            "hp": 12
+          },
+          "weapon": "wooden_sword",
+          "visualId": "leather_leggings",
+          "model": "models/Minecraft/Steve/gear-15/steve.dae"
+        },
+        {
+          "level": 20,
+          "gear": "leather_chestplate",
+          "bonus": {
+            "vit": 3,
+            "hp": 20
+          },
+          "weapon": "wooden_sword",
+          "visualId": "leather_chestplate",
+          "model": "models/Minecraft/Steve/gear-20/steve.dae"
+        },
+        {
+          "level": 25,
+          "gear": "leather_helmet",
+          "bonus": {
+            "vit": 2
+          },
+          "weapon": "wooden_sword",
+          "visualId": "leather_helmet",
+          "model": "models/Minecraft/Steve/gear-25/steve.dae"
+        },
+        {
+          "level": 30,
+          "gear": "iron_sword",
+          "bonus": {
+            "str": 5
+          },
+          "weapon": "iron_sword",
+          "visualId": "iron_sword",
+          "model": "models/Minecraft/Steve/gear-30/steve.dae"
+        },
+        {
+          "level": 35,
+          "gear": "iron_boots",
+          "bonus": {
+            "agi": 3
+          },
+          "weapon": "iron_sword",
+          "visualId": "iron_boots",
+          "model": "models/Minecraft/Steve/gear-35/steve.dae"
+        },
+        {
+          "level": 40,
+          "gear": "iron_leggings",
+          "bonus": {
+            "vit": 4,
+            "hp": 25
+          },
+          "weapon": "iron_sword",
+          "visualId": "iron_leggings",
+          "model": "models/Minecraft/Steve/gear-40/steve.dae"
+        },
+        {
+          "level": 45,
+          "gear": "iron_chestplate",
+          "bonus": {
+            "vit": 5,
+            "hp": 35
+          },
+          "weapon": "iron_sword",
+          "visualId": "iron_chestplate",
+          "model": "models/Minecraft/Steve/gear-45/steve.dae"
+        },
+        {
+          "level": 50,
+          "gear": "iron_helmet",
+          "bonus": {
+            "vit": 3
+          },
+          "weapon": "iron_sword",
+          "visualId": "iron_helmet",
+          "model": "models/Minecraft/Steve/gear-50/steve.dae"
+        },
+        {
+          "level": 55,
+          "gear": "diamond_sword",
+          "bonus": {
+            "str": 9
+          },
+          "weapon": "diamond_sword",
+          "visualId": "diamond_sword",
+          "model": "models/Minecraft/Steve/gear-55/steve.dae"
+        },
+        {
+          "level": 60,
+          "gear": "diamond_boots",
+          "bonus": {
+            "agi": 4
+          },
+          "weapon": "diamond_sword",
+          "visualId": "diamond_boots",
+          "model": "models/Minecraft/Steve/gear-60/steve.dae"
+        },
+        {
+          "level": 65,
+          "gear": "diamond_leggings",
+          "bonus": {
+            "vit": 6,
+            "hp": 40
+          },
+          "weapon": "diamond_sword",
+          "visualId": "diamond_leggings",
+          "model": "models/Minecraft/Steve/gear-65/steve.dae"
+        },
+        {
+          "level": 70,
+          "gear": "diamond_chestplate",
+          "bonus": {
+            "vit": 8,
+            "hp": 55
+          },
+          "weapon": "diamond_sword",
+          "visualId": "diamond_chestplate",
+          "model": "models/Minecraft/Steve/gear-70/steve.dae"
+        },
+        {
+          "level": 75,
+          "gear": "diamond_helmet",
+          "bonus": {
+            "vit": 5
+          },
+          "weapon": "diamond_sword",
+          "visualId": "diamond_helmet",
+          "model": "models/Minecraft/Steve/gear-75/steve.dae"
+        },
+        {
+          "level": 80,
+          "gear": "full_diamond",
+          "bonus": {
+            "str": 12,
+            "vit": 12,
+            "agi": 5,
+            "hp": 80
+          },
+          "weapon": "diamond_sword",
+          "visualId": "full_diamond",
+          "model": "models/Minecraft/Steve/gear-80/steve.dae"
+        },
+        {
+          "level": 90,
+          "gear": "enchanted_diamond",
+          "bonus": {
+            "str": 16,
+            "vit": 16,
+            "agi": 8,
+            "hp": 120,
+            "critical": 10
+          },
+          "weapon": "enchanted_diamond_sword",
+          "visualId": "enchanted_diamond",
+          "model": "models/Minecraft/Steve/gear-90/steve.dae"
+        }
+      ],
+      "skills": [
+        {
+          "name": "physical",
+          "unlockLevel": 1
+        },
+        {
+          "name": "wooden strike",
+          "unlockLevel": 5
+        },
+        {
+          "name": "crafting",
+          "unlockLevel": 15
+        },
+        {
+          "name": "iron strike",
+          "unlockLevel": 30
+        },
+        {
+          "name": "block",
+          "unlockLevel": 40
+        },
+        {
+          "name": "diamond strike",
+          "unlockLevel": 55
+        },
+        {
+          "name": "critical hit",
+          "unlockLevel": 65
+        },
+        {
+          "name": "enchanting",
+          "unlockLevel": 75
+        },
+        {
+          "name": "full diamond set",
+          "unlockLevel": 80
+        },
+        {
+          "name": "notch blessing",
+          "unlockLevel": 95
+        }
+      ],
+      "skillDetails": {
+        "physical": {
+          "element": "physical",
+          "power": 0.9,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true
+        },
+        "wooden strike": {
+          "element": "physical",
+          "power": 1.3,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true
+        },
+        "crafting": {
+          "effect": "heal",
+          "target": "self",
+          "cost": 8,
+          "heal": 0.3
+        },
+        "iron strike": {
+          "element": "physical",
+          "power": 1.7,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true,
+          "hpPercent": 5
+        },
+        "block": {
+          "effect": "barrier",
+          "target": "self",
+          "cost": 6,
+          "barrier": "physical",
+          "duration": 1
+        },
+        "diamond strike": {
+          "element": "physical",
+          "power": 2.2,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true,
+          "hpPercent": 8
+        },
+        "critical hit": {
+          "effect": "passive",
+          "baseCritical": 15
+        },
+        "enchanting": {
+          "effect": "stage",
+          "target": "self",
+          "cost": 12,
+          "stage": "attack",
+          "delta": 1
+        },
+        "full diamond set": {
+          "effect": "passive",
+          "physicalResistBoost": true
+        },
+        "notch blessing": {
+          "effect": "passive",
+          "victoryCry": true,
+          "lifeAid": 0.15
+        }
+      },
+      "model": "models/Minecraft/Steve/steve.dae",
+      "animations": [
+        "idle",
+        "attack",
+        "hurt",
+        "victory",
+        "exorcise"
+      ],
+      "clipPath": "animations/minecraft-rigid.json",
+      "yaw": 180,
+      "renderSize": 2.15,
+      "viewportScale": 0.85,
+      "airborne": false
+    },
+    {
+      "id": "Zombieman",
+      "lore": "Os cadáveres reanimados dos primeiros soldados que sucumbiram à praga infernal. Com cabelos esverdeados de mofo, roupas rasgadas e ferimentos abertos que nunca cicatrizam, eles caminham em um transe cadavérico, gemendo de agonia enquanto disparam seus rifles mecanicamente contra qualquer sinal de vida, presos para sempre entre a morte e o inferno.",
+      "name": "Zombieman",
+      "race": "Foul",
+      "minLevel": 3,
+      "baseStats": {
+        "hp": 48,
+        "sp": 12,
+        "str": 6,
+        "mag": 2,
+        "vit": 5,
+        "agi": 4,
+        "luk": 3
+      },
+      "affinities": {
+        "fire": "weak",
+        "bless": "weak",
+        "curse": "null",
+        "poison": "null"
+      },
+      "description": "Zumbi armado com pistola do Doom.",
+      "skills": [
+        {
+          "name": "physical",
+          "unlockLevel": 3
+        },
+        {
+          "name": "tiro de pistola",
+          "unlockLevel": 3
+        },
+        {
+          "name": "poison bite",
+          "unlockLevel": 8
+        },
+        {
+          "name": "needle shot",
+          "unlockLevel": 12
+        }
+      ],
+      "skillDetails": {
+        "physical": {
+          "element": "physical",
+          "power": 1,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true
+        },
+        "tiro de pistola": {
+          "element": "physical",
+          "power": 1.15,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true
+        },
+        "poison bite": {
+          "element": "physical",
+          "power": 1.2,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true,
+          "status": "poison",
+          "chance": 35
+        },
+        "needle shot": {
+          "element": "physical",
+          "power": 1.1,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true,
+          "hpPercent": 4
+        }
+      },
+      "model": "models/Doom/Zombieman/idle.png",
+      "animations": [
+        "idle",
+        "attack",
+        "hurt",
+        "victory",
+        "exorcise"
+      ],
+      "viewportScale": 0.75,
+      "airborne": false
+    },
+    {
+      "id": "Snowman",
+      "name": "Boneco de Neve",
+      "race": "Fairy",
+      "minLevel": 14,
+      "baseStats": {
+        "hp": 130,
+        "sp": 85,
+        "str": 5,
+        "mag": 12,
+        "vit": 10,
+        "agi": 6,
+        "luk": 9
+      },
+      "affinities": {
+        "ice": "null",
+        "fire": "weak"
+      },
+      "description": "Espírito que protege a área com neve.",
+      "skills": [
+        {
+          "name": "bufu",
+          "unlockLevel": 14
+        },
+        {
+          "name": "mabufu",
+          "unlockLevel": 18
+        },
+        {
+          "name": "dia",
+          "unlockLevel": 16
+        },
+        {
+          "name": "rakukaja",
+          "unlockLevel": 22
+        },
+        {
+          "name": "manto de neve",
+          "unlockLevel": 14
+        }
+      ],
+      "skillDetails": {
+        "bufu": {
+          "element": "ice",
+          "power": 1,
+          "cost": 3,
+          "target": "enemy",
+          "status": "freeze",
+          "chance": 20
+        },
+        "mabufu": {
+          "element": "ice",
+          "power": 1,
+          "cost": 8,
+          "target": "enemies",
+          "status": "freeze",
+          "chance": 10
+        },
+        "dia": {
+          "effect": "heal",
+          "cost": 3,
+          "target": "ally",
+          "heal": 0.22
+        },
+        "rakukaja": {
+          "effect": "stage",
+          "cost": 8,
+          "target": "allies",
+          "stage": "defense",
+          "delta": 1
+        },
+        "manto de neve": {
+          "effect": "passive",
+          "teamIceProtect": true
+        }
+      },
+      "model": "models/Snowman/boneco.glb",
+      "animations": [
+        "idle",
+        "attack",
+        "hurt",
+        "victory",
+        "exorcise",
+        "dance",
+        "wave",
+        "sit",
+        "jump",
+        "thumbs"
+      ],
+      "clipPath": "animations/snowman.json",
+      "renderSize": 1.65
+    },
+    {
+      "id": "Pixie",
+      "lore": "Pequenas fadas travessas do folclore britânico que habitam florestas e campos antigos. Adoram pregar peças em viajantes desavisados, fazendo-os perder o rumo até a exaustão, embora possam ser amigáveis se tratadas com respeito.",
+      "name": "Pixie",
+      "race": "Fairy",
+      "minLevel": 2,
+      "baseStats": {
+        "hp": 55,
+        "sp": 30,
+        "str": 3,
+        "mag": 5,
+        "vit": 3,
+        "agi": 7,
+        "luk": 6
+      },
+      "affinities": {},
+      "description": "Pequena fada.",
+      "skills": [
+        {
+          "name": "physical",
+          "unlockLevel": 2
+        },
+        {
+          "name": "dia",
+          "unlockLevel": 3
+        },
+        {
+          "name": "zio",
+          "unlockLevel": 5
+        }
+      ],
+      "skillDetails": {
+        "physical": {
+          "element": "physical",
+          "power": 1,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true
+        },
+        "dia": {
+          "effect": "heal",
+          "cost": 3,
+          "target": "ally",
+          "heal": 0.22
+        },
+        "zio": {
+          "element": "elec",
+          "power": 1.05,
+          "cost": 3,
+          "target": "enemy"
+        }
+      },
+      "model": "models/Pixie/ps02E.dae",
+      "animations": [
+        "idle",
+        "attack",
+        "hurt",
+        "victory",
+        "exorcise"
+      ],
+      "clipPath": "animations/pixie.json",
+      "yaw": 180,
+      "renderSize": 1.2,
+      "viewportScale": 0.75,
+      "airborne": true
+    },
+    {
+      "id": "ZombieSMT",
+      "lore": "O cadáver de um humano comum reanimado pela energia maligna que vazou para o mundo moderno após a abertura do portal demoníaco. Sem consciência, vaga pelas ruínas de Tóquio atacando qualquer sobrevivente.",
+      "name": "Zombie (SMT)",
+      "race": "Foul",
+      "minLevel": 5,
+      "baseStats": {
+        "hp": 75,
+        "sp": 22,
+        "str": 7,
+        "mag": 2,
+        "vit": 7,
+        "agi": 2,
+        "luk": 3
+      },
+      "affinities": {
+        "fire": "weak",
+        "bless": "weak",
+        "curse": "null",
+        "poison": "null"
+      },
+      "description": "Zumbi clássico de SMT.",
+      "skills": [
+        {
+          "name": "physical",
+          "unlockLevel": 5
+        },
+        {
+          "name": "poison bite",
+          "unlockLevel": 7
+        }
+      ],
+      "skillDetails": {
+        "physical": {
+          "element": "physical",
+          "power": 1,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true
+        },
+        "poison bite": {
+          "element": "physical",
+          "power": 1.2,
+          "cost": 0,
+          "target": "enemy",
+          "physical": true,
+          "status": "poison",
+          "chance": 35
+        }
+      },
+      "model": "models/SMT2/Zombie/idle.png",
+      "animations": [
+        "idle",
+        "attack",
+        "hurt",
+        "victory",
+        "exorcise"
+      ],
+      "viewportScale": 0.883,
+      "airborne": false
+    }
+  ]
+}

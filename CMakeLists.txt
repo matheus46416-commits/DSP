@@ -203,6 +203,8 @@ target_link_libraries(dsp-rendering-smoke-tests PRIVATE dsp-core Qt6::Widgets Qt
 target_compile_definitions(dsp-rendering-smoke-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME rendering-smoke COMMAND dsp-rendering-smoke-tests)
 set_tests_properties(rendering-smoke PROPERTIES TIMEOUT 240)
+add_test(NAME empty-catalog COMMAND dsp-desktop-tests --empty-catalog)
+set_tests_properties(empty-catalog PROPERTIES TIMEOUT 90)
 add_test(NAME roster-rendering COMMAND dsp-rendering-smoke-tests --all-characters)
 set_tests_properties(roster-rendering PROPERTIES TIMEOUT 14400 RUN_SERIAL TRUE)
 if(WIN32)

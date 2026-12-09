@@ -84,19 +84,27 @@ QJsonObject DemonSpecies::gearVisual(int level) const {
     return visual;
 }
 bool DemonCatalog::load(const QString &file, QString *error) {
-    QFile f(file);
-    if (!f.open(QIODevice::ReadOnly))
-        return fail(error, f.errorString());
-    QJsonParseError e;
-    auto doc = QJsonDocument::fromJson(f.readAll(), &e);
-    const bool modern = doc.isObject();
-    const auto root = doc.object();
-    if (e.error || (!doc.isArray() && (!modern || !root["demons"].isArray() || root["maxLevel"].toInt() != 99)))
-        return fail(error, "Catálogo JSON inválido");
-    QJsonArray definitions = modern ? root["demons"].toArray() : doc.array();
+    // Production roster: the individual character files are authoritative.
+    // demons.json is a historical import manifest, not a fallback roster.
+    const bool individual = QFileInfo(file).fileName() == "demons.json";
+    bool modern = true;
+    QJsonArray definitions;
+    if (!individual) {
+        QFile f(file);
+        if (!f.open(QIODevice::ReadOnly))
+            return fail(error, f.errorString());
+        QJsonParseError e;
+        const auto doc = QJsonDocument::fromJson(f.readAll(), &e);
+        modern = doc.isObject();
+        const auto root = doc.object();
+        if (e.error || (!doc.isArray() && (!modern || !root["demons"].isArray() || root["maxLevel"].toInt() != 99)))
+            return fail(error, "Catálogo JSON inválido");
+        definitions = modern ? root["demons"].toArray() : doc.array();
+    }
     const QDir characterDir(QFileInfo(file).dir().filePath("characters"));
-    if (modern && QFileInfo(file).fileName() == "demons.json" && characterDir.exists()) {
-        definitions = QJsonArray{};
+    if (individual) {
+        if (characterDir.exists() && !QFileInfo(characterDir.absolutePath()).isReadable())
+            return fail(error, "Diretório de personagens ilegível");
         for (const auto &name : characterDir.entryList({"*.json"}, QDir::Files, QDir::Name)) {
             QFile character(characterDir.filePath(name));
             if (!character.open(QIODevice::ReadOnly) || character.size() > 1048576)
@@ -111,14 +119,12 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         }
     }
     QMap<QString, DemonSpecies> loaded;
+    QSet<QString> loadedIds;
     for (auto v : definitions) {
         auto j = v.toObject();
         DemonSpecies s;
         s.progressionCatalog = modern;
         s.id = j["id"].toString();
-        // A stale external catalog must not resurrect retired Shadow entries.
-        if (s.id.compare("Shadow", Qt::CaseInsensitive) == 0 ||
-            s.id.compare("ShadowSMT", Qt::CaseInsensitive) == 0) continue;
         s.name = j["name"].toString();
         s.description = j["description"].toString();
         s.lore = j["lore"].toString();
@@ -237,7 +243,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
             if (!s.skills.contains(it.key()) || !it.value().isString() ||
                 !s.animations.contains(it.value().toString()))
                 return fail(error, "Mapeamento de animação de habilidade inválido em " + s.id);
-        if (s.id.isEmpty() || s.model.isEmpty() || loaded.contains(s.id) ||
+        if (s.id.isEmpty() || s.model.isEmpty() || loadedIds.contains(s.id.toCaseFolded()) ||
             !s.animations.contains("idle") || s.stats.hp <= 0 || s.stats.mp < 0 ||
             s.stats.attack < 1 || s.stats.defense < 0 || s.stats.speed < 1 ||
             s.stats.level < 1 || s.stats.level > 99 || s.stats.magic < 0 || s.stats.luck < 0 ||
@@ -245,17 +251,21 @@ bool DemonCatalog::load(const QString &file, QString *error) {
                 s.stats.defense > 99 || s.stats.speed > 99 || s.stats.magic < 1 ||
                 s.stats.magic > 99 || s.stats.luck < 1 || s.stats.luck > 99)))
             return fail(error, "Espécie inválida/duplicada");
+        loadedIds.insert(s.id.toCaseFolded());
         loaded[s.id] = s;
     }
-    if (loaded.isEmpty())
-        return fail(error, "Catálogo vazio");
+    if (!individual && loaded.isEmpty())
+        return fail(error, "Catálogo de teste/importação vazio");
     entries = loaded;
     return true;
 }
 const DemonSpecies *DemonCatalog::find(const QString &id) const {
-    for (auto i = entries.begin(); i != entries.end(); ++i)
-        if (i.key().compare(id, Qt::CaseInsensitive) == 0 ||
-            i->name.compare(id, Qt::CaseInsensitive) == 0)
+    // Explicit IDs take precedence over display names.
+    for (auto i = entries.cbegin(); i != entries.cend(); ++i)
+        if (i.key().compare(id, Qt::CaseInsensitive) == 0)
+            return &i.value();
+    for (auto i = entries.cbegin(); i != entries.cend(); ++i)
+        if (i->name.compare(id, Qt::CaseInsensitive) == 0)
             return &i.value();
     return nullptr;
 }

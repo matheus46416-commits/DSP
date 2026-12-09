@@ -17,7 +17,7 @@ struct ModuleBoundaryTestAccess {
         check(dir.isValid(), "temporary directory");
         qputenv("DSP_DATA_DIR", dir.path().toUtf8());
         Service s;
-        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "catalog");
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/logic-test-fixture.json"), "catalog");
         const auto first = s.manager.summon("JackFrost", {10,20});
         const auto boss = s.manager.summon("JackFrost", {30,40});
         check(!first.isEmpty() && !boss.isEmpty(), "summon");

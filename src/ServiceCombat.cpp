@@ -31,13 +31,13 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
     QString bossName, bossId;
     if (!herobrine && (qualified(first) || qualified(second))) {
         for (const auto &id : bossSpecies)
-            if (id != "Herobrine" && !unlocked.contains(id)) {
+            if (id != "Herobrine" && catalog.ids().contains(id) && !unlocked.contains(id)) {
                 bossName = id;
                 break;
             }
     }
     if (herobrine) {
-        if (config.values["herobrineSightings"].toInt() < 5 || unlocked.contains("Herobrine")) {
+        if (!catalog.ids().contains("Herobrine") || config.values["herobrineSightings"].toInt() < 5 || unlocked.contains("Herobrine")) {
             if (error)
                 *error = "Herobrine ainda não está disponível.";
             return false;

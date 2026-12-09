@@ -32,7 +32,7 @@ int main(int argc, char **argv) {
     check(remaining && remaining->size() == 1 && remaining->at(0) == reminders.at(1), "future preserved");
     check(!simulation::expireReminders(*remaining, [] { return qint64(20); }, [&](const QString &) { check(false, "unexpected notification"); }), "unchanged");
     DemonCatalog catalog;
-    check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "catalog");
+    check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/logic-test-fixture.json"), "catalog");
     DemonManager manager(catalog);
     auto a = manager.summon("JackFrost", {}), b = manager.summon("JackFrost", {});
     check(!a.isEmpty() && !b.isEmpty(), "summon");

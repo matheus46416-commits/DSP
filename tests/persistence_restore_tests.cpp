@@ -13,7 +13,7 @@ struct ModuleBoundaryTestAccess {
         check(dir.isValid(), "temporary directory");
         qputenv("DSP_DATA_DIR", dir.path().toUtf8());
         Service s;
-        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "catalog");
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/logic-test-fixture.json"), "catalog");
         check(s.manager.restore(QJsonArray{QJsonObject{{"id","abcde"},{"species","JackFrost"},{"x",12},{"y",34}}}), "initial fixture");
         const QString id = "abcde";
         check(!id.isEmpty(), "summon");

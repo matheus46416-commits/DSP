@@ -869,7 +869,8 @@ static bool allRosterPresentation() {
     }
     std::fprintf(stderr,"Roster rendering: %d/%d passed; failed: %s\n",
         int(ids.size()-failures.size()),int(ids.size()),qPrintable(failures.join(", ")));
-    return !ids.isEmpty() && failures.isEmpty();
+    if (ids.isEmpty()) std::fprintf(stderr,"Empty active roster: no characters to render.\n");
+    return failures.isEmpty();
 }
 
 int main(int argc, char **argv) {

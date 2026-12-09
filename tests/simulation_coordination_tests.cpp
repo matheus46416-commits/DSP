@@ -15,7 +15,7 @@ struct SimulationCoordinationTestAccess {
         check(dir.isValid(), "temporary directory");
         qputenv("DSP_DATA_DIR", dir.path().toUtf8());
         Service s;
-        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "catalog");
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/logic-test-fixture.json"), "catalog");
         const auto a = s.manager.summon("JackFrost", {});
         const auto b = s.manager.summon("JackFrost", {});
         check(!a.isEmpty() && !b.isEmpty(), "summon");

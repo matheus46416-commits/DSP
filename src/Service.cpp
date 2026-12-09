@@ -146,7 +146,7 @@ QStringList Service::unlockedBossArenas() const {
     QStringList arenas;
     const auto unlocked = config.values["bossUnlocks"].toArray();
     for (const auto &id : bossSpecies)
-        if (unlocked.contains(id))
+        if (catalog.ids().contains(id) && unlocked.contains(id))
             arenas << "boss-" + id;
     return arenas;
 }
@@ -217,8 +217,13 @@ bool Service::start(QString *error) {
             *error = "DSP já está ativo ou o diretório está bloqueado";
         return false;
     }
+    // Select the installation directory, not an individual manifest file.
+    // Removing the manifest or all character JSONs must not restore a source roster.
     QString catalogPath = QCoreApplication::applicationDirPath() + "/catalog/demons.json";
-    if (!QFileInfo::exists(catalogPath))
+    if (const auto overridePath = qEnvironmentVariable("DSP_CATALOG_PATH"); !overridePath.isEmpty())
+        catalogPath = overridePath;
+    else if (!QDir(QFileInfo(catalogPath).absolutePath()).exists() &&
+             !QFileInfo::exists(QCoreApplication::applicationDirPath()+"/models"))
         catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
     QElapsedTimer catalogLoadTime;
     catalogLoadTime.start();
@@ -390,7 +395,8 @@ bool Service::start(QString *error) {
             hide->setChecked(demonsHidden);
             cancelBattle->setEnabled(battle.active());
         });
-        menu->addAction("Mostrar Crash", this, [this] { execute({"crash", "show"}); });
+        if (catalog.ids().contains("Crash"))
+            menu->addAction("Mostrar Crash", this, [this] { execute({"crash", "show"}); });
         menu->addAction("Encerrar DSP", this, [this] { execute({"quit"}); });
         tray->setContextMenu(menu);
         connect(tray, &QObject::destroyed, menu, &QObject::deleteLater);
@@ -418,10 +424,12 @@ bool Service::start(QString *error) {
         qInfo() << "DSP_BENCHMARK controlled startup, restored instances:" << manager.instances.size();
     if (manager.instances.isEmpty() && !controlledBenchmark) {
         const auto pool = availableSpecies();
-        const auto id = summonAtDefaultPosition(pool.at(
-            QRandomGenerator::global()->bounded(int(pool.size()))), error);
-        if (!id.isEmpty())
-            dirty = true;
+        if (!pool.isEmpty()) {
+            const auto id = summonAtDefaultPosition(pool.at(
+                QRandomGenerator::global()->bounded(int(pool.size()))), error);
+            if (!id.isEmpty())
+                dirty = true;
+        }
     }
     if (error)
         error->clear();
@@ -1173,7 +1181,7 @@ CommandResult Service::handleTeamMenu(const QString &id, const QString &action) 
 }
 
 void Service::tickHerobrine(qint64 now) {
-    if (now < nextHerobrineCheck)
+    if (!catalog.ids().contains("Herobrine") || now < nextHerobrineCheck)
         return;
     nextHerobrineCheck = now + 60000;
     if (demonsHidden || interactionPresentationActive() || battle.busy() ||
@@ -1251,7 +1259,7 @@ void Service::randomEncounter(qint64 now) {
     const int minimum = std::min(capacity, std::max(2, existing + 1));
     const int count = random.bounded(minimum, capacity + 1);
     const auto pool = availableSpecies();
-    while (group.size() < count) {
+    while (!pool.isEmpty() && group.size() < count) {
         const auto id = summonAtDefaultPosition(pool.at(random.bounded(int(pool.size()))));
         if (id.isEmpty())
             break;
@@ -1974,9 +1982,11 @@ CommandResult Service::execute(const QStringList &a) {
                 count = arg(random ? 1 : 2).toInt(&good);
             if (!good || count < 1 || count > DemonManager::MaxActive)
                 return err("Quantidade: 1 a 8");
+            const auto pool = availableSpecies();
+            if (random && pool.isEmpty())
+                return err("Nenhuma espécie disponível no catálogo.");
             for (int i = 0; i < count; ++i)
-                species << (random ? availableSpecies()[QRandomGenerator::global()->bounded(
-                                         availableSpecies().size())]
+                species << (random ? pool.at(QRandomGenerator::global()->bounded(int(pool.size())))
                                    : arg(1));
         }
         if (manager.instances.size() + species.size() > manager.effectiveLimit())
@@ -2060,6 +2070,7 @@ CommandResult Service::execute(const QStringList &a) {
         return ok("Modo: " + mode);
     }
     if (cmd == "crash" && arity(2, 2) && arg(1) == "show") {
+        if (!catalog.ids().contains("Crash")) return err("Espécie indisponível: Crash");
         auto prefs = config.values["crash"].toObject();
         prefs["hidden"] = false;
         config.values["crash"] = prefs;

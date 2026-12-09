@@ -50,6 +50,28 @@ int main(int argc, char **argv) {
     app.setApplicationName("DSP-desktop-tests");
     app.setQuitOnLastWindowClosed(false);
     try {
+    if (app.arguments().contains("--empty-catalog")) {
+        QTemporaryDir data, empty;
+        check(data.isValid() && empty.isValid(), "isolated empty catalog");
+        qputenv("DSP_DATA_DIR", data.path().toUtf8());
+        qputenv("DSP_CATALOG_PATH", empty.filePath("demons.json").toUtf8());
+        qunsetenv("DSP_BENCHMARK_CONTROLLED");
+        dsp::Service service;
+        QString error;
+        check(service.start(&error), "ordinary startup with zero definitions");
+        const auto active = service.execute({"list-active"});
+        check(active.ok && QJsonDocument::fromJson(active.text.toUtf8()).array().isEmpty(),
+              "no phantom startup character");
+        check(!service.execute({"summon-random"}).ok, "empty random pool rejected");
+        check(!service.execute({"summon","JackFrost"}).ok, "missing species rejected");
+        check(!service.execute({"crash","show"}).ok, "missing special species rejected");
+        QTimer::singleShot(0, &app, [&] {
+            if (!service.execute({"quit"}).ok) app.exit(92);
+        });
+        QTimer::singleShot(3000, &app, [&] { app.exit(91); });
+        check(app.exec()==0, "empty catalog daemon quits normally");
+        return 0;
+    }
     if (app.arguments().contains("--controlled-start")) {
         QTemporaryDir data;
         check(data.isValid(), "isolated controlled benchmark directory");

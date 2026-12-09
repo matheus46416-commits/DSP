@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QTemporaryDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QDir>
 #include <QJsonDocument>
 #include <cstdlib>
@@ -73,26 +74,19 @@ int main(int argc, char **argv) {
     check(instance.stats.level==99 && !instance.gainLevel(protagonist));
     check(instance.stats.hp==6*(99+instance.stats.defense) && instance.stats.mp==3*(99+instance.stats.magic));
     check(instance.stats.attack+instance.stats.defense+instance.stats.magic+instance.stats.speed+instance.stats.luck==108);
-    check(catalog.find("Pixie") && !catalog.find("Pixie")->externalInteraction.isEmpty());
     QTemporaryDir temp; check(temp.isValid()); QDir dir(temp.path()); check(dir.mkdir("characters"));
-    QFile original(source); check(original.open(QIODevice::ReadOnly));
+    QFile original(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/logic-test-fixture.json"); check(original.open(QIODevice::ReadOnly));
     auto root = QJsonDocument::fromJson(original.readAll()).object();
     const auto baseline = root["demons"].toArray();
-    // Intentional SMT II sprite retirements reduce the original roster, but
-    // all remaining baseline IDs must still load.
-    const QStringList optionalRetiredSprites{"Agares", "Bellis", "Betelgeuse", "Bodyconian", "Camael", "Corpse", "Depth", "Gagison", "Gaki", "Garp", "Ghoul", "Ghouleh", "HangedMan", "Haniel", "Inferno", "Kushiel", "ManEater", "Ofanim", "Poltergeist2D", "Raguel", "Ramiel", "Sariel", "Ukobac", "Workaholic", "Zakifiel", "ZombieDog", "ZombiePriest", "ZombieSMT"};
-    int retired = 0;
-    for (const auto &id : optionalRetiredSprites) if (!shippedIds.contains(id)) ++retired;
-    check(baseline.size() >= 124 - retired && shippedIds.size() >= baseline.size());
-    check(!shippedIds.contains("JackFrost2D") && shippedIds.contains("JackFrost"));
-    check(!shippedIds.contains("Shadow") && !shippedIds.contains("ShadowSMT"));
-    for (const auto &entry : baseline) {
-        const auto id = entry.toObject()["id"].toString();
-        if (!shippedIds.contains(id)) {
-            std::cerr << "Original character missing: " << id.toStdString() << '\n';
-            return 1;
-        }
-    }
+    // The live roster must match the external files exactly, without a minimum.
+    const QDir liveDir(QFileInfo(source).dir().filePath("characters"));
+    QStringList expectedIds;
+    for (const auto &filename : liveDir.entryList({"*.json"}, QDir::Files, QDir::Name))
+        expectedIds << QFileInfo(filename).completeBaseName();
+    expectedIds.sort();
+    auto actualIds = shippedIds;
+    actualIds.sort();
+    check(actualIds == expectedIds);
     QJsonObject character;
     for (const auto &entry : baseline) {
         const auto candidate = entry.toObject();
@@ -166,4 +160,18 @@ int main(int argc, char **argv) {
     character["version"] = 2; write(path, character);
     check(!catalog.load(dir.filePath("demons.json"), &error));
     check(catalog.ids().size() == 2 && catalog.find("ExternalTestCharacter"));
+    // Remove JSON only, leaving the stale historical manifest intact.
+    check(QFile::remove(path));
+    check(catalog.load(dir.filePath("demons.json"), &error));
+    check(catalog.ids().size()==1 && !catalog.find("Steve"));
+    check(QFile::remove(dir.filePath("characters/ExternalTestCharacter.json")));
+    check(catalog.load(dir.filePath("demons.json"), &error) && catalog.ids().isEmpty());
+    check(dir.rmdir("characters"));
+    check(catalog.load(dir.filePath("demons.json"), &error) && catalog.ids().isEmpty());
+    check(QFile::remove(dir.filePath("demons.json")));
+    check(catalog.load(dir.filePath("demons.json"), &error) && catalog.ids().isEmpty());
+    check(dir.mkdir("characters"));
+    write(dir.filePath("characters/ExternalTestCharacter.json"), extra);
+    check(catalog.load(dir.filePath("demons.json"), &error) &&
+          catalog.ids().size()==1 && catalog.find("ExternalTestCharacter"));
 }
