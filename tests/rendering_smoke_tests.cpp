@@ -1017,6 +1017,41 @@ static bool allRosterPresentation() {
     return failures.isEmpty();
 }
 
+// Compare actual opaque body pixels, not the dimensions of the window.
+static bool characterSizePresentation(const QString &path) {
+    const auto measure=[&](float size) {
+        OverlayWidget widget;
+        widget.setModelPath(path,false,0,0,{},0,1,{},size);
+        widget.setEffects(false);
+        widget.setProperty("previewTimeMs",2400);
+        widget.setBattleFacing(true,true);
+        widget.setAnimation("idle",0.);
+        widget.show();
+        if (!widget.rendererReady()) return QRect{};
+        for (int n=0;n<4;++n) {
+            QApplication::processEvents();
+            widget.grabFramebuffer();
+        }
+        if (auto *screen=widget.screen())
+            widget.move(screen->availableGeometry().center()-widget.rect().center());
+        for (int n=0;n<4;++n) {
+            QApplication::processEvents();
+            widget.grabFramebuffer();
+        }
+        return modelAlphaBounds(widget.grabFramebuffer());
+    };
+    const auto small=measure(.75F);
+    const auto large=measure(1.25F);
+    if (small.isEmpty() || large.isEmpty() ||
+        large.width()<=small.width()*1.1 || large.height()<=small.height()*1.1) {
+        std::fprintf(stderr,"JSON size rendering regression %s: small=%dx%d large=%dx%d\n",
+            qPrintable(path),small.width(),small.height(),large.width(),large.height());
+        return false;
+    }
+    std::fprintf(stderr,"JSON size rendering verified %s: %dx%d -> %dx%d\n",
+        qPrintable(path),small.width(),small.height(),large.width(),large.height());
+    return true;
+}
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -1086,6 +1121,8 @@ int main(int argc, char **argv) {
     }
     qunsetenv("DSP_WINDOWS_LAYERED_INDEPENDENT");
 #endif
+    for (const QString &path : {QStringLiteral("models/Doom/Imp/idle.png"),QStringLiteral("model.DAE")})
+        if (!characterSizePresentation(path)) return 1;
     if (!actualNocturnePresentation()) return 1;
 #ifdef Q_OS_LINUX
     if (!mixedFrameStability()) {

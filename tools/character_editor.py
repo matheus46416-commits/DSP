@@ -32,6 +32,9 @@ def validate_character(data: object, expected_id: str) -> list[str]:
             errors.append(f"{key} must be {kind.__name__}.")
     if data.get("id") != expected_id:
         errors.append(f"id must remain {expected_id!r}; use a separate file to add a character.")
+    size = data.get("size", 1)
+    if type(size) not in (int, float) or not .25 <= size <= 3:
+        errors.append("size must be a number between 0.25 and 3.")
     stats = data.get("baseStats")
     if isinstance(stats, dict):
         for key, value in stats.items():
