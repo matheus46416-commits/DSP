@@ -8,6 +8,8 @@
 #include "AnimationLibrary.h"
 #include "SpriteAction.h"
 #include "VisualSettings.h"
+#include "AnimationCanvas.h"
+#include <QStringList>
 #include <QColor>
 #include <QElapsedTimer>
 #include <QImage>
@@ -119,7 +121,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
     void setVisualSettings(const QJsonObject &visual);
-    QPoint canvasOriginOffset() const { const int pad = dsp::animationCanvasPadding(m_visual); return QPoint(pad,pad); }
+    QPoint canvasOriginOffset() const { const int pad = m_animationClips.isEmpty() ? dsp::animationCanvasPadding(m_visual) : m_visualPadding; return QPoint(pad,pad); }
     void setSpriteDefinitions(const QJsonObject &actions, const QJsonObject &moves) {
         m_customSpriteActions = actions; m_customMoveAnimations = moves;
     }
@@ -232,7 +234,16 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     bool acceptsVisualInput(QPoint point) const;
     QRegion m_visibleShape;
     QRectF m_inputBody;
-    int m_visualPadding = 0;
+    int m_visualPadding = 0, m_animationPadding = 0;
+    void prepareImportedCanvas();
+    void projectHudAnchors(const glm::mat4 &camera);
+    std::array<dsp::SkinBounds, MaxBones> m_skinBounds;
+    QString m_hudHeadJoint;
+    QStringList m_hudFootJoints;
+    std::optional<glm::vec3> m_hudHeadWorld;
+    std::vector<glm::vec3> m_hudFeetWorld;
+    std::optional<QPointF> m_hudHeadScreen, m_hudFeetScreen, m_sampledFeet;
+    QElapsedTimer m_feetSampleClock;
     double proceduralTime() const { return dsp::visualMotionTime(m_visual, m_action, m_actionTime); }
     double visualClipTime() const { return m_actionTime * dsp::visualPlaybackRate(m_visual, activeClip()); }
     std::optional<QPointF> renderSpritePass(QColor tint, const QJsonObject &visualAction,

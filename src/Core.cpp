@@ -128,6 +128,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.airborne = j["airborne"].toBool();
         s.race = j["race"].toString();
         s.alignment = j["alignment"].toString();
+        s.progressionModel = j["progressionModel"].toString();
         s.clipPath = j["clipPath"].toString();
         s.animationClips = j["animationClips"].toObject();
         s.skillAnimations = j["skillAnimations"].toObject();
@@ -383,6 +384,14 @@ Stats DemonInstance::effectiveStats(const DemonSpecies &definition) const {
         return std::min(99, value + std::max(g / 3, (value * 3 * g + 50) / 100));
     };
     base.level += g;
+    if(definition.id=="DemiFiend" && definition.progressionModel=="nocturne_protagonist" && definition.stats.level==1) {
+        // Fixed balanced allocation: one stat point per gained level, as the
+        // DSP has no interactive Magatama/stat allocation screen.
+        int *stats[]={&base.attack,&base.defense,&base.magic,&base.speed,&base.luck};
+        for(int n=0;n<g;++n) *stats[n%5]=std::min(40,*stats[n%5]+1);
+        base.hp=6*(base.level+base.defense);base.mp=3*(base.level+base.magic);
+        return base;
+    }
     base.hp += (base.hp * 4LL * g + 50) / 100;
     base.mp += (base.mp * 3LL * g + 50) / 100;
     base.attack = boost(base.attack);

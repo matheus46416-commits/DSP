@@ -955,9 +955,69 @@ bool OverlayWidget::loadModel() {
             return false;
     }
 
+    if (m_clips.usesImportedAnimations()) prepareImportedCanvas();
     qInfo() << "Loaded" << m_scene->mNumMeshes << "meshes and" << m_bones.size()
             << "weighted joints from" << model;
     return true;
+}
+
+void OverlayWidget::prepareImportedCanvas() {
+    // Use actual native clips and the same skin offsets as the renderer.
+    // Sample once at load, with a conservative geometric envelope and guard
+    // space for HUD and interpolation between sampled poses.
+    int headRank=-1;
+    const auto findAnchors=[&](auto &&self,const aiNode *node)->void {
+        const QString name=QString::fromUtf8(node->mName.C_Str());
+        QString normalized=name.toLower(); normalized.remove(' '); normalized.remove('_');
+        int rank=-1;
+        if(normalized=="hhead") rank=100;
+        else if(normalized.endsWith("headnub")) rank=80;
+        else if(normalized.endsWith("head")) rank=60;
+        else if(normalized.contains("head")&&!normalized.contains("cover")) rank=20;
+        if(rank>headRank) {headRank=rank;m_hudHeadJoint=name;}
+        if((normalized.contains("foot")||normalized.contains("toe")) &&
+           !normalized.contains("print")&&!normalized.contains("step"))
+            m_hudFootJoints.append(name);
+        for(unsigned j=0;j<node->mNumChildren;++j) self(self,node->mChildren[j]);
+    };
+    findAnchors(findAnchors,m_scene->mRootNode);
+    const QSize base=OverlaySize*m_viewportScale;
+    double needed=dsp::animationCanvasPadding(m_visual);
+    for(auto action=m_animationClips.cbegin();action!=m_animationClips.cend();++action) {
+        const QString clip=action.key();
+        const double duration=m_clips.duration(clip,0.);
+        if(!std::isfinite(duration)||duration<=0.) continue;
+        const int steps=std::max(1,int(std::min(720.,std::ceil(duration*60.))));
+        const float scale=float(dsp::visualNumber(m_visual,"scale",1,.1,4)*
+            dsp::visualNumber(dsp::visualAction(m_visual,clip),"scale",1,.1,4));
+        const auto offset=dsp::visualModelOffset(m_visual,clip);
+        const double extra=std::max(std::abs(offset.x()),std::abs(offset.y()));
+        for(int frame=0;frame<=steps && needed<768.;++frame) {
+            const double time=duration*frame/steps;
+            const auto visit=[&](auto &&self,const aiNode *node,const glm::mat4 &parent)->void {
+                const std::string key=node->mName.C_Str();
+                const QString name=QString::fromStdString(key);
+                const auto local=m_clips.hasImportedNodeChannel(clip,name)
+                    ?m_clips.sampleImportedNode(clip,name,time,false):toGlm(node->mTransformation);
+                const auto global=parent*local;
+                if(const auto found=m_importedBoneIndices.find(key);found!=m_importedBoneIndices.end())
+                    for(int slot:found->second) {
+                        const auto transform=m_modelFit*global*m_bones[slot].offset;
+                        m_skinBounds[slot].corners([&](glm::vec3 point){
+                            const glm::vec3 p(transform*glm::vec4(point,1.F));
+                            needed=std::max(needed,dsp::animationExtentPadding(p,base,scale)+extra);
+                        });
+                    }
+                for(unsigned j=0;j<node->mNumChildren;++j) self(self,node->mChildren[j],global);
+            };
+            visit(visit,m_scene->mRootNode,glm::mat4(1.F));
+        }
+    }
+    m_animationPadding=dsp::boundedCanvasPadding(needed);
+    qInfo()<<"DSP animation canvas padding:"<<m_animationPadding<<m_modelPath;
+    if(needed>=768.) qWarning()<<"DSP animation envelope reached canvas limit:"<<m_modelPath;
+    // Qt may be initializing its FBO here. Resize outside initializeGL.
+    QTimer::singleShot(0,this,[this]{setViewportScale(m_viewportScale);});
 }
 
 void OverlayWidget::weightRigVertex(Vertex &vertex, int rigidJoint) const {
@@ -1090,6 +1150,10 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
         }
     }
 
+    if (imported)
+        for (const auto &vertex : vertices)
+            for (int slot=0;slot<4;++slot)
+                if (vertex.weights[slot]>0.F) m_skinBounds[vertex.boneIds[slot]].include(vertex.position);
     Mesh mesh;
     if (imported) {
         // glTF defaults to single-sided materials. Thor's cape has matching
@@ -1371,6 +1435,7 @@ void OverlayWidget::updatePose(float seconds) {
         m_phase *= float(1.0 - blend);
     }
     m_mobPoseSeconds = seconds;
+    m_hudHeadWorld.reset(); m_hudFeetWorld.clear();
     std::fill(m_boneMatrices.begin(), m_boneMatrices.end(), glm::mat4(1.0F));
     if (m_rig.empty()) {
         evaluateNode(m_scene->mRootNode, glm::mat4(1.0F));
@@ -1499,6 +1564,10 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
             : toGlm(node->mTransformation))
         : toGlm(node->mTransformation) * offset;
     const glm::mat4 globalTransform = parentTransform * nodeTransform;
+    if(importedAnimation) {
+        if(boneName==m_hudHeadJoint) m_hudHeadWorld=glm::vec3(globalTransform[3]);
+        if(m_hudFootJoints.contains(boneName)) m_hudFeetWorld.push_back(glm::vec3(globalTransform[3]));
+    }
     if (boneName == m_chestJoint) {
         m_chestPose = glm::vec3(globalTransform[3]);
         m_hasChestPose = true;

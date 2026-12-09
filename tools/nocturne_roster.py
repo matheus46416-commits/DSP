@@ -76,7 +76,7 @@ def migrate(root,apply=False):
     integrity_path=root/"tests/asset-baseline.json";integrity=read(integrity_path)
     if integrity.get("catalog/demons.json")!=hashlib.sha256((cat/"demons.json").read_bytes()).hexdigest():
         raise ValueError("Hash do catálogo não corresponde ao manifesto.")
-    baseline["demons"]=[final[rename_map.get(d["id"],d["id"])] if d["id"] in all_chars else d for d in baseline["demons"] if d["id"] not in discarded]
+    baseline["demons"]=[final[rename_map.get(d["id"],d["id"])] if d["id"] in PIXIES|{"DemiFiend"}|set(rename_map) else d for d in baseline["demons"] if d["id"] not in discarded]
     # Keep unrelated baseline objects byte-equivalent as values.
     # Only replaced entries have modern fields identical to their active definition.
     for path in (root/a for a,b in moves):

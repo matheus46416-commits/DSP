@@ -372,6 +372,18 @@ void OverlayWidget::projectInteraction(const glm::mat4 &camera, const glm::mat4 
     m_headAnchor = mapPoint(m_leftAnchor.head * (1 - blend) + m_rightAnchor.head * blend) + offset + visualOffset;
 }
 
+void OverlayWidget::projectHudAnchors(const glm::mat4 &camera) {
+    m_hudHeadScreen.reset();m_hudFeetScreen.reset();
+    if(m_hudHeadWorld) m_hudHeadScreen=dsp::projectedAnchor(camera,*m_hudHeadWorld,size());
+    double sumX=0.,bottom=std::numeric_limits<double>::lowest();
+    int count=0;
+    for(const auto &foot:m_hudFeetWorld)
+        if(const auto p=dsp::projectedAnchor(camera,foot,size())) {
+            sumX+=p->x();bottom=std::max(bottom,p->y());++count;
+        }
+    if(count) m_hudFeetScreen=QPointF(sumX/count,bottom);
+}
+
 void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4 &view,
                                     const glm::mat4 &wanderModel, const QColor &tint,
                                     bool minecraftDeath, bool exorcising, bool intro,
@@ -765,6 +777,7 @@ void OverlayWidget::paintGL() {
                                   qRound((1.F - clip.y / clip.w) * height() / 2.F));
     }
     projectInteraction(projection * view, model, yaw);
+    projectHudAnchors(projection*view*wanderModel);
 
     std::optional<QPointF> spriteHead;
     if (!m_spriteFrames.isEmpty()) {
@@ -793,6 +806,28 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     // A readback is reusable only until another draw changes the framebuffer.
     bool auxiliaryReadCurrent = false;
+    // Read only the model, before effects and HUD can pollute its silhouette.
+    // For models without anatomical feet use the lowest visible row.
+    if (!intro && m_spriteFrames.isEmpty() && !m_hudFeetScreen && !m_hpText.isEmpty()) {
+        if(!m_feetSampleClock.isValid()||m_feetSampleClock.elapsed()>=100) {
+            m_feetSampleClock.restart();
+            const qreal ratio=devicePixelRatioF();
+            const int w=qRound(width()*ratio),h=qRound(height()*ratio);
+            auto &pixels=auxiliaryReadPixels();pixels.resize(qsizetype(w)*h*4);
+            { PerformanceProbe::Sample read(headReadProbe,"feetRead",true);
+              glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data()); }
+            auxiliaryReadCurrent=true;
+            m_sampledFeet.reset();
+            for(int y=0;y<h&&!m_sampledFeet;++y) {
+                const auto *row=reinterpret_cast<const unsigned char*>(pixels.constData())+qsizetype(y)*w*4;
+                int left=0;while(left<w&&row[left*4+3]<=48)++left;
+                if(left==w)continue;
+                int right=w-1;while(right>left&&row[right*4+3]<=48)--right;
+                m_sampledFeet=QPointF((left+right)/(2.*ratio),(h-y)/ratio);
+            }
+        }
+        m_hudFeetScreen=m_sampledFeet;
+    }
     if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;
         const auto frame = m_battleEffectClock.elapsed() * fps / 1000;
@@ -870,7 +905,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
 #ifdef Q_OS_WIN
     if (m_independentActive) pointerOver = independentPointerOver();
 #endif
-    const bool showName = pointerOver && !intro && !exorcising && !m_menuBattle && !isDragging() &&
+    const bool showName = dsp::idleHudName(m_action) && pointerOver && !intro && !exorcising && !m_menuBattle && !isDragging() &&
         battleReport.isEmpty() && !demonName.isEmpty() && acceptsVisualInput(cursor) && !m_hoverLabel.contains(cursor);
     const QRect previousLabel = m_hoverLabel;
     const QRect previousReport = m_reportRect;
@@ -878,35 +913,13 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     m_hoverLabel = {};
     const bool firing = !intro && m_effects && m_clips.firing(activeClip(), visualClipTime());
     const bool stableDragonLabel = m_modelPath == "models/Minecraft/EnderDragon/ender_dragon.obj";
-    if (m_spriteFrames.isEmpty() && !stableDragonLabel && !intro &&
-        (showName || m_team || m_moveClock.isValid() || m_impactClock.isValid() ||
-         !unlockNotice.isEmpty())) {
-        if (!m_headSampleClock.isValid() || m_headSampleClock.elapsed() >= 100) {
-            m_headSampleClock.restart();
-            const qreal ratio = devicePixelRatioF();
-            const int w = qRound(width() * ratio), h = qRound(height() * ratio);
-            auto &pixels = auxiliaryReadPixels();
-            pixels.resize(qsizetype(w) * h * 4);
-            if (!auxiliaryReadCurrent) {
-                PerformanceProbe::Sample read(headReadProbe, "headRead", true);
-                glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
-            }
-            m_sampledHead.reset();
-            for (int y = h - 1; y >= 0 && !m_sampledHead; --y) {
-                const auto *row = reinterpret_cast<const unsigned char *>(pixels.constData()) + qsizetype(y) * w * 4;
-                int first = 0;
-                while (first < w && row[first * 4 + 3] <= 48)
-                    ++first;
-                if (first == w)
-                    continue;
-                int last = w - 1;
-                while (last > first && row[last * 4 + 3] <= 48)
-                    --last;
-                if (last - first >= 2)
-                    m_sampledHead = QPointF((first + last) / (2. * ratio), (h - 1 - y) / ratio);
-            }
-        }
-        spriteHead = m_sampledHead;
+    // Imported GLBs use the anatomical head helper, not wings/weapons.
+    // Legacy 3D models retain their configured interaction head anchor.
+    // Sprites retain a fixed idle reference for non-idle labels.
+    if(m_hudHeadScreen) spriteHead=m_hudHeadScreen;
+    else if(!m_spriteFrames.isEmpty()) {
+        if(spriteHead && (!m_sampledHead || dsp::idleHudName(m_action))) m_sampledHead=spriteHead;
+        if(m_sampledHead) spriteHead=m_sampledHead;
     }
     if (!intro && (!m_hpText.isEmpty() || m_impactClock.isValid() ||
                    m_moveClock.isValid() || m_team || firing || showName || m_levelText || !battleReport.isEmpty())) {
@@ -972,9 +985,13 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                                       : rect();
         if (!m_hpText.isEmpty()) {
             // Keep both lines readable even when the feet reach the screen edge.
-            const int y = std::min(m_visualPadding + qRound(RestingBounds.bottom() * m_viewportScale) + 8, visible.bottom() - 28);
-            drawPixelText(painter, m_hpText, center, y, 2, QColor("#51f777"), true);
-            drawPixelText(painter, m_spText, center, y + 16, 2, QColor("#ca83ff"), true);
+            const QPointF feet=m_hudFeetScreen.value_or(m_inputBody.isValid()
+                ?QPointF(m_inputBody.center().x(),m_inputBody.bottom())
+                :QPointF(center,m_visualPadding+RestingBounds.bottom()*m_viewportScale));
+            const int y=std::min(qRound(feet.y())+6,visible.bottom()-28);
+            const int feetX=std::clamp(qRound(feet.x()),0,std::max(0,width()-1));
+            drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
+            drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);
         }
         const QPointF labelAnchor = stableDragonLabel
             ? QPointF(width() / 2., m_visualPadding + RestingBounds.top() * m_viewportScale)
@@ -1004,25 +1021,21 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const int glyphWidth = 4 * int(name.size()) - 1;
             const int scale = std::clamp((width() - 8) / glyphWidth, 1, 2);
             const int labelWidth = glyphWidth * scale;
-            const int nameHead = spriteHead ? qRound(spriteHead->y()) : head;
-            const int nameCenter = spriteHead ? qRound(spriteHead->x()) : headCenter;
-            const int y = std::max(top, nameHead - 5 * scale - 6 + qRound(dsp::visualNumber(m_visual,"nameOffsetY",0,-500,500)));
+            const int nameCenter = headCenter;
+            const int y=std::max(top,dsp::hudLaneY(head,dsp::HudLane::Name,top)+qRound(dsp::visualNumber(m_visual,"nameOffsetY",0,-500,500)));
             const int left = std::clamp(nameCenter - labelWidth / 2, 4, std::max(4, width() - labelWidth - 4));
             m_hoverLabel = QRect(left - 4, y - 2 - 2 * scale, labelWidth + 8, 9 * scale + 4);
             drawPixelText(painter, name, nameCenter, y, scale, Qt::white, true);
         }
-        int labelY = std::max(top, head - 16 - (stableDragonLabel ? 52 : 0) - ((!stableDragonLabel && (m_combatStatus == "sleep" || m_action == "sleep")) ? 16 : 0) - (!stableDragonLabel && m_moveClock.isValid() ? 16 : 0) -
-                                      (!stableDragonLabel && m_impactClock.isValid() && (m_team || m_moveClock.isValid()) ? 20 : 0));
-        if (m_combatStatus == "sleep" || m_action == "sleep") {
-            drawPixelText(painter, "Z Z Z Z", headCenter, labelY, 2, QColor("#e3c6ff"), false);
-            labelY += 16;
-        }
+        const int labelY=dsp::hudLaneY(head,dsp::HudLane::Team,top);
+        if (m_combatStatus == "sleep" || m_action == "sleep")
+            drawPixelText(painter,"Z Z Z Z",headCenter,dsp::hudLaneY(head,dsp::HudLane::Sleep,top),2,QColor("#e3c6ff"),false);
         if (m_team && !isDragging() && acceptsVisualInput(cursor) && !previousLabel.contains(cursor)) {
             const int count = int(std::count_if(combatModifiers.begin(), combatModifiers.end(),
                                                [](int stage) { return stage != 0; }));
             if (count) {
                 const int x = std::clamp(headCenter - count * 9, 4, width() - count * 18 - 4);
-                const int y = std::max(top, labelY - 19);
+                const int y=dsp::hudLaneY(head,dsp::HudLane::Modifiers,top);
                 m_hoverLabel = QRect(x, y, count * 18, 16);
                 painter.fillRect(m_hoverLabel, Qt::black);
                 const std::array<QColor, 3> colors{QColor("#ff5252"), QColor("#54ff77"), QColor("#559dff")};
@@ -1045,17 +1058,14 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             drawPixelText(painter, currentTurn ? (m_manualTurn ? QStringLiteral("ESCOLHA O GOLPE") : QStringLiteral("VEZ ATUAL")) :
                           (m_team == 1 ? QStringLiteral("TEAM 1") : QStringLiteral("TEAM 2")),
                           headCenter, labelY, 2, m_team == 1 ? QColor("#ff4747") : QColor("#5da9ff"), true);
-            labelY += 16;
         }
         if (m_moveClock.isValid()) {
-            drawPixelText(painter, m_moveName, headCenter, labelY, 2, Qt::white, true);
-            labelY += 16;
+            drawPixelText(painter,m_moveName,headCenter,dsp::hudLaneY(head,dsp::HudLane::Move,top),2,Qt::white,true);
         }
         if (m_impactClock.isValid()) {
             const qint64 elapsed = m_impactClock.elapsed();
             painter.setOpacity(std::clamp((1000 - elapsed) / 240., 0., 1.));
-            const int y = m_team || m_moveClock.isValid() ? labelY :
-                std::max(top, head - (m_impactIndicator.isEmpty() ? 21 : 37));
+            const int y=dsp::hudLaneY(head,dsp::HudLane::Impact,top);
             if (!m_impactIndicator.isEmpty()) {
                 const bool bonus = m_impactIndicator.startsWith("WEAK") || m_impactIndicator == "CRÍTICO";
                 painter.save();

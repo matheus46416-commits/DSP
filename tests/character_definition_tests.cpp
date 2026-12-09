@@ -1,5 +1,6 @@
 #include "Core.h"
 #include "VisualSettings.h"
+#include "AnimationCanvas.h"
 #include <QCoreApplication>
 #include <QTemporaryDir>
 #include <QFile>
@@ -27,6 +28,23 @@ int main(int argc, char **argv) {
         return 1;
     }
     const auto shippedIds = catalog.ids();
+    check(idleHudName("idle") && idleHudName("idle_low_hp") && !idleHudName("hurt") && !idleHudName("attack"));
+    check(hudLaneY(200,HudLane::Team,4)==168 && hudLaneY(200,HudLane::Move,4)==152);
+    check(hudLaneY(230,HudLane::Move,4)-hudLaneY(200,HudLane::Move,4)==30);
+    SkinBounds geometry;geometry.include({-1.F,0.F,-1.F});geometry.include({1.F,2.F,1.F});
+    int corners=0;geometry.corners([&](glm::vec3){++corners;});check(corners==8);
+    check(animationExtentPadding({4.F,2.F,0.F},QSize(280,375)) >
+          animationExtentPadding({.5F,1.F,0.F},QSize(280,375)));
+    check(boundedCanvasPadding(800.)==768);
+    const auto p=projectedAnchor(glm::mat4(1.F),{0.F,0.F,0.F},QSize(280,375));
+    check(p && *p==QPointF(140,187.5));
+    DemonSpecies protagonist;protagonist.id="DemiFiend";protagonist.progressionCatalog=true;
+    protagonist.progressionModel="nocturne_protagonist";protagonist.stats={18,9,2,2,2,1,2,2};
+    DemonInstance instance;instance.stats=protagonist.stats;
+    for(int n=0;n<98;++n)check(instance.gainLevel(protagonist));
+    check(instance.stats.level==99 && !instance.gainLevel(protagonist));
+    check(instance.stats.hp==6*(99+instance.stats.defense) && instance.stats.mp==3*(99+instance.stats.magic));
+    check(instance.stats.attack+instance.stats.defense+instance.stats.magic+instance.stats.speed+instance.stats.luck==108);
     check(catalog.find("Pixie") && !catalog.find("Pixie")->externalInteraction.isEmpty());
     QTemporaryDir temp; check(temp.isValid()); QDir dir(temp.path()); check(dir.mkdir("characters"));
     QFile original(source); check(original.open(QIODevice::ReadOnly));

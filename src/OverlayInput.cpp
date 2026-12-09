@@ -32,6 +32,7 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
 }
 
 void OverlayWidget::setViewportScale(float scale) {
+    const QPoint previousOrigin=canvasOriginOffset();
     m_viewportScale = scale;
     const QSize base = OverlaySize * scale;
     m_visualPadding = dsp::visualPadding(m_visual, QSizeF(base));
@@ -50,8 +51,11 @@ void OverlayWidget::setViewportScale(float scale) {
         if (hit.isValid()) extra = std::max(extra, std::max(hit.width(), hit.height()) + 2 * QLineF(hit.center(), QRectF(QPointF(), QSizeF(base)).center()).length());
         m_visualPadding = int(std::clamp(std::ceil(extra), 0., 768.));
     }
-    m_visualPadding = std::max(m_visualPadding,dsp::animationCanvasPadding(m_visual));
+    m_visualPadding = std::max({m_visualPadding,dsp::animationCanvasPadding(m_visual),m_animationPadding});
     setFixedSize(base + QSize(2*m_visualPadding,2*m_visualPadding));
+    const QPoint displacement=previousOrigin-canvasOriginOffset();
+    if(isVisible()&&!displacement.isNull()) move(pos()+displacement);
+    m_sampledFeet.reset(); m_feetSampleClock.invalidate();
 }
 
 QRect OverlayWidget::spawnBounds(float scale) {

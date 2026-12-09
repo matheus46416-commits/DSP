@@ -23,7 +23,7 @@ struct DemonSpecies {
     QMap<QString, double> affinities, clipDurations;
     Stats stats;
     float pitch = 0, yaw = 0;
-    QString race, clipPath, alignment;
+    QString race, clipPath, alignment, progressionModel;
     float renderSize = 0, viewportScale = 1;
     QJsonObject skillDetails;
     QMap<QString, int> unlockLevels;
