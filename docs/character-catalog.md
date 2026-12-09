@@ -54,4 +54,8 @@ Quando há `animationClips`, o modelo é enquadrado diretamente a partir da geom
 
 O idle importado usa o relógio contínuo do renderizador; ações não cíclicas mantêm o último quadro ao atingir a duração do clip. Componentes ausentes preservam os valores originais do nó. Ações sem clip associado recorrem ao idle. Modelos externos ausentes são relatados como não validados pelos testes de animação; os arquivos devem estar presentes para a validação completa do catálogo.
 
-A paleta GLB distingue matrizes inverse-bind diferentes para o mesmo nome de osso e mantém partes rígidas ligadas ao nó proprietário. O limite continua sendo 159 matrizes não-identidade; um modelo que o exceda é rejeitado com diagnóstico, sem alterar a configuração do shader.
+A paleta GLB distingue matrizes inverse-bind diferentes para o mesmo nome de osso e mantém partes rígidas ligadas ao nó proprietário. O limite é de 255 matrizes não-identidade; um modelo que o exceda é rejeitado com diagnóstico, sem alterar a configuração do shader.
+
+## Tamanho individual (2D e 3D)
+
+Edite o campo numérico `size` na raiz da ficha em `catalog/characters/<id>.json`. Exemplos: `"size": 0.5` (metade), `"size": 1.0` (tamanho original), `"size": 1.5` (50% maior). Faixa aceita: 0.25 a 3.0; ausência equivale a 1.0. Reinicie o DSP após editar; não é necessário recompilar. A escala é aplicada ao modelo/sprite, preservando proporções, clipes e HUD independente. `renderSize` continua sendo o enquadramento de referência do 3D, `viewportScale` a escala da área lógica, e `visual.scale`/overrides ajustes visuais avançados. Prefira alterar apenas `size` para um redimensionamento geral. Para sprites, os limites de enquadramento opcionais `visual.spriteFitWidth` e `visual.spriteFitHeight` substituem os valores automáticos. Configurações interativas de tamanho do Crash continuam relativas ao tamanho definido na ficha.

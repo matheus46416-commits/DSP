@@ -37,13 +37,13 @@ void OverlayWidget::setViewportScale(float scale) {
     m_viewportScale = scale;
     const QSize base = OverlaySize * scale;
     m_visualPadding = dsp::visualPadding(m_visual, QSizeF(base));
-    if (m_visual.value("autoExpand").toBool(false)) {
+    if (m_visual.value("autoExpand").toBool(false) || m_characterSize!=1.F) {
         double extra = m_visualPadding;
         for (auto it = m_spriteFrames.cbegin(); it != m_spriteFrames.cend(); ++it) {
             const auto metadata = m_frameMetadata.value(it.key());
             for (qsizetype i = 0; i < it.value().size(); ++i) {
                 const auto frame = metadata.value(i);
-                const auto dimensions = dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key()) * frame.scale;
+                const auto dimensions = dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key(),m_characterSize) * frame.scale;
                 const auto offset = dsp::visualModelOffset(m_visual, it.key()) + frame.offset;
                 extra = std::max(extra, dsp::visualFrameExtent(dimensions, offset));
             }

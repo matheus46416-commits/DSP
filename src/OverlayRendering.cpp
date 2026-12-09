@@ -343,10 +343,9 @@ void OverlayWidget::initializeGL() {
         }
         // Doom sheets use smaller source pixels. Reserve more of the overlay for them.
         const bool doom = m_modelPath.startsWith("models/Doom/");
-        m_spriteScale = (doom ? std::min(200. / tallest, 210. / widest)
-                              : std::min(150. / tallest, 160. / widest)) * m_viewportScale;
-        if (m_modelPath == "models/Roster2D/Pikachu/idle.png")
-            m_spriteScale = std::min(m_spriteScale * 1.45, std::min(185. / tallest, 220. / widest) * m_viewportScale);
+        const double fitHeight=dsp::visualNumber(m_visual,"spriteFitHeight",doom?200.:150.,1.,2000.);
+        const double fitWidth=dsp::visualNumber(m_visual,"spriteFitWidth",doom?210.:160.,1.,2000.);
+        m_spriteScale = std::min(fitHeight/tallest,fitWidth/widest)*m_viewportScale;
 #ifdef Q_OS_LINUX
         // Never resize Qt's widget while initializeGL is constructing its FBO.
         QTimer::singleShot(0,this,[this]{setViewportScale(m_viewportScale);});
@@ -582,8 +581,8 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
     const qreal dpr = painter.device()->devicePixelRatioF();
     const int scale = std::max(1, int(std::floor(m_spriteScale * dpr)));
-    QSize pixels = (dsp::visualSpriteSize(QSizeF(frame.size()) * (scale / dpr), m_visual, m_action) * (dpr * meta.scale)).toSize();
-    if (m_visual.isEmpty()) pixels = frame.size() * (scale * meta.scale);
+    QSize pixels = (dsp::visualSpriteSize(QSizeF(frame.size()) * (scale / dpr), m_visual, m_action,m_characterSize) * (dpr * meta.scale)).toSize();
+    if (m_visual.isEmpty() && m_characterSize==1.F) pixels = frame.size() * (scale * meta.scale);
     pixels = pixels.expandedTo(QSize(1,1));
     if (interactionScale != 1.F)
         pixels *= interactionScale;
@@ -899,7 +898,7 @@ void OverlayWidget::renderFrame() {
         std::abs(m_wanderYaw-desiredYaw)<3.F;
     const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
     const auto visualAction = m_visual.value("animationOverrides").toObject().value(m_action).toObject();
-    const float visualScale = float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));
+    const float visualScale = m_characterSize * float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));
     glm::mat4 model =
         glm::rotate(glm::scale(glm::mat4(1.0F), glm::vec3(creeperScale, verticalScale * creeperScale, creeperScale) * visualScale),
                     glm::radians(yaw), glm::vec3(0.0F, 1.0F, 0.0F)) * m_modelFit;

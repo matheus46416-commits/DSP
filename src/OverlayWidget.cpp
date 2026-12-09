@@ -1064,7 +1064,7 @@ void OverlayWidget::prepareImportedCanvas() {
         const double duration=m_clips.duration(clip,0.);
         if(!std::isfinite(duration)||duration<=0.) continue;
         const int steps=std::max(1,int(std::min(720.,std::ceil(duration*60.))));
-        const float scale=float(dsp::visualNumber(m_visual,"scale",1,.1,4)*
+        const float scale=m_characterSize*float(dsp::visualNumber(m_visual,"scale",1,.1,4)*
             dsp::visualNumber(dsp::visualAction(m_visual,clip),"scale",1,.1,4));
         const auto offset=dsp::visualModelOffset(m_visual,clip);
         const double extra=std::max(std::abs(offset.x()),std::abs(offset.y()));

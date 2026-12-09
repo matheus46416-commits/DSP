@@ -108,7 +108,7 @@ static bool realModelPresentation(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
     auto visual=d["visual"].toObject();
     widget.setVisualSettings(visual);
     widget.setBattleFacing(true,true);
@@ -205,7 +205,7 @@ static bool directionalVitals(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
     widget.setVisualSettings(d["visual"].toObject());
     widget.setEffects(false);
     widget.setWanderPose({},false,false,false);
@@ -242,7 +242,7 @@ static bool directionalVitals(const QJsonObject &d) {
     OverlayWidget reference;
     reference.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
     reference.setVisualSettings(d["visual"].toObject());
     reference.setEffects(false);reference.setWanderPose({},false,false,false);
     reference.setProperty("previewTimeMs",2400);reference.setAnimation("idle",0.);
@@ -323,7 +323,7 @@ static bool affectedModelPresentation(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
     auto visual=d["visual"].toObject();
     widget.setVisualSettings(visual);widget.setEffects(false);
     widget.setWanderPose({},false,false,false);
@@ -402,7 +402,7 @@ static bool protagonistFlyVisible(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
         float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
     widget.setVisualSettings(d["visual"].toObject());
     widget.setEffects(false);
     widget.setBattleFacing(true,true);
@@ -470,7 +470,7 @@ static bool mixedFrameStability() {
         auto &w=*e.widget;
         w.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
             float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
-            float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+            float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),float(d["size"].toDouble(1.)));
         e.visual=d["visual"].toObject();e.visual["canvasPadding"]=0;
         w.setVisualSettings(e.visual);
         w.setEffects(false);w.setWanderPose({},false,false,false);
@@ -790,7 +790,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
         return false;
     };
     widget.setModelPath(s.model,s.isStatic(),s.pitch,s.yaw,s.clipPath,
-                        s.renderSize,s.viewportScale,s.animationClips);
+                        s.renderSize,s.viewportScale,s.animationClips,s.size);
     widget.setVisualSettings(s.visual);
     widget.setSpriteDefinitions(s.spriteActions,s.moveAnimations);
     widget.setInteractionAnchors(s.interaction);

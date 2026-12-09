@@ -589,7 +589,7 @@ void Service::openDemonStatus(const DemonSpecies &species, const DemonInstance *
         preview.setVisualSettings(species.visual);
         preview.setModelPath(species.model, species.isStatic(), species.pitch, species.yaw,
                              species.clipPath, species.renderSize, species.viewportScale,
-                             species.animationClips);
+                             species.animationClips, species.size);
         preview.show();
         if (preview.rendererReady())
             portrait = preview.grabFramebuffer();
@@ -928,7 +928,7 @@ void Service::syncWindows() {
             w->setModelPath(crash ? "models/Crash/" + skin + ".glb" : model, s->isStatic(),
                             s->pitch, s->yaw, s->clipPath, s->renderSize * (crash ? crashSizes[size] : 1.F),
                             s->viewportScale * (crash ? std::max(1.F, crashSizes[size]) : 1.F),
-                            s->animationClips);
+                            s->animationClips, s->size);
             w->setVisualSettings(s->visual);
             w->setSpriteDefinitions(s->spriteActions, s->moveAnimations);
             w->gearTexture = texture;

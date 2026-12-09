@@ -11,7 +11,7 @@ inline double visualNumber(const QJsonObject &o, const QString &key, double fall
     const double n = v.toDouble(fallback);
     return v.isDouble() && std::isfinite(n) && n >= low && n <= high ? n : fallback;
 }
-inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QString &action) {
+inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QString &action, double characterSize=1.) {
     const auto overrides = visual.value("animationOverrides").toObject().value(action).toObject();
     const double w = visualNumber(visual,"width",0,1,2000), h = visualNumber(visual,"height",0,1,2000);
     if (w > 0 || h > 0) {
@@ -22,7 +22,7 @@ inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QSt
             base = QSizeF(w > 0 ? w : base.width(), h > 0 ? h : base.height());
         }
     }
-    return base * visualNumber(visual,"scale",1,.1,4) * visualNumber(overrides,"scale",1,.1,4);
+    return base * visualNumber(visual,"scale",1,.1,4) * visualNumber(overrides,"scale",1,.1,4) * characterSize;
 }
 inline QJsonObject visualAction(const QJsonObject &v, const QString &action) {
     return v.value("animationOverrides").toObject().value(action).toObject();

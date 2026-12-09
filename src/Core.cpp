@@ -141,6 +141,11 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.clipPath = j["clipPath"].toString();
         s.animationClips = j["animationClips"].toObject();
         s.skillAnimations = j["skillAnimations"].toObject();
+        const auto sizeValue=j.value("size");
+        if (!sizeValue.isUndefined() && (!sizeValue.isDouble() ||
+            !std::isfinite(sizeValue.toDouble()) || sizeValue.toDouble()<.25 || sizeValue.toDouble()>3.))
+            return fail(error, "size inválido em " + s.id + " (esperado 0.25 a 3)");
+        s.size=float(sizeValue.toDouble(1.));
         s.renderSize = float(j["renderSize"].toDouble());
         s.viewportScale = std::clamp(float(j["viewportScale"].toDouble(1)), .75F, 4.F);
         s.interaction = j["interaction"].toObject();
