@@ -44,6 +44,13 @@ int main(int argc, char **argv) {
     // The silhouette can be off-center in the window. Moving the window or
     // enlarging symmetric padding cannot recenter it on transparent space.
     check(vitalsAnchor(QPointF(61,400),480,100)==QPointF(-39,300));
+    check(hudReferenceChanged(false,1,1,QSize(280,375),QSize(280,375)));
+    check(hudReferenceChanged(true,1,-1,QSize(280,375),QSize(280,375)));
+    check(hudReferenceChanged(true,1,1,QSize(280,375),QSize(380,475)));
+    check(!hudReferenceChanged(true,1,1,QSize(280,375),QSize(280,375)));
+    check(vitalsTop(200,QRect(0,0,280,375))==206);
+    check(vitalsTop(370,QRect(0,0,280,375))==348);
+    check(vitalsTop(370,QRect(0,0,280,340))==313);
     check(summonShift(QPointF(80,120),QPointF(140,300),1.)==QPointF(60,180));
     check(summonShift(QPointF(80,120),QPointF(140,300),0.)==QPointF());
     const QJsonObject trim{{"animationOverrides",QJsonObject{{"attack",QJsonObject{{"clipEndSeconds",5.}}}}}};

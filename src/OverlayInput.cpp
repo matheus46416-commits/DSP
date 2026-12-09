@@ -59,7 +59,7 @@ void OverlayWidget::setViewportScale(float scale) {
         if(m_sampledHead) *m_sampledHead-=QPointF(displacement);
         if(isVisible()) move(pos()+displacement);
     }
-    if (scaleChanged) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
+    if (scaleChanged || !displacement.isNull()) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
     updateInputMask();
     m_feetSampleClock.invalidate();
 }
@@ -186,6 +186,7 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
 
 
 void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
+    if (m_visual != visual) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
     m_visual = visual;
     refreshRenderInterval();
     setViewportScale(m_viewportScale);

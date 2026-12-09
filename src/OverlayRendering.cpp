@@ -755,6 +755,12 @@ void OverlayWidget::paintGL() {
     m_renderFrameClock.restart();
     const float yawBlend = previewTime.isValid() ? .16F : wanderYawBlend(frameSeconds);
     m_wanderYaw += yawBlend * (desiredYaw - m_wanderYaw);
+    // Direction changes are presentation changes; clip-driven yaw is not.
+    // Wait for a walking turn to settle instead of caching a transitional pose.
+    const bool fixedFacing=m_inBattle || !m_wanderEnabled;
+    m_hudFacing=(fixedFacing ? m_facingYaw : desiredYaw)>=0.F ? 1 : -1;
+    m_hudFacingSettled=!m_spriteFrames.isEmpty() || fixedFacing ||
+        std::abs(m_wanderYaw-desiredYaw)<3.F;
     const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
     const auto visualAction = m_visual.value("animationOverrides").toObject().value(m_action).toObject();
     const float visualScale = float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));
@@ -857,10 +863,16 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     // A readback is reusable only until another draw changes the framebuffer.
     bool auxiliaryReadCurrent = false;
-    // The initial idle silhouette is the reference, not an animated foot
-    // joint (which can be outside the body). Cache only after canvas settles.
+    // Cache the model-only silhouette after the canvas and facing settle.
+    // A direction or canvas change requires a fresh reference; time within
+    // an idle/attack animation does not. Never use the seal, HUD or effects.
+    const bool needsHudReference=dsp::hudReferenceChanged(m_sampledFeet.has_value(),
+        m_restHudFacing,m_hudFacing,m_restHudCanvas,size());
     if (!intro && dsp::idleHudName(m_action) && !m_canvasResizeQueued &&
-        !m_sampledFeet) {
+        m_hudFacingSettled && needsHudReference &&
+        (!m_feetSampleClock.isValid() || m_feetSampleClock.elapsed()>=100 ||
+         m_restHudFacing!=m_hudFacing || m_restHudCanvas!=size())) {
+        m_feetSampleClock.restart();
         std::optional<QPointF> sample;
         if(!m_spriteFrames.isEmpty() && m_inputBody.isValid())
             sample=QPointF(m_inputBody.center().x(),m_inputBody.bottom());
@@ -879,7 +891,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                     top=std::min(top,h-1-y);bottom=std::max(bottom,h-1-y);
                 }
             }
-            if(right>=left && bottom>=top) {
+            if(right>left && bottom>top && left>0 && top>0 && right<w-1 && bottom<h-1) {
                 const QRectF silhouette(QPointF(left/ratio,top/ratio),
                     QSizeF((right-left+1)/ratio,(bottom-top+1)/ratio));
                 m_inputBody=silhouette;
@@ -893,10 +905,13 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                     }
                     m_restHudHead=head-QPointF(m_visualPadding,m_visualPadding);
                 }
-                m_restHudCanvas=size();
             }
         }
-        if(sample) m_sampledFeet=dsp::vitalsAnchor(*sample,width(),m_visualPadding);
+        if(sample) {
+            m_sampledFeet=dsp::vitalsAnchor(*sample,width(),m_visualPadding);
+            m_restHudCanvas=size();
+            m_restHudFacing=m_hudFacing;
+        }
     }
     if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;
@@ -1060,7 +1075,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             // Keep both lines readable even when the feet reach the screen edge.
             const QPointF feet=m_sampledFeet.value_or(QPointF((width()-2*m_visualPadding)/2.,RestingBounds.bottom()*m_viewportScale))
                 +QPointF(m_visualPadding,m_visualPadding);
-            const int y=std::min(qRound(feet.y())+6,visible.bottom()-28);
+            const int y=dsp::vitalsTop(feet.y(),rect().intersected(visible));
             const int feetX=qRound(feet.x());
             drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
             drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);

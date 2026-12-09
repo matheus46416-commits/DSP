@@ -165,6 +165,71 @@ static bool realModelPresentation(const QJsonObject &d) {
         return false;
     return true;
 }
+// A normal idle model must retain a stable HUD in each direction, with
+// both rows aligned to the body instead of the padded window.
+static bool directionalVitals(const QJsonObject &d) {
+    const auto previousRaster=qgetenv("DSP_RASTER_HUD");
+    qputenv("DSP_RASTER_HUD","1");
+    struct Restore { QByteArray value; ~Restore() {
+        if(value.isNull())qunsetenv("DSP_RASTER_HUD");else qputenv("DSP_RASTER_HUD",value);
+    }} restore{previousRaster};
+    OverlayWidget widget;
+    widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
+        float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+    widget.setVisualSettings(d["visual"].toObject());
+    widget.setEffects(false);
+    widget.setWanderPose({},false,false,false);
+    widget.setProperty("previewTimeMs",2400);
+    widget.setAnimation("idle",0.);
+    widget.setBattleFacing(true,false);
+    widget.show();
+    for(int n=0;n<4;++n){QApplication::processEvents();widget.grabFramebuffer();}
+    if(!widget.rendererReady())return false;
+    // Keep the test away from screen edges, where the HUD must be clamped.
+    if(auto *screen=widget.screen())widget.move(screen->geometry().center()-widget.rect().center());
+    const auto body=alphaBounds(widget.grabFramebuffer());
+    const auto ratio=widget.devicePixelRatioF();
+    widget.setVitals(74,78,42,45);
+    auto frame=widget.grabFramebuffer();
+    auto hp=colorBounds(frame,QColor("#51f777")),sp=colorBounds(frame,QColor("#ca83ff"));
+    const auto close=[&](QRect ref,QRect health,QRect spirit) {
+        const int gap=health.top()-ref.bottom();
+        return !ref.isEmpty()&&!health.isEmpty()&&!spirit.isEmpty() &&
+            std::abs(health.center().x()-ref.center().x())<=qRound(5*ratio) &&
+            std::abs(spirit.center().x()-ref.center().x())<=qRound(5*ratio) &&
+            gap>=qRound(2*ratio) && gap<=qRound(14*ratio);
+    };
+    if(!close(body,hp,sp)) {
+        std::fprintf(stderr,"Idle HUD separated from model: %s\n",qPrintable(d["id"].toString()));return false;
+    }
+    // A normal turn invalidates the idle reference; attack must not.
+    widget.setBattleFacing(false,false);
+    widget.grabFramebuffer();
+    frame=widget.grabFramebuffer();
+    hp=colorBounds(frame,QColor("#51f777"));sp=colorBounds(frame,QColor("#ca83ff"));
+    if(hp.isEmpty()||sp.isEmpty())return false;
+    // Compare a model-only reference rendered separately in the new facing.
+    OverlayWidget reference;
+    reference.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
+        float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+    reference.setVisualSettings(d["visual"].toObject());
+    reference.setEffects(false);reference.setWanderPose({},false,false,false);
+    reference.setProperty("previewTimeMs",2400);reference.setAnimation("idle",0.);
+    reference.setBattleFacing(false,false);reference.show();
+    for(int n=0;n<4;++n){QApplication::processEvents();reference.grabFramebuffer();}
+    const auto refBody=alphaBounds(reference.grabFramebuffer()).translated(
+        qRound((widget.canvasOriginOffset().x()-reference.canvasOriginOffset().x())*ratio),
+        qRound((widget.canvasOriginOffset().y()-reference.canvasOriginOffset().y())*ratio));
+    if(!close(refBody,hp,sp)) {
+        std::fprintf(stderr,"Turned HUD separated from model: %s\n",qPrintable(d["id"].toString()));return false;
+    }
+    reference.hide();
+    widget.setAnimation("attack",.25);
+    frame=widget.grabFramebuffer();
+    return colorBounds(frame,QColor("#51f777"))==hp && colorBounds(frame,QColor("#ca83ff"))==sp;
+}
 static bool protagonistFlyVisible(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
@@ -203,6 +268,11 @@ static bool actualNocturnePresentation() {
         }
     }
     if(imported) {
+        for(const QString &id : {QStringLiteral("DemiFiend"),QStringLiteral("Principality")}) {
+            QFile definition(catalog+"characters/"+id+".json");
+            if(!definition.open(QIODevice::ReadOnly) ||
+                !directionalVitals(QJsonDocument::fromJson(definition.readAll()).object()))return false;
+        }
         QFile file(catalog+"characters/ProtagonistMosca.json");
         if(!file.open(QIODevice::ReadOnly) || !protagonistFlyVisible(QJsonDocument::fromJson(file.readAll()).object())) return false;
     }

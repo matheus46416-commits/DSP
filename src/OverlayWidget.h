@@ -268,6 +268,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::vector<glm::vec3> m_hudFeetWorld;
     std::optional<QPointF> m_hudHeadScreen, m_hudFeetScreen, m_sampledFeet, m_restHudHead;
     QSize m_restHudCanvas;
+    int m_restHudFacing = 0;
+    int m_hudFacing = 1;
+    bool m_hudFacingSettled = true;
     QElapsedTimer m_feetSampleClock;
     double proceduralTime() const { return dsp::visualMotionTime(m_visual, m_action, m_actionTime); }
     double visualClipTime() const { return m_actionTime * dsp::visualPlaybackRate(m_visual, activeClip()); }

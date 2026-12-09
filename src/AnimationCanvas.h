@@ -1,6 +1,7 @@
 #pragma once
 #include <QPointF>
 #include <QSize>
+#include <QRect>
 #include <QString>
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
@@ -52,10 +53,22 @@ inline double animationExtentPadding(glm::vec3 p, QSize base, float scale=1.F) {
 inline int boundedCanvasPadding(double needed) {
     return int(std::clamp(std::ceil(needed),0.,768.));
 }
-// The vitals anchor is sampled once in logical (unpadded) coordinates.
+// The vitals anchor is sampled in logical (unpadded) coordinates.
+// Refresh on a genuine presentation change, not on the animated pose.
 inline QPointF vitalsAnchor(QPointF sample, int width, int padding) {
     Q_UNUSED(width);
     return sample-QPointF(padding,padding);
+}
+inline bool hudReferenceChanged(bool hasAnchor, int sampledFacing, int facing,
+                                QSize sampledCanvas, QSize canvas) {
+    return !hasAnchor || sampledFacing != facing || sampledCanvas != canvas;
+}
+// The two text lines are a single 28px block (including their background).
+// Keep the six-pixel gap when there is room, otherwise move the entire block.
+inline int vitalsTop(double feetY, QRect available) {
+    const int wanted=qRound(feetY)+6;
+    if(available.height()<28) return wanted;
+    return std::clamp(wanted,available.top()+1,available.bottom()-26);
 }
 inline QPointF summonShift(QPointF base,QPointF seal,double release) {
     return (seal-base)*std::clamp(release,0.,1.);
