@@ -6,8 +6,15 @@
 #include <QDir>
 #include <QJsonDocument>
 #include <cstdlib>
+#include <iostream>
+#include <source_location>
 using namespace dsp;
-static void check(bool value) { if (!value) std::abort(); }
+static void check(bool value, const std::source_location where = std::source_location::current()) {
+    if (!value) {
+        std::cerr << where.file_name() << ':' << where.line() << ": character definition check failed\n";
+        std::exit(1);
+    }
+}
 static void write(const QString &path, const QJsonObject &object) {
     QFile f(path); check(f.open(QIODevice::WriteOnly)); check(f.write(QJsonDocument(object).toJson()) > 0);
 }
@@ -15,11 +22,24 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     const QString source = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
     DemonCatalog catalog; QString error;
-    check(catalog.load(source, &error)); check(catalog.ids().size() == 126);
+    if (!catalog.load(source, &error)) {
+        std::cerr << error.toStdString() << '\n';
+        return 1;
+    }
+    const auto shippedIds = catalog.ids();
     check(catalog.find("Pixie") && !catalog.find("Pixie")->externalInteraction.isEmpty());
     QTemporaryDir temp; check(temp.isValid()); QDir dir(temp.path()); check(dir.mkdir("characters"));
     QFile original(source); check(original.open(QIODevice::ReadOnly));
     auto root = QJsonDocument::fromJson(original.readAll()).object();
+    const auto baseline = root["demons"].toArray();
+    check(baseline.size() == 126 && shippedIds.size() >= baseline.size());
+    for (const auto &entry : baseline) {
+        const auto id = entry.toObject()["id"].toString();
+        if (!shippedIds.contains(id)) {
+            std::cerr << "Original character missing: " << id.toStdString() << '\n';
+            return 1;
+        }
+    }
     auto character = root["demons"].toArray().first().toObject();
     character["version"] = 1; character["lore"] = "custom lore";
     character["portrait"] = "portrait.png";
@@ -71,6 +91,14 @@ int main(int argc, char **argv) {
     check(visualMotionTime(settings,"walk",.5) == .5);
     check(visualFrameExtent(QSizeF(30,40), QPointF(3,4)) == 105);
     check(visualHitbox(settings,QRectF(0,0,10,10)).contains(QPointF(15,15)));
+    // An additional external character must load without changing a fixed roster or rebuilding.
+    auto extra = character;
+    extra["id"] = "ExternalTestCharacter";
+    extra["name"] = "External test character";
+    write(dir.filePath("characters/ExternalTestCharacter.json"), extra);
+    check(catalog.load(dir.filePath("demons.json"), &error));
+    check(catalog.ids().size() == 2 && catalog.find("ExternalTestCharacter"));
     character["version"] = 2; write(path, character);
-    check(!catalog.load(dir.filePath("demons.json"), &error)); check(catalog.ids().size() == 1);
+    check(!catalog.load(dir.filePath("demons.json"), &error));
+    check(catalog.ids().size() == 2 && catalog.find("ExternalTestCharacter"));
 }

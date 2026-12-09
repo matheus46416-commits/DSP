@@ -38,11 +38,13 @@ def main():
     require(len(paths) >= len(baseline), 'Individual roster is missing original characters')
     counts = Counter()
     seen = set()
+    seen_folded = set()
     for path in paths:
         d = read(path)
         ident = d['id']
-        require(path.stem == ident and ident and ident.casefold() not in seen, f'Invalid ID: {ident}')
-        seen.add(ident.casefold())
+        require(path.stem == ident and ident and ident.casefold() not in seen_folded, f'Invalid ID: {ident}')
+        seen.add(ident)
+        seen_folded.add(ident.casefold())
         require(d['version'] == 1, f'Invalid version: {ident}')
         if ident in baseline:
             # Runtime character files may intentionally replace visual assets and animation
@@ -122,7 +124,8 @@ def main():
             rule = d['externalInteraction']
             require(rule['version'] == 1 and rule['species'] == ident, f'Invalid external interaction: {ident}')
             counts['external_rules'] += 1
-    require(set(baseline).issubset(seen), 'One or more original characters are missing')
+    missing = sorted(set(baseline) - seen)
+    require(not missing, 'Original characters missing: ' + ', '.join(missing))
     print('Roster audit PASS:', len(paths), 'characters;', dict(sorted(counts.items())))
 
 if __name__ == '__main__':

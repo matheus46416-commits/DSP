@@ -14,7 +14,8 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     dsp::DemonCatalog catalog;
     check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "load");
-    check(catalog.ids().size() == 126 && catalog.find("ZombieSMT"), "catalog roster");
+    check(catalog.ids().size() >= 126 && catalog.find("ZombieSMT") &&
+          catalog.find("JackFrost") && catalog.find("Steve"), "catalog roster");
     dsp::DemonManager manager(catalog);
     const auto jack = manager.summon("JackFrost", {});
     const auto steve = manager.summon("Steve", {});
