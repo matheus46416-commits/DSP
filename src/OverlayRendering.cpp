@@ -1009,57 +1009,94 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     // Geometry of the actual rectangles painted in this completed overlay pass.
     m_vitalsPanelBounds = {};
-    // A readback is reusable only until another draw changes the framebuffer.
-    bool auxiliaryReadCurrent = false;
-    // Cache the model-only silhouette after the canvas and facing settle.
-    // A direction or canvas change requires a fresh reference; time within
-    // an idle/attack animation does not. Never use the seal, HUD or effects.
-    const bool needsHudReference=dsp::hudReferenceChanged(m_sampledFeet.has_value(),
-        m_restHudFacing,m_hudFacing,m_restHudCanvas,size());
-    if (!intro && dsp::idleHudName(m_action) && !m_canvasResizeQueued &&
-        m_hudFacingSettled && needsHudReference &&
-        (!m_feetSampleClock.isValid() || m_feetSampleClock.elapsed()>=100 ||
-         m_restHudFacing!=m_hudFacing || m_restHudCanvas!=size())) {
-        m_feetSampleClock.restart();
-        std::optional<QPointF> sample;
-        if(!m_spriteFrames.isEmpty() && m_inputBody.isValid())
-            sample=QPointF(m_inputBody.center().x(),m_inputBody.bottom());
-        if(m_spriteFrames.isEmpty()) {
-            const qreal ratio=devicePixelRatioF();
-            const int w=qRound(width()*ratio),h=qRound(height()*ratio);
-            auto &pixels=auxiliaryReadPixels();pixels.resize(qsizetype(w)*h*4);
-            { PerformanceProbe::Sample read(headReadProbe,"feetRead",true);
+    // Measure the actual body of this frame before drawing any HUD. Rest-pose
+    // anchors are useful for horizontal stability, not as a vertical ceiling
+    // for every attack, recoil, turn or low-HP animation.
+    QRectF frameBody;
+    const qreal ratio=devicePixelRatioF();
+    const int w=qRound(width()*ratio), h=qRound(height()*ratio);
+    if (!intro && w>0 && h>0) {
+        if (!m_spriteFrames.isEmpty() && m_inputBody.isValid() && !exorcising) {
+            frameBody=m_inputBody.intersected(QRectF(rect()));
+        } else {
+            auto &pixels=auxiliaryReadPixels();
+            pixels.resize(qsizetype(w)*h*4);
+            { PerformanceProbe::Sample read(headReadProbe,"frameBodyRead",true);
               glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data()); }
-            auxiliaryReadCurrent=true;
             int left=w,right=-1,top=h,bottom=-1;
-            for(int y=0;y<h;++y) {
+            for (int y=0;y<h;++y) {
                 const auto *row=reinterpret_cast<const unsigned char*>(pixels.constData())+qsizetype(y)*w*4;
-                for(int x=0;x<w;++x) if(row[4*x+3]>48) {
-                    left=std::min(left,x);right=std::max(right,x);
-                    top=std::min(top,h-1-y);bottom=std::max(bottom,h-1-y);
-                }
+                int first=0;
+                while(first<w && row[4*first+3]<=48) ++first;
+                if(first==w) continue;
+                int last=w-1;
+                while(last>first && row[4*last+3]<=48) --last;
+                left=std::min(left,first);right=std::max(right,last);
+                top=std::min(top,h-1-y);bottom=std::max(bottom,h-1-y);
             }
-            if(right>left && bottom>top && left>0 && top>0 && right<w-1 && bottom<h-1) {
-                const QRectF silhouette(QPointF(left/ratio,top/ratio),
-                    QSizeF((right-left+1)/ratio,(bottom-top+1)/ratio));
-                m_inputBody=silhouette;
-                sample=QPointF(silhouette.center().x(),silhouette.bottom());
-                if(m_clips.usesImportedAnimations()) {
-                    QPointF head(silhouette.center().x(),silhouette.top());
-                    if(m_hudHeadScreen && silhouette.adjusted(-8,-8,8,8).contains(*m_hudHeadScreen) &&
-                        m_hudHeadScreen->y()<=silhouette.top()+silhouette.height()*.42) {
-                        head=*m_hudHeadScreen;
-                        head.ry()-=std::clamp(silhouette.height()*.07,4.,18.);
-                    }
-                    m_restHudHead=head-QPointF(m_visualPadding,m_visualPadding);
-                }
-            }
+            if(right>=left && bottom>=top)
+                frameBody=QRectF(left/ratio,top/ratio,(right-left+1)/ratio,(bottom-top+1)/ratio);
         }
-        if(sample) {
-            m_sampledFeet=dsp::vitalsAnchor(*sample,width(),m_visualPadding);
+    }
+    int frameLift=0;
+    if (frameBody.isValid()) {
+        // Keep physics in unpadded, unshifted coordinates. Otherwise the
+        // visual lift would feed back into gravity and oscillate at the floor.
+        m_rawVitalsFoot=int(std::ceil(frameBody.bottom()))-canvasOriginOffset().y();
+        const bool refresh=dsp::hudReferenceChanged(m_sampledFeet.has_value(),
+            m_restHudFacing,m_hudFacing,m_restHudCanvas,size());
+        if (dsp::idleHudName(m_action) && !m_canvasResizeQueued && m_hudFacingSettled && refresh) {
+            m_sampledFeet=dsp::vitalsAnchor(QPointF(frameBody.center().x(),frameBody.bottom()),width(),m_visualPadding);
             m_restHudCanvas=size();
             m_restHudFacing=m_hudFacing;
+            if(m_clips.usesImportedAnimations()) {
+                QPointF head(frameBody.center().x(),frameBody.top());
+                if(m_hudHeadScreen && frameBody.adjusted(-8,-8,8,8).contains(*m_hudHeadScreen) &&
+                    m_hudHeadScreen->y()<=frameBody.top()+frameBody.height()*.42) {
+                    head=*m_hudHeadScreen;
+                    head.ry()-=std::clamp(frameBody.height()*.07,4.,18.);
+                }
+                m_restHudHead=head-QPointF(m_visualPadding,m_visualPadding);
+            }
         }
+        // Same-frame layout, even if the window manager constrains a large
+        // transparent canvas. Lift the drawn body, never the panel over it.
+        // Apply even with vitals temporarily hidden (body-only test capture).
+        const auto *display=screen();
+        const QRect visible=display ? rect().intersected(
+            display->availableGeometry().translated(-mapToGlobal(QPoint()))) : rect();
+        if (!visible.isEmpty())
+            frameLift=dsp::vitalsBodyLift(frameBody.bottom(),visible.bottom());
+        if (frameLift>0) {
+            const QSize pixels(w,h);
+            if(!m_vitalsLiftFbo || m_vitalsLiftFbo->size()!=pixels) {
+                QOpenGLFramebufferObjectFormat format;
+                format.setSamples(0);
+                format.setInternalTextureFormat(GL_RGBA8);
+                m_vitalsLiftFbo=std::make_unique<QOpenGLFramebufferObject>(pixels,format);
+            }
+            const int dy=std::min(h-1,int(std::ceil(frameLift*ratio)));
+            if(m_vitalsLiftFbo->isValid() && dy>0) {
+                glDisable(GL_SCISSOR_TEST);
+                glDisable(GL_STENCIL_TEST);
+                glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER,drawTarget);
+                glBindFramebuffer(GL_DRAW_FRAMEBUFFER,m_vitalsLiftFbo->handle());
+                glBlitFramebuffer(0,0,w,h,0,0,w,h,GL_COLOR_BUFFER_BIT,GL_NEAREST);
+                glBindFramebuffer(GL_DRAW_FRAMEBUFFER,drawTarget);
+                glClearColor(0,0,0,0);
+                glClear(GL_COLOR_BUFFER_BIT);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER,m_vitalsLiftFbo->handle());
+                glBlitFramebuffer(0,0,w,h-dy,0,dy,w,h,GL_COLOR_BUFFER_BIT,GL_NEAREST);
+                glBindFramebuffer(GL_FRAMEBUFFER,drawTarget);
+                frameBody.translate(0,-dy/ratio);
+                frameLift=qRound(dy/ratio);
+            } else {
+                glBindFramebuffer(GL_FRAMEBUFFER,drawTarget);
+                frameLift=0;
+            }
+        }
+        m_inputBody=frameBody;
     }
     if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;
@@ -1076,7 +1113,6 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 rgba.resize(qsizetype(w) * h * 4);
                 { PerformanceProbe::Sample read(effectReadProbe, "effectRead", true);
                   glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data()); }
-                auxiliaryReadCurrent = true;
                 int left = w, top = h, right = -1, bottom = -1;
                 for (int y = 0; y < h; ++y) {
                     const auto *row = reinterpret_cast<const unsigned char *>(rgba.constData()) + qsizetype(y) * w * 4;
@@ -1121,7 +1157,6 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             }(atlas);
             const auto crop = rowBounds.value(m_battleEffectRow, QRect(0, 0, frameSize, frameSize));
             if (!crop.isEmpty() && !body.isEmpty()) {
-                auxiliaryReadCurrent = false;
                 QPainter effect(renderPaintDevice());
                 effect.setRenderHint(QPainter::SmoothPixmapTransform);
                 QSizeF size = crop.size();
@@ -1155,6 +1190,13 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     else if(!m_spriteFrames.isEmpty()) {
         if(spriteHead && (!m_sampledHead || dsp::idleHudName(m_action))) m_sampledHead=spriteHead;
         if(m_sampledHead) spriteHead=m_sampledHead;
+    }
+    if (frameLift) {
+        if (spriteHead) spriteHead->ry()-=frameLift;
+        m_headAnchor.ry()-=frameLift;
+        m_chestArea.translate(0,-frameLift);
+        if (m_cacoMouth) m_cacoMouth->ry()-=frameLift;
+        if (m_ghastMouth) m_ghastMouth->ry()-=frameLift;
     }
     const QString unlockNotice = activeUnlockNotice();
     if (!intro && (!unlockNotice.isEmpty() || !m_hpText.isEmpty() || m_impactClock.isValid() ||
@@ -1224,13 +1266,10 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         const QRect visible = display ? display->availableGeometry().translated(-mapToGlobal(QPoint()))
                                       : rect();
         if (!m_hpText.isEmpty()) {
-            // Keep both lines readable even when the feet reach the screen edge.
             const QPointF feet=m_sampledFeet.value_or(QPointF((width()-2*m_visualPadding)/2.,RestingBounds.bottom()*m_viewportScale))
                 +QPointF(m_visualPadding,m_visualPadding);
-            // Reserve the entire two-line HUD above the desktop work-area edge.
-            // The ground simulation uses availableGeometry(), not geometry().
-            const QRect hudBounds = rect().intersected(visible);
-            const int y=dsp::vitalsTop(feet.y(),hudBounds);
+            const double bottom=frameBody.isValid()?frameBody.bottom():feet.y()-frameLift;
+            const int y=dsp::vitalsTextBelow(bottom);
             const int feetX=qRound(feet.x());
             const auto hpPanel=drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
             const auto spPanel=drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);
@@ -1490,6 +1529,7 @@ bool OverlayWidget::loadShaders() {
 }
 
 void OverlayWidget::destroyGlResources() {
+    m_vitalsLiftFbo.reset();
     m_hudBlitter.destroy();
     glDeleteTextures(1, &m_hudTexture);
     m_hudTexture = 0;

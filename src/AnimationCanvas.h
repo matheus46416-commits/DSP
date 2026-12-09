@@ -63,8 +63,19 @@ inline bool hudReferenceChanged(bool hasAnchor, int sampledFacing, int facing,
                                 QSize sampledCanvas, QSize canvas) {
     return !hasAnchor || sampledFacing != facing || sampledCanvas != canvas;
 }
-// The two text lines are a single 28px block (including their background).
-// Keep the six-pixel gap when there is room, otherwise move the entire block.
+// Two 14px panels at 16px spacing occupy [textY-2,textY+27].
+// The model must move up if its body and the panel cannot both fit.
+inline constexpr int VitalsGap = 4;
+inline constexpr int VitalsBelowBody = 32 + VitalsGap;
+inline int vitalsBodyLift(double bodyBottom, int visibleBottom) {
+    if (!std::isfinite(bodyBottom)) return 0;
+    return std::max(0, int(std::ceil(bodyBottom))+VitalsBelowBody-1-visibleBottom);
+}
+inline int vitalsTextBelow(double bodyBottom) {
+    return int(std::ceil(bodyBottom))+VitalsGap+2;
+}
+// Legacy helper used by historical layout tests. The live renderer no longer
+// clamps a panel upward over the model.
 inline int vitalsTop(double feetY, QRect available) {
     const int wanted=qRound(feetY)+6;
     if(available.height()<28) return wanted;

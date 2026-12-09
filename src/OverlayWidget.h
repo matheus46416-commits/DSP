@@ -126,7 +126,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void setModelPath(const QString &path, bool staticModel = false, float pitch = 0,
                       float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
                       float viewportScale = 1, const QJsonObject &animationClips = {}) {
-        if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
+        if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_rawVitalsFoot=-1; }
         m_modelPath = path;
         m_clipPath = clipPath;
         m_animationClips = animationClips;
@@ -149,7 +149,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     // Stable model-local floor reference, excluding HUD and transient effects.
     int logicalVitalsFoot() const {
-        if (m_sampledFeet) return qRound(m_sampledFeet->y()) + 1;
+        if (m_sampledFeet) return std::max(qRound(m_sampledFeet->y()) + 1, m_rawVitalsFoot);
+        if (m_rawVitalsFoot >= 0) return m_rawVitalsFoot;
         if (m_inputBody.isValid()) return m_inputBody.toAlignedRect().bottom() - m_visualPadding + 1;
         return -1;
     }
@@ -224,7 +225,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void hideEvent(QHideEvent *event) override;
 
   private:
-    static constexpr int MaxBones = 160;
+    // OpenGL 3.3 guarantees a 16 KiB uniform block (256 mat4 entries).
+    static constexpr int MaxBones = 256;
 
     struct Vertex {
         glm::vec3 position{};
@@ -283,6 +285,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     bool acceptsVisualInput(QPoint point) const;
     QRegion m_visibleShape;
     QRectF m_inputBody;
+    // Raw (unshifted) silhouette for movement; presentation may lift the frame.
+    int m_rawVitalsFoot = -1;
+    std::unique_ptr<QOpenGLFramebufferObject> m_vitalsLiftFbo;
     int m_visualPadding = 0, m_animationPadding = 0;
     void prepareImportedCanvas();
     void expandCanvasIfNeeded(const QRectF &projected);

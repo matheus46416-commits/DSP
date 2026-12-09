@@ -52,6 +52,11 @@ int main(int argc, char **argv) {
     check(vitalsTop(200,QRect(0,0,280,375))==206);
     check(vitalsTop(370,QRect(0,0,280,375))==348);
     check(vitalsTop(370,QRect(0,0,280,340))==313);
+    check(vitalsBodyLift(200,339)==0);
+    check(vitalsBodyLift(330,339)==26);
+    check(vitalsTextBelow(304)==310);
+    check(vitalsTextBelow(330-vitalsBodyLift(330,339))+27<=339);
+    check(vitalsTextBelow(330-vitalsBodyLift(330,339))-2>330-vitalsBodyLift(330,339));
     check(summonShift(QPointF(80,120),QPointF(140,300),1.)==QPointF(60,180));
     check(summonShift(QPointF(80,120),QPointF(140,300),0.)==QPointF());
     const QJsonObject trim{{"animationOverrides",QJsonObject{{"attack",QJsonObject{{"clipEndSeconds",5.}}}}}};
