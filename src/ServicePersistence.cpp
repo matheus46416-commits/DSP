@@ -34,10 +34,11 @@ bool Service::restoreSnapshots(QString *error) {
         }
         if (!manager.restore(available, error))
             return false;
-        if (available.size() != config.values["instances"].toArray().size()) {
-            config.values["instances"] = available;
+        // Persist the filtered active instances at the next normal save.
+        // Do not rewrite the input snapshot during restore: locked bosses may
+        // become available before that save, and failed restores stay atomic.
+        if (available.size() != config.values["instances"].toArray().size())
             dirty = true;
-        }
     }
     return true;
 }
