@@ -113,11 +113,14 @@
       "chance": 30
     }
   },
-  "model": "model.DAE",
+  "model": "models/JackFrost.glb",
   "animations": [
     "idle",
+    "idle_low_hp",
     "attack",
+    "special_attack",
     "hurt",
+    "critical_hurt",
     "victory",
     "exorcise"
   ],
@@ -172,5 +175,14 @@
     "nearest": 100,
     "exclude_dragging": true
   },
-  "visual": {}
+  "visual": {},
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b05",
+    "critical_hurt": "b201"
+  }
 }
