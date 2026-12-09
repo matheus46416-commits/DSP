@@ -254,8 +254,8 @@ static bool nativeShapeMatches(OverlayWidget &widget) {
     int bounding=0,clip=0,x=0,y=0,cx=0,cy=0;
     unsigned w=0,h=0,cw=0,ch=0;
     const auto size=widget.size()*widget.devicePixelRatioF();
-    const bool extents=query(display,widget.winId(),&bounding,&x,&y,&w,&h,&clip,&cx,&cy,&cw,&ch)
-        && !bounding && !clip && x==0 && y==0 && cx==0 && cy==0 &&
+    const bool queried=query(display,widget.winId(),&bounding,&x,&y,&w,&h,&clip,&cx,&cy,&cw,&ch);
+    const bool extents=queried && !bounding && !clip && x==0 && y==0 && cx==0 && cy==0 &&
         w==unsigned(size.width()) && h==unsigned(size.height()) &&
         cw==w && ch==h;
     int count=0,order=0;
@@ -270,6 +270,14 @@ static bool nativeShapeMatches(OverlayWidget &widget) {
     const auto dpr=widget.devicePixelRatioF();
     for(const QRect &band:widget.visualShape())
         expected|=QRectF(band.x()*dpr,band.y()*dpr,band.width()*dpr,band.height()*dpr).toAlignedRect();
+    if(!extents || actual!=expected || expected.isEmpty()) {
+        const QRect ab=actual.boundingRect(),eb=expected.boundingRect();
+        std::fprintf(stderr,
+            "X11 shape mismatch: queried=%d bounding=%d clip=%d boundingRect=%d,%d %ux%u clipRect=%d,%d %ux%u expectedWindow=%dx%d dpr=%.3f nativeRects=%d expectedRects=%d actualBounds=%d,%d %dx%d expectedBounds=%d,%d %dx%d missingRects=%d extraRects=%d\n",
+            int(queried),bounding,clip,x,y,w,h,cx,cy,cw,ch,size.width(),size.height(),double(dpr),count,
+            expected.rectCount(),ab.x(),ab.y(),ab.width(),ab.height(),eb.x(),eb.y(),eb.width(),eb.height(),
+            expected.subtracted(actual).rectCount(),actual.subtracted(expected).rectCount());
+    }
     return extents && actual==expected && !expected.isEmpty();
 #else
     Q_UNUSED(widget);
@@ -305,10 +313,18 @@ static bool affectedModelPresentation(const QJsonObject &d) {
                 const auto frame=widget.grabFramebuffer();
                 const auto body=alphaBounds(frame);
                 const auto dpr=widget.devicePixelRatioF();
-                if(body.width()<8 || body.height()<8 || body.left()<=1 || body.top()<=1 ||
-                    body.right()>=frame.width()-2 || body.bottom()>=frame.height()-2 ||
-                    !nativeShapeMatches(widget)) {
-                    std::fprintf(stderr,"Affected GLB clipped or native shape invalid: %s\n",qPrintable(d["id"].toString()));
+                const bool framebufferOK=body.width()>=8 && body.height()>=8 &&
+                    body.left()>1 && body.top()>1 && body.right()<frame.width()-2 &&
+                    body.bottom()<frame.height()-2 && frame.size()==widget.size()*dpr;
+                const bool shapeOK=nativeShapeMatches(widget);
+                if(!framebufferOK || !shapeOK) {
+                    const QString id=d["id"].toString();
+                    const QString dump=QStringLiteral("dsp-render-regression-%1.png").arg(id);
+                    const bool saved=frame.save(dump);
+                    std::fprintf(stderr,"Affected GLB: %s framebufferOK=%d shapeOK=%d padding=%d right=%d idleTime=%.3f frame=%dx%d body=%d,%d %dx%d window=%dx%d dpr=%.3f dump=%s saved=%d\n",
+                        qPrintable(id),int(framebufferOK),int(shapeOK),padding,int(right),time,
+                        frame.width(),frame.height(),body.x(),body.y(),body.width(),body.height(),
+                        widget.width(),widget.height(),double(dpr),qPrintable(dump),int(saved));
                     return false;
                 }
                 // Check visibility and click response on an actual opaque pixel.
@@ -326,7 +342,11 @@ static bool affectedModelPresentation(const QJsonObject &d) {
                 const bool selected=widget.isDragging();
                 QMouseEvent release(QEvent::MouseButtonRelease,QPointF(local),QPointF(global),Qt::LeftButton,Qt::NoButton,Qt::NoModifier);
                 QApplication::sendEvent(&widget,&release);
-                if(!selected || widget.isDragging())return false;
+                if(!selected || widget.isDragging()) {
+                    std::fprintf(stderr,"Affected GLB selection failed: %s local=%d,%d selected=%d dragging=%d\n",
+                        qPrintable(d["id"].toString()),local.x(),local.y(),int(selected),int(widget.isDragging()));
+                    return false;
+                }
             }
         }
     }

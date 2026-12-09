@@ -47,6 +47,14 @@ int main() {
             dsp::alphaMaskBands(input.data(),size,size,1.,oldBands,false);
             dsp::alphaMaskBands(input.data(),size,size,1.,newBands,true);
             assert(oldBands==newBands);
+            // Compare the region itself to the raw alpha at every pixel.
+            // An A/B scan comparison alone cannot detect a shared region bug.
+            QRegion exact;std::vector<QRect> previous;
+            dsp::refreshAlphaRegion(newBands,previous,exact);
+            for(int y=0;y<size.height();++y)
+                for(int x=0;x<size.width();++x)
+                    assert(exact.contains(QPoint(x,y)) ==
+                        (input[4*((size.height()-1-y)*size.width()+x)+3]>2));
             dsp::alphaMaskBands(input.data(),size,QSize((width+1)/2,19),2.,oldBands,false);
             dsp::alphaMaskBands(input.data(),size,QSize((width+1)/2,19),2.,newBands,true);
             assert(oldBands==newBands);

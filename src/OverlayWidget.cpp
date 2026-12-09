@@ -450,6 +450,10 @@ void OverlayWidget::contextMenuEvent(QContextMenuEvent *event) {
 }
 
 bool OverlayWidget::event(QEvent *event) {
+#ifdef Q_OS_LINUX
+    if (event->type()==QEvent::WinIdChange)
+        setProperty("_dspInputCanvas",QVariant());
+#endif
     if (event->type() == QEvent::UpdateRequest) {
         PerformanceProbe::Sample sample(qtUpdateProbe, "qtUpdateRequest", true);
         return QOpenGLWidget::event(event);
@@ -463,6 +467,10 @@ void OverlayWidget::paintEvent(QPaintEvent *event) {
 }
 
 void OverlayWidget::resizeEvent(QResizeEvent *event) {
+#ifdef Q_OS_LINUX
+    // Qt can recreate the native surface even with unchanged alpha runs.
+    setProperty("_dspInputCanvas",QVariant());
+#endif
     QOpenGLWidget::resizeEvent(event);
     if (qEnvironmentVariableIntValue("DSP_PERF") == 1)
         qInfo() << "DSP_PERF_CANVAS" << m_modelPath << size() << "dpr" << devicePixelRatioF();
@@ -480,6 +488,9 @@ void OverlayWidget::refreshRenderInterval() {
 }
 
 void OverlayWidget::showEvent(QShowEvent *event) {
+#ifdef Q_OS_LINUX
+    setProperty("_dspInputCanvas",QVariant());
+#endif
     QOpenGLWidget::showEvent(event);
     m_renderFrameClock.invalidate();
     refreshRenderInterval();
@@ -1803,12 +1814,14 @@ void OverlayWidget::syncVisibleShape() {
         using CombineMask = void (*)(void *, unsigned long, int, int, int, unsigned long, int);
         using Query = int (*)(void *, int *, int *);
         using Flush = int (*)(void *);
+        using Sync = int (*)(void *, int);
         static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
         static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
         static const auto combine = reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
         static const auto combineMask = reinterpret_cast<CombineMask>(shapeLibrary.resolve("XShapeCombineMask"));
         static const auto query = reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
         static const auto flush = reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
+        static const auto sync = reinterpret_cast<Sync>(xLibrary.resolve("XSync"));
         using OpenDisplay = void *(*)(const char *);
         using CloseDisplay = int (*)(void *);
         static const auto openDisplay = reinterpret_cast<OpenDisplay>(xLibrary.resolve("XOpenDisplay"));
@@ -1835,7 +1848,7 @@ void OverlayWidget::syncVisibleShape() {
             setProperty("_dspCompositorAvailable",composited);
             qInfo() << "DSP GLB X11 compositor:" << composited << m_modelPath;
         }
-        if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && display && combine && combineMask && query && flush
+        if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && display && combine && combineMask && query && flush && sync
             && query(display, &eventBase, &errorBase)) {
             const auto id = winId();
             // The native bounding/clip shapes must be rectangular defaults,
@@ -1866,7 +1879,11 @@ void OverlayWidget::syncVisibleShape() {
                 // ShapeInput=2, ShapeSet=0, Unsorted=0.
                 combine(display, id, 2, 0, 0, rectangles.data(),
                         int(rectangles.size()), 0, 0);
-                flush(display);
+                // XFlush only queues requests. On a surface transition or a
+                // deterministic preview, wait for the server to apply them.
+                // Normal animation frames stay asynchronous.
+                if (reset || property("previewTimeMs").isValid()) sync(display,0);
+                else flush(display);
                 setProperty("_dspInputWindow", QVariant::fromValue(qulonglong(id)));
                 setProperty("_dspInputCanvas",pixels);
                 setProperty("_dspInputRegion", QVariant::fromValue(visible));
