@@ -354,8 +354,7 @@ void OverlayWidget::initializeGL() {
             const auto metadata=m_frameMetadata.value("idle");
             for (qsizetype index=0;index<idle.size();++index) {
                 const auto alpha=idle[index].convertToFormat(QImage::Format_Alpha8);
-                const double frameScale=metadata.value(index).scale*
-                    dsp::visualNumber(dsp::visualAction(m_visual,"idle"),"scale",1,.1,4);
+                const double frameScale=metadata.value(index).scale;
                 int left=alpha.width(),right=-1,top=alpha.height(),bottom=-1;
                 for(int y=0;y<alpha.height();++y) {
                     const auto *row=alpha.constScanLine(y);
@@ -365,8 +364,11 @@ void OverlayWidget::initializeGL() {
                     }
                 }
                 if(right>=left) {
-                    refW=std::max(refW,double(right-left+1)*frameScale);
-                    refH=std::max(refH,double(bottom-top+1)*frameScale);
+                    // The first visible idle frame is also the full-size
+                    // reference at the end of the summoning stretch.
+                    refW=double(right-left+1)*frameScale;
+                    refH=double(bottom-top+1)*frameScale;
+                    break;
                 }
             }
             if(refH<=0. || refW<=0.) {
@@ -617,8 +619,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     if (m_targetHeightPx>0) {
         // Fractional uniform scaling permits a requested height smaller than
         // a source frame. Explicit width/height cannot stretch this mode.
-        pixels=(QSizeF(frame.size())*(m_spriteScale*dpr*meta.scale*
-            dsp::visualNumber(visualAction,"scale",1,.1,4))).toSize();
+        pixels=(QSizeF(frame.size())*(m_spriteScale*dpr*meta.scale)).toSize();
     } else {
         pixels=(dsp::visualSpriteSize(QSizeF(frame.size()) * (scale / dpr), m_visual, m_action,m_characterSize) * (dpr * meta.scale)).toSize();
         if(m_visual.isEmpty() && m_characterSize==1.F) pixels=frame.size()*(scale*meta.scale);
@@ -809,8 +810,9 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         glm::vec3(0.F,1.35F,.15F),glm::vec3(0.F,1.F,0.F));
     const float yaw=(m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) *
         (1.F-m_clips.frontalBlend(activeClip(),visualClipTime()));
-    const float visualScale=float(dsp::visualNumber(m_visual,"scale",1,.1,4)*
-        dsp::visualNumber(dsp::visualAction(m_visual,"idle"),"scale",1,.1,4));
+    // Height mode is authoritative: old global/action scale overrides
+    // do not multiply the requested character height.
+    constexpr float visualScale=1.F;
     const glm::mat4 model=glm::rotate(glm::scale(glm::mat4(1.F),glm::vec3(visualScale)),
         glm::radians(yaw),glm::vec3(0.F,1.F,0.F))*m_modelFit;
     const QRectF estimate=projectedSkinBounds(m_projection*view*model);
@@ -858,6 +860,17 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         m_desktopScale,heightReferenceScreen());
     m_effectiveReferenceHeight=natural.height()*m_heightZoom;
     m_heightCalibrated=true;
+    // Arrange any required initial padding before the visible summon starts.
+    // A resize preserves the focal length and does not recalibrate the model.
+    if (estimate.isValid()) {
+        const auto anchor=dsp::projectedAnchor(m_projection*view,glm::vec3(0.F),size());
+        if (anchor) {
+            QRectF scaled(*anchor+(estimate.topLeft()-*anchor)*m_heightZoom,
+                          estimate.size()*m_heightZoom);
+            scaled.adjust(0,0,0,40.);
+            expandCanvasIfNeeded(scaled);
+        }
+    }
     return true;
 }
 
@@ -1025,7 +1038,7 @@ void OverlayWidget::renderFrame() {
         std::abs(m_wanderYaw-desiredYaw)<3.F;
     const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
     const auto visualAction = m_visual.value("animationOverrides").toObject().value(m_action).toObject();
-    const float visualScale = (m_targetHeightPx>0 ? 1.F : m_characterSize*float(m_desktopScale)) *
+    const float visualScale = m_targetHeightPx>0 ? 1.F : m_characterSize*float(m_desktopScale) *
         float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));
     glm::mat4 model =
         glm::rotate(glm::scale(glm::mat4(1.0F), glm::vec3(creeperScale, verticalScale * creeperScale, creeperScale) * visualScale),

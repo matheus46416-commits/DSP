@@ -5,6 +5,8 @@
 #endif
 #include <QTemporaryDir>
 #include <QFileInfo>
+#include <QFile>
+#include <QDir>
 #include <QJsonDocument>
 #include <QTimer>
 #include <QApplication>
@@ -54,6 +56,14 @@ int main(int argc, char **argv) {
         QTemporaryDir data, empty;
         check(data.isValid() && empty.isValid(), "isolated empty catalog");
         qputenv("DSP_DATA_DIR", data.path().toUtf8());
+        // Even a nonempty historical manifest must not resurrect a deleted
+        // species. Only the individual characters directory is authoritative.
+        check(QDir(empty.path()).mkdir("characters"),"empty characters directory");
+        QFile stale(empty.filePath("demons.json"));
+        check(stale.open(QIODevice::WriteOnly),"write stale manifest");
+        check(stale.write(R"({"maxLevel":99,"demons":[{"id":"JackFrost"},{"id":"Crash"}]})")>0,
+              "stale manifest populated");
+        stale.close();
         qputenv("DSP_CATALOG_PATH", empty.filePath("demons.json").toUtf8());
         qunsetenv("DSP_BENCHMARK_CONTROLLED");
         dsp::Service service;

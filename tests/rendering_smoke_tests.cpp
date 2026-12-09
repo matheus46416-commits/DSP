@@ -845,7 +845,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 std::fprintf(stderr,"  FAIL %s: discontinuous summon height at %dms: %d -> %d px\n",
                     qPrintable(s.id),ms,fullHeight,height); ok=false;
             }
-            if (ms==1600 && (height<=0 || height>expected*1.25+4 || height<expected*.65-4)) {
+            if (ms==1600 && (height<=0 || std::abs(height-expected)>std::max(5.,expected*.12))) {
                 std::fprintf(stderr,"  FAIL %s: summon height %d px, reference %.1f px\n",
                     qPrintable(s.id),height,expected); ok=false;
             }
@@ -1012,6 +1012,16 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 const auto frame=settle();
                 if (!scaleStable()) { fail("reference scale changed during animation",action); ok=false; }
                 if (frame.isNull() || modelAlphaBounds(frame).isEmpty()) continue;
+                if (s.targetHeightPx>0 && action!="exorcise") {
+                    // Compare the *same pose* on repeated frames to catch
+                    // hidden recalibration, not legitimate animated extension.
+                    const auto repeat=widget.grabFramebuffer();
+                    const auto first=modelAlphaBounds(frame), next=modelAlphaBounds(repeat);
+                    if (next.isEmpty() || std::abs(first.width()-next.width())>2 ||
+                        std::abs(first.height()-next.height())>2 || !scaleStable()) {
+                        fail("size changed at fixed animation pose",action); ok=false;
+                    }
+                }
                 visible=true;
                 const QString phase=action+" "+direction+" t="+QString::number(time,'f',3);
                 if (!checkHud(frame,phase,false)) ok=false;
@@ -1050,6 +1060,11 @@ static bool allRosterPresentation() {
     for(const auto &id : ids) {
         std::fprintf(stderr,"[%d/%d] %s\n",++index,int(ids.size()),qPrintable(id));
         const auto *species=catalog.find(id);
+        if (species && species->targetHeightPx<=0 && qEnvironmentVariableIntValue("DSP_REQUIRE_TARGET_HEIGHT")==1) {
+            std::fprintf(stderr,"  FAIL %s: missing targetHeightPx in the individual JSON\n",qPrintable(id));
+            failures<<id;
+            continue;
+        }
         if (!species || species->id!=id || !rosterCharacter(*species)) failures<<id;
         else std::fprintf(stderr,"  PASS %s\n",qPrintable(id));
         QApplication::processEvents();

@@ -220,8 +220,12 @@ bool Service::start(QString *error) {
     // Select the installation directory, not an individual manifest file.
     // Removing the manifest or all character JSONs must not restore a source roster.
     QString catalogPath = QCoreApplication::applicationDirPath() + "/catalog/demons.json";
-    if (const auto overridePath = qEnvironmentVariable("DSP_CATALOG_PATH"); !overridePath.isEmpty())
-        catalogPath = overridePath;
+    if (const auto overridePath = qEnvironmentVariable("DSP_CATALOG_PATH"); !overridePath.isEmpty()) {
+        // Production never reads a legacy monolithic fixture as a roster.
+        const QFileInfo selected(overridePath);
+        catalogPath = selected.isDir() ? QDir(selected.absoluteFilePath()).filePath("demons.json")
+                                       : selected.dir().absoluteFilePath("demons.json");
+    }
     else if (!QDir(QFileInfo(catalogPath).absolutePath()).exists() &&
              !QFileInfo::exists(QCoreApplication::applicationDirPath()+"/models"))
         catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
