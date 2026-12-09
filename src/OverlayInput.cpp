@@ -214,6 +214,10 @@ bool OverlayWidget::acceptsVisualInput(QPoint point) const {
     const QRegion input = nativeRegion.isValid() ? nativeRegion.value<QRegion>() : mask();
     if (!input.contains(point)) return false;
     if (m_reportRect.contains(point)) return true;
+    // Imported models already have an exact alpha-derived region. A fallback
+    // rectangular hitbox based on an old body sample must not reject pixels
+    // of wide or asymmetrical models that are actually visible.
+    if (m_clips.usesImportedAnimations() && m_visibleShape.contains(point)) return true;
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visualShape().boundingRect()));
     return !hit.isValid() || hit.contains(QPointF(point));
 }

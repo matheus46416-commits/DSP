@@ -463,8 +463,9 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
     glActiveTexture(GL_TEXTURE0);
     m_program->setUniformValue("uShell", 0.F);
     drawMeshes(false);
-    if (m_staticModel || !m_clipPath.isEmpty()) {
+    if (m_staticModel || !m_clipPath.isEmpty() || m_clips.usesImportedAnimations()) {
         // Composite masked decals over the base surface without writing depth.
+        // Imported embedded clips have no external clipPath.
         glDepthMask(GL_FALSE);
         glDepthFunc(GL_LEQUAL);
         drawMeshes(true);
@@ -1086,41 +1087,6 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         const int head = qRound(labelAnchor.y());
         const int headCenter = qRound(labelAnchor.x());
         const int top = std::max(5, visible.top() + 4);
-        if (!unlockNotice.isEmpty()) {
-            const QRect area = rect().intersected(visible).adjusted(4,4,-4,-4);
-            if (area.width() >= 32 && area.height() >= 24) {
-                QFont font = painter.font();
-                font.setBold(true);
-                font.setStyleStrategy(QFont::PreferAntialias);
-                const int span = std::min(420,area.width());
-                QRect measured;
-                constexpr int flags = Qt::AlignCenter | Qt::TextWordWrap | Qt::TextWrapAnywhere;
-                for (int px=16;px>=10;--px) {
-                    font.setPixelSize(px);
-                    measured = QFontMetrics(font).boundingRect(QRect(0,0,span-16,area.height()), flags, unlockNotice);
-                    if (measured.height()+12 <= area.height()) break;
-                }
-                const int panelWidth = std::min(span,std::max(32,measured.width()+16));
-                const int panelHeight = std::min(area.height(),measured.height()+12);
-                const int x = std::clamp(headCenter-panelWidth/2,area.left(),area.right()-panelWidth+1);
-                const int y = std::clamp(head-panelHeight-12,area.top(),area.bottom()-panelHeight+1);
-                const QRect box(x,y,panelWidth,panelHeight);
-                const qreal dpr = devicePixelRatioF();
-                QImage panel(QSize(int(std::ceil(panelWidth*dpr)),int(std::ceil(panelHeight*dpr))),QImage::Format_RGB32);
-                panel.setDevicePixelRatio(dpr);
-                panel.fill(QColor(18,15,26));
-                // Draw glyphs into CPU pixels, as for the proven battle report.
-                { QPainter notice(&panel);
-                  notice.setRenderHint(QPainter::TextAntialiasing,true);
-                  notice.setFont(font);
-                  notice.setPen(QColor("#ffdf71"));
-                  notice.drawText(QRect(8,6,panelWidth-16,panelHeight-12),flags,unlockNotice); }
-                painter.save();
-                painter.setOpacity(1.);
-                painter.drawImage(box,panel);
-                painter.restore();
-            }
-        }
         if (showName) {
             const QString name = demonName.toUpper();
             const int glyphWidth = 4 * int(name.size()) - 1;
@@ -1234,6 +1200,48 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 painter.drawImage(m_reportRect, panel);
             }
         }
+        // Draw the notification last, above move names, damage and other HUD.
+        if (!unlockNotice.isEmpty()) {
+            const QRect area = rect().intersected(visible).adjusted(4,4,-4,-4);
+            if (area.width() >= 32 && area.height() >= 24) {
+                QFont font = painter.font();
+                font.setBold(true);
+                font.setStyleStrategy(QFont::PreferAntialias);
+                // Measure and paint with EXACTLY the same width. Shrinking to
+                // the measured glyph width can introduce an additional line.
+                const int panelWidth=std::min(420,area.width());
+                QRect measured;
+                constexpr int flags = Qt::AlignCenter | Qt::TextWordWrap | Qt::TextWrapAnywhere;
+                for (int px=16;px>=6;--px) {
+                    font.setPixelSize(px);
+                    measured=QFontMetrics(font).boundingRect(QRect(0,0,panelWidth-16,area.height()),flags,unlockNotice);
+                    if (measured.height()+16<=area.height()) break;
+                }
+                const int panelHeight=measured.height()+16;
+                if (panelHeight<=area.height()) {
+                    const int x=std::clamp(headCenter-panelWidth/2,area.left(),area.right()-panelWidth+1);
+                    const int y=std::clamp(head-panelHeight-12,area.top(),area.bottom()-panelHeight+1);
+                    const QRect box(x,y,panelWidth,panelHeight);
+                    const qreal dpr=devicePixelRatioF();
+                    QImage panel(QSize(int(std::ceil(panelWidth*dpr)),int(std::ceil(panelHeight*dpr))),QImage::Format_RGB32);
+                    panel.setDevicePixelRatio(dpr);
+                    panel.fill(QColor(18,15,26));
+                    { QPainter notice(&panel);
+                      notice.setRenderHint(QPainter::TextAntialiasing,true);
+                      notice.setFont(font);
+                      notice.setPen(QColor("#ffdf71"));
+                      notice.drawText(QRect(8,8,panelWidth-16,panelHeight-16),flags,unlockNotice); }
+                    painter.save();
+                    painter.setOpacity(1.);
+                    painter.drawImage(box,panel);
+                    painter.restore();
+                } else {
+                    // Never draw a silently truncated notification. Reserve
+                    // room for a full panel on the next frame.
+                    expandCanvasIfNeeded(QRectF(0.,0.,width(),height()+panelHeight-area.height()+16.));
+                }
+            }
+        }
         }
         { PerformanceProbe::Sample end(hudEndProbe, "hudEnd", true);
           painter.end(); }
@@ -1257,6 +1265,12 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 // rather than detaching a shared QImage on every changed frame.
                 m_hudUploaded.swap(m_hudImage);
             }
+            // Composite the full current framebuffer, independent of any
+            // scissor or stencil state left by a previous painter pass.
+            glViewport(0,0,hudSize.width(),hudSize.height());
+            glDisable(GL_SCISSOR_TEST);
+            glDisable(GL_STENCIL_TEST);
+            glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
             glDisable(GL_DEPTH_TEST);
             glEnable(GL_BLEND);
             glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);

@@ -10,6 +10,8 @@
 #include <QJsonDocument>
 #include <QMouseEvent>
 #include <QScreen>
+#include <QLibrary>
+#include <QVariant>
 #include <cstdio>
 #ifdef Q_OS_WIN
 #include "WindowsLayeredSurface.h"
@@ -230,6 +232,117 @@ static bool directionalVitals(const QJsonObject &d) {
     frame=widget.grabFramebuffer();
     return colorBounds(frame,QColor("#51f777"))==hp && colorBounds(frame,QColor("#ca83ff"))==sp;
 }
+// Test the actual X server bounding/clip and input shapes, not merely Qt's
+// cached QRegion. Non-X11 builds still exercise model visibility and clicks.
+static bool nativeShapeMatches(OverlayWidget &widget) {
+#ifdef Q_OS_LINUX
+    if(QGuiApplication::platformName()!=QStringLiteral("xcb")) return true;
+    struct NativeRect {short x,y;unsigned short width,height;};
+    using Open=void *(*)(const char*);
+    using Close=int(*)(void*);
+    using Query=int(*)(void*,unsigned long,int*,int*,int*,unsigned*,unsigned*,int*,int*,int*,unsigned*,unsigned*);
+    using Rects=NativeRect *(*)(void*,unsigned long,int,int*,int*);
+    using Free=int(*)(void*);
+    QLibrary xlib("libX11.so.6"),shape("libXext.so.6");
+    auto open=reinterpret_cast<Open>(xlib.resolve("XOpenDisplay"));
+    auto close=reinterpret_cast<Close>(xlib.resolve("XCloseDisplay"));
+    auto query=reinterpret_cast<Query>(shape.resolve("XShapeQueryExtents"));
+    auto rects=reinterpret_cast<Rects>(shape.resolve("XShapeGetRectangles"));
+    auto release=reinterpret_cast<Free>(xlib.resolve("XFree"));
+    if(!open||!close||!query||!rects||!release)return false;
+    void *display=open(nullptr);if(!display)return false;
+    int bounding=0,clip=0,x=0,y=0,cx=0,cy=0;
+    unsigned w=0,h=0,cw=0,ch=0;
+    const auto size=widget.size()*widget.devicePixelRatioF();
+    const bool extents=query(display,widget.winId(),&bounding,&x,&y,&w,&h,&clip,&cx,&cy,&cw,&ch)
+        && !bounding && !clip && x==0 && y==0 && cx==0 && cy==0 &&
+        w==unsigned(size.width()) && h==unsigned(size.height()) &&
+        cw==w && ch==h;
+    int count=0,order=0;
+    auto *native=rects(display,widget.winId(),2,&count,&order);
+    QRegion actual;
+    if(native) {
+        for(int n=0;n<count;++n)actual|=QRect(native[n].x,native[n].y,native[n].width,native[n].height);
+        release(native);
+    }
+    close(display);
+    QRegion expected;
+    const auto dpr=widget.devicePixelRatioF();
+    for(const QRect &band:widget.visualShape())
+        expected|=QRectF(band.x()*dpr,band.y()*dpr,band.width()*dpr,band.height()*dpr).toAlignedRect();
+    return extents && actual==expected && !expected.isEmpty();
+#else
+    Q_UNUSED(widget);
+    return true;
+#endif
+}
+static bool affectedModelPresentation(const QJsonObject &d) {
+    struct Restore {
+        QByteArray input=qgetenv("DSP_X11_INPUT_SHAPE"),hud=qgetenv("DSP_RASTER_HUD");
+        ~Restore(){if(input.isNull())qunsetenv("DSP_X11_INPUT_SHAPE");else qputenv("DSP_X11_INPUT_SHAPE",input);
+                   if(hud.isNull())qunsetenv("DSP_RASTER_HUD");else qputenv("DSP_RASTER_HUD",hud);}
+    } restore;
+    qputenv("DSP_X11_INPUT_SHAPE","1");
+    qputenv("DSP_RASTER_HUD","1");
+    OverlayWidget widget;
+    widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
+        float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject());
+    auto visual=d["visual"].toObject();
+    widget.setVisualSettings(visual);widget.setEffects(false);
+    widget.setWanderPose({},false,false,false);
+    widget.setProperty("previewTimeMs",2400);
+    widget.setBattleFacing(true,false);widget.show();
+    for(int n=0;n<4;++n){QApplication::processEvents();widget.grabFramebuffer();}
+    if(!widget.rendererReady())return false;
+    for(int padding:{0,384}) {
+        if(padding) {visual["canvasPadding"]=padding;widget.setVisualSettings(visual);}
+        for(int n=0;n<4;++n){QApplication::processEvents();widget.grabFramebuffer();}
+        for(bool right:{true,false}) {
+            widget.setBattleFacing(right,false);
+            for(double time:{0.,.35,.8}) {
+                widget.setAnimation("idle",time);
+                const auto frame=widget.grabFramebuffer();
+                const auto body=alphaBounds(frame);
+                const auto dpr=widget.devicePixelRatioF();
+                if(body.width()<8 || body.height()<8 || body.left()<=1 || body.top()<=1 ||
+                    body.right()>=frame.width()-2 || body.bottom()>=frame.height()-2 ||
+                    !nativeShapeMatches(widget)) {
+                    std::fprintf(stderr,"Affected GLB clipped or native shape invalid: %s\n",qPrintable(d["id"].toString()));
+                    return false;
+                }
+                // Check visibility and click response on an actual opaque pixel.
+                QPoint local;bool found=false;
+                for(int y=body.top();y<=body.bottom()&&!found;++y)
+                    for(int x=body.left();x<=body.right();++x)
+                        if(frame.pixelColor(x,y).alpha()>200 &&
+                           widget.visualShape().contains(QPoint(int(x/dpr),int(y/dpr)))) {
+                            local=QPoint(int(x/dpr),int(y/dpr));found=true;break;
+                        }
+                if(!found)return false;
+                const QPoint global=widget.mapToGlobal(local);
+                QMouseEvent press(QEvent::MouseButtonPress,QPointF(local),QPointF(global),Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);
+                QApplication::sendEvent(&widget,&press);
+                const bool selected=widget.isDragging();
+                QMouseEvent release(QEvent::MouseButtonRelease,QPointF(local),QPointF(global),Qt::LeftButton,Qt::NoButton,Qt::NoModifier);
+                QApplication::sendEvent(&widget,&release);
+                if(!selected || widget.isDragging())return false;
+            }
+        }
+    }
+    if(auto *screen=widget.screen())widget.move(screen->geometry().center()-widget.rect().center());
+    widget.setVitals(74,78,42,45);
+    widget.setUnlockNotice("Desbloqueou: Freikugel, Deadly Fury, War Cry, Focus, Megidolaon, Mediarahan, Mana Refill");
+    widget.showMoveName("MEGIDOLAON");
+    const auto frame=widget.grabFramebuffer();
+    const auto panel=colorBounds(frame,QColor(18,15,26)),gold=colorBounds(frame,QColor("#ffdf71"));
+    const auto dpr=widget.devicePixelRatioF();
+    if(panel.isEmpty()||gold.isEmpty()||!panel.adjusted(qRound(4*dpr),qRound(4*dpr),-qRound(4*dpr),-qRound(4*dpr)).contains(gold) ||
+        panel.left()<1 || panel.right()>=frame.width()-1 || panel.top()<1 || panel.bottom()>=frame.height()-1) {
+        std::fprintf(stderr,"Unlock panel clipped: %s\n",qPrintable(d["id"].toString()));return false;
+    }
+    return nativeShapeMatches(widget);
+}
 static bool protagonistFlyVisible(const QJsonObject &d) {
     OverlayWidget widget;
     widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
@@ -268,6 +381,11 @@ static bool actualNocturnePresentation() {
         }
     }
     if(imported) {
+        for(const QString &id:{QStringLiteral("Decarabia"),QStringLiteral("Abaddon"),QStringLiteral("Aciel")}) {
+            QFile definition(catalog+"characters/"+id+".json");
+            if(!definition.open(QIODevice::ReadOnly) ||
+               !affectedModelPresentation(QJsonDocument::fromJson(definition.readAll()).object()))return false;
+        }
         for(const QString &id : {QStringLiteral("DemiFiend"),QStringLiteral("Principality")}) {
             QFile definition(catalog+"characters/"+id+".json");
             if(!definition.open(QIODevice::ReadOnly) ||

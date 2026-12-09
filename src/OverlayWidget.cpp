@@ -1800,11 +1800,13 @@ void OverlayWidget::syncVisibleShape() {
         && QGuiApplication::platformName() == QStringLiteral("xcb")) {
         struct NativeRect { short x, y; unsigned short width, height; };
         using Combine = void (*)(void *, unsigned long, int, int, int, NativeRect *, int, int, int);
+        using CombineMask = void (*)(void *, unsigned long, int, int, int, unsigned long, int);
         using Query = int (*)(void *, int *, int *);
         using Flush = int (*)(void *);
         static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
         static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
         static const auto combine = reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
+        static const auto combineMask = reinterpret_cast<CombineMask>(shapeLibrary.resolve("XShapeCombineMask"));
         static const auto query = reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
         static const auto flush = reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
         using OpenDisplay = void *(*)(const char *);
@@ -1833,13 +1835,25 @@ void OverlayWidget::syncVisibleShape() {
             setProperty("_dspCompositorAvailable",composited);
             qInfo() << "DSP GLB X11 compositor:" << composited << m_modelPath;
         }
-        if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && display && combine && query && flush
+        if ((explicitInputShape || property("_dspCompositorAvailable").toBool()) && display && combine && combineMask && query && flush
             && query(display, &eventBase, &errorBase)) {
             const auto id = winId();
-            const bool reset = !mask().isEmpty();
-            if (reset) { clearMask(); QGuiApplication::sync(); }
-            if (reset || property("_dspInputWindow").toULongLong() != qulonglong(id)
-                || property("_dspInputRegion").value<QRegion>() != visible) {
+            // The native bounding/clip shapes must be rectangular defaults,
+            // not the old small silhouette. The input shape is independent.
+            // Reapply after canvas resize even if the alpha runs are unchanged.
+            const bool reset = !mask().isEmpty() ||
+                property("_dspInputWindow").toULongLong() != qulonglong(id) ||
+                property("_dspInputCanvas").toSize() != pixels;
+            if (reset) {
+                if (!mask().isEmpty()) clearMask();
+                // Synchronize Qt's geometry and mask requests before using the
+                // separate X connection. Only on initialization/resize.
+                QGuiApplication::sync();
+                // ShapeBounding=0, ShapeClip=1, ShapeSet=0, None pixmap=0.
+                combineMask(display,id,0,0,0,0,0);
+                combineMask(display,id,1,0,0,0,0);
+            }
+            if (reset || property("_dspInputRegion").value<QRegion>() != visible) {
                 std::vector<NativeRect> rectangles;
                 rectangles.reserve(visible.rectCount());
                 for (const QRect &r : visible) {
@@ -1854,12 +1868,17 @@ void OverlayWidget::syncVisibleShape() {
                         int(rectangles.size()), 0, 0);
                 flush(display);
                 setProperty("_dspInputWindow", QVariant::fromValue(qulonglong(id)));
+                setProperty("_dspInputCanvas",pixels);
                 setProperty("_dspInputRegion", QVariant::fromValue(visible));
             }
             m_shapeDirty = false;
             return;
         }
     }
+    // Do not consult a previous native input region when falling back to Qt.
+    setProperty("_dspInputRegion",QVariant());
+    setProperty("_dspInputCanvas",QVariant());
+    setProperty("_dspInputWindow",QVariant());
 #endif
 #ifdef Q_OS_WIN
     if (qEnvironmentVariableIntValue("DSP_WINDOWS_LAYERED") == 1 && !m_asyncMaskPbo) {
