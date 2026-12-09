@@ -136,6 +136,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         m_targetHeightPx=targetHeightPx;
         m_desktopScale=std::clamp(desktopScale,.8,1.2);
         m_heightZoom=1.;
+        m_effectiveReferenceHeight=0.;
         m_heightCalibrated=false;
         m_renderSize = renderSize;
         m_staticModel = staticModel && animationClips.isEmpty();
@@ -160,6 +161,12 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         // frames, framebuffer recreation or transparent canvas padding.
         return m_groundFoot.value_or(-1);
     }
+    // Read-only diagnostics used by the roster regression.
+    bool targetHeightReady() const { return m_targetHeightPx==0 || m_heightCalibrated; }
+    double referenceHeightScale() const {
+        return m_spriteFrames.isEmpty() ? m_heightZoom : m_spriteScale;
+    }
+    double effectiveReferenceHeight() const { return m_effectiveReferenceHeight; }
     void setDesktopPosition(QPoint logical);
     int presentedLogicalY() const {
         return mapToGlobal(canvasOriginOffset()).y()-m_appliedVitalsLift;
@@ -290,6 +297,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::unique_ptr<QOpenGLPaintDevice> m_linuxFrameDevice;
 #endif
     void renderFrame();
+    bool prepareTargetHeight(GLuint drawTarget, QSize framePixels);
     void resetAsyncMaskReadback();
     void setViewportScale(float scale);
     bool acceptsVisualInput(QPoint point) const;
@@ -419,7 +427,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QString m_moveSprite;
     qreal m_spriteScale = 1;
     int m_targetHeightPx=0;
-    double m_desktopScale=1., m_heightZoom=1.;
+    double m_desktopScale=1., m_heightZoom=1., m_effectiveReferenceHeight=0.;
     bool m_heightCalibrated=false;
     QSizeF heightReferenceScreen() const;
     bool m_introFinished = false;

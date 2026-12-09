@@ -798,7 +798,9 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
     widget.setWanderPose({},false,false,false);
     widget.setBattleFacing(true,true);
     widget.setAnimation("idle",0.);
-    widget.setProperty("previewTimeMs",2400);
+    // Begin before reveal. A test that starts at 2400ms cannot catch
+    // a size jump between the summon animation and idle.
+    widget.setProperty("previewTimeMs",600);
     widget.show();
     QElapsedTimer timer; timer.start();
     while (!widget.rendererReady() && timer.elapsed()<5000) {
@@ -812,11 +814,51 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
         }
         return widget.grabFramebuffer();
     };
-    auto idle=settle();
-    if (idle.isNull() || modelAlphaBounds(idle).isEmpty()) return fail("empty idle frame");
+    settle();
     if (auto *screen=widget.screen())
         widget.move(screen->availableGeometry().center()-widget.rect().center());
+    if (!widget.targetHeightReady()) return fail("height not prepared before reveal");
+    const double fixedScale=widget.referenceHeightScale();
+    const auto scaleStable=[&]() {
+        return widget.targetHeightReady() &&
+            std::abs(widget.referenceHeightScale()-fixedScale)<1.e-9;
+    };
     bool ok=true;
+    if (s.targetHeightPx>0) {
+        const double expected=widget.effectiveReferenceHeight();
+        int fullHeight=0, before=0;
+        // Hold the same idle pose across the reveal and the intro boundary.
+        // Natural motion is not a size change: the reference factor must be
+        // identical even when the animated bounding box is different.
+        for (int ms : {790,820,850,880,910,940,980,1020,1100,1300,1550,1590,1600,1610,1650}) {
+            widget.setProperty("previewTimeMs",ms);
+            widget.setAnimation("idle",0.);
+            const auto frame=settle();
+            const int height=qRound(modelAlphaBounds(frame).height()/widget.devicePixelRatioF());
+            if (!scaleStable()) { fail("reference scale changed during summon",QString::number(ms)); ok=false; }
+            if (ms==790 && height!=0) { fail("body visible before reveal"); ok=false; }
+            if (ms>=820 && ms<=1020 && height+4<before) {
+                fail("summon growth reversed",QString::number(ms)); ok=false;
+            }
+            if (ms==1020) fullHeight=height;
+            if (ms>=1100 && ms<=1650 && std::abs(height-fullHeight)>std::max(5,qRound(fullHeight*.12))) {
+                std::fprintf(stderr,"  FAIL %s: discontinuous summon height at %dms: %d -> %d px\n",
+                    qPrintable(s.id),ms,fullHeight,height); ok=false;
+            }
+            if (ms==1600 && (height<=0 || height>expected*1.25+4 || height<expected*.65-4)) {
+                std::fprintf(stderr,"  FAIL %s: summon height %d px, reference %.1f px\n",
+                    qPrintable(s.id),height,expected); ok=false;
+            }
+            before=height;
+        }
+        if (expected<=0 || expected>s.targetHeightPx+.1) {
+            fail("invalid calibrated reference height"); ok=false;
+        }
+    }
+    widget.setProperty("previewTimeMs",2400);
+    widget.setAnimation("idle",0.);
+    auto idle=settle();
+    if (idle.isNull() || modelAlphaBounds(idle).isEmpty()) return fail("empty idle frame");
     // A body-only framebuffer is measured independently of the HUD. Use the
     // rectangles actually passed to QPainter::fillRect, not the colored text
     // alone: black panel padding can overlap a model even if its glyphs do not.
@@ -968,6 +1010,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 widget.setProperty("previewTimeMs",2400+qRound(time*1000));
                 widget.setAnimation(action,time);
                 const auto frame=settle();
+                if (!scaleStable()) { fail("reference scale changed during animation",action); ok=false; }
                 if (frame.isNull() || modelAlphaBounds(frame).isEmpty()) continue;
                 visible=true;
                 const QString phase=action+" "+direction+" t="+QString::number(time,'f',3);

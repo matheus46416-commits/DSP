@@ -369,8 +369,13 @@ void OverlayWidget::initializeGL() {
                     refH=std::max(refH,double(bottom-top+1)*frameScale);
                 }
             }
-            if(refH>0.) m_spriteScale=dsp::desktopHeightScale(QSizeF(refW,refH),
+            if(refH<=0. || refW<=0.) {
+                qCritical()<<"Empty sprite height reference:"<<m_modelPath;
+                return;
+            }
+            m_spriteScale=dsp::desktopHeightScale(QSizeF(refW,refH),
                 m_targetHeightPx,m_desktopScale,heightReferenceScreen());
+            m_effectiveReferenceHeight=refH*m_spriteScale;
             m_heightCalibrated=true;
         } else m_spriteScale*=m_desktopScale;
 #ifdef Q_OS_LINUX
@@ -791,6 +796,71 @@ void OverlayWidget::renderIsolatedLinuxFrame() {
 }
 #endif
 
+bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
+    // The calibration draw is never presented. It contains a complete,
+    // unscaled idle model, no seal, HUD, stretch or gameplay effects.
+    // Fit even a very small or wide source model into the measurement buffer.
+    const QString savedAction=m_action;
+    const double savedTime=m_actionTime;
+    m_action=QStringLiteral("idle");
+    m_actionTime=0.;
+    if (!m_staticModel) updatePose(0.F);
+    const glm::mat4 view=glm::lookAt(glm::vec3(0.F,1.35F,7.20F),
+        glm::vec3(0.F,1.35F,.15F),glm::vec3(0.F,1.F,0.F));
+    const float yaw=(m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) *
+        (1.F-m_clips.frontalBlend(activeClip(),visualClipTime()));
+    const float visualScale=float(dsp::visualNumber(m_visual,"scale",1,.1,4)*
+        dsp::visualNumber(dsp::visualAction(m_visual,"idle"),"scale",1,.1,4));
+    const glm::mat4 model=glm::rotate(glm::scale(glm::mat4(1.F),glm::vec3(visualScale)),
+        glm::radians(yaw),glm::vec3(0.F,1.F,0.F))*m_modelFit;
+    const QRectF estimate=projectedSkinBounds(m_projection*view*model);
+    double probeScale=1.;
+    glm::mat4 probe(1.F);
+    if (estimate.isValid()) {
+        probeScale=std::clamp(std::min(.76*width()/estimate.width(),
+                                      .76*height()/estimate.height()),.001,100.);
+        const double cx=2.*estimate.center().x()/width()-1.;
+        const double cy=1.-2.*estimate.center().y()/height();
+        probe[0][0]=float(probeScale);
+        probe[1][1]=float(probeScale);
+        probe[3][0]=float(-cx*probeScale);
+        probe[3][1]=float(-cy*probeScale);
+    }
+    renderModelPass(probe*m_projection,view,model,QColor(),false,false,true,1.F,0.F);
+    glBindFramebuffer(GL_FRAMEBUFFER,drawTarget);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
+    const int w=framePixels.width(),h=framePixels.height();
+    auto &pixels=auxiliaryReadPixels();
+    pixels.resize(qsizetype(w)*h*4);
+    glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
+    int left=w,right=-1,top=h,bottom=-1;
+    for(int y=0;y<h;++y) {
+        const auto *row=reinterpret_cast<const unsigned char*>(pixels.constData())+qsizetype(y)*w*4;
+        for(int x=0;x<w;++x) if(row[4*x+3]>48) {
+            left=std::min(left,x);right=std::max(right,x);
+            top=std::min(top,y);bottom=std::max(bottom,y);
+        }
+    }
+    // Erase the reference draw before any visible part of the summon.
+    glDepthMask(GL_TRUE);
+    glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    glClearColor(0,0,0,0);
+    glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+    m_action=savedAction;
+    m_actionTime=savedTime;
+    if(right<left || bottom<top) {
+        qCritical()<<"Cannot measure targetHeightPx for"<<m_modelPath;
+        return false;
+    }
+    const double units=devicePixelRatioF()*probeScale;
+    const QSizeF natural((right-left+1)/units,(bottom-top+1)/units);
+    m_heightZoom=dsp::desktopHeightScale(natural,m_targetHeightPx,
+        m_desktopScale,heightReferenceScreen());
+    m_effectiveReferenceHeight=natural.height()*m_heightZoom;
+    m_heightCalibrated=true;
+    return true;
+}
+
 void OverlayWidget::renderFrame() {
     const auto framePixels=size()*devicePixelRatioF();
     // Snapshot the actual drawing target. Qt owns the widget FBO (the Windows
@@ -819,6 +889,14 @@ void OverlayWidget::renderFrame() {
         return;
     }
 
+    if (m_targetHeightPx>0 && !m_heightCalibrated && m_spriteFrames.isEmpty()) {
+        if (!prepareTargetHeight(GLuint(drawTarget),framePixels)) {
+            m_ready=false;
+            return;
+        }
+        // The one-off measurement does not consume the summoning animation.
+        if (!property("previewTimeMs").isValid()) m_clock.restart();
+    }
     const QVariant previewTime = property("previewTimeMs");
     const float seconds =
         static_cast<float>(previewTime.isValid() ? previewTime.toInt() : m_clock.elapsed()) /
@@ -1089,27 +1167,13 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
     }
     int frameLift=0;
-    bool calibratingHeight=false;
-    if (frameBody.isValid() && m_targetHeightPx>0 && !m_heightCalibrated &&
-        m_spriteFrames.isEmpty() && !intro && !exorcising && !m_canvasResizeQueued &&
-        dsp::idleHudName(m_action) && frameBody.height()>1.) {
-        // Measure the first fully visible idle reference only, then freeze
-        // the zoom. Never normalize each animation frame or feed back to Y.
-        m_heightZoom=dsp::desktopHeightScale(frameBody.size(),m_targetHeightPx,
-            m_desktopScale,heightReferenceScreen());
-        m_heightCalibrated=true;
-        m_sampledFeet.reset();m_groundFoot.reset();m_presentedY.reset();m_restHudCanvas={};
-        calibratingHeight=true;
-        update();
-    }
     if (frameBody.isValid()) {
         // Keep physics in unpadded, unshifted coordinates. Otherwise the
         // visual lift would feed back into gravity and oscillate at the floor.
         m_rawVitalsFoot=int(std::ceil(frameBody.bottom()))-canvasOriginOffset().y();
         const bool refresh=dsp::hudReferenceChanged(m_sampledFeet.has_value(),
             m_restHudFacing,m_hudFacing,m_restHudCanvas,size());
-        if (!calibratingHeight && (m_targetHeightPx==0 || m_heightCalibrated) &&
-            dsp::idleHudName(m_action) && !m_canvasResizeQueued && m_hudFacingSettled && refresh) {
+        if (dsp::idleHudName(m_action) && !m_canvasResizeQueued && m_hudFacingSettled && refresh) {
             m_sampledFeet=dsp::vitalsAnchor(QPointF(frameBody.center().x(),frameBody.bottom()),width(),m_visualPadding);
             if (!m_groundFoot && m_rawVitalsFoot>=0)
                 m_groundFoot=m_rawVitalsFoot+16;
