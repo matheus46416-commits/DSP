@@ -351,8 +351,11 @@ void OverlayWidget::initializeGL() {
             // reference factor for all frames keeps animations proportional.
             double refW=0.,refH=0.;
             const auto &idle=m_spriteFrames.constFind("idle").value();
-            for (const auto &image:idle) {
-                const auto alpha=image.convertToFormat(QImage::Format_Alpha8);
+            const auto metadata=m_frameMetadata.value("idle");
+            for (qsizetype index=0;index<idle.size();++index) {
+                const auto alpha=idle[index].convertToFormat(QImage::Format_Alpha8);
+                const double frameScale=metadata.value(index).scale*
+                    dsp::visualNumber(dsp::visualAction(m_visual,"idle"),"scale",1,.1,4);
                 int left=alpha.width(),right=-1,top=alpha.height(),bottom=-1;
                 for(int y=0;y<alpha.height();++y) {
                     const auto *row=alpha.constScanLine(y);
@@ -362,8 +365,8 @@ void OverlayWidget::initializeGL() {
                     }
                 }
                 if(right>=left) {
-                    refW=std::max(refW,double(right-left+1));
-                    refH=std::max(refH,double(bottom-top+1));
+                    refW=std::max(refW,double(right-left+1)*frameScale);
+                    refH=std::max(refH,double(bottom-top+1)*frameScale);
                 }
             }
             if(refH>0.) m_spriteScale=dsp::desktopHeightScale(QSizeF(refW,refH),

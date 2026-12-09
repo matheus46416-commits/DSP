@@ -56,7 +56,14 @@ void OverlayWidget::setViewportScale(float scale) {
                     ? QSizeF(it.value()[i].size())*m_spriteScale
                     : dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key(),m_characterSize)) * frame.scale;
                 const auto offset = dsp::visualModelOffset(m_visual, it.key()) + frame.offset;
-                extra = std::max(extra, dsp::visualFrameExtent(dimensions, offset));
+                if (m_targetHeightPx>0) {
+                    // Bound the actual sprite around its floor anchor rather
+                    // than allocating several times its height on every side.
+                    const double left=base.width()/2.-dimensions.width()*frame.anchor.x()+offset.x();
+                    const double top=RestingBounds.bottom()*m_viewportScale-dimensions.height()*frame.anchor.y()+offset.y();
+                    extra=std::max({extra,-left,-top,left+dimensions.width()-base.width(),
+                        top+dimensions.height()+40.-base.height(),0.});
+                } else extra = std::max(extra, dsp::visualFrameExtent(dimensions, offset));
             }
         }
         const auto hit = dsp::visualHitbox(m_visual, QRectF(QPointF(), QSizeF(base)));

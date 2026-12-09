@@ -63,3 +63,7 @@ A paleta GLB distingue matrizes inverse-bind diferentes para o mesmo nome de oss
 ## Voo e sexo
 
 Na raiz da ficha, `"airborne": true` permite deslocamento aéreo sem a gravidade normal do personagem terrestre; `false` mantém o comportamento terrestre. O padrão é `false`. O campo `"sex"` aceita `"male"` (macho), `"female"` (fêmea), `"sexless"` (sem sexo) e `"unspecified"` (não informado, padrão). Sexo é metadado da ficha e da consulta de catálogo; não altera atributos, aparência ou comportamento automaticamente. O motor não deduz sexo pelo modelo. Fichas antigas continuam válidas. Abra `python3 tools/character_editor.py` e selecione uma ficha. O botão **Altura / voo / sexo** aplica as três propriedades ao JSON atualmente aberto; **Salvar ficha** grava a definição. Todos os outros campos permanecem editáveis no texto JSON. Reinicie o DSP para carregar as alterações.
+
+## Conversão inicial do catálogo
+
+`python3 tools/initialize_character_heights.py` apenas lista propostas. Com `--apply`, cria backup fora do projeto e escreve alturas somente nas fichas que não têm `targetHeightPx`. Usa a ordem relativa de `ESCALAS.md`, comprimida para o desktop; para personagens sem referência usa 140 px provisórios, sem afirmar que sejam suas alturas oficiais. Alturas previamente escolhidas são preservadas. Reinicie o DSP e valide a aparência. Nenhuma nova definição precisa ser adicionada ao código.

@@ -40,7 +40,8 @@ def main(root=ROOT):
     candidates.update({"models/Nocturne/Phantom.glb", "models/Nocturne/SpecterSMT.glb", "models/Nocturne/MouRyo.glb", "models/Nocturne/WillOWisp.glb", "models/Nocturne/Willowisp.glb"})
     for model in candidates - referenced - {None, ""}:
         p = root / model
-        if p.is_file() and p.resolve().is_relative_to((root/"models/Nocturne").resolve()):
+        if p.is_file() and (p.resolve().is_relative_to((root/"models/Nocturne").resolve()) or
+                p.resolve().is_relative_to((root/"catalog/portraits").resolve())):
             removals.add(p)
     updates = {}
     catalog = root/"catalog/demons.json"
