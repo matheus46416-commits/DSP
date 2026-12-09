@@ -143,7 +143,10 @@ def scenario(exe, output, count, mode, seconds, psutil, roster=None, seed=None, 
                 raise RuntimeError('Ainda existem demonios ativos')
             print('Ambiente vazio. Invocando:', ', '.join(requested), flush=True)
             if roster is None: run('summon','Thor',str(count))
-            else: run('summon-group',*requested)
+            else:
+                # Avoid a single long synchronous command while many distinct
+                # GLBs initialize their animation canvases.
+                for species in requested: run('summon',species)
             time.sleep(5)
             active = json.loads(run('list-active'))
             ids = [x['id'] for x in active]

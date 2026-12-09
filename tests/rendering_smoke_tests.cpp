@@ -146,6 +146,18 @@ static bool realModelPresentation(const QJsonObject &d) {
         std::fprintf(stderr,"GLB vitals too far from idle silhouette: %s\n",qPrintable(d["id"].toString()));
         return false;
     }
+    if(std::abs(hp.center().x()-enlargedBody.center().x())>qRound(5*dpr) ||
+       std::abs(sp.center().x()-enlargedBody.center().x())>qRound(5*dpr)) {
+        std::fprintf(stderr,"GLB vitals not centered on idle silhouette: %s\n",qPrintable(d["id"].toString()));
+        return false;
+    }
+    const auto previousPos=widget.pos();
+    widget.move(previousPos+QPoint(17,11));
+    const auto moved=widget.grabFramebuffer();
+    if(colorBounds(moved,QColor("#51f777")).center().x()!=hp.center().x() ||
+       colorBounds(moved,QColor("#ca83ff")).center().x()!=sp.center().x())
+        return false;
+    widget.move(previousPos);
     // Fixed pose time makes this a deterministic HUD comparison across actions.
     widget.setAnimation("attack",.25);
     const auto attack=widget.grabFramebuffer();
