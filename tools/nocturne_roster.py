@@ -6,9 +6,9 @@ import json
 import pathlib
 import re
 
-RETIRED_NAMES = {"shadow", "phantom", "specter"}
-RETIRED_IDS = {"JackFrost2D", "Shadow", "ShadowSMT", "Phantom", "SpecterSMT"}
-RETIRED_NOTICES = ["Shadow (0x84, 0x152)", "Phantom (0xb2)", "Specter (0x101, 0x126, 0x127, 0x128)"]
+RETIRED_NAMES = {"shadow", "phantom", "specter", "mou-ryo"}
+RETIRED_IDS = {"JackFrost2D", "Shadow", "ShadowSMT", "Phantom", "SpecterSMT", "MouRyo"}
+RETIRED_NOTICES = ["Shadow (0x84, 0x152)", "Phantom (0xb2)", "Specter (0x101, 0x126, 0x127, 0x128)", "Mou-Ryo (0x88)"]
 
 PIXIES = {"Pixie", "HighPixie"}
 UNLOCKS = {"physical":1,"focus":23,"war cry":24,"deadly fury":65,"freikugel":80}

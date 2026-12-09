@@ -270,7 +270,7 @@ def main():
             write(char_dir/(cid+".json"),d)
         for cid in removed:
             (char_dir/(cid+".json")).unlink(missing_ok=True)
-        for cid in ("ShadowSMT", "Phantom", "SpecterSMT"):
+        for cid in ("ShadowSMT", "Phantom", "SpecterSMT", "MouRyo"):
             (ROOT/"models/Nocturne"/(cid+".glb")).unlink(missing_ok=True)
         write(CAT/"demons.json",original)
         integrity["catalog/demons.json"]=hashlib.sha256((CAT/"demons.json").read_bytes()).hexdigest()
