@@ -2,11 +2,11 @@
 #include "HudFrameChecks.h"
 #ifdef Q_OS_WIN
 #include "DesktopArena.h"
+#endif
 #include <QTemporaryDir>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QTimer>
-#endif
 #include <QApplication>
 #include <QDesktopServices>
 #include <QMouseEvent>
@@ -50,7 +50,6 @@ int main(int argc, char **argv) {
     app.setApplicationName("DSP-desktop-tests");
     app.setQuitOnLastWindowClosed(false);
     try {
-#ifdef Q_OS_WIN
     if (app.arguments().contains("--controlled-start")) {
         QTemporaryDir data;
         check(data.isValid(), "isolated controlled benchmark directory");
@@ -71,9 +70,10 @@ int main(int argc, char **argv) {
             check(app.exec() == 0, "controlled daemon quits normally");
         }
         check(!QFileInfo::exists(data.filePath("daemon.lock")), "controlled startup lock removed");
-        std::cout << "WIN-06 controlled startup regression passed\n";
+        std::cout << "Controlled startup regression passed\n";
         return 0;
     }
+#ifdef Q_OS_WIN
     if (app.arguments().contains("--quit-with-arena")) {
         QTemporaryDir data;
         check(data.isValid(), "isolated shutdown data directory");

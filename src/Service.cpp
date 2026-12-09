@@ -413,10 +413,9 @@ bool Service::start(QString *error) {
     configureInteractions();
     clock.start();
     randomSchedule.start(0);
-    bool controlledBenchmark = false;
-#ifdef Q_OS_WIN
-    controlledBenchmark = qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") == 1;
-#endif
+    const bool controlledBenchmark = qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") == 1;
+    if (controlledBenchmark)
+        qInfo() << "DSP_BENCHMARK controlled startup, restored instances:" << manager.instances.size();
     if (manager.instances.isEmpty() && !controlledBenchmark) {
         const auto pool = availableSpecies();
         const auto id = summonAtDefaultPosition(pool.at(
