@@ -50,6 +50,8 @@ O catálogo e o audit de CI validam as definições e os mapeamentos. Modelos e 
 
 ## Escala e reprodução dos modelos GLB
 
-Quando há `animationClips`, o modelo é enquadrado usando uma cópia independente da geometria na pose de repouso, incluindo o skinning. `renderSize` passa a indicar a extensão visual pretendida (o maior valor entre a altura e a diagonal horizontal), não um multiplicador das unidades do GLB. A cena original e suas animações são preservadas. Poses extremas precisam de validação visual para verificar cortes.
+Quando há `animationClips`, o modelo é enquadrado diretamente a partir da geometria na pose de repouso, incluindo pesos, matrizes inverse-bind e partes rígidas, sem achatar nem reimportar a cena animada. `renderSize` passa a indicar a extensão visual pretendida (o maior valor entre a altura e a diagonal horizontal), não um multiplicador das unidades do GLB. A cena original e suas animações são preservadas. Poses extremas precisam de validação visual para verificar cortes.
 
 O idle importado usa o relógio contínuo do renderizador; ações não cíclicas mantêm o último quadro ao atingir a duração do clip. Componentes ausentes preservam os valores originais do nó. Ações sem clip associado recorrem ao idle. Modelos externos ausentes são relatados como não validados pelos testes de animação; os arquivos devem estar presentes para a validação completa do catálogo.
+
+A paleta GLB distingue matrizes inverse-bind diferentes para o mesmo nome de osso e mantém partes rígidas ligadas ao nó proprietário. O limite continua sendo 159 matrizes não-identidade; um modelo que o exceda é rejeitado com diagnóstico, sem alterar a configuração do shader.

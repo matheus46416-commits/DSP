@@ -6,6 +6,8 @@
 #include <assimp/scene.h>
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <vector>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 bool AnimationLibrary::load(const QString &p) {
@@ -124,6 +126,68 @@ glm::mat4 AnimationLibrary::sampleImportedNode(const QString &action, const QStr
     return glm::translate(glm::mat4(1.F), glm::vec3(p.x,p.y,p.z)) * glm::mat4_cast(glm::normalize(q)) *
            glm::scale(glm::mat4(1.F), glm::vec3(sc.x,sc.y,sc.z));
 }
+// Fit in the same world space as the imported skinning palette. Do not
+// flatten the live scene or apply the mesh transform a second time.
+bool AnimationLibrary::fitAssimp(const aiScene *scene, float renderSize,
+                                 const glm::mat4 &orientation, glm::mat4 &fit) {
+    if (!scene || !scene->mRootNode || !std::isfinite(renderSize) || renderSize <= 0.F)
+        return false;
+    const auto global = [](const aiNode *node) {
+        aiMatrix4x4 transform;
+        for (; node; node = node->mParent)
+            transform = node->mTransformation * transform;
+        return transform;
+    };
+    glm::vec3 low(std::numeric_limits<float>::max()), high(std::numeric_limits<float>::lowest());
+    bool any = false;
+    const auto visit = [&](auto &&self, const aiNode *node) -> bool {
+        for (unsigned int m = 0; m < node->mNumMeshes; ++m) {
+            if (node->mMeshes[m] >= scene->mNumMeshes) return false;
+            const auto *mesh = scene->mMeshes[node->mMeshes[m]];
+            if (!mesh || !mesh->mVertices) return false;
+            std::vector<aiVector3D> points(mesh->mNumVertices);
+            std::vector<float> weights(mesh->mNumVertices, 0.F);
+            for (unsigned int i = 0; i < mesh->mNumBones; ++i) {
+                const auto *bone = mesh->mBones[i];
+                if (!bone) return false;
+                const auto *joint = scene->mRootNode->FindNode(bone->mName);
+                if (!joint) return false;
+                const auto skin = global(joint) * bone->mOffsetMatrix;
+                for (unsigned int k = 0; k < bone->mNumWeights; ++k) {
+                    const auto &w = bone->mWeights[k];
+                    if (w.mVertexId >= mesh->mNumVertices || !std::isfinite(w.mWeight) || w.mWeight < 0.F)
+                        return false;
+                    points[w.mVertexId] += (skin * mesh->mVertices[w.mVertexId]) * w.mWeight;
+                    weights[w.mVertexId] += w.mWeight;
+                }
+            }
+            const auto rigid = global(node);
+            for (unsigned int i = 0; i < mesh->mNumVertices; ++i) {
+                const auto v = weights[i] > 0.F ? points[i] / weights[i] : rigid * mesh->mVertices[i];
+                const glm::vec3 point = orientation * glm::vec4(v.x, v.y, v.z, 1.F);
+                if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z))
+                    return false;
+                low = glm::min(low, point);
+                high = glm::max(high, point);
+                any = true;
+            }
+        }
+        for (unsigned int i = 0; i < node->mNumChildren; ++i)
+            if (!self(self, node->mChildren[i])) return false;
+        return true;
+    };
+    if (!visit(visit, scene->mRootNode) || !any) return false;
+    const auto size = high - low;
+    const float extent = std::max(size.y, std::hypot(size.x, size.z));
+    if (!std::isfinite(extent) || extent <= 0.F) return false;
+    const glm::vec3 ground(low.x + size.x / 2.F, low.y, low.z + size.z / 2.F);
+    const float scale = renderSize / extent;
+    if (!std::isfinite(scale) || scale <= 0.F) return false;
+    fit = glm::scale(glm::mat4(1.F), glm::vec3(scale)) *
+          glm::translate(glm::mat4(1.F), -ground) * orientation;
+    return true;
+}
+
 static void pose(const QJsonObject &j, glm::vec3 &p, glm::quat &q, glm::vec3 &s) {
     auto a = j["p"].toArray(), b = j["q"].toArray(), c = j["s"].toArray();
     p = a.size() == 3 ? glm::vec3(a[0].toDouble(), a[1].toDouble(), a[2].toDouble()) : glm::vec3(0);

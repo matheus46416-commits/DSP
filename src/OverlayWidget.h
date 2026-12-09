@@ -111,7 +111,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         m_clipPath = clipPath;
         m_animationClips = animationClips;
         m_renderSize = renderSize;
-        m_staticModel = staticModel;
+        m_staticModel = staticModel && animationClips.isEmpty();
         m_modelPitch = pitch;
         m_modelYaw = yaw;
         setViewportScale(viewportScale);
@@ -248,6 +248,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void evaluateNode(const aiNode *node, const glm::mat4 &parentTransform);
     glm::mat4 proceduralOffset(const std::string &nodeName) const;
     int boneIndex(const std::string &name);
+    int importedBoneIndex(const std::string &name, const glm::mat4 &offset);
     void destroyGlResources();
     void renderTick();
     void refreshRenderInterval();
@@ -287,6 +288,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::unordered_map<unsigned int, std::pair<unsigned int, bool>> m_materialTextures;
     std::vector<Bone> m_bones;
     std::unordered_map<std::string, int> m_boneIndices;
+    std::unordered_map<std::string, std::vector<int>> m_importedBoneIndices;
     std::array<glm::mat4, MaxBones> m_boneMatrices{};
     unsigned int m_boneBuffer = 0;
     QOpenGLTextureBlitter m_hudBlitter;

@@ -864,7 +864,15 @@ bool OverlayWidget::loadModel() {
 
     Assimp::Importer fittingImporter;
     const aiScene *fittingScene = m_scene;
-    if (m_clips.usesImportedAnimations() || m_staticModel || !m_clipPath.isEmpty()) {
+    if (m_clips.usesImportedAnimations()) {
+        const auto yaw = glm::rotate(glm::mat4(1.F), glm::radians(m_modelYaw), glm::vec3(0, 1, 0));
+        const auto orientation = glm::rotate(yaw, glm::radians(m_modelPitch), glm::vec3(1, 0, 0));
+        if (!AnimationLibrary::fitAssimp(m_scene, m_renderSize > 0.F ? m_renderSize : 2.55F,
+                                         orientation, m_modelFit)) {
+            qCritical() << "Invalid embedded-model bounds:" << model;
+            return false;
+        }
+    } else if (m_staticModel || !m_clipPath.isEmpty()) {
         auto &importer = m_staticModel || !m_clips.rig().isEmpty() ? *m_importer : fittingImporter;
         const auto rig = m_clips.rig();
         if (!rig.isEmpty()) {
@@ -989,7 +997,14 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
     std::vector<unsigned int> indices;
     indices.reserve(source->mNumFaces * 3U);
     int rigidJoint = -1;
-    if (!m_rig.empty()) {
+    const bool imported = m_clips.usesImportedAnimations();
+    if (imported) {
+        if (!owner) return false;
+        if (!source->HasBones()) {
+            rigidJoint = importedBoneIndex(owner->mName.C_Str(), glm::mat4(1.F));
+            if (rigidJoint < 0) return false;
+        }
+    } else if (!m_rig.empty()) {
         const auto binding = m_clips.rigidRigMeshes().value(source->mName.C_Str()).toString();
         if (!binding.isEmpty()) {
             const auto joint = m_boneIndices.find(binding.toStdString());
@@ -1027,8 +1042,11 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
 
     for (unsigned int boneNumber = 0; boneNumber < source->mNumBones; ++boneNumber) {
         const aiBone *sourceBone = source->mBones[boneNumber];
-        const int index = boneIndex(sourceBone->mName.C_Str());
-        m_bones[index].offset = toGlm(sourceBone->mOffsetMatrix);
+        const auto offset = toGlm(sourceBone->mOffsetMatrix);
+        const int index = imported ? importedBoneIndex(sourceBone->mName.C_Str(), offset)
+                                   : boneIndex(sourceBone->mName.C_Str());
+        if (index < 0) return false;
+        m_bones[index].offset = offset;
 
         for (unsigned int weightNumber = 0; weightNumber < sourceBone->mNumWeights;
              ++weightNumber) {
@@ -1057,8 +1075,11 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
             const float total = vertex.weights.x + vertex.weights.y + vertex.weights.z + vertex.weights.w;
             if (!std::isfinite(total) || total < 0.F) return false;
             if (total > 0.F) vertex.weights /= total;
-            else if (owner) {
-                vertex.boneIds[0] = boneIndex(owner->mName.C_Str());
+            else {
+                if (rigidJoint < 0)
+                    rigidJoint = importedBoneIndex(owner->mName.C_Str(), glm::mat4(1.F));
+                if (rigidJoint < 0) return false;
+                vertex.boneIds[0] = rigidJoint;
                 vertex.weights.x = 1.F;
             }
         }
@@ -1290,6 +1311,21 @@ int OverlayWidget::boneIndex(const std::string &name) {
     return newIndex;
 }
 
+int OverlayWidget::importedBoneIndex(const std::string &name, const glm::mat4 &offset) {
+    // A joint may use a different inverse-bind transform in another mesh.
+    auto &indices = m_importedBoneIndices[name];
+    for (const int index : indices)
+        if (m_bones[index].offset == offset) return index;
+    if (m_bones.size() >= MaxBones - 1) {
+        qCritical() << "Embedded model exceeds the skinning palette capacity:" << m_modelPath;
+        return -1;
+    }
+    const int index = int(m_bones.size());
+    m_bones.push_back({offset});
+    indices.push_back(index);
+    return index;
+}
+
 void OverlayWidget::updatePose(float seconds) {
     PerformanceProbe::Sample perf(poseProbe, "pose");
     // Two-second dance cycle.  sin(phase) is positive during the toe-rise
@@ -1444,6 +1480,10 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
         m_boneMatrices[found->second] =
             m_globalInverse * globalTransform * m_bones[found->second].offset;
     }
+
+    if (const auto found = m_importedBoneIndices.find(name); found != m_importedBoneIndices.end())
+        for (const int index : found->second)
+            m_boneMatrices[index] = globalTransform * m_bones[index].offset;
 
     for (unsigned int index = 0; index < node->mNumChildren; ++index) {
         evaluateNode(node->mChildren[index], globalTransform);

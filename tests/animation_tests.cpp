@@ -8,11 +8,13 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <glm/gtc/matrix_inverse.hpp>
+#include <glm/geometric.hpp>
 #include <iostream>
 static bool importedRegression() {
     aiScene scene;
     scene.mRootNode = new aiNode("root");
     scene.mRootNode->mTransformation.b2 = 2.F;
+    scene.mRootNode->mTransformation.a4 = 10.F;
     scene.mNumAnimations = 1;
     scene.mAnimations = new aiAnimation*[1]{new aiAnimation};
     auto *animation = scene.mAnimations[0];
@@ -42,7 +44,28 @@ static bool importedRegression() {
         for (int c = 0; c < 4; ++c)
             for (int r = 0; r < 4; ++r)
                 if (!std::isfinite(m[c][r])) return false;
-    return true;
+    scene.mNumMeshes = 1;
+    scene.mMeshes = new aiMesh*[1]{new aiMesh};
+    scene.mRootNode->mNumMeshes = 1;
+    scene.mRootNode->mMeshes = new unsigned int[1]{0};
+    auto *mesh = scene.mMeshes[0];
+    mesh->mNumVertices = 2;
+    mesh->mVertices = new aiVector3D[2]{{0, 0, 0}, {0, 2, 0}};
+    mesh->mNumBones = 1;
+    mesh->mBones = new aiBone*[1]{new aiBone};
+    auto *bone = mesh->mBones[0];
+    bone->mName = aiString("root");
+    bone->mNumWeights = 1;
+    bone->mWeights = new aiVertexWeight[1]{{0, .5F}};
+    // The first point is skinned with a non-unit weight and the second
+    // follows the rigid node. Both must be fitted in the same space.
+    glm::mat4 fit(1.F);
+    if (!AnimationLibrary::fitAssimp(&scene, 3.F, glm::mat4(1.F), fit)) return false;
+    const auto bottom = fit * glm::vec4(10, 0, 0, 1);
+    const auto top = fit * glm::vec4(10, 4, 0, 1);
+    if (glm::length(glm::vec3(bottom)) > 1.e-5F ||
+        glm::length(glm::vec3(top) - glm::vec3(0, 3, 0)) > 1.e-5F) return false;
+    return !AnimationLibrary::fitAssimp(&scene, 0.F, glm::mat4(1.F), fit);
 }
 
 static bool externalModelRegression(const QString &id) {
@@ -60,7 +83,13 @@ static bool externalModelRegression(const QString &id) {
     Assimp::Importer importer;
     const auto *scene = importer.ReadFile(path.toStdString(), 0);
     AnimationLibrary library;
-    if (!library.loadAssimp(scene, mapping)) return false;
+    glm::mat4 fit(1.F);
+    if (!library.loadAssimp(scene, mapping) ||
+        !AnimationLibrary::fitAssimp(scene, float(data.value("renderSize").toDouble()), glm::mat4(1.F), fit))
+        return false;
+    for (int c = 0; c < 4; ++c)
+        for (int r = 0; r < 4; ++r)
+            if (!std::isfinite(fit[c][r])) return false;
     for (auto it = mapping.begin(); it != mapping.end(); ++it) {
         const double duration = library.duration(it.key(), 0.);
         if (!std::isfinite(duration) || duration <= 0.) return false;

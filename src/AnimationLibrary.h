@@ -20,6 +20,7 @@ class AnimationLibrary {
     bool usesImportedAnimations() const { return !importedNames.isEmpty(); }
     bool hasImportedNodeChannel(const QString &action, const QString &node) const;
     glm::mat4 sampleImportedNode(const QString &action, const QString &node, double time, bool loop = true) const;
+    static bool fitAssimp(const aiScene *scene, float renderSize, const glm::mat4 &orientation, glm::mat4 &fit);
     bool contains(const QString &name) const {
         return importedScene ? importedNames.contains(name) : clips.contains(name);
     }
