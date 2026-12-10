@@ -1,8 +1,8 @@
 {
   "models": 197,
   "canonical": true,
-  "replaced": 26,
-  "new": 171,
+  "replaced": 197,
+  "new": 0,
   "removed": [],
   "excluded": [
     "Lucifer (0x158)",
@@ -39,7 +39,7 @@
       "code": "01",
       "profile": "compendium",
       "level": 93,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -56,7 +56,7 @@
       "code": "02",
       "profile": "compendium",
       "level": 78,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -73,7 +73,7 @@
       "code": "03",
       "profile": "compendium",
       "level": 56,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -91,7 +91,7 @@
       "code": "04",
       "profile": "compendium",
       "level": 65,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle",
         "attack",
@@ -108,7 +108,7 @@
       "code": "05",
       "profile": "compendium",
       "level": 47,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "hurt",
         "idle_low_hp",
@@ -127,7 +127,7 @@
       "code": "06",
       "profile": "compendium",
       "level": 38,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -144,7 +144,7 @@
       "code": "07",
       "profile": "compendium",
       "level": 54,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -164,7 +164,7 @@
       "code": "08",
       "profile": "compendium",
       "level": 64,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle",
         "hurt",
@@ -188,7 +188,7 @@
       "code": "09",
       "profile": "compendium",
       "level": 30,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -206,7 +206,7 @@
       "code": "0a",
       "profile": "compendium",
       "level": 48,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -223,7 +223,7 @@
       "code": "0b",
       "profile": "compendium",
       "level": 18,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -241,7 +241,7 @@
       "code": "0c",
       "profile": "compendium",
       "level": 95,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack"
       ],
@@ -257,7 +257,7 @@
       "code": "0d",
       "profile": "compendium",
       "level": 61,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle",
         "hurt",
@@ -280,7 +280,7 @@
       "code": "0e",
       "profile": "compendium",
       "level": 54,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -298,7 +298,7 @@
       "code": "0f",
       "profile": "compendium",
       "level": 44,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle",
         "victory"
@@ -315,7 +315,7 @@
       "code": "10",
       "profile": "compendium",
       "level": 67,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -332,7 +332,7 @@
       "code": "11",
       "profile": "compendium",
       "level": 74,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "special_attack",
         "victory"
@@ -348,7 +348,7 @@
       "code": "12",
       "profile": "compendium",
       "level": 57,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -364,7 +364,7 @@
       "code": "13",
       "profile": "compendium",
       "level": 41,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -383,7 +383,7 @@
       "code": "14",
       "profile": "compendium",
       "level": 24,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -401,7 +401,7 @@
       "code": "15",
       "profile": "compendium",
       "level": 72,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -437,7 +437,7 @@
       "code": "17",
       "profile": "compendium",
       "level": 52,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -453,7 +453,7 @@
       "code": "18",
       "profile": "compendium",
       "level": 45,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -470,7 +470,7 @@
       "code": "19",
       "profile": "compendium",
       "level": 39,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -486,7 +486,7 @@
       "code": "1a",
       "profile": "compendium",
       "level": 33,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -504,7 +504,7 @@
       "code": "1b",
       "profile": "compendium",
       "level": 27,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -522,7 +522,7 @@
       "code": "1c",
       "profile": "compendium",
       "level": 17,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -537,7 +537,7 @@
       "code": "1d",
       "profile": "compendium",
       "level": 55,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -554,7 +554,7 @@
       "code": "1e",
       "profile": "compendium",
       "level": 43,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -571,7 +571,7 @@
       "code": "1f",
       "profile": "compendium",
       "level": 27,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "lucky find",
@@ -586,7 +586,7 @@
       "code": "20",
       "profile": "compendium",
       "level": 36,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -603,7 +603,7 @@
       "code": "21",
       "profile": "compendium",
       "level": 13,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -620,7 +620,7 @@
       "code": "22",
       "profile": "compendium",
       "level": 26,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle",
         "victory"
@@ -638,7 +638,7 @@
       "code": "23",
       "profile": "compendium",
       "level": 21,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "life refill",
@@ -719,7 +719,7 @@
       "code": "28",
       "profile": "compendium",
       "level": 35,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "hurt",
         "idle_low_hp",
@@ -737,7 +737,7 @@
       "code": "29",
       "profile": "compendium",
       "level": 32,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "hurt",
         "idle_low_hp",
@@ -758,7 +758,7 @@
       "code": "2a",
       "profile": "compendium",
       "level": 29,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "hurt",
         "idle_low_hp",
@@ -780,7 +780,7 @@
       "code": "2b",
       "profile": "compendium",
       "level": 25,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "hurt",
         "idle_low_hp",
@@ -800,7 +800,7 @@
       "code": "2c",
       "profile": "compendium",
       "level": 52,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -816,7 +816,7 @@
       "code": "2d",
       "profile": "compendium",
       "level": 48,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -834,7 +834,7 @@
       "code": "2e",
       "profile": "compendium",
       "level": 37,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "special_attack",
@@ -853,7 +853,7 @@
       "code": "2f",
       "profile": "compendium",
       "level": 44,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -870,7 +870,7 @@
       "code": "30",
       "profile": "compendium",
       "level": 28,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -887,7 +887,7 @@
       "code": "31",
       "profile": "compendium",
       "level": 23,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -904,7 +904,7 @@
       "code": "32",
       "profile": "compendium",
       "level": 14,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -920,7 +920,7 @@
       "code": "33",
       "profile": "compendium",
       "level": 8,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -938,7 +938,7 @@
       "code": "34",
       "profile": "compendium",
       "level": 19,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "special_attack"
       ],
@@ -955,7 +955,7 @@
       "code": "35",
       "profile": "compendium",
       "level": 57,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -974,7 +974,7 @@
       "code": "36",
       "profile": "compendium",
       "level": 46,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -990,7 +990,7 @@
       "code": "37",
       "profile": "compendium",
       "level": 38,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1008,7 +1008,7 @@
       "code": "38",
       "profile": "compendium",
       "level": 43,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1026,7 +1026,7 @@
       "code": "39",
       "profile": "compendium",
       "level": 26,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1111,7 +1111,7 @@
       "code": "3e",
       "profile": "compendium",
       "level": 64,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1226,7 +1226,7 @@
       "code": "45",
       "profile": "compendium",
       "level": 68,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle"
       ],
@@ -1243,7 +1243,7 @@
       "code": "46",
       "profile": "compendium",
       "level": 58,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1260,7 +1260,7 @@
       "code": "47",
       "profile": "compendium",
       "level": 45,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1275,7 +1275,7 @@
       "code": "48",
       "profile": "compendium",
       "level": 37,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -1310,7 +1310,7 @@
       "code": "4a",
       "profile": "compendium",
       "level": 20,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1327,7 +1327,7 @@
       "code": "4b",
       "profile": "compendium",
       "level": 66,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle",
         "idle_low_hp",
@@ -1344,7 +1344,7 @@
       "code": "4c",
       "profile": "compendium",
       "level": 55,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1362,7 +1362,7 @@
       "code": "4d",
       "profile": "compendium",
       "level": 37,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -1381,7 +1381,7 @@
       "code": "4e",
       "profile": "compendium",
       "level": 34,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "hurt",
         "victory"
@@ -1397,7 +1397,7 @@
       "code": "4f",
       "profile": "compendium",
       "level": 28,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "drain attack",
@@ -1412,7 +1412,7 @@
       "code": "50",
       "profile": "compendium",
       "level": 14,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1446,7 +1446,7 @@
       "code": "52",
       "profile": "compendium",
       "level": 34,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "special_attack"
       ],
@@ -1462,7 +1462,7 @@
       "code": "53",
       "profile": "compendium",
       "level": 54,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1477,7 +1477,7 @@
       "code": "54",
       "profile": "compendium",
       "level": 23,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1495,7 +1495,7 @@
       "code": "55",
       "profile": "compendium",
       "level": 13,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [],
       "visualReview": false
@@ -1506,7 +1506,7 @@
       "code": "56",
       "profile": "compendium",
       "level": 18,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "paraladi",
@@ -1521,7 +1521,7 @@
       "code": "57",
       "profile": "compendium",
       "level": 55,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1537,7 +1537,7 @@
       "code": "58",
       "profile": "compendium",
       "level": 49,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1554,7 +1554,7 @@
       "code": "59",
       "profile": "compendium",
       "level": 35,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -1572,7 +1572,7 @@
       "code": "5a",
       "profile": "compendium",
       "level": 13,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1589,7 +1589,7 @@
       "code": "5b",
       "profile": "compendium",
       "level": 5,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack"
       ],
@@ -1605,7 +1605,7 @@
       "code": "5c",
       "profile": "compendium",
       "level": 3,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1622,7 +1622,7 @@
       "code": "5d",
       "profile": "compendium",
       "level": 54,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1637,7 +1637,7 @@
       "code": "5e",
       "profile": "compendium",
       "level": 25,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack"
       ],
@@ -1655,7 +1655,7 @@
       "code": "5f",
       "profile": "compendium",
       "level": 44,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1672,7 +1672,7 @@
       "code": "60",
       "profile": "compendium",
       "level": 20,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -1690,7 +1690,7 @@
       "code": "61",
       "profile": "compendium",
       "level": 4,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "beseech",
@@ -1704,7 +1704,7 @@
       "code": "62",
       "profile": "compendium",
       "level": 72,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1720,7 +1720,7 @@
       "code": "63",
       "profile": "compendium",
       "level": 52,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -1738,7 +1738,7 @@
       "code": "64",
       "profile": "compendium",
       "level": 43,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle",
         "hurt",
@@ -1761,7 +1761,7 @@
       "code": "65",
       "profile": "compendium",
       "level": 32,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "special_attack",
         "victory"
@@ -1780,7 +1780,7 @@
       "code": "66",
       "profile": "compendium",
       "level": 20,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -1798,7 +1798,7 @@
       "code": "67",
       "profile": "compendium",
       "level": 7,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "haggle"
@@ -1811,7 +1811,7 @@
       "code": "68",
       "profile": "compendium",
       "level": 83,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1827,7 +1827,7 @@
       "code": "69",
       "profile": "compendium",
       "level": 58,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -1841,7 +1841,7 @@
       "code": "6a",
       "profile": "compendium",
       "level": 65,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "loan",
@@ -1855,7 +1855,7 @@
       "code": "6b",
       "profile": "compendium",
       "level": 45,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1888,7 +1888,7 @@
       "code": "6d",
       "profile": "compendium",
       "level": 91,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1905,7 +1905,7 @@
       "code": "6e",
       "profile": "compendium",
       "level": 77,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1921,7 +1921,7 @@
       "code": "6f",
       "profile": "compendium",
       "level": 74,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1938,7 +1938,7 @@
       "code": "70",
       "profile": "compendium",
       "level": 69,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1956,7 +1956,7 @@
       "code": "71",
       "profile": "compendium",
       "level": 52,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1974,7 +1974,7 @@
       "code": "72",
       "profile": "compendium",
       "level": 80,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -1989,7 +1989,7 @@
       "code": "73",
       "profile": "compendium",
       "level": 70,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -2005,7 +2005,7 @@
       "code": "74",
       "profile": "compendium",
       "level": 56,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "special_attack",
         "victory"
@@ -2019,7 +2019,7 @@
       "code": "75",
       "profile": "compendium",
       "level": 37,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2035,7 +2035,7 @@
       "code": "76",
       "profile": "compendium",
       "level": 25,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2052,7 +2052,7 @@
       "code": "77",
       "profile": "compendium",
       "level": 18,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2068,7 +2068,7 @@
       "code": "78",
       "profile": "compendium",
       "level": 8,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2084,7 +2084,7 @@
       "code": "79",
       "profile": "compendium",
       "level": 75,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2102,7 +2102,7 @@
       "code": "7a",
       "profile": "compendium",
       "level": 43,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2119,7 +2119,7 @@
       "code": "7b",
       "profile": "compendium",
       "level": 25,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2135,7 +2135,7 @@
       "code": "7c",
       "profile": "compendium",
       "level": 31,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "ice boost"
@@ -2148,7 +2148,7 @@
       "code": "7d",
       "profile": "compendium",
       "level": 15,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2163,7 +2163,7 @@
       "code": "7e",
       "profile": "compendium",
       "level": 6,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "special_attack",
         "victory"
@@ -2224,7 +2224,7 @@
       "code": "82",
       "profile": "compendium",
       "level": 11,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2240,7 +2240,7 @@
       "code": "83",
       "profile": "compendium",
       "level": 4,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2253,7 +2253,7 @@
       "code": "85",
       "profile": "compendium",
       "level": 28,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "sacrifice",
@@ -2267,7 +2267,7 @@
       "code": "86",
       "profile": "compendium",
       "level": 16,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "last resort"
@@ -2293,7 +2293,7 @@
       "code": "8a",
       "profile": "compendium",
       "level": 90,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack"
       ],
@@ -2309,7 +2309,7 @@
       "code": "8b",
       "profile": "compendium",
       "level": 87,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2325,7 +2325,7 @@
       "code": "8c",
       "profile": "compendium",
       "level": 84,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -2343,7 +2343,7 @@
       "code": "8d",
       "profile": "compendium",
       "level": 73,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -2359,7 +2359,7 @@
       "code": "8e",
       "profile": "compendium",
       "level": 58,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -2376,7 +2376,7 @@
       "code": "8f",
       "profile": "compendium",
       "level": 33,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2393,7 +2393,7 @@
       "code": "90",
       "profile": "compendium",
       "level": 30,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2409,7 +2409,7 @@
       "code": "91",
       "profile": "compendium",
       "level": 38,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2424,7 +2424,7 @@
       "code": "92",
       "profile": "compendium",
       "level": 46,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "special_attack",
@@ -2443,7 +2443,7 @@
       "code": "93",
       "profile": "compendium",
       "level": 52,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2460,7 +2460,7 @@
       "code": "94",
       "profile": "compendium",
       "level": 44,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2475,7 +2475,7 @@
       "code": "95",
       "profile": "compendium",
       "level": 24,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2491,7 +2491,7 @@
       "code": "96",
       "profile": "compendium",
       "level": 60,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [],
       "unsupported": [
         "null dark"
@@ -2504,7 +2504,7 @@
       "code": "97",
       "profile": "compendium",
       "level": 22,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2519,7 +2519,7 @@
       "code": "98",
       "profile": "compendium",
       "level": 63,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2535,7 +2535,7 @@
       "code": "99",
       "profile": "compendium",
       "level": 46,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2553,7 +2553,7 @@
       "code": "9a",
       "profile": "compendium",
       "level": 63,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2569,7 +2569,7 @@
       "code": "9b",
       "profile": "compendium",
       "level": 64,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2586,7 +2586,7 @@
       "code": "9c",
       "profile": "internal_auxiliary",
       "level": 13,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2599,7 +2599,7 @@
       "code": "a1",
       "profile": "compendium",
       "level": 73,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2615,7 +2615,7 @@
       "code": "a7",
       "profile": "compendium",
       "level": 28,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2628,7 +2628,7 @@
       "code": "a8",
       "profile": "compendium",
       "level": 47,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2645,7 +2645,7 @@
       "code": "ad",
       "profile": "compendium",
       "level": 58,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2660,7 +2660,7 @@
       "code": "ae",
       "profile": "compendium",
       "level": 63,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2675,7 +2675,7 @@
       "code": "af",
       "profile": "compendium",
       "level": 67,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2693,7 +2693,7 @@
       "code": "b0",
       "profile": "compendium",
       "level": 53,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2709,7 +2709,7 @@
       "code": "b1",
       "profile": "compendium",
       "level": 20,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2724,7 +2724,7 @@
       "code": "c0d",
       "profile": "compendium",
       "level": 80,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2744,7 +2744,7 @@
       "code": "c0r",
       "profile": "compendium",
       "level": 80,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2779,7 +2779,7 @@
       "code": "c3",
       "profile": "compendium",
       "level": 63,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2792,7 +2792,7 @@
       "code": "c4",
       "profile": "compendium",
       "level": 52,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2808,7 +2808,7 @@
       "code": "c5",
       "profile": "compendium",
       "level": 55,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2823,7 +2823,7 @@
       "code": "c6",
       "profile": "compendium",
       "level": 61,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -2839,7 +2839,7 @@
       "code": "c9",
       "profile": "compendium",
       "level": 37,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2855,7 +2855,7 @@
       "code": "ca",
       "profile": "compendium",
       "level": 69,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle",
         "hurt",
@@ -2873,7 +2873,7 @@
       "code": "cb",
       "profile": "compendium",
       "level": 77,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "special_attack",
         "victory"
@@ -2890,7 +2890,7 @@
       "code": "cc",
       "profile": "compendium",
       "level": 63,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2907,7 +2907,7 @@
       "code": "cd",
       "profile": "compendium",
       "level": 45,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2940,7 +2940,7 @@
       "code": "cf",
       "profile": "compendium",
       "level": 84,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -2956,7 +2956,7 @@
       "code": "ff",
       "profile": "internal_auxiliary",
       "level": 99,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -2970,7 +2970,7 @@
       "code": "102",
       "profile": "internal_boss",
       "level": 99,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle_low_hp",
         "victory"
@@ -2984,7 +2984,7 @@
       "code": "103",
       "profile": "internal_boss",
       "level": 80,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle_low_hp",
         "victory"
@@ -2998,7 +2998,7 @@
       "code": "108",
       "profile": "internal_boss",
       "level": 90,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle_low_hp",
         "victory"
@@ -3012,7 +3012,7 @@
       "code": "10a",
       "profile": "internal_boss",
       "level": 50,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -3026,7 +3026,7 @@
       "code": "10b",
       "profile": "internal_boss",
       "level": 50,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -3040,7 +3040,7 @@
       "code": "10c",
       "profile": "internal_boss",
       "level": 45,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -3054,7 +3054,7 @@
       "code": "10d",
       "profile": "internal_boss",
       "level": 60,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -3070,7 +3070,7 @@
       "code": "117",
       "profile": "internal_boss",
       "level": 30,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -3084,7 +3084,7 @@
       "code": "118",
       "profile": "internal_boss",
       "level": 30,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -3098,7 +3098,7 @@
       "code": "119",
       "profile": "internal_boss",
       "level": 30,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -3112,7 +3112,7 @@
       "code": "11a",
       "profile": "internal_boss",
       "level": 30,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "attack",
         "victory"
@@ -3126,7 +3126,7 @@
       "code": "120",
       "profile": "internal_boss",
       "level": 85,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle_low_hp",
         "victory"
@@ -3140,7 +3140,7 @@
       "code": "121",
       "profile": "internal_boss",
       "level": 70,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -3153,7 +3153,7 @@
       "code": "122",
       "profile": "internal_boss",
       "level": 70,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -3166,7 +3166,7 @@
       "code": "141",
       "profile": "internal_boss",
       "level": 85,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
@@ -3179,7 +3179,7 @@
       "code": "14a",
       "profile": "internal_auxiliary",
       "level": 99,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "hurt",
         "idle_low_hp",
@@ -3196,7 +3196,7 @@
       "code": "14b",
       "profile": "internal_auxiliary",
       "level": 99,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "hurt",
         "idle_low_hp",
@@ -3213,7 +3213,7 @@
       "code": "157",
       "profile": "compendium",
       "level": 95,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "idle_low_hp",
         "victory"
@@ -3227,7 +3227,7 @@
       "code": "15d",
       "profile": "compendium",
       "level": 30,
-      "replaced": false,
+      "replaced": true,
       "missingExact": [
         "victory"
       ],
