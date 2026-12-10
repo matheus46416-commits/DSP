@@ -21,7 +21,7 @@ int main(int argc,char **argv) {
         QDir dir(root.path());
         check(dir.mkpath("catalog/arenas") && dir.mkpath("vfx/arena"),"create external directories");
         const QString catalogPath=dir.filePath("catalog");
-        const QDir definitions(dir.filePath("catalog/arenas"));
+        QDir definitions(dir.filePath("catalog/arenas"));
         const QString path="vfx/arena/image.png";
         QImage image(64,64,QImage::Format_ARGB32);
         image.fill(Qt::green);
