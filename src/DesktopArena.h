@@ -20,12 +20,13 @@ namespace dsp {
 
 class DesktopArena final : public QWidget {
     struct AnimationLayer {
-        QList<QImage> frames;
+        ArenaTimeline timeline;
         qsizetype index = 0;
         QRect rect;
-        int intervalMs = 100;
     };
     QList<AnimationLayer> layers;
+    ArenaTimeline background;
+    qsizetype backgroundIndex=0;
     QElapsedTimer animationClock;
     QPixmap cachedBackdrop;
     QImage stage;
@@ -53,20 +54,18 @@ public:
         setAttribute(Qt::WA_OpaquePaintEvent);
         setAttribute(Qt::WA_NativeWindow);
         setProperty("dspArenaId",arena.id);
-        stage.load(arena.image);
+        if (!arena.background.gif.isEmpty() || !arena.background.sheet.isEmpty()) {
+            background=decodeArenaAnimation(arena.background);
+            if (!background.frames.isEmpty()) stage=background.frames.first();
+        } else {
+            stage.load(arena.image);
+        }
         for (const auto &definition : arena.animations) {
             AnimationLayer layer;
             layer.rect=definition.animationRect;
-            layer.intervalMs=definition.intervalMs;
-            for (const auto &path : definition.frames) {
-                QImage frame(path);
-                if (frame.isNull()) {
-                    layer.frames.clear();
-                    break;
-                }
-                layer.frames.append(frame);
-            }
-            if (!layer.frames.isEmpty()) layers.append(layer);
+            layer.timeline=decodeArenaAnimation(definition);
+            if (!layer.timeline.frames.isEmpty()) layers.append(layer);
+            else qWarning()<<"DSP arena: animation decode failed"<<arena.id;
         }
         refresh.setTimerType(Qt::PreciseTimer);
         refresh.setInterval(16);
@@ -79,8 +78,17 @@ public:
             if (animationClock.isValid()) {
                 bool changed=false;
                 const auto now=animationClock.elapsed();
+                if (!background.frames.isEmpty()) {
+                    const auto index=background.indexAt(now);
+                    if (index!=backgroundIndex) {
+                        backgroundIndex=index;
+                        stage=background.frames.at(index);
+                        cachedBackdrop=QPixmap();
+                        changed=true;
+                    }
+                }
                 for (auto &layer : layers) {
-                    const auto index=(now/layer.intervalMs)%layer.frames.size();
+                    const auto index=layer.timeline.indexAt(now);
                     if (index!=layer.index) {
                         layer.index=index;
                         changed=true;
@@ -97,7 +105,7 @@ public:
                     hide();
                     refresh.stop();
                 } else {
-                    if (layers.isEmpty())
+                    if (layers.isEmpty() && background.frames.size()<=1)
                         refresh.stop();
                 }
             }
@@ -180,11 +188,12 @@ protected:
         QPainter p(this);
         if (cachedBackdrop.size() != size())
             cachedBackdrop = QPixmap::fromImage(stage.scaled(size(), Qt::IgnoreAspectRatio));
+        p.fillRect(rect(),Qt::black);
         p.drawPixmap(rect(), cachedBackdrop);
         if (!layers.isEmpty()) {
             p.scale(double(width()) / stage.width(), double(height()) / stage.height());
             for (const auto &layer : layers)
-                p.drawImage(layer.rect, layer.frames.at(layer.index));
+                p.drawImage(layer.rect, layer.timeline.frames.at(layer.index));
         }
 
     }
