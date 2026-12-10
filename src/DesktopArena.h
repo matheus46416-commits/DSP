@@ -19,10 +19,14 @@
 namespace dsp {
 
 class DesktopArena final : public QWidget {
-    QList<QImage> animationFrames;
-    int animationIndex = 0;
-    QRect animationRect;
-    int animationIntervalMs = 100;
+    struct AnimationLayer {
+        QList<QImage> frames;
+        qsizetype index = 0;
+        QRect rect;
+        int intervalMs = 100;
+    };
+    QList<AnimationLayer> layers;
+    QElapsedTimer animationClock;
     QPixmap cachedBackdrop;
     QImage stage;
     static constexpr int fadeDurationMs = 450;
@@ -50,16 +54,21 @@ public:
         setAttribute(Qt::WA_NativeWindow);
         setProperty("dspArenaId",arena.id);
         stage.load(arena.image);
-        animationRect=arena.animationRect;
-        animationIntervalMs=arena.intervalMs;
-        for (const auto &path : arena.frames) {
-            QImage frame(path);
-            if (frame.isNull()) {
-                animationFrames.clear();
-                break;
+        for (const auto &definition : arena.animations) {
+            AnimationLayer layer;
+            layer.rect=definition.animationRect;
+            layer.intervalMs=definition.intervalMs;
+            for (const auto &path : definition.frames) {
+                QImage frame(path);
+                if (frame.isNull()) {
+                    layer.frames.clear();
+                    break;
+                }
+                layer.frames.append(frame);
             }
-            animationFrames.append(frame);
+            if (!layer.frames.isEmpty()) layers.append(layer);
         }
+        refresh.setTimerType(Qt::PreciseTimer);
         refresh.setInterval(16);
         connect(&refresh, &QTimer::timeout, this, [this] {
             if (!attached()) {
@@ -67,13 +76,19 @@ public:
                 refresh.stop();
                 return;
             }
-            if (!fadingOut && opacity >= 1.) {
-                if (!animationFrames.isEmpty()) {
-                    animationIndex = (animationIndex + 1) % animationFrames.size();
-                    update();
+            if (animationClock.isValid()) {
+                bool changed=false;
+                const auto now=animationClock.elapsed();
+                for (auto &layer : layers) {
+                    const auto index=(now/layer.intervalMs)%layer.frames.size();
+                    if (index!=layer.index) {
+                        layer.index=index;
+                        changed=true;
+                    }
                 }
-                return;
+                if (changed) update();
             }
+            if (!fadingOut && opacity >= 1.) return;
             const qreal progress = std::clamp(elapsed.elapsed() / qreal(fadeDurationMs), 0., 1.);
             const qreal eased = progress * progress * (3. - 2. * progress);
             applyOpacity(fadeFrom + ((fadingOut ? 0. : 1.) - fadeFrom) * eased);
@@ -82,10 +97,8 @@ public:
                     hide();
                     refresh.stop();
                 } else {
-                    if (animationFrames.isEmpty())
+                    if (layers.isEmpty())
                         refresh.stop();
-                    else
-                        refresh.setInterval(animationIntervalMs);
                 }
             }
         });
@@ -157,6 +170,7 @@ public:
         flush(native->display());
 #endif
         elapsed.start();
+        animationClock.start();
         refresh.start();
         return true;
     }
@@ -167,9 +181,10 @@ protected:
         if (cachedBackdrop.size() != size())
             cachedBackdrop = QPixmap::fromImage(stage.scaled(size(), Qt::IgnoreAspectRatio));
         p.drawPixmap(rect(), cachedBackdrop);
-        if (!animationFrames.isEmpty()) {
+        if (!layers.isEmpty()) {
             p.scale(double(width()) / stage.width(), double(height()) / stage.height());
-            p.drawImage(animationRect, animationFrames[animationIndex]);
+            for (const auto &layer : layers)
+                p.drawImage(layer.rect, layer.frames.at(layer.index));
         }
 
     }
