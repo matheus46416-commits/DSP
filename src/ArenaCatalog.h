@@ -8,17 +8,21 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
+#include <QList>
 #include <QRandomGenerator>
 #include <QRect>
 #include <QRegularExpression>
 #include <QStringList>
 
 namespace dsp {
-struct ArenaDefinition {
-    QString id, name, boss, image;
+struct ArenaAnimation {
     QStringList frames;
     QRect animationRect;
     int intervalMs=100;
+};
+struct ArenaDefinition {
+    QString id, name, boss, image;
+    QList<ArenaAnimation> animations;
 };
 
 class ArenaCatalog {
@@ -55,7 +59,7 @@ class ArenaCatalog {
     }
     static bool parse(const QFileInfo &file,const QString &root,ArenaDefinition &out) {
         QFile input(file.absoluteFilePath());
-        if (file.isSymLink() || !input.open(QIODevice::ReadOnly) || input.size()>1024*1024)
+        if (file.isSymLink() || !input.open(QIODevice::ReadOnly))
             return false;
         QJsonParseError error;
         const auto doc=QJsonDocument::fromJson(input.readAll(),&error);
@@ -73,23 +77,37 @@ class ArenaCatalog {
         }
         out.image=asset(root,j.value("image"));
         if (out.image.isEmpty()) return false;
-        if (!j.contains("animation")) return true;
-        if (!j.value("animation").isObject()) return false;
-        const auto animation=j.value("animation").toObject();
-        const auto rect=animation.value("rect").toArray();
-        const auto frames=animation.value("frames").toArray();
-        if (!integer(animation.value("intervalMs"),16,60000) || rect.size()!=4 ||
-            !integer(rect[0],0,32768) || !integer(rect[1],0,32768) ||
-            !integer(rect[2],1,32768) || !integer(rect[3],1,32768) ||
-            frames.isEmpty() || frames.size()>512) return false;
-        out.animationRect=QRect(rect[0].toInt(),rect[1].toInt(),rect[2].toInt(),rect[3].toInt());
+        // Legacy single animation and new ordered list are mutually exclusive.
+        if (j.contains("animation") && j.contains("animations")) return false;
+        QJsonArray animations;
+        if (j.contains("animation")) {
+            if (!j.value("animation").isObject()) return false;
+            animations.append(j.value("animation"));
+        } else if (j.contains("animations")) {
+            if (!j.value("animations").isArray()) return false;
+            animations=j.value("animations").toArray();
+        }
         QImageReader reader(out.image);
-        if (!QRect(QPoint(0,0),reader.size()).contains(out.animationRect)) return false;
-        out.intervalMs=animation.value("intervalMs").toInt();
-        for (const auto &frame : frames) {
-            const QString path=asset(root,frame);
-            if (path.isEmpty()) return false;
-            out.frames.append(path);
+        const QRect bounds(QPoint(0,0),reader.size());
+        for (const auto &value : animations) {
+            if (!value.isObject()) return false;
+            const auto animation=value.toObject();
+            const auto rect=animation.value("rect").toArray();
+            const auto frames=animation.value("frames").toArray();
+            if (!integer(animation.value("intervalMs"),16,60000) || rect.size()!=4 ||
+                !integer(rect[0],0,32768) || !integer(rect[1],0,32768) ||
+                !integer(rect[2],1,32768) || !integer(rect[3],1,32768) ||
+                frames.isEmpty() || frames.size()>512) return false;
+            ArenaAnimation layer;
+            layer.animationRect=QRect(rect[0].toInt(),rect[1].toInt(),rect[2].toInt(),rect[3].toInt());
+            if (!bounds.contains(layer.animationRect)) return false;
+            layer.intervalMs=animation.value("intervalMs").toInt();
+            for (const auto &frame : frames) {
+                const QString path=asset(root,frame);
+                if (path.isEmpty()) return false;
+                layer.frames.append(path);
+            }
+            out.animations.append(layer);
         }
         return true;
     }
