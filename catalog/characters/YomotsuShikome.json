@@ -1,0 +1,143 @@
+{
+  "minLevel": 32,
+  "baseStats": {
+    "hp": 246,
+    "sp": 144,
+    "str": 8,
+    "mag": 16,
+    "vit": 9,
+    "agi": 10,
+    "luk": 9
+  },
+  "race": "Femme",
+  "affinities": {
+    "fire": "weak",
+    "curse_status": "resist",
+    "nerve": "null",
+    "mind": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 32
+    },
+    {
+      "name": "loan",
+      "unlockLevel": 32
+    },
+    {
+      "name": "stone gaze",
+      "unlockLevel": 32
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 32
+    },
+    {
+      "name": "anti-dark",
+      "unlockLevel": 33
+    },
+    {
+      "name": "sonic wave",
+      "unlockLevel": 34
+    },
+    {
+      "name": "stun needle",
+      "unlockLevel": 35
+    },
+    {
+      "name": "drain attack",
+      "unlockLevel": 36
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "loan": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stone gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 6
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "anti-dark": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "sonic wave": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 20,
+      "cost": 9
+    },
+    "stun needle": {
+      "effect": "status",
+      "cost": 0,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 40,
+      "hpPercent": 7
+    },
+    "drain attack": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "YomotsuShikome",
+  "version": 1,
+  "name": "Yomotsu-Shikome",
+  "model": "models/Nocturne/YomotsuShikome.glb",
+  "lore": "Mulher sobrenatural do reino japonês de Yomi.",
+  "description": "Mulher sobrenatural do reino japonês de Yomi.",
+  "nocturneSource": {
+    "modelCode": "0x65",
+    "profileType": "compendium",
+    "originalSha256": "e8cfcd396d559458d4b7b2a0ff03373142be356ae329ea5cff3cb4f22141a9f9",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mazanma": "attack",
+    "sonic wave": "attack",
+    "stun needle": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

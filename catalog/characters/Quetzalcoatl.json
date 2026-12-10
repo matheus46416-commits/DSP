@@ -1,0 +1,167 @@
+{
+  "minLevel": 55,
+  "baseStats": {
+    "hp": 492,
+    "sp": 201,
+    "str": 16,
+    "mag": 12,
+    "vit": 27,
+    "agi": 9,
+    "luk": 11
+  },
+  "race": "Snake",
+  "affinities": {
+    "physical": "resist",
+    "ice": "null",
+    "elec": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 55
+    },
+    {
+      "name": "stone bite",
+      "unlockLevel": 55
+    },
+    {
+      "name": "kinspeak",
+      "unlockLevel": 55
+    },
+    {
+      "name": "glacial blast",
+      "unlockLevel": 55
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 56
+    },
+    {
+      "name": "ice boost",
+      "unlockLevel": 57
+    },
+    {
+      "name": "ice drain",
+      "unlockLevel": 58
+    },
+    {
+      "name": "toxic cloud",
+      "unlockLevel": 59
+    },
+    {
+      "name": "recarmdra",
+      "unlockLevel": 60
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "stone bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "status": "stone",
+      "chance": 60,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "kinspeak": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "glacial blast": {
+      "element": "ice",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "freeze",
+      "chance": 15,
+      "cost": 25
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "ice boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "ice drain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "toxic cloud": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "poison",
+      "chance": 20,
+      "cost": 8
+    },
+    "recarmdra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Quetzalcoatl",
+  "version": 1,
+  "name": "Quetzalcoatl",
+  "model": "models/Nocturne/Quetzalcoatl.glb",
+  "lore": "Serpente emplumada mesoamericana, ligada ao vento e à criação.",
+  "description": "Serpente emplumada mesoamericana, ligada ao vento e à criação.",
+  "nocturneSource": {
+    "modelCode": "0x4c",
+    "profileType": "compendium",
+    "originalSha256": "3868b9b84c551dd6fe048788b36bd317cf48dbc7e6fbbca1f1c32a4e650103a2",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stone bite": "special_attack",
+    "glacial blast": "special_attack",
+    "berserk": "special_attack",
+    "toxic cloud": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 185
+}

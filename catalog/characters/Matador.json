@@ -1,0 +1,145 @@
+{
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 246,
+    "sp": 117,
+    "str": 12,
+    "mag": 9,
+    "vit": 11,
+    "agi": 19,
+    "luk": 9
+  },
+  "race": "Fiend",
+  "affinities": {
+    "force": "null",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mazan",
+      "unlockLevel": 30
+    },
+    {
+      "name": "andalucia",
+      "unlockLevel": 30
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 31
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 32
+    },
+    {
+      "name": "taunt",
+      "unlockLevel": 33
+    },
+    {
+      "name": "red capote",
+      "unlockLevel": 34
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mazan": {
+      "element": "force",
+      "power": 1.2,
+      "cost": 8,
+      "target": "enemies"
+    },
+    "andalucia": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0667,
+      "target": "enemies",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "baseCritical": 1,
+      "cost": 0,
+      "hpPercent": 6
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "taunt": {
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -2,
+      "provoke": true,
+      "cost": 20
+    },
+    "red capote": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    }
+  },
+  "id": "Matador",
+  "version": 1,
+  "name": "Matador",
+  "model": "models/Nocturne/Matador.glb",
+  "lore": "Fiend inspirado na figura de um toureiro, encontrado no subterrâneo de Ginza.",
+  "description": "Fiend inspirado na figura de um toureiro, encontrado no subterrâneo de Ginza.",
+  "nocturneSource": {
+    "modelCode": "0x15d",
+    "profileType": "compendium",
+    "originalSha256": "f547e51458d66234da0456584bf344c3a0364d65a9ffb219257247bf56715988",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mazan": "special_attack",
+    "andalucia": "special_attack",
+    "dekunda": "special_attack",
+    "focus": "special_attack",
+    "taunt": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 140
+}

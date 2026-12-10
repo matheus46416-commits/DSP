@@ -1,0 +1,149 @@
+{
+  "minLevel": 27,
+  "baseStats": {
+    "hp": 234,
+    "sp": 111,
+    "str": 15,
+    "mag": 10,
+    "vit": 12,
+    "agi": 7,
+    "luk": 10
+  },
+  "race": "Kishin",
+  "affinities": {
+    "force": "weak",
+    "expel": "null",
+    "nerve": "null",
+    "mind": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 27
+    },
+    {
+      "name": "brutal slash",
+      "unlockLevel": 27
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 27
+    },
+    {
+      "name": "mahama",
+      "unlockLevel": 27
+    },
+    {
+      "name": "detain",
+      "unlockLevel": 28
+    },
+    {
+      "name": "hamaon",
+      "unlockLevel": 29
+    },
+    {
+      "name": "anti-dark",
+      "unlockLevel": 30
+    },
+    {
+      "name": "might",
+      "unlockLevel": 31
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "brutal slash": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "mahama": {
+      "effect": "death",
+      "cost": 15,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 30
+    },
+    "detain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "hamaon": {
+      "effect": "death",
+      "cost": 10,
+      "target": "enemy",
+      "element": "bless",
+      "chance": 60
+    },
+    "anti-dark": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "might": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Zouchouten",
+  "version": 1,
+  "name": "Zouchouten",
+  "model": "models/Nocturne/Zouchouten.glb",
+  "lore": "Rei Celestial guardião do sul, associado ao crescimento.",
+  "description": "Rei Celestial guardião do sul, associado ao crescimento.",
+  "nocturneSource": {
+    "modelCode": "0x1b",
+    "profileType": "compendium",
+    "originalSha256": "1d58ea1a055d9c268b67ab27860a432bfe43fdcbb7df2b9b0ddc719fa9a4a5a5",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "brutal slash": "special_attack",
+    "agilao": "special_attack",
+    "mahama": "special_attack",
+    "hamaon": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

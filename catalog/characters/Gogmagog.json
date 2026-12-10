@@ -1,0 +1,166 @@
+{
+  "minLevel": 55,
+  "baseStats": {
+    "hp": 456,
+    "sp": 207,
+    "str": 22,
+    "mag": 14,
+    "vit": 21,
+    "agi": 7,
+    "luk": 14
+  },
+  "race": "Jirae",
+  "affinities": {
+    "physical": "null",
+    "fire": "weak",
+    "ice": "null",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 55
+    },
+    {
+      "name": "tornado",
+      "unlockLevel": 55
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 55
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 55
+    },
+    {
+      "name": "life surge",
+      "unlockLevel": 56
+    },
+    {
+      "name": "tarunda",
+      "unlockLevel": 57
+    },
+    {
+      "name": "evil gaze",
+      "unlockLevel": 58
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 59
+    },
+    {
+      "name": "sukunda",
+      "unlockLevel": 60
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "tornado": {
+      "element": "force",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "cost": 25
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    },
+    "life surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tarunda": {
+      "effect": "stage",
+      "cost": 20,
+      "target": "enemies",
+      "stage": "attack",
+      "delta": -1
+    },
+    "evil gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 8
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    },
+    "sukunda": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -1
+    }
+  },
+  "id": "Gogmagog",
+  "version": 1,
+  "name": "Gogmagog",
+  "model": "models/Nocturne/Gogmagog.glb",
+  "lore": "Gigante da tradição lendária britânica.",
+  "description": "Gigante da tradição lendária britânica.",
+  "nocturneSource": {
+    "modelCode": "0x57",
+    "profileType": "compendium",
+    "originalSha256": "0bfcdfd49371777eeb83d2c86ead6ef189517acd47940be77b1f63cf7df250b0",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tornado": "special_attack",
+    "berserk": "special_attack",
+    "diarama": "special_attack",
+    "tarunda": "special_attack",
+    "rakunda": "special_attack",
+    "sukunda": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 205
+}

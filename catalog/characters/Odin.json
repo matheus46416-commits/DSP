@@ -1,0 +1,154 @@
+{
+  "minLevel": 65,
+  "baseStats": {
+    "hp": 498,
+    "sp": 270,
+    "str": 24,
+    "mag": 25,
+    "vit": 18,
+    "agi": 17,
+    "luk": 16
+  },
+  "race": "Deity",
+  "affinities": {
+    "ice": "null",
+    "force": "weak",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 65
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 65
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 65
+    },
+    {
+      "name": "deathbound",
+      "unlockLevel": 66
+    },
+    {
+      "name": "makajamon",
+      "unlockLevel": 67
+    },
+    {
+      "name": "wooing",
+      "unlockLevel": 68
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 69
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 70
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "deathbound": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "random",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 2,
+      "hpPercent": 25
+    },
+    "makajamon": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 20,
+      "cost": 11
+    },
+    "wooing": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    }
+  },
+  "id": "Odin",
+  "version": 1,
+  "name": "Odin",
+  "model": "models/Nocturne/Odin.glb",
+  "lore": "Deus nórdico da sabedoria e da guerra, associado às runas e ao cavalo Sleipnir.",
+  "description": "Deus nórdico da sabedoria e da guerra, associado às runas e ao cavalo Sleipnir.",
+  "nocturneSource": {
+    "modelCode": "0x04",
+    "profileType": "compendium",
+    "originalSha256": "9172c1651dd810d8edb310c1e278969ca8fc344355f18ee4d2b9e78e9567f9c5",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00_RE",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "bufudyne": "special_attack",
+    "agidyne": "special_attack",
+    "deathbound": "special_attack",
+    "makajamon": "special_attack",
+    "mabufudyne": "special_attack",
+    "maragidyne": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

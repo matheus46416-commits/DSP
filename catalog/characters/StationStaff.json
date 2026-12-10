@@ -1,0 +1,59 @@
+{
+  "minLevel": 99,
+  "baseStats": {
+    "hp": 32767,
+    "sp": 32767,
+    "str": 40,
+    "mag": 40,
+    "vit": 40,
+    "agi": 40,
+    "luk": 40
+  },
+  "race": "Race",
+  "affinities": {},
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 99
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "StationStaff",
+  "version": 1,
+  "name": "Station Staff",
+  "model": "models/Nocturne/StationStaff.glb",
+  "lore": "Modelo auxiliar de um funcionário de estação.",
+  "description": "Modelo auxiliar de um funcionário de estação.",
+  "nocturneSource": {
+    "modelCode": "0x14b",
+    "profileType": "internal_auxiliary",
+    "originalSha256": "647354531554ec8f7a96ab5ead440063c79708dd5a4eb1de8d9db80d1afc4ba2",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "animationClips": {
+    "idle": "b00"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -100,5 +100,6 @@
   "airborne": true,
   "version": 1,
   "portrait": "catalog/portraits/Eggmobile.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 158
 }

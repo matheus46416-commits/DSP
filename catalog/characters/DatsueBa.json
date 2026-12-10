@@ -1,0 +1,149 @@
+{
+  "minLevel": 7,
+  "baseStats": {
+    "hp": 72,
+    "sp": 45,
+    "str": 4,
+    "mag": 8,
+    "vit": 5,
+    "agi": 4,
+    "luk": 6
+  },
+  "race": "Femme",
+  "affinities": {
+    "elec": "weak",
+    "curse_status": "null",
+    "nerve": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 7
+    },
+    {
+      "name": "needle rush",
+      "unlockLevel": 7
+    },
+    {
+      "name": "shibaboo",
+      "unlockLevel": 7
+    },
+    {
+      "name": "haggle",
+      "unlockLevel": 8
+    },
+    {
+      "name": "bufu",
+      "unlockLevel": 9
+    },
+    {
+      "name": "patra",
+      "unlockLevel": 10
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 11
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "needle rush": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "cost": 0,
+      "hpPercent": 10
+    },
+    "shibaboo": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "bind",
+      "chance": 65,
+      "cost": 5
+    },
+    "haggle": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "bufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 3,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 20
+    },
+    "patra": {
+      "effect": "cleanse",
+      "cost": 5,
+      "target": "ally",
+      "statuses": [
+        "panic",
+        "fear",
+        "sleep",
+        "charm",
+        "mute"
+      ]
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 9,
+      "status": "sleep",
+      "chance": 45
+    }
+  },
+  "id": "DatsueBa",
+  "version": 1,
+  "name": "Datsue-Ba",
+  "model": "models/Nocturne/DatsueBa.glb",
+  "lore": "Figura budista japonesa ligada à passagem dos mortos pelo rio Sanzu.",
+  "description": "Figura budista japonesa ligada à passagem dos mortos pelo rio Sanzu.",
+  "nocturneSource": {
+    "modelCode": "0x67",
+    "profileType": "compendium",
+    "originalSha256": "ace4807bcceffaf2b158a239def13697bdf4201f75f4c49d629bae54ec89fa5b",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "needle rush": "special_attack",
+    "shibaboo": "special_attack",
+    "bufu": "special_attack",
+    "patra": "special_attack",
+    "dormina": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

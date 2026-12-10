@@ -1,0 +1,97 @@
+{
+  "minLevel": 95,
+  "baseStats": {
+    "hp": 738,
+    "sp": 372,
+    "str": 35,
+    "mag": 29,
+    "vit": 28,
+    "agi": 29,
+    "luk": 21
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "physical": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "repel",
+    "death": "repel",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 95
+    },
+    {
+      "name": "death flies",
+      "unlockLevel": 96
+    },
+    {
+      "name": "victory cry",
+      "unlockLevel": 97
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "death flies": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 50
+    },
+    "victory cry": {
+      "effect": "passive",
+      "cost": 0
+    }
+  },
+  "id": "BeelzebubFly",
+  "version": 1,
+  "name": "Beelzebub (mosca)",
+  "model": "models/Nocturne/BeelzebubFly.glb",
+  "lore": "Forma alada de Beelzebub, representada como uma grande mosca.",
+  "description": "Forma alada de Beelzebub, representada como uma grande mosca.",
+  "nocturneSource": {
+    "modelCode": "0x157",
+    "profileType": "compendium",
+    "originalSha256": "ebbeaef7897a4b5005d10d50a7bcd9941c453fde43edf6de8b65d17d8ed4dd51",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "death flies": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 205
+}

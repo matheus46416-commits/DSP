@@ -1,0 +1,73 @@
+{
+  "minLevel": 70,
+  "baseStats": {
+    "hp": 6700,
+    "sp": 3000,
+    "str": 25,
+    "mag": 15,
+    "vit": 20,
+    "agi": 22,
+    "luk": 20
+  },
+  "race": "Hallel",
+  "affinities": {
+    "expel": "repel",
+    "death": "null",
+    "nerve": "resist",
+    "mind": "resist",
+    "curse_status": "resist",
+    "curse": "null",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 70
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "OseHallel",
+  "version": 1,
+  "name": "Ose Hallel",
+  "model": "models/Nocturne/OseHallel.glb",
+  "lore": "Forma celestial de Ose, aliada de Baal Avatar.",
+  "description": "Forma celestial de Ose, aliada de Baal Avatar.",
+  "nocturneSource": {
+    "modelCode": "0x121",
+    "profileType": "internal_boss",
+    "originalSha256": "bbc63df158921616b69ecf4273e3a33133460e3366f1582caf67d7a171e0cb36",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

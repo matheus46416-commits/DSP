@@ -1,0 +1,3255 @@
+{
+  "models": 197,
+  "canonical": true,
+  "replaced": 26,
+  "new": 171,
+  "removed": [],
+  "excluded": [
+    "Lucifer (0x158)",
+    "Shadow (0x84, 0x152)",
+    "Phantom (0xb2)",
+    "Specter (0x101, 0x126, 0x127, 0x128)",
+    "Mou-Ryo (0x88)",
+    "Will o' Wisp (0x89)"
+  ],
+  "profiles": {
+    "protagonist_existing": 1,
+    "compendium": 177,
+    "internal_auxiliary": 4,
+    "internal_boss": 15
+  },
+  "pendingVisualReview": [
+    "Ahriman 0x102: possible 160-bone palette limit"
+  ],
+  "characters": [
+    {
+      "id": "DemiFiend",
+      "name": "Demi-Fiend",
+      "code": "00",
+      "profile": "protagonist_existing",
+      "level": 1,
+      "replaced": true,
+      "missingExact": [],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Vishnu",
+      "name": "Vishnu",
+      "code": "01",
+      "profile": "compendium",
+      "level": 93,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "prayer",
+        "holy wrath",
+        "phys repel"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Mitra",
+      "name": "Mitra",
+      "code": "02",
+      "profile": "compendium",
+      "level": 78,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "death pact",
+        "holy wrath",
+        "mana surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Amaterasu",
+      "name": "Amaterasu",
+      "code": "03",
+      "profile": "compendium",
+      "level": 56,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "godly light",
+        "fire repel",
+        "prayer"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Odin",
+      "name": "Odin",
+      "code": "04",
+      "profile": "compendium",
+      "level": 65,
+      "replaced": false,
+      "missingExact": [
+        "idle",
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "wooing"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Atavaka",
+      "name": "Atavaka",
+      "code": "05",
+      "profile": "compendium",
+      "level": 47,
+      "replaced": false,
+      "missingExact": [
+        "hurt",
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "might",
+        "endure",
+        "retaliate"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Horus",
+      "name": "Horus",
+      "code": "06",
+      "profile": "compendium",
+      "level": 38,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "watchful",
+        "mana gain",
+        "liftoma"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Lakshmi",
+      "name": "Lakshmi",
+      "code": "07",
+      "profile": "compendium",
+      "level": 54,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "seduce",
+        "mana aid",
+        "stone gaze",
+        "mana surge",
+        "recarmdra"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Scathach",
+      "name": "Scathach",
+      "code": "08",
+      "profile": "compendium",
+      "level": 64,
+      "replaced": false,
+      "missingExact": [
+        "idle",
+        "hurt",
+        "idle_low_hp",
+        "attack",
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "might",
+        "force repel",
+        "dark pledge",
+        "thunderclap",
+        "mana aid"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Sarasvati",
+      "name": "Sarasvati",
+      "code": "09",
+      "profile": "compendium",
+      "level": 30,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "mana refill",
+        "seduce",
+        "force boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Sati",
+      "name": "Sati",
+      "code": "0a",
+      "profile": "compendium",
+      "level": 48,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "makatora",
+        "plead"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "AmeNoUzume",
+      "name": "Ame-no-Uzume",
+      "code": "0b",
+      "profile": "compendium",
+      "level": 18,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "seduce",
+        "life bonus",
+        "mana refill"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Shiva",
+      "name": "Shiva",
+      "code": "0c",
+      "profile": "compendium",
+      "level": 95,
+      "replaced": false,
+      "missingExact": [
+        "attack"
+      ],
+      "unsupported": [
+        "avenge",
+        "phys drain"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "BeidouXingjun",
+      "name": "Beidou Xingjun",
+      "code": "0d",
+      "profile": "compendium",
+      "level": 61,
+      "replaced": false,
+      "missingExact": [
+        "idle",
+        "hurt",
+        "idle_low_hp",
+        "attack",
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "mana aid",
+        "thunderclap",
+        "wooing",
+        "holy wrath"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "QitianDasheng",
+      "name": "Qitian Dasheng",
+      "code": "0e",
+      "profile": "compendium",
+      "level": 54,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "dark pledge",
+        "attack all",
+        "avenge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Dionysus",
+      "name": "Dionysus",
+      "code": "0f",
+      "profile": "compendium",
+      "level": 44,
+      "replaced": false,
+      "missingExact": [
+        "idle",
+        "victory"
+      ],
+      "unsupported": [
+        "null fire",
+        "wine party"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Kali",
+      "name": "Kali",
+      "code": "10",
+      "profile": "compendium",
+      "level": 67,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "avenge",
+        "life surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Skadi",
+      "name": "Skadi",
+      "code": "11",
+      "profile": "compendium",
+      "level": 74,
+      "replaced": false,
+      "missingExact": [
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "elec repel"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Parvati",
+      "name": "Parvati",
+      "code": "12",
+      "profile": "compendium",
+      "level": 57,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "thunderclap"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Kushinada",
+      "name": "Kushinada",
+      "code": "13",
+      "profile": "compendium",
+      "level": 41,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "nag",
+        "paraladi",
+        "lucky find",
+        "beseech"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "KikuriHime",
+      "name": "Kikuri-Hime",
+      "code": "14",
+      "profile": "compendium",
+      "level": 24,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "maiden's plea",
+        "posumudi",
+        "me patra"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Bishamonten",
+      "name": "Bishamonten",
+      "code": "15",
+      "profile": "compendium",
+      "level": 72,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "thunderclap",
+        "attack all",
+        "fire boost",
+        "detain",
+        "endure"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Thor",
+      "name": "Thor",
+      "code": "16",
+      "profile": "compendium",
+      "level": 76,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "avenge",
+        "fire repel"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Jikokuten",
+      "name": "Jikokuten",
+      "code": "17",
+      "profile": "compendium",
+      "level": 52,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "dark pledge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "TakeMikazuchi",
+      "name": "Take-Mikazuchi",
+      "code": "18",
+      "profile": "compendium",
+      "level": 45,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "arbitration",
+        "life refill"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Okuninushi",
+      "name": "Okuninushi",
+      "code": "19",
+      "profile": "compendium",
+      "level": 39,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "wooing",
+        "beckon call"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Koumokuten",
+      "name": "Koumokuten",
+      "code": "1a",
+      "profile": "compendium",
+      "level": 33,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "life gain",
+        "beseech",
+        "mana bonus"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Zouchouten",
+      "name": "Zouchouten",
+      "code": "1b",
+      "profile": "compendium",
+      "level": 27,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "detain",
+        "anti-dark",
+        "might"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "TakeMinakata",
+      "name": "Take-Minakata",
+      "code": "1c",
+      "profile": "compendium",
+      "level": 17,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "intimidate"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Chimera",
+      "name": "Chimera",
+      "code": "1d",
+      "profile": "compendium",
+      "level": 55,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "fire boost",
+        "kidnap",
+        "kamikaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Baihu",
+      "name": "Baihu",
+      "code": "1e",
+      "profile": "compendium",
+      "level": 43,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "life aid",
+        "might",
+        "beseech"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Senri",
+      "name": "Senri",
+      "code": "1f",
+      "profile": "compendium",
+      "level": 27,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "lucky find",
+        "stone hunt",
+        "drain attack"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Zhuque",
+      "name": "Zhuque",
+      "code": "20",
+      "profile": "compendium",
+      "level": 36,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "liftoma",
+        "arbitration",
+        "life aid"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Shiisaa",
+      "name": "Shiisaa",
+      "code": "21",
+      "profile": "compendium",
+      "level": 13,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "brainwash",
+        "counter",
+        "anti-fire"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Xiezhai",
+      "name": "Xiezhai",
+      "code": "22",
+      "profile": "compendium",
+      "level": 26,
+      "replaced": false,
+      "missingExact": [
+        "idle",
+        "victory"
+      ],
+      "unsupported": [
+        "mutudi",
+        "scout",
+        "paraladi"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Unicorn",
+      "name": "Unicorn",
+      "code": "23",
+      "profile": "compendium",
+      "level": 21,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "life refill",
+        "me patra"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Flaemis",
+      "name": "Flaemis",
+      "code": "24",
+      "profile": "compendium",
+      "level": 20,
+      "replaced": true,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "null mind"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Aquans",
+      "name": "Aquans",
+      "code": "25",
+      "profile": "compendium",
+      "level": 15,
+      "replaced": true,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "anti-light",
+        "anti-nerve",
+        "life bonus"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Aeros",
+      "name": "Aeros",
+      "code": "26",
+      "profile": "compendium",
+      "level": 11,
+      "replaced": true,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "anti-mind"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Erthys",
+      "name": "Erthys",
+      "code": "27",
+      "profile": "compendium",
+      "level": 7,
+      "replaced": true,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "anti-curse",
+        "arbitration"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "SakiMitama",
+      "name": "Saki Mitama",
+      "code": "28",
+      "profile": "compendium",
+      "level": 35,
+      "replaced": false,
+      "missingExact": [
+        "hurt",
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "trade",
+        "analyze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "KushiMitama",
+      "name": "Kushi Mitama",
+      "code": "29",
+      "profile": "compendium",
+      "level": 32,
+      "replaced": false,
+      "missingExact": [
+        "hurt",
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "analyze",
+        "anti-force",
+        "anti-ice",
+        "anti-elec",
+        "anti-fire"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "NigiMitama",
+      "name": "Nigi Mitama",
+      "code": "2a",
+      "profile": "compendium",
+      "level": 29,
+      "replaced": false,
+      "missingExact": [
+        "hurt",
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "persuade",
+        "analyze",
+        "fire boost",
+        "elec boost",
+        "ice boost",
+        "force boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "AraMitama",
+      "name": "Ara Mitama",
+      "code": "2b",
+      "profile": "compendium",
+      "level": 25,
+      "replaced": false,
+      "missingExact": [
+        "hurt",
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [
+        "analyze",
+        "life aid",
+        "life refill",
+        "counter"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Efreet",
+      "name": "Efreet",
+      "code": "2c",
+      "profile": "compendium",
+      "level": 52,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "mana refill",
+        "beckon call"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Pulukishi",
+      "name": "Pulukishi",
+      "code": "2d",
+      "profile": "compendium",
+      "level": 48,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "watchful",
+        "scout",
+        "force boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Ongkhot",
+      "name": "Ongkhot",
+      "code": "2e",
+      "profile": "compendium",
+      "level": 37,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "might",
+        "stone hunt",
+        "sacrifice"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Jinn",
+      "name": "Jinn",
+      "code": "2f",
+      "profile": "compendium",
+      "level": 44,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "force boost",
+        "kamikaze",
+        "flatter"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "KarasuTengu",
+      "name": "Karasu Tengu",
+      "code": "30",
+      "profile": "compendium",
+      "level": 28,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "mana gain",
+        "kinspeak",
+        "might"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Dis",
+      "name": "Dís",
+      "code": "31",
+      "profile": "compendium",
+      "level": 23,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "stone gaze",
+        "makatora",
+        "me patra"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Isora",
+      "name": "Isora",
+      "code": "32",
+      "profile": "compendium",
+      "level": 14,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "analyze",
+        "kidnap"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Apsaras",
+      "name": "Apsaras",
+      "code": "33",
+      "profile": "compendium",
+      "level": 8,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "seduce",
+        "mutudi",
+        "anti-mind"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "KoppaTengu",
+      "name": "Koppa Tengu",
+      "code": "34",
+      "profile": "compendium",
+      "level": 19,
+      "replaced": false,
+      "missingExact": [
+        "special_attack"
+      ],
+      "unsupported": [
+        "watchful",
+        "makatora",
+        "kamikaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Titania",
+      "name": "Titania",
+      "code": "35",
+      "profile": "compendium",
+      "level": 57,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "plead",
+        "charisma",
+        "mana surge",
+        "prayer"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Oberon",
+      "name": "Oberon",
+      "code": "36",
+      "profile": "compendium",
+      "level": 46,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "wooing"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Troll",
+      "name": "Troll",
+      "code": "37",
+      "profile": "compendium",
+      "level": 38,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "begging",
+        "mutudi",
+        "life gain",
+        "lightoma"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Setanta",
+      "name": "Setanta",
+      "code": "38",
+      "profile": "compendium",
+      "level": 43,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "estoma",
+        "retaliate",
+        "null curse",
+        "wooing"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Kelpie",
+      "name": "Kelpie",
+      "code": "39",
+      "profile": "compendium",
+      "level": 26,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "arbitration",
+        "paraladi",
+        "null nerve"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "JackOLantern",
+      "name": "Jack-o'-Lantern",
+      "code": "3a",
+      "profile": "compendium",
+      "level": 19,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "nag",
+        "anti-ice"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "HighPixie",
+      "name": "High Pixie",
+      "code": "3b",
+      "profile": "compendium",
+      "level": 10,
+      "replaced": true,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "paraladi",
+        "me patra",
+        "plead",
+        "lucky find",
+        "trafuri"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "JackFrost",
+      "name": "Jack Frost",
+      "code": "3c",
+      "profile": "compendium",
+      "level": 7,
+      "replaced": true,
+      "missingExact": [],
+      "unsupported": [
+        "kinspeak",
+        "trade",
+        "life refill"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Pixie",
+      "name": "Pixie",
+      "code": "3d",
+      "profile": "compendium",
+      "level": 2,
+      "replaced": true,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "seduce",
+        "posumudi"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Throne",
+      "name": "Throne",
+      "code": "3e",
+      "profile": "compendium",
+      "level": 64,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "brainwash",
+        "holy wrath"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Dominion",
+      "name": "Dominion",
+      "code": "3f",
+      "profile": "compendium",
+      "level": 50,
+      "replaced": true,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "persuade"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Virtue",
+      "name": "Virtue",
+      "code": "40",
+      "profile": "compendium",
+      "level": 41,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "detain",
+        "thunderclap"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Power",
+      "name": "Power",
+      "code": "41",
+      "profile": "compendium",
+      "level": 33,
+      "replaced": true,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "brainwash",
+        "null nerve"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Principality",
+      "name": "Principality",
+      "code": "42",
+      "profile": "compendium",
+      "level": 28,
+      "replaced": true,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "kinspeak",
+        "mana bonus"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Archangel",
+      "name": "Archangel",
+      "code": "43",
+      "profile": "compendium",
+      "level": 18,
+      "replaced": true,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "estoma",
+        "persuade"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Angel",
+      "name": "Angel",
+      "code": "44",
+      "profile": "compendium",
+      "level": 11,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "detain",
+        "life aid"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Flauros",
+      "name": "Flauros",
+      "code": "45",
+      "profile": "compendium",
+      "level": 68,
+      "replaced": false,
+      "missingExact": [
+        "idle"
+      ],
+      "unsupported": [
+        "threaten",
+        "endure",
+        "life surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Decarabia",
+      "name": "Decarabia",
+      "code": "46",
+      "profile": "compendium",
+      "level": 58,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "analyze",
+        "haggle",
+        "trafuri"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Ose",
+      "name": "Ose",
+      "code": "47",
+      "profile": "compendium",
+      "level": 45,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "threaten"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Berith",
+      "name": "Berith",
+      "code": "48",
+      "profile": "compendium",
+      "level": 37,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "kidnap",
+        "fire boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Eligor",
+      "name": "Eligor",
+      "code": "49",
+      "profile": "compendium",
+      "level": 29,
+      "replaced": true,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "riberama",
+        "intimidate",
+        "stone gaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Forneus",
+      "name": "Forneus",
+      "code": "4a",
+      "profile": "compendium",
+      "level": 20,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "riberama",
+        "loan",
+        "anti-elec"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Yurlungur",
+      "name": "Yurlungur",
+      "code": "4b",
+      "profile": "compendium",
+      "level": 66,
+      "replaced": false,
+      "missingExact": [
+        "idle",
+        "idle_low_hp",
+        "special_attack"
+      ],
+      "unsupported": [
+        "elec boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Quetzalcoatl",
+      "name": "Quetzalcoatl",
+      "code": "4c",
+      "profile": "compendium",
+      "level": 55,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "kinspeak",
+        "ice boost",
+        "ice drain",
+        "recarmdra"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "NagaRaja",
+      "name": "Naga Raja",
+      "code": "4d",
+      "profile": "compendium",
+      "level": 37,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "drain attack",
+        "counter",
+        "wooing",
+        "null fire"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Mizuchi",
+      "name": "Mizuchi",
+      "code": "4e",
+      "profile": "compendium",
+      "level": 34,
+      "replaced": false,
+      "missingExact": [
+        "hurt",
+        "victory"
+      ],
+      "unsupported": [
+        "me patra"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Naga",
+      "name": "Naga",
+      "code": "4f",
+      "profile": "compendium",
+      "level": 28,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "drain attack",
+        "trade",
+        "life gain"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Nozuchi",
+      "name": "Nozuchi",
+      "code": "50",
+      "profile": "compendium",
+      "level": 14,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "counter",
+        "flatter",
+        "sacrifice"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Cerberus",
+      "name": "Cerberus",
+      "code": "51",
+      "profile": "compendium",
+      "level": 61,
+      "replaced": true,
+      "missingExact": [
+        "special_attack"
+      ],
+      "unsupported": [
+        "retaliate",
+        "detain",
+        "attack all"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Orthrus",
+      "name": "Orthrus",
+      "code": "52",
+      "profile": "compendium",
+      "level": 34,
+      "replaced": false,
+      "missingExact": [
+        "special_attack"
+      ],
+      "unsupported": [
+        "fire boost",
+        "scout"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Suparna",
+      "name": "Suparna",
+      "code": "53",
+      "profile": "compendium",
+      "level": 54,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "stone hunt"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "BadbCatha",
+      "name": "Badb Catha",
+      "code": "54",
+      "profile": "compendium",
+      "level": 23,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "liftoma",
+        "detain",
+        "anti-force",
+        "mana aid"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Inugami",
+      "name": "Inugami",
+      "code": "55",
+      "profile": "compendium",
+      "level": 13,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Nekomata",
+      "name": "Nekomata",
+      "code": "56",
+      "profile": "compendium",
+      "level": 18,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "paraladi",
+        "mana bonus",
+        "plead"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Gogmagog",
+      "name": "Gogmagog",
+      "code": "57",
+      "profile": "compendium",
+      "level": 55,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "life surge",
+        "evil gaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Titan",
+      "name": "Titan",
+      "code": "58",
+      "profile": "compendium",
+      "level": 49,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "beseech",
+        "life surge",
+        "retaliate"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Sarutahiko",
+      "name": "Sarutahiko",
+      "code": "59",
+      "profile": "compendium",
+      "level": 35,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "lightoma",
+        "haggle",
+        "counter"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Sudama",
+      "name": "Sudama",
+      "code": "5a",
+      "profile": "compendium",
+      "level": 13,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "begging",
+        "kamikaze",
+        "makatora"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "HuaPo",
+      "name": "Hua Po",
+      "code": "5b",
+      "profile": "compendium",
+      "level": 5,
+      "replaced": false,
+      "missingExact": [
+        "attack"
+      ],
+      "unsupported": [
+        "plead",
+        "nag"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Kodama",
+      "name": "Kodama",
+      "code": "5c",
+      "profile": "compendium",
+      "level": 3,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "kinspeak",
+        "scout",
+        "anti-force"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "ShikiOuji",
+      "name": "Shiki-Ouji",
+      "code": "5d",
+      "profile": "compendium",
+      "level": 54,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "brainwash"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Oni",
+      "name": "Oni",
+      "code": "5e",
+      "profile": "compendium",
+      "level": 25,
+      "replaced": false,
+      "missingExact": [
+        "attack"
+      ],
+      "unsupported": [
+        "haggle",
+        "estoma",
+        "begging",
+        "life gain"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "YomotsuIkusa",
+      "name": "Yomotsu-Ikusa",
+      "code": "5f",
+      "profile": "compendium",
+      "level": 44,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "analyze",
+        "begging",
+        "dark pledge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Momunofu",
+      "name": "Momunofu",
+      "code": "60",
+      "profile": "compendium",
+      "level": 20,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "life bonus",
+        "persuade",
+        "kamikaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Shikigami",
+      "name": "Shikigami",
+      "code": "61",
+      "profile": "compendium",
+      "level": 4,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "beseech",
+        "anti-curse"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Rangda",
+      "name": "Rangda",
+      "code": "62",
+      "profile": "compendium",
+      "level": 72,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "mana refill",
+        "avenge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Dakini",
+      "name": "Dakini",
+      "code": "63",
+      "profile": "compendium",
+      "level": 52,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "life aid",
+        "kidnap",
+        "endure"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Yaksini",
+      "name": "Yaksini",
+      "code": "64",
+      "profile": "compendium",
+      "level": 43,
+      "replaced": false,
+      "missingExact": [
+        "idle",
+        "hurt",
+        "idle_low_hp",
+        "attack",
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "kidnap",
+        "riberama",
+        "null ice",
+        "retaliate"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "YomotsuShikome",
+      "name": "Yomotsu-Shikome",
+      "code": "65",
+      "profile": "compendium",
+      "level": 32,
+      "replaced": false,
+      "missingExact": [
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "loan",
+        "stone gaze",
+        "anti-dark",
+        "drain attack"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Taraka",
+      "name": "Taraka",
+      "code": "66",
+      "profile": "compendium",
+      "level": 20,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "analyze",
+        "beseech",
+        "kamikaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "DatsueBa",
+      "name": "Datsue-Ba",
+      "code": "67",
+      "profile": "compendium",
+      "level": 7,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "haggle"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Mada",
+      "name": "Mada",
+      "code": "68",
+      "profile": "compendium",
+      "level": 83,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "threaten",
+        "life surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Girimekhala",
+      "name": "Girimekhala",
+      "code": "69",
+      "profile": "compendium",
+      "level": 58,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Taotie",
+      "name": "Taotie",
+      "code": "6a",
+      "profile": "compendium",
+      "level": 65,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "loan",
+        "mana aid"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Pazuzu",
+      "name": "Pazuzu",
+      "code": "6b",
+      "profile": "compendium",
+      "level": 45,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "intimidate",
+        "null force"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Baphomet",
+      "name": "Baphomet",
+      "code": "6c",
+      "profile": "compendium",
+      "level": 33,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "beckon call",
+        "dark pledge",
+        "evil gaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Mot",
+      "name": "Mot",
+      "code": "6d",
+      "profile": "compendium",
+      "level": 91,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "beckon call",
+        "intimidate",
+        "force drain"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Aciel",
+      "name": "Aciel",
+      "code": "6e",
+      "profile": "compendium",
+      "level": 77,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "attack all",
+        "life surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Surt",
+      "name": "Surt",
+      "code": "6f",
+      "profile": "compendium",
+      "level": 74,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "elec drain",
+        "attack all",
+        "wooing"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Abaddon",
+      "name": "Abaddon",
+      "code": "70",
+      "profile": "compendium",
+      "level": 69,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "attack all",
+        "intimidate",
+        "retaliate",
+        "ice repel"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Loki",
+      "name": "Loki",
+      "code": "71",
+      "profile": "compendium",
+      "level": 52,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "mischief",
+        "charisma",
+        "trafuri",
+        "mana gain"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Lilith",
+      "name": "Lilith",
+      "code": "72",
+      "profile": "compendium",
+      "level": 80,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "mana surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Nyx",
+      "name": "Nyx",
+      "code": "73",
+      "profile": "compendium",
+      "level": 70,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "fire drain"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "QueenMab",
+      "name": "Queen Mab",
+      "code": "74",
+      "profile": "compendium",
+      "level": 56,
+      "replaced": false,
+      "missingExact": [
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Succubus",
+      "name": "Succubus",
+      "code": "75",
+      "profile": "compendium",
+      "level": 37,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "analyze",
+        "nag"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Incubus",
+      "name": "Incubus",
+      "code": "76",
+      "profile": "compendium",
+      "level": 25,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "flatter",
+        "wooing",
+        "evil gaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Fomorian",
+      "name": "Fomorian",
+      "code": "77",
+      "profile": "compendium",
+      "level": 18,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "life bonus",
+        "kidnap"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Lilim",
+      "name": "Lilim",
+      "code": "78",
+      "profile": "compendium",
+      "level": 8,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "analyze",
+        "dark pledge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Hresvelgr",
+      "name": "Hresvelgr",
+      "code": "79",
+      "profile": "compendium",
+      "level": 75,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "ice boost",
+        "anti-phys",
+        "life refill",
+        "elec repel"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Mothman",
+      "name": "Mothman",
+      "code": "7a",
+      "profile": "compendium",
+      "level": 43,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "evil gaze",
+        "trafuri",
+        "null elec"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Raiju",
+      "name": "Raiju",
+      "code": "7b",
+      "profile": "compendium",
+      "level": 25,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "lightoma",
+        "elec boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Nue",
+      "name": "Nue",
+      "code": "7c",
+      "profile": "compendium",
+      "level": 31,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "ice boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Bicorn",
+      "name": "Bicorn",
+      "code": "7d",
+      "profile": "compendium",
+      "level": 15,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "anti-nerve"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Zhen",
+      "name": "Zhen",
+      "code": "7e",
+      "profile": "compendium",
+      "level": 6,
+      "replaced": false,
+      "missingExact": [
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "posumudi",
+        "null nerve"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Vetala",
+      "name": "Vetala",
+      "code": "7f",
+      "profile": "compendium",
+      "level": 63,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "sacrifice",
+        "retaliate"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Legion",
+      "name": "Legion",
+      "code": "80",
+      "profile": "compendium",
+      "level": 49,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "anti-phys"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Yaka",
+      "name": "Yaka",
+      "code": "81",
+      "profile": "compendium",
+      "level": 17,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Choronzon",
+      "name": "Choronzon",
+      "code": "82",
+      "profile": "compendium",
+      "level": 11,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "trafuri",
+        "stone gaze"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Preta",
+      "name": "Preta",
+      "code": "83",
+      "profile": "compendium",
+      "level": 4,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "BlackOoze",
+      "name": "Black Ooze",
+      "code": "85",
+      "profile": "compendium",
+      "level": 28,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "sacrifice",
+        "anti-light"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Blob",
+      "name": "Blob",
+      "code": "86",
+      "profile": "compendium",
+      "level": 16,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "last resort"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Slime",
+      "name": "Slime",
+      "code": "87",
+      "profile": "compendium",
+      "level": 6,
+      "replaced": true,
+      "missingExact": [],
+      "unsupported": [
+        "last resort"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Michael",
+      "name": "Michael",
+      "code": "8a",
+      "profile": "compendium",
+      "level": 90,
+      "replaced": false,
+      "missingExact": [
+        "attack"
+      ],
+      "unsupported": [
+        "endure",
+        "mana surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Gabriel",
+      "name": "Gabriel",
+      "code": "8b",
+      "profile": "compendium",
+      "level": 87,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "persuade",
+        "elec boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Raphael",
+      "name": "Raphael",
+      "code": "8c",
+      "profile": "compendium",
+      "level": 84,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "mana refill",
+        "prayer",
+        "holy wrath"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Uriel",
+      "name": "Uriel",
+      "code": "8d",
+      "profile": "compendium",
+      "level": 73,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "drain attack"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Ganesha",
+      "name": "Ganesha",
+      "code": "8e",
+      "profile": "compendium",
+      "level": 58,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "endure",
+        "force drain"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Valkyrie",
+      "name": "Valkyrie",
+      "code": "8f",
+      "profile": "compendium",
+      "level": 33,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "soul recruit",
+        "counter",
+        "might"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Arahabaki",
+      "name": "Arahabaki",
+      "code": "90",
+      "profile": "compendium",
+      "level": 30,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "stone gaze",
+        "drain attack"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "KuramaTengu",
+      "name": "Kurama Tengu",
+      "code": "91",
+      "profile": "compendium",
+      "level": 38,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "force boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Hanuman",
+      "name": "Hanuman",
+      "code": "92",
+      "profile": "compendium",
+      "level": 46,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "endure",
+        "kidnap",
+        "life surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "CuChulainn",
+      "name": "Cu Chulainn",
+      "code": "93",
+      "profile": "compendium",
+      "level": 52,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "thunderclap",
+        "charisma",
+        "attack all"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "QingLong",
+      "name": "Qing Long",
+      "code": "94",
+      "profile": "compendium",
+      "level": 44,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "life gain"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Xuanwu",
+      "name": "Xuanwu",
+      "code": "95",
+      "profile": "compendium",
+      "level": 24,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "estoma",
+        "ice boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Barong",
+      "name": "Barong",
+      "code": "96",
+      "profile": "compendium",
+      "level": 60,
+      "replaced": false,
+      "missingExact": [],
+      "unsupported": [
+        "null dark"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Makami",
+      "name": "Makami",
+      "code": "97",
+      "profile": "compendium",
+      "level": 22,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "null mind"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Garuda",
+      "name": "Garuda",
+      "code": "98",
+      "profile": "compendium",
+      "level": 63,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "persuade",
+        "endure"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Yatagarasu",
+      "name": "Yatagarasu",
+      "code": "99",
+      "profile": "compendium",
+      "level": 46,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "mana aid",
+        "mana gain",
+        "force boost",
+        "recarmdra"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Gurulu",
+      "name": "Gurulu",
+      "code": "9a",
+      "profile": "compendium",
+      "level": 63,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "flatter",
+        "avenge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Albion",
+      "name": "Albion",
+      "code": "9b",
+      "profile": "compendium",
+      "level": 64,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "drain attack",
+        "phys drain",
+        "recarmdra"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Manikin",
+      "name": "Manikin",
+      "code": "9c",
+      "profile": "internal_auxiliary",
+      "level": 13,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Samael",
+      "name": "Samael",
+      "code": "a1",
+      "profile": "compendium",
+      "level": 73,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "avenge",
+        "phys repel"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Pisaca",
+      "name": "Pisaca",
+      "code": "a7",
+      "profile": "compendium",
+      "level": 28,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Kaiwan",
+      "name": "Kaiwan",
+      "code": "a8",
+      "profile": "compendium",
+      "level": 47,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "trade",
+        "evil gaze",
+        "null light"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Clotho",
+      "name": "Clotho",
+      "code": "ad",
+      "profile": "compendium",
+      "level": 58,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "nag"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Lachesis",
+      "name": "Lachesis",
+      "code": "ae",
+      "profile": "compendium",
+      "level": 63,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "trafuri"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Atropos",
+      "name": "Atropos",
+      "code": "af",
+      "profile": "compendium",
+      "level": 67,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "elec boost",
+        "force boost",
+        "ice boost",
+        "mana surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Loa",
+      "name": "Loa",
+      "code": "b0",
+      "profile": "compendium",
+      "level": 53,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "stone gaze",
+        "last resort"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Chatterskull",
+      "name": "Chatterskull",
+      "code": "b1",
+      "profile": "compendium",
+      "level": 20,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "last resort"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Dante",
+      "name": "Dante",
+      "code": "c0d",
+      "profile": "compendium",
+      "level": 80,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "holy star",
+        "provoke",
+        "never yield",
+        "intimidate",
+        "stinger",
+        "son's oath"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "RaidouKuzunohaXIV",
+      "name": "Raidou Kuzunoha XIV",
+      "code": "c0r",
+      "profile": "compendium",
+      "level": 80,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "raptor guardian",
+        "provoke",
+        "endure",
+        "arbitration",
+        "tekisatsu",
+        "raidou the eternal"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Metatron",
+      "name": "Metatron",
+      "code": "c1",
+      "profile": "compendium",
+      "level": 95,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "holy wrath"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "PaleRider",
+      "name": "Pale Rider",
+      "code": "c3",
+      "profile": "compendium",
+      "level": 63,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "WhiteRider",
+      "name": "White Rider",
+      "code": "c4",
+      "profile": "compendium",
+      "level": 52,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "god's bow",
+        "mana aid"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "RedRider",
+      "name": "Red Rider",
+      "code": "c5",
+      "profile": "compendium",
+      "level": 55,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "avenge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "BlackRider",
+      "name": "Black Rider",
+      "code": "c6",
+      "profile": "compendium",
+      "level": 61,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "mana surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Daisoujou",
+      "name": "Daisoujou",
+      "code": "c9",
+      "profile": "compendium",
+      "level": 37,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "prayer",
+        "preach"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "MotherHarlot",
+      "name": "Mother Harlot",
+      "code": "ca",
+      "profile": "compendium",
+      "level": 69,
+      "replaced": false,
+      "missingExact": [
+        "idle",
+        "hurt",
+        "idle_low_hp",
+        "attack",
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Trumpeter",
+      "name": "Trumpeter",
+      "code": "cb",
+      "profile": "compendium",
+      "level": 77,
+      "replaced": false,
+      "missingExact": [
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [
+        "holy melody",
+        "evil melody"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Futomimi",
+      "name": "Futomimi",
+      "code": "cc",
+      "profile": "compendium",
+      "level": 63,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "might",
+        "life surge",
+        "mana surge"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Sakahagi",
+      "name": "Sakahagi",
+      "code": "cd",
+      "profile": "compendium",
+      "level": 45,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "null force",
+        "null elec"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "BlackFrost",
+      "name": "Black Frost",
+      "code": "ce",
+      "profile": "compendium",
+      "level": 66,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "null curse",
+        "null nerve",
+        "null mind"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Beelzebub",
+      "name": "Beelzebub",
+      "code": "cf",
+      "profile": "compendium",
+      "level": 84,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "watchful",
+        "elec boost"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "ProtagonistMosca",
+      "name": "Protagonist (mosca)",
+      "code": "ff",
+      "profile": "internal_auxiliary",
+      "level": 99,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Ahriman",
+      "name": "Ahriman",
+      "code": "102",
+      "profile": "internal_boss",
+      "level": 99,
+      "replaced": false,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": true
+    },
+    {
+      "id": "Noah",
+      "name": "Noah",
+      "code": "103",
+      "profile": "internal_boss",
+      "level": 80,
+      "replaced": false,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Kagutsuchi",
+      "name": "Kagutsuchi",
+      "code": "108",
+      "profile": "internal_boss",
+      "level": 90,
+      "replaced": false,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "KinKi",
+      "name": "Kin-Ki",
+      "code": "10a",
+      "profile": "internal_boss",
+      "level": 50,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "SuiKi",
+      "name": "Sui-Ki",
+      "code": "10b",
+      "profile": "internal_boss",
+      "level": 50,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "FuuKi",
+      "name": "Fuu-Ki",
+      "code": "10c",
+      "profile": "internal_boss",
+      "level": 45,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "OngyoKi",
+      "name": "Ongyo-Ki",
+      "code": "10d",
+      "profile": "internal_boss",
+      "level": 60,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [
+        "replicate"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "Urthona",
+      "name": "Urthona",
+      "code": "117",
+      "profile": "internal_boss",
+      "level": 30,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Urizen",
+      "name": "Urizen",
+      "code": "118",
+      "profile": "internal_boss",
+      "level": 30,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Luvah",
+      "name": "Luvah",
+      "code": "119",
+      "profile": "internal_boss",
+      "level": 30,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Tharmus",
+      "name": "Tharmus",
+      "code": "11a",
+      "profile": "internal_boss",
+      "level": 30,
+      "replaced": false,
+      "missingExact": [
+        "attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "BaalAvatar",
+      "name": "Baal Avatar",
+      "code": "120",
+      "profile": "internal_boss",
+      "level": 85,
+      "replaced": false,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "OseHallel",
+      "name": "Ose Hallel",
+      "code": "121",
+      "profile": "internal_boss",
+      "level": 70,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "FlaurosHallel",
+      "name": "Flauros Hallel",
+      "code": "122",
+      "profile": "internal_boss",
+      "level": 70,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Mara",
+      "name": "Mara",
+      "code": "141",
+      "profile": "internal_boss",
+      "level": 85,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Masakado",
+      "name": "Masakado",
+      "code": "14a",
+      "profile": "internal_auxiliary",
+      "level": 99,
+      "replaced": false,
+      "missingExact": [
+        "hurt",
+        "idle_low_hp",
+        "attack",
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "StationStaff",
+      "name": "Station Staff",
+      "code": "14b",
+      "profile": "internal_auxiliary",
+      "level": 99,
+      "replaced": false,
+      "missingExact": [
+        "hurt",
+        "idle_low_hp",
+        "attack",
+        "special_attack",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "BeelzebubFly",
+      "name": "Beelzebub (mosca)",
+      "code": "157",
+      "profile": "compendium",
+      "level": 95,
+      "replaced": false,
+      "missingExact": [
+        "idle_low_hp",
+        "victory"
+      ],
+      "unsupported": [],
+      "visualReview": false
+    },
+    {
+      "id": "Matador",
+      "name": "Matador",
+      "code": "15d",
+      "profile": "compendium",
+      "level": 30,
+      "replaced": false,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "red capote"
+      ],
+      "visualReview": false
+    },
+    {
+      "id": "HellBiker",
+      "name": "Hell Biker",
+      "code": "15e",
+      "profile": "compendium",
+      "level": 42,
+      "replaced": true,
+      "missingExact": [
+        "victory"
+      ],
+      "unsupported": [
+        "attack all"
+      ],
+      "visualReview": false
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "minLevel": 34,
+  "baseStats": {
+    "hp": 318,
+    "sp": 141,
+    "str": 12,
+    "mag": 13,
+    "vit": 19,
+    "agi": 7,
+    "luk": 7
+  },
+  "race": "Snake",
+  "affinities": {
+    "fire": "weak",
+    "ice": "null",
+    "elec": "drain",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 34
+    },
+    {
+      "name": "bufula",
+      "unlockLevel": 34
+    },
+    {
+      "name": "mabufula",
+      "unlockLevel": 34
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 34
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 35
+    },
+    {
+      "name": "me patra",
+      "unlockLevel": 36
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 37
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 38
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 25
+    },
+    "mabufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 15,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 12
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "target": "allies",
+      "cost": 45,
+      "barrier": "magic"
+    },
+    "me patra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    }
+  },
+  "id": "Mizuchi",
+  "version": 1,
+  "name": "Mizuchi",
+  "model": "models/Nocturne/Mizuchi.glb",
+  "lore": "Dragão aquático do folclore japonês.",
+  "description": "Dragão aquático do folclore japonês.",
+  "nocturneSource": {
+    "modelCode": "0x4e",
+    "profileType": "compendium",
+    "originalSha256": "017dc4adccb1ec61fe27bc876b34ca29b3dbce81692b9f92640d25a050a1908d",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01b",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "bufula": "special_attack",
+    "mabufula": "special_attack",
+    "makakaja": "special_attack",
+    "makarakarn": "special_attack",
+    "berserk": "special_attack",
+    "fog breath": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

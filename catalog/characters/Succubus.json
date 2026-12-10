@@ -1,0 +1,147 @@
+{
+  "minLevel": 37,
+  "baseStats": {
+    "hp": 288,
+    "sp": 159,
+    "str": 10,
+    "mag": 16,
+    "vit": 11,
+    "agi": 10,
+    "luk": 10
+  },
+  "race": "Night",
+  "affinities": {
+    "expel": "weak",
+    "curse_status": "null",
+    "bless": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 37
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 37
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 37
+    },
+    {
+      "name": "nag",
+      "unlockLevel": 37
+    },
+    {
+      "name": "eternal rest",
+      "unlockLevel": 38
+    },
+    {
+      "name": "sexy gaze",
+      "unlockLevel": 39
+    },
+    {
+      "name": "life drain",
+      "unlockLevel": 40
+    },
+    {
+      "name": "tentarafoo",
+      "unlockLevel": 41
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 9,
+      "status": "sleep",
+      "chance": 45
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "nag": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "eternal rest": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "sleep",
+      "chance": 100,
+      "cost": 16
+    },
+    "sexy gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "charm",
+      "chance": 55,
+      "cost": 5
+    },
+    "life drain": {
+      "element": "almighty",
+      "power": 1.35,
+      "cost": 10,
+      "hpDrain": 0.5,
+      "mpDrain": 0.35
+    },
+    "tentarafoo": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 15,
+      "status": "panic",
+      "chance": 45
+    }
+  },
+  "id": "Succubus",
+  "version": 1,
+  "name": "Succubus",
+  "model": "models/Nocturne/Succubus.glb",
+  "lore": "Espírito feminino das tradições medievais associado aos sonhos.",
+  "description": "Espírito feminino das tradições medievais associado aos sonhos.",
+  "nocturneSource": {
+    "modelCode": "0x75",
+    "profileType": "compendium",
+    "originalSha256": "ce19d39bb9e4c3fb2beacb137f34401207498c763eaa54bd20a7f3bf872dd9a8",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "dormina": "special_attack",
+    "eternal rest": "special_attack",
+    "sexy gaze": "special_attack",
+    "life drain": "special_attack",
+    "tentarafoo": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

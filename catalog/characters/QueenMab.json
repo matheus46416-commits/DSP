@@ -1,0 +1,128 @@
+{
+  "minLevel": 56,
+  "baseStats": {
+    "hp": 408,
+    "sp": 231,
+    "str": 12,
+    "mag": 21,
+    "vit": 12,
+    "agi": 12,
+    "luk": 19
+  },
+  "race": "Night",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 56
+    },
+    {
+      "name": "mediarahan",
+      "unlockLevel": 57
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 58
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 59
+    },
+    {
+      "name": "tetraja",
+      "unlockLevel": 60
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 61
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mediarahan": {
+      "effect": "heal",
+      "target": "allies",
+      "cost": 35,
+      "heal": 1
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "target": "allies",
+      "cost": 45,
+      "barrier": "magic"
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 9,
+      "status": "sleep",
+      "chance": 45
+    },
+    "tetraja": {
+      "effect": "tetraja",
+      "target": "allies",
+      "cost": 15
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    }
+  },
+  "id": "QueenMab",
+  "version": 1,
+  "name": "Queen Mab",
+  "model": "models/Nocturne/QueenMab.glb",
+  "lore": "Rainha feérica da literatura britânica.",
+  "description": "Rainha feérica da literatura britânica.",
+  "nocturneSource": {
+    "modelCode": "0x74",
+    "profileType": "compendium",
+    "originalSha256": "f99e8d87993a31d1ce01f2a5ad25cb5645878879a20e7cf0b5203c4debcb0ff0",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mediarahan": "attack",
+    "makarakarn": "attack",
+    "dormina": "attack",
+    "tetraja": "attack",
+    "maziodyne": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -1,0 +1,146 @@
+{
+  "minLevel": 18,
+  "baseStats": {
+    "hp": 156,
+    "sp": 90,
+    "str": 7,
+    "mag": 12,
+    "vit": 8,
+    "agi": 7,
+    "luk": 7
+  },
+  "race": "Beast",
+  "affinities": {
+    "elec": "weak",
+    "force": "drain"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 18
+    },
+    {
+      "name": "stun needle",
+      "unlockLevel": 18
+    },
+    {
+      "name": "marin karin",
+      "unlockLevel": 18
+    },
+    {
+      "name": "paraladi",
+      "unlockLevel": 18
+    },
+    {
+      "name": "mana bonus",
+      "unlockLevel": 19
+    },
+    {
+      "name": "feral claw",
+      "unlockLevel": 20
+    },
+    {
+      "name": "plead",
+      "unlockLevel": 21
+    },
+    {
+      "name": "mute gaze",
+      "unlockLevel": 22
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "stun needle": {
+      "effect": "status",
+      "cost": 0,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 40,
+      "hpPercent": 7
+    },
+    "marin karin": {
+      "effect": "status",
+      "status": "charm",
+      "target": "enemy",
+      "chance": 60,
+      "cost": 5
+    },
+    "paraladi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "mana bonus": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "feral claw": {
+      "element": "physical",
+      "power": 1.1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 6
+    },
+    "plead": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mute gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40,
+      "cost": 5
+    }
+  },
+  "id": "Nekomata",
+  "version": 1,
+  "name": "Nekomata",
+  "model": "models/Nocturne/Nekomata.glb",
+  "lore": "Gato sobrenatural japonês reconhecido pela cauda bifurcada.",
+  "description": "Gato sobrenatural japonês reconhecido pela cauda bifurcada.",
+  "nocturneSource": {
+    "modelCode": "0x56",
+    "profileType": "compendium",
+    "originalSha256": "b252c609196edcede028cf5b0e0d2182f6ce1b6962e61abb36a508b01b67d686",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stun needle": "special_attack",
+    "marin karin": "special_attack",
+    "feral claw": "special_attack",
+    "mute gaze": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

@@ -1,0 +1,147 @@
+{
+  "minLevel": 35,
+  "baseStats": {
+    "hp": 312,
+    "sp": 126,
+    "str": 18,
+    "mag": 7,
+    "vit": 17,
+    "agi": 7,
+    "luk": 6
+  },
+  "race": "Jirae",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "nerve": "weak",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 35
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 35
+    },
+    {
+      "name": "lightoma",
+      "unlockLevel": 35
+    },
+    {
+      "name": "haggle",
+      "unlockLevel": 36
+    },
+    {
+      "name": "petradi",
+      "unlockLevel": 37
+    },
+    {
+      "name": "counter",
+      "unlockLevel": 38
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 39
+    },
+    {
+      "name": "hell thrust",
+      "unlockLevel": 40
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "lightoma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "haggle": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "petradi": {
+      "effect": "cleanse",
+      "cost": 5,
+      "target": "ally",
+      "statuses": [
+        "stone"
+      ]
+    },
+    "counter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "hell thrust": {
+      "element": "physical",
+      "power": 2.15,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 12
+    }
+  },
+  "id": "Sarutahiko",
+  "version": 1,
+  "name": "Sarutahiko",
+  "model": "models/Nocturne/Sarutahiko.glb",
+  "lore": "Divindade xintoísta dos caminhos, guia de Ninigi.",
+  "description": "Divindade xintoísta dos caminhos, guia de Ninigi.",
+  "nocturneSource": {
+    "modelCode": "0x59",
+    "profileType": "compendium",
+    "originalSha256": "15d19a25352c467e4d15f08a7d6f96f9d6f158f2aafb6bc049e45bce2ce51ce5",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "berserk": "special_attack",
+    "petradi": "special_attack",
+    "focus": "special_attack",
+    "hell thrust": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -1,12 +1,12 @@
 {
   "id": "Aeros",
-  "lore": "Um elemental nascido da energia concentrada do vento. Desprovido de forma física estável ou consciência individual, vaga pelas correntes de ar como um redemoinho de mana pura, frequentemente usado como catalisador na fusão demoníaca.",
+  "lore": "Espírito elemental dos ventos de Nocturne.",
   "name": "Aeros",
   "race": "Element",
-  "minLevel": 10,
+  "minLevel": 11,
   "baseStats": {
-    "hp": 95,
-    "sp": 55,
+    "hp": 102,
+    "sp": 57,
     "str": 5,
     "mag": 8,
     "vit": 6,
@@ -14,67 +14,132 @@
     "luk": 5
   },
   "affinities": {
-    "bless": "null",
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
     "curse": "null",
-    "force": "drain"
+    "bless": "null"
   },
-  "description": "Elemental de vento.",
+  "description": "Espírito elemental dos ventos de Nocturne.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 10
+      "unlockLevel": 11
     },
     {
-      "name": "zan",
-      "unlockLevel": 10
+      "name": "dia",
+      "unlockLevel": 11
     },
     {
-      "name": "mazan",
+      "name": "zio",
+      "unlockLevel": 11
+    },
+    {
+      "name": "lullaby",
+      "unlockLevel": 12
+    },
+    {
+      "name": "marin karin",
+      "unlockLevel": 13
+    },
+    {
+      "name": "anti-mind",
       "unlockLevel": 14
     },
     {
-      "name": "sukukaja",
-      "unlockLevel": 16
+      "name": "toxic sting",
+      "unlockLevel": 15
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "zan": {
-      "element": "force",
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    },
+    "zio": {
+      "element": "elec",
       "power": 1.05,
       "cost": 3,
       "target": "enemy"
     },
-    "mazan": {
-      "element": "force",
-      "power": 1.05,
-      "cost": 8,
-      "target": "enemies"
+    "lullaby": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "sleep",
+      "chance": 70,
+      "cost": 6
     },
-    "sukukaja": {
-      "effect": "stage",
-      "target": "allies",
-      "cost": 12,
-      "stage": "accuracy",
-      "delta": 1
+    "marin karin": {
+      "effect": "status",
+      "status": "charm",
+      "target": "enemy",
+      "chance": 60,
+      "cost": 5
+    },
+    "anti-mind": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "toxic sting": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 7
     }
   },
-  "model": "models/SMT2/Aeros/idle.png",
+  "model": "models/Nocturne/Aeros.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "special_attack"
   ],
-  "viewportScale": 0.75,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x26",
+    "profileType": "compendium",
+    "originalSha256": "79ebb6957e057c192c7a5400d439ce99336523c5ab15b88cd470ae4ffa159917",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "dia": "special_attack",
+    "zio": "special_attack",
+    "lullaby": "special_attack",
+    "marin karin": "special_attack",
+    "toxic sting": "special_attack"
+  },
+  "renderSize": 1.45,
+  "targetHeightPx": 78
 }

@@ -1,0 +1,164 @@
+{
+  "minLevel": 37,
+  "baseStats": {
+    "hp": 324,
+    "sp": 141,
+    "str": 16,
+    "mag": 10,
+    "vit": 17,
+    "agi": 8,
+    "luk": 6
+  },
+  "race": "Fallen",
+  "affinities": {
+    "physical": "resist",
+    "fire": "drain",
+    "ice": "weak",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 37
+    },
+    {
+      "name": "mudo",
+      "unlockLevel": 37
+    },
+    {
+      "name": "kidnap",
+      "unlockLevel": 37
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 37
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 38
+    },
+    {
+      "name": "maragion",
+      "unlockLevel": 39
+    },
+    {
+      "name": "dismal tune",
+      "unlockLevel": 40
+    },
+    {
+      "name": "fire boost",
+      "unlockLevel": 41
+    },
+    {
+      "name": "hellfire",
+      "unlockLevel": 42
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mudo": {
+      "effect": "status",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 6,
+      "status": "mute",
+      "chance": 50
+    },
+    "kidnap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "maragion": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "dismal tune": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 15,
+      "cost": 30
+    },
+    "fire boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "hellfire": {
+      "element": "fire",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "cost": 18
+    }
+  },
+  "id": "Berith",
+  "version": 1,
+  "name": "Berith",
+  "model": "models/Nocturne/Berith.glb",
+  "lore": "Espírito da demonologia europeia representado como cavaleiro.",
+  "description": "Espírito da demonologia europeia representado como cavaleiro.",
+  "nocturneSource": {
+    "modelCode": "0x48",
+    "profileType": "compendium",
+    "originalSha256": "35fa4d7087b101b9bec76fc4bb1631f29155796494cd8856082039a26682cf32",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mudo": "special_attack",
+    "heat wave": "special_attack",
+    "dekaja": "special_attack",
+    "maragion": "special_attack",
+    "dismal tune": "special_attack",
+    "hellfire": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

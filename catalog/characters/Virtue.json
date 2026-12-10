@@ -1,71 +1,97 @@
 {
   "id": "Virtue",
-  "lore": "O quinto coro da hierarquia angelical. Eles governam os movimentos dos corpos celestes e realizam milagres na Terra para fortalecer a fé dos mortais que seguem a Ordem.",
+  "lore": "Ordem angelical associada à manifestação do poder divino.",
   "name": "Virtue",
   "race": "Divine",
-  "minLevel": 38,
+  "minLevel": 41,
   "baseStats": {
-    "hp": 320,
-    "sp": 160,
+    "hp": 348,
+    "sp": 174,
     "str": 12,
-    "mag": 16,
-    "vit": 16,
+    "mag": 17,
+    "vit": 17,
     "agi": 8,
     "luk": 7
   },
   "affinities": {
     "force": "weak",
+    "expel": "repel",
     "death": "weak",
+    "curse": "weak",
     "bless": "repel"
   },
-  "description": "Virtude.",
+  "description": "Ordem angelical associada à manifestação do poder divino.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 38
+      "unlockLevel": 41
     },
     {
       "name": "mahama",
-      "unlockLevel": 38
+      "unlockLevel": 41
+    },
+    {
+      "name": "detain",
+      "unlockLevel": 41
+    },
+    {
+      "name": "mediarama",
+      "unlockLevel": 41
     },
     {
       "name": "arid needle",
-      "unlockLevel": 40
+      "unlockLevel": 42
     },
     {
       "name": "makarakarn",
-      "unlockLevel": 48
+      "unlockLevel": 43
     },
     {
       "name": "mazionga",
+      "unlockLevel": 44
+    },
+    {
+      "name": "thunderclap",
       "unlockLevel": 45
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
     "mahama": {
       "effect": "death",
-      "cost": 12,
+      "cost": 15,
       "target": "enemies",
       "element": "bless",
       "chance": 30
+    },
+    "detain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mediarama": {
+      "effect": "heal",
+      "target": "allies",
+      "heal": 0.5,
+      "cost": 20
     },
     "arid needle": {
       "element": "physical",
       "power": 1.2,
       "cost": 0,
       "target": "enemy",
-      "physical": true
+      "physical": true,
+      "hpPercent": 12
     },
     "makarakarn": {
       "effect": "barrier",
-      "cost": 25,
+      "cost": 45,
       "target": "allies",
       "barrier": "magic"
     },
@@ -76,18 +102,48 @@
       "target": "enemies",
       "status": "shock",
       "chance": 13
+    },
+    "thunderclap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
     }
   },
-  "model": "models/SMT2/Tenshizoku/Virtue/idle.png",
+  "model": "models/Nocturne/Virtue.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 0.869,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x40",
+    "profileType": "compendium",
+    "originalSha256": "79392e460d19b5857474ab6850b25befed72c1c8eeddfa1242efbccb9164fcb3",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mahama": "special_attack",
+    "mediarama": "special_attack",
+    "arid needle": "special_attack",
+    "makarakarn": "special_attack",
+    "mazionga": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 132
 }

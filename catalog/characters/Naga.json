@@ -1,0 +1,145 @@
+{
+  "minLevel": 28,
+  "baseStats": {
+    "hp": 264,
+    "sp": 108,
+    "str": 13,
+    "mag": 8,
+    "vit": 16,
+    "agi": 7,
+    "luk": 8
+  },
+  "race": "Snake",
+  "affinities": {
+    "fire": "weak",
+    "elec": "drain"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 28
+    },
+    {
+      "name": "drain attack",
+      "unlockLevel": 28
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 28
+    },
+    {
+      "name": "trade",
+      "unlockLevel": 28
+    },
+    {
+      "name": "life gain",
+      "unlockLevel": 29
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 30
+    },
+    {
+      "name": "hell thrust",
+      "unlockLevel": 31
+    },
+    {
+      "name": "zionga",
+      "unlockLevel": 32
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "drain attack": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "trade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "life gain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    },
+    "hell thrust": {
+      "element": "physical",
+      "power": 2.15,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 12
+    },
+    "zionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 6,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 25
+    }
+  },
+  "id": "Naga",
+  "version": 1,
+  "name": "Naga",
+  "model": "models/Nocturne/Naga.glb",
+  "lore": "Serpente semidivina hindu e budista, associada às águas.",
+  "description": "Serpente semidivina hindu e budista, associada às águas.",
+  "nocturneSource": {
+    "modelCode": "0x4f",
+    "profileType": "compendium",
+    "originalSha256": "73b785f395002c625223293172bc59ba1b2993748a3f5032ef581b2a5b643437",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tarukaja": "special_attack",
+    "fog breath": "special_attack",
+    "hell thrust": "special_attack",
+    "zionga": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

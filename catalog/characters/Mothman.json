@@ -1,0 +1,139 @@
+{
+  "minLevel": 43,
+  "baseStats": {
+    "hp": 366,
+    "sp": 183,
+    "str": 11,
+    "mag": 18,
+    "vit": 18,
+    "agi": 8,
+    "luk": 8
+  },
+  "race": "Wilder",
+  "affinities": {
+    "fire": "null",
+    "elec": "weak",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 43
+    },
+    {
+      "name": "evil gaze",
+      "unlockLevel": 43
+    },
+    {
+      "name": "stun claw",
+      "unlockLevel": 43
+    },
+    {
+      "name": "trafuri",
+      "unlockLevel": 44
+    },
+    {
+      "name": "panic voice",
+      "unlockLevel": 45
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 46
+    },
+    {
+      "name": "null elec",
+      "unlockLevel": 47
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "evil gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 8
+    },
+    "stun claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "trafuri": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 25
+    },
+    "panic voice": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 30,
+      "cost": 8
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    },
+    "null elec": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Mothman",
+  "version": 1,
+  "name": "Mothman",
+  "model": "models/Nocturne/Mothman.glb",
+  "lore": "Criatura alada do folclore norte-americano.",
+  "description": "Criatura alada do folclore norte-americano.",
+  "nocturneSource": {
+    "modelCode": "0x7a",
+    "profileType": "compendium",
+    "originalSha256": "3cf04f08ae9bdac7ea42d65dfc0bd4719a187aa979450a9c6e6702846f3350aa",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stun claw": "special_attack",
+    "panic voice": "special_attack",
+    "fire breath": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

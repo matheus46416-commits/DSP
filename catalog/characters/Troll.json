@@ -1,0 +1,142 @@
+{
+  "minLevel": 38,
+  "baseStats": {
+    "hp": 354,
+    "sp": 144,
+    "str": 14,
+    "mag": 10,
+    "vit": 21,
+    "agi": 4,
+    "luk": 9
+  },
+  "race": "Fairy",
+  "affinities": {
+    "ice": "drain",
+    "curse_status": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 38
+    },
+    {
+      "name": "begging",
+      "unlockLevel": 38
+    },
+    {
+      "name": "mutudi",
+      "unlockLevel": 38
+    },
+    {
+      "name": "mabufula",
+      "unlockLevel": 39
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 40
+    },
+    {
+      "name": "life gain",
+      "unlockLevel": 41
+    },
+    {
+      "name": "lightoma",
+      "unlockLevel": 42
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 43
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "begging": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mutudi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "mabufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 15,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 12
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "life gain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "lightoma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 15,
+      "heal": 1
+    }
+  },
+  "id": "Troll",
+  "version": 1,
+  "name": "Troll",
+  "model": "models/Nocturne/Troll.glb",
+  "lore": "Criatura do folclore nórdico, habitante de regiões selvagens.",
+  "description": "Criatura do folclore nórdico, habitante de regiões selvagens.",
+  "nocturneSource": {
+    "modelCode": "0x37",
+    "profileType": "compendium",
+    "originalSha256": "b681fadcba0cd0071f6a488e581a0e1458ad31493243c88cd38b6472908b34c1",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mabufula": "special_attack",
+    "berserk": "special_attack",
+    "diarahan": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

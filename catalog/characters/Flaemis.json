@@ -1,64 +1,64 @@
 {
   "id": "Flaemis",
-  "lore": "Um elemental nascido das chamas puras de mana. Dança errantemente sem mente ou propósito, servindo como um catalisador ardente para elevar ou transformar outras entidades demoníacas.",
+  "lore": "Espírito elemental do fogo de Nocturne.",
   "name": "Flaemis",
   "race": "Element",
-  "minLevel": 17,
+  "minLevel": 20,
   "baseStats": {
-    "hp": 140,
-    "sp": 90,
-    "str": 9,
+    "hp": 156,
+    "sp": 96,
+    "str": 10,
     "mag": 12,
     "vit": 6,
     "agi": 6,
     "luk": 7
   },
   "affinities": {
+    "fire": "drain",
     "ice": "weak",
-    "bless": "null",
+    "expel": "null",
+    "death": "null",
     "curse": "null",
-    "fire": "drain"
+    "bless": "null"
   },
-  "description": "Elemental de fogo.",
+  "description": "Espírito elemental do fogo de Nocturne.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 17
-    },
-    {
-      "name": "media",
-      "unlockLevel": 17
+      "unlockLevel": 20
     },
     {
       "name": "maragi",
       "unlockLevel": 20
     },
     {
-      "name": "makakaja",
-      "unlockLevel": 24
+      "name": "bright might",
+      "unlockLevel": 20
     },
     {
-      "name": "agilao",
+      "name": "makakaja",
+      "unlockLevel": 21
+    },
+    {
+      "name": "media",
       "unlockLevel": 22
     },
     {
-      "name": "bright might",
-      "unlockLevel": 28
+      "name": "null mind",
+      "unlockLevel": 23
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 24
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
-    },
-    "media": {
-      "effect": "heal",
-      "cost": 8,
-      "target": "allies",
-      "heal": 0.22
     },
     "maragi": {
       "element": "fire",
@@ -66,33 +66,67 @@
       "cost": 8,
       "target": "enemies"
     },
+    "bright might": {
+      "effect": "passive",
+      "cost": 0
+    },
     "makakaja": {
       "effect": "stage",
-      "cost": 8,
+      "cost": 12,
       "target": "allies",
       "stage": "magic",
       "delta": 1
+    },
+    "media": {
+      "effect": "heal",
+      "cost": 12,
+      "target": "allies",
+      "heal": 0.22
+    },
+    "null mind": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     },
     "agilao": {
       "element": "fire",
       "power": 1.55,
       "cost": 6,
       "target": "enemy"
-    },
-    "bright might": {
-      "effect": "passive"
     }
   },
-  "model": "models/SMT2/Flaemis/idle.png",
+  "model": "models/Nocturne/Flaemis.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "special_attack"
   ],
-  "viewportScale": 0.869,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x24",
+    "profileType": "compendium",
+    "originalSha256": "dbc3f1922cf44c49cac68ca68801fe3d4a1e4a0d6d59cf66d769127b6e682eb6",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "maragi": "special_attack",
+    "makakaja": "special_attack",
+    "media": "special_attack",
+    "agilao": "special_attack"
+  },
+  "renderSize": 1.45,
+  "targetHeightPx": 78
 }

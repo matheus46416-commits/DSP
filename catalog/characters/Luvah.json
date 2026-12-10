@@ -1,0 +1,107 @@
+{
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 1300,
+    "sp": 300,
+    "str": 20,
+    "mag": 10,
+    "vit": 20,
+    "agi": 8,
+    "luk": 1
+  },
+  "race": "Zoa",
+  "affinities": {
+    "elec": "weak",
+    "force": "repel",
+    "expel": "null",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 30
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 30
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    }
+  },
+  "id": "Luvah",
+  "version": 1,
+  "name": "Luvah",
+  "model": "models/Nocturne/Luvah.glb",
+  "lore": "Uma das quatro entidades de Albion, nomeada a partir da mitologia literária de William Blake.",
+  "description": "Uma das quatro entidades de Albion, nomeada a partir da mitologia literária de William Blake.",
+  "nocturneSource": {
+    "modelCode": "0x119",
+    "profileType": "internal_boss",
+    "originalSha256": "fc0fa4d76518bd3d62d127a4c0b4f80e9c9015c18593a1b5f93733eea59ca2ad",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zandyne": "special_attack",
+    "mazandyne": "special_attack",
+    "samarecarm": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 215
+}

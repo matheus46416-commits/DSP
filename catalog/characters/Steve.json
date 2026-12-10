@@ -332,5 +332,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/Steve.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 128
 }

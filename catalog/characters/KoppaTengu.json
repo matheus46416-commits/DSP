@@ -1,0 +1,140 @@
+{
+  "minLevel": 19,
+  "baseStats": {
+    "hp": 144,
+    "sp": 87,
+    "str": 7,
+    "mag": 10,
+    "vit": 5,
+    "agi": 13,
+    "luk": 8
+  },
+  "race": "Yoma",
+  "affinities": {
+    "force": "null",
+    "mind": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 19
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 19
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 19
+    },
+    {
+      "name": "watchful",
+      "unlockLevel": 20
+    },
+    {
+      "name": "shibaboo",
+      "unlockLevel": 21
+    },
+    {
+      "name": "makatora",
+      "unlockLevel": 22
+    },
+    {
+      "name": "kamikaze",
+      "unlockLevel": 23
+    },
+    {
+      "name": "zanma",
+      "unlockLevel": 24
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "watchful": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "shibaboo": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "bind",
+      "chance": 65,
+      "cost": 5
+    },
+    "makatora": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "kamikaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "zanma": {
+      "element": "force",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    }
+  },
+  "id": "KoppaTengu",
+  "version": 1,
+  "name": "Koppa Tengu",
+  "model": "models/Nocturne/KoppaTengu.glb",
+  "lore": "Tengu de ordem menor associado às montanhas.",
+  "description": "Tengu de ordem menor associado às montanhas.",
+  "nocturneSource": {
+    "modelCode": "0x34",
+    "profileType": "compendium",
+    "originalSha256": "4766e273e489dffd12684079b4d1a903fd8dc2fa3e975af55c8efc840cf82644",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "wing buffet": "attack",
+    "tarukaja": "attack",
+    "shibaboo": "attack",
+    "zanma": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 90
+}

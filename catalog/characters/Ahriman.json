@@ -1,0 +1,71 @@
+{
+  "minLevel": 99,
+  "baseStats": {
+    "hp": 18000,
+    "sp": 6000,
+    "str": 40,
+    "mag": 40,
+    "vit": 20,
+    "agi": 20,
+    "luk": 20
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "expel": "repel",
+    "death": "repel",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 99
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "Ahriman",
+  "version": 1,
+  "name": "Ahriman",
+  "model": "models/Nocturne/Ahriman.glb",
+  "lore": "Entidade ligada à Razão Shijima, que busca um mundo sem conflitos.",
+  "description": "Entidade ligada à Razão Shijima, que busca um mundo sem conflitos.",
+  "nocturneSource": {
+    "modelCode": "0x102",
+    "profileType": "internal_boss",
+    "originalSha256": "b57c12dbd8b2691226edbc109d5461545fd9de1f6d2b052a0002115e28bbe871",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 225
+}

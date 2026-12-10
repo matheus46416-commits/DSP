@@ -1,0 +1,151 @@
+{
+  "minLevel": 69,
+  "baseStats": {
+    "hp": 564,
+    "sp": 279,
+    "str": 26,
+    "mag": 24,
+    "vit": 25,
+    "agi": 13,
+    "luk": 15
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "repel",
+    "curse": "repel",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 69
+    },
+    {
+      "name": "attack all",
+      "unlockLevel": 69
+    },
+    {
+      "name": "panic voice",
+      "unlockLevel": 69
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 70
+    },
+    {
+      "name": "intimidate",
+      "unlockLevel": 71
+    },
+    {
+      "name": "retaliate",
+      "unlockLevel": 72
+    },
+    {
+      "name": "ice repel",
+      "unlockLevel": 73
+    },
+    {
+      "name": "hades blast",
+      "unlockLevel": 74
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "attack all": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "panic voice": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 30,
+      "cost": 8
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "intimidate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "retaliate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "ice repel": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "hades blast": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 90,
+      "baseCritical": 43,
+      "cost": 0,
+      "hpPercent": 32
+    }
+  },
+  "id": "Abaddon",
+  "version": 1,
+  "name": "Abaddon",
+  "model": "models/Nocturne/Abaddon.glb",
+  "lore": "Figura bíblica associada ao abismo.",
+  "description": "Figura bíblica associada ao abismo.",
+  "nocturneSource": {
+    "modelCode": "0x70",
+    "profileType": "compendium",
+    "originalSha256": "8ace423aa36aa390ccd7039e7fe73ff9268782f8e9722a69f3ecf0b61cfd8d4a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "panic voice": "special_attack",
+    "mabufudyne": "special_attack",
+    "hades blast": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 225
+}

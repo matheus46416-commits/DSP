@@ -1,0 +1,137 @@
+{
+  "minLevel": 20,
+  "baseStats": {
+    "hp": 180,
+    "sp": 78,
+    "str": 13,
+    "mag": 6,
+    "vit": 10,
+    "agi": 7,
+    "luk": 8
+  },
+  "race": "Brute",
+  "affinities": {
+    "physical": "resist",
+    "curse_status": "weak",
+    "nerve": "weak",
+    "mind": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 20
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 20
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 20
+    },
+    {
+      "name": "life bonus",
+      "unlockLevel": 21
+    },
+    {
+      "name": "brutal slash",
+      "unlockLevel": 22
+    },
+    {
+      "name": "persuade",
+      "unlockLevel": 23
+    },
+    {
+      "name": "kamikaze",
+      "unlockLevel": 24
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "life bonus": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "brutal slash": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "persuade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "kamikaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Momunofu",
+  "version": 1,
+  "name": "Momunofu",
+  "model": "models/Nocturne/Momunofu.glb",
+  "lore": "Guerreiro sobrenatural inspirado nas tradições militares japonesas.",
+  "description": "Guerreiro sobrenatural inspirado nas tradições militares japonesas.",
+  "nocturneSource": {
+    "modelCode": "0x60",
+    "profileType": "compendium",
+    "originalSha256": "be8584709b018116a8f57223c571d04a8da4ff0a752c5ec78473373eb0ef85b1",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "lunge": "special_attack",
+    "focus": "special_attack",
+    "brutal slash": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

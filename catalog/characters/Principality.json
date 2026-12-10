@@ -1,61 +1,71 @@
 {
   "id": "Principality",
-  "lore": "O sétimo coro da hierarquia angelical. Eles vigiam as nações, cidades e líderes da Terra, guiando o destino dos povos de acordo com os desígnios divinos.",
+  "lore": "Ordem angelical associada à proteção de comunidades.",
   "name": "Principality",
   "race": "Divine",
-  "minLevel": 25,
+  "minLevel": 28,
   "baseStats": {
-    "hp": 200,
-    "sp": 110,
-    "str": 10,
+    "hp": 222,
+    "sp": 120,
+    "str": 11,
     "mag": 12,
     "vit": 9,
     "agi": 7,
     "luk": 9
   },
   "affinities": {
+    "expel": "null",
     "death": "weak",
-    "mind": "weak",
-    "bless": "repel"
+    "curse_status": "weak",
+    "curse": "weak",
+    "bless": "null"
   },
-  "description": "Principado.",
+  "description": "Ordem angelical associada à proteção de comunidades.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 25
+      "unlockLevel": 28
     },
     {
-      "name": "heat wave",
-      "unlockLevel": 25
+      "name": "bright might",
+      "unlockLevel": 28
     },
     {
       "name": "zanma",
       "unlockLevel": 28
     },
     {
+      "name": "kinspeak",
+      "unlockLevel": 28
+    },
+    {
       "name": "diarama",
+      "unlockLevel": 29
+    },
+    {
+      "name": "mana bonus",
       "unlockLevel": 30
     },
     {
       "name": "hamaon",
-      "unlockLevel": 35
+      "unlockLevel": 31
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 32
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "heat wave": {
-      "element": "physical",
-      "power": 1.3,
-      "cost": 0,
-      "target": "enemies",
-      "physical": true,
-      "hpPercent": 10
+    "bright might": {
+      "effect": "passive",
+      "cost": 0
     },
     "zanma": {
       "element": "force",
@@ -63,30 +73,72 @@
       "cost": 6,
       "target": "enemy"
     },
+    "kinspeak": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
     "diarama": {
       "effect": "heal",
       "target": "ally",
       "cost": 7,
       "heal": 0.5
     },
+    "mana bonus": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
     "hamaon": {
       "effect": "death",
-      "cost": 12,
+      "cost": 10,
       "target": "enemy",
       "element": "bless",
       "chance": 60
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
     }
   },
-  "model": "models/SMT2/Tenshizoku/Principality/idle.png",
+  "model": "models/Nocturne/Principality.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 1.104,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x42",
+    "profileType": "compendium",
+    "originalSha256": "d21721ae407680cc74db1c19899599d05fdd1d7644da686971ea17fbdb43d9e1",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zanma": "special_attack",
+    "diarama": "special_attack",
+    "hamaon": "special_attack",
+    "heat wave": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 126
 }

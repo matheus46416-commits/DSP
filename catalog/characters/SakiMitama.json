@@ -1,0 +1,153 @@
+{
+  "minLevel": 35,
+  "baseStats": {
+    "hp": 270,
+    "sp": 138,
+    "str": 10,
+    "mag": 11,
+    "vit": 10,
+    "agi": 11,
+    "luk": 20
+  },
+  "race": "Mitama",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 35
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 35
+    },
+    {
+      "name": "trade",
+      "unlockLevel": 35
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 35
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 36
+    },
+    {
+      "name": "mediarama",
+      "unlockLevel": 37
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 38
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 39
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 9,
+      "status": "sleep",
+      "chance": 45
+    },
+    "trade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "mediarama": {
+      "effect": "heal",
+      "target": "allies",
+      "heal": 0.5,
+      "cost": 20
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    }
+  },
+  "id": "SakiMitama",
+  "version": 1,
+  "name": "Saki Mitama",
+  "model": "models/Nocturne/SakiMitama.glb",
+  "lore": "Aspecto da alma na tradição xintoísta, ligado à felicidade.",
+  "description": "Aspecto da alma na tradição xintoísta, ligado à felicidade.",
+  "nocturneSource": {
+    "modelCode": "0x28",
+    "profileType": "compendium",
+    "originalSha256": "2c856ed408f30f2e61ff841f222eb8da12395908c08251716d71ebc98a690383",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "dormina": "special_attack",
+    "mazanma": "special_attack",
+    "mediarama": "special_attack",
+    "mazionga": "special_attack",
+    "tetrakarn": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 84
+}

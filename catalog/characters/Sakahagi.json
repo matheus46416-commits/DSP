@@ -1,0 +1,166 @@
+{
+  "minLevel": 45,
+  "baseStats": {
+    "hp": 360,
+    "sp": 186,
+    "str": 17,
+    "mag": 17,
+    "vit": 15,
+    "agi": 15,
+    "luk": 11
+  },
+  "race": "Foul",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 45
+    },
+    {
+      "name": "maragion",
+      "unlockLevel": 45
+    },
+    {
+      "name": "mabufula",
+      "unlockLevel": 45
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 45
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 45
+    },
+    {
+      "name": "panic voice",
+      "unlockLevel": 45
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 45
+    },
+    {
+      "name": "null force",
+      "unlockLevel": 46
+    },
+    {
+      "name": "null elec",
+      "unlockLevel": 47
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "maragion": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "mabufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 15,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 12
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "panic voice": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 30,
+      "cost": 8
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "null force": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "null elec": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Sakahagi",
+  "version": 1,
+  "name": "Sakahagi",
+  "model": "models/Nocturne/Sakahagi.glb",
+  "lore": "Manikin que se volta contra seu povo em busca de poder individual.",
+  "description": "Manikin que se volta contra seu povo em busca de poder individual.",
+  "nocturneSource": {
+    "modelCode": "0xcd",
+    "profileType": "compendium",
+    "originalSha256": "3b371f79ea836be7c9b64a79298e68e43e4d8e71999a2d55411275bd7c519ab9",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "maragion": "special_attack",
+    "mabufula": "special_attack",
+    "mazionga": "special_attack",
+    "mazanma": "special_attack",
+    "panic voice": "special_attack",
+    "war cry": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

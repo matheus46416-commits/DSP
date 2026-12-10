@@ -1,45 +1,61 @@
 {
   "id": "JackOLantern",
-  "lore": "O espírito de um homem avarento e enganador chamado Jack, que enganou o próprio Diabo em vida. Rejeitado tanto pelo Céu quanto pelo Inferno após sua morte, foi condenado a vagar eternamente pela escuridão iluminando seu caminho apenas com uma brasa infernal dentro de um nabo escavado.",
-  "name": "Jack O'Lantern",
+  "lore": "Figura folclórica associada a lanternas e às histórias de Jack errante.",
+  "name": "Jack-o'-Lantern",
   "race": "Fairy",
-  "minLevel": 16,
+  "minLevel": 19,
   "baseStats": {
-    "hp": 150,
-    "sp": 80,
-    "str": 7,
-    "mag": 11,
+    "hp": 162,
+    "sp": 87,
+    "str": 8,
+    "mag": 10,
     "vit": 8,
     "agi": 6,
     "luk": 7
   },
   "affinities": {
-    "ice": "weak",
-    "fire": "drain"
+    "fire": "drain",
+    "ice": "weak"
   },
-  "description": "Abóbora flamejante.",
+  "description": "Figura folclórica associada a lanternas e às histórias de Jack errante.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 16
+      "unlockLevel": 19
     },
     {
       "name": "agi",
-      "unlockLevel": 16
+      "unlockLevel": 19
     },
     {
-      "name": "agilao",
+      "name": "maragi",
+      "unlockLevel": 19
+    },
+    {
+      "name": "nag",
+      "unlockLevel": 19
+    },
+    {
+      "name": "stun gaze",
       "unlockLevel": 20
     },
     {
-      "name": "fire breath",
-      "unlockLevel": 26
+      "name": "lunge",
+      "unlockLevel": 21
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 22
+    },
+    {
+      "name": "anti-ice",
+      "unlockLevel": 23
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
@@ -50,30 +66,80 @@
       "cost": 3,
       "target": "enemy"
     },
+    "maragi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 8,
+      "target": "enemies"
+    },
+    "nag": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stun gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "stun",
+      "chance": 40,
+      "cost": 5
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    },
     "agilao": {
       "element": "fire",
       "power": 1.55,
       "cost": 6,
       "target": "enemy"
     },
-    "fire breath": {
-      "element": "fire",
-      "power": 0.72,
-      "cost": 9,
-      "target": "random",
-      "hits": 3
+    "anti-ice": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     }
   },
-  "model": "models/SMT2/JackOLantern/idle.png",
+  "model": "models/Nocturne/JackOLantern.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 0.75,
+  "viewportScale": 1.0,
   "airborne": false,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x3a",
+    "profileType": "compendium",
+    "originalSha256": "746f567263f0a3335c45b19ac57a203b17fa4b95147b68b41985e7dcaf54fa97",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "agi": "special_attack",
+    "maragi": "special_attack",
+    "stun gaze": "special_attack",
+    "lunge": "special_attack",
+    "agilao": "special_attack"
+  },
+  "renderSize": 1.45,
+  "targetHeightPx": 96
 }

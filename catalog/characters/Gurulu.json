@@ -1,0 +1,168 @@
+{
+  "minLevel": 63,
+  "baseStats": {
+    "hp": 492,
+    "sp": 255,
+    "str": 18,
+    "mag": 22,
+    "vit": 19,
+    "agi": 24,
+    "luk": 12
+  },
+  "race": "Raptor",
+  "affinities": {
+    "expel": "weak",
+    "death": "repel",
+    "curse_status": "null",
+    "nerve": "null",
+    "curse": "repel",
+    "bless": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 63
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 63
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 63
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 63
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 64
+    },
+    {
+      "name": "flatter",
+      "unlockLevel": 65
+    },
+    {
+      "name": "wind cutter",
+      "unlockLevel": 66
+    },
+    {
+      "name": "bolt storm",
+      "unlockLevel": 67
+    },
+    {
+      "name": "avenge",
+      "unlockLevel": 68
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "flatter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "wind cutter": {
+      "element": "force",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 13
+    },
+    "bolt storm": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "avenge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Gurulu",
+  "version": 1,
+  "name": "Gurulu",
+  "model": "models/Nocturne/Gurulu.glb",
+  "lore": "Ave sobrenatural da tradição hindu e budista.",
+  "description": "Ave sobrenatural da tradição hindu e budista.",
+  "nocturneSource": {
+    "modelCode": "0x9a",
+    "profileType": "compendium",
+    "originalSha256": "9cb5faa0fe01e479f79c4b1f3562dec09a48d7be354fba44d732215695c9b3d4",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zandyne": "special_attack",
+    "fog breath": "special_attack",
+    "mazandyne": "special_attack",
+    "mamudoon": "special_attack",
+    "wind cutter": "special_attack",
+    "bolt storm": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 126
+}

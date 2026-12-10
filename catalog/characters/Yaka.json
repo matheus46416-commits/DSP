@@ -1,12 +1,12 @@
 {
   "id": "Yaka",
-  "lore": "Espíritos da natureza e da terra na mitologia hindu e budista (Yakshas). Embora frequentemente associados à guarda de tesouros ocultos, muitos assumem formas grotescas e devoram viajantes perdidos nas florestas.",
+  "lore": "Espírito das tradições do Sri Lanka associado a doenças.",
   "name": "Yaka",
   "race": "Haunt",
-  "minLevel": 15,
+  "minLevel": 17,
   "baseStats": {
-    "hp": 140,
-    "sp": 75,
+    "hp": 150,
+    "sp": 81,
     "str": 8,
     "mag": 10,
     "vit": 8,
@@ -15,69 +15,149 @@
   },
   "affinities": {
     "ice": "weak",
+    "expel": "weak",
+    "death": "null",
+    "curse": "null",
     "bless": "weak"
   },
-  "description": "Espírito maligno.",
+  "description": "Espírito das tradições do Sri Lanka associado a doenças.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 15
+      "unlockLevel": 17
     },
     {
-      "name": "poison bite",
-      "unlockLevel": 15
+      "name": "deathtouch",
+      "unlockLevel": 17
     },
     {
-      "name": "sukunda",
+      "name": "tarunda",
+      "unlockLevel": 17
+    },
+    {
+      "name": "mazio",
       "unlockLevel": 18
     },
     {
-      "name": "mudo",
+      "name": "taunt",
+      "unlockLevel": 19
+    },
+    {
+      "name": "dia",
+      "unlockLevel": 20
+    },
+    {
+      "name": "venom claw",
+      "unlockLevel": 21
+    },
+    {
+      "name": "diarama",
       "unlockLevel": 22
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "poison bite": {
-      "element": "physical",
-      "power": 1.2,
-      "cost": 0,
+    "deathtouch": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 1.0,
       "target": "enemy",
-      "physical": true,
-      "status": "poison",
-      "chance": 35
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 5
     },
-    "sukunda": {
+    "tarunda": {
       "effect": "stage",
-      "cost": 8,
+      "cost": 20,
       "target": "enemies",
-      "stage": "accuracy",
+      "stage": "attack",
       "delta": -1
     },
-    "mudo": {
-      "effect": "death",
-      "element": "curse",
+    "mazio": {
+      "element": "elec",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 10
+    },
+    "taunt": {
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -2,
+      "provoke": true,
+      "cost": 20
+    },
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    },
+    "venom claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
       "target": "enemy",
-      "cost": 6,
-      "chance": 25
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 18
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
     }
   },
-  "model": "models/SMT2/Yaka/idle.png",
+  "model": "models/Nocturne/Yaka.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 0.75,
+  "viewportScale": 1.0,
   "airborne": false,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x81",
+    "profileType": "compendium",
+    "originalSha256": "e3f55ed70994d4795a7f866aa10d3584b5c7806f96a1887c1aa5136f2cd2037a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "deathtouch": "special_attack",
+    "tarunda": "special_attack",
+    "mazio": "special_attack",
+    "taunt": "special_attack",
+    "dia": "special_attack",
+    "venom claw": "special_attack",
+    "diarama": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 126
 }

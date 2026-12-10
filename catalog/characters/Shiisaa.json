@@ -1,0 +1,158 @@
+{
+  "minLevel": 13,
+  "baseStats": {
+    "hp": 120,
+    "sp": 57,
+    "str": 9,
+    "mag": 6,
+    "vit": 7,
+    "agi": 9,
+    "luk": 6
+  },
+  "race": "Holy",
+  "affinities": {
+    "fire": "weak",
+    "elec": "drain",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 13
+    },
+    {
+      "name": "shock",
+      "unlockLevel": 13
+    },
+    {
+      "name": "feral claw",
+      "unlockLevel": 13
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 14
+    },
+    {
+      "name": "brainwash",
+      "unlockLevel": 15
+    },
+    {
+      "name": "stone bite",
+      "unlockLevel": 16
+    },
+    {
+      "name": "counter",
+      "unlockLevel": 17
+    },
+    {
+      "name": "anti-fire",
+      "unlockLevel": 18
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "shock": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 0.8333,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 17,
+      "cost": 9
+    },
+    "feral claw": {
+      "element": "physical",
+      "power": 1.1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 6
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "brainwash": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stone bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "status": "stone",
+      "chance": 60,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "counter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "anti-fire": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Shiisaa",
+  "version": 1,
+  "name": "Shiisaa",
+  "model": "models/Nocturne/Shiisaa.glb",
+  "lore": "Guardião leonino de Okinawa, protetor de moradias.",
+  "description": "Guardião leonino de Okinawa, protetor de moradias.",
+  "nocturneSource": {
+    "modelCode": "0x21",
+    "profileType": "compendium",
+    "originalSha256": "f8300cabef63519add67f5bf13044cb9778dfd0cf834ff064152adb171d65abc",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "shock": "special_attack",
+    "feral claw": "special_attack",
+    "war cry": "special_attack",
+    "stone bite": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

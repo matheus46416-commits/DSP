@@ -1,0 +1,143 @@
+{
+  "minLevel": 39,
+  "baseStats": {
+    "hp": 312,
+    "sp": 165,
+    "str": 16,
+    "mag": 16,
+    "vit": 13,
+    "agi": 11,
+    "luk": 10
+  },
+  "race": "Kishin",
+  "affinities": {
+    "expel": "repel",
+    "death": "null",
+    "curse": "null",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 39
+    },
+    {
+      "name": "chaos blade",
+      "unlockLevel": 39
+    },
+    {
+      "name": "mamudo",
+      "unlockLevel": 39
+    },
+    {
+      "name": "wooing",
+      "unlockLevel": 40
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 41
+    },
+    {
+      "name": "makajamon",
+      "unlockLevel": 42
+    },
+    {
+      "name": "beckon call",
+      "unlockLevel": 43
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "chaos blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 95,
+      "baseCritical": 20,
+      "status": "panic",
+      "chance": 30,
+      "cost": 0,
+      "hpPercent": 32
+    },
+    "mamudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 15,
+      "chance": 25
+    },
+    "wooing": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "makajamon": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 20,
+      "cost": 11
+    },
+    "beckon call": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 15
+    }
+  },
+  "id": "Okuninushi",
+  "version": 1,
+  "name": "Okuninushi",
+  "model": "models/Nocturne/Okuninushi.glb",
+  "lore": "Divindade japonesa ligada à formação da terra e à medicina.",
+  "description": "Divindade japonesa ligada à formação da terra e à medicina.",
+  "nocturneSource": {
+    "modelCode": "0x19",
+    "profileType": "compendium",
+    "originalSha256": "4ad6aad28bb220f0375c362d34e869d6ba41c8f1adf7b740415af56126897849",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "chaos blade": "special_attack",
+    "mamudo": "special_attack",
+    "agidyne": "special_attack",
+    "makajamon": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -1,0 +1,158 @@
+{
+  "minLevel": 67,
+  "baseStats": {
+    "hp": 504,
+    "sp": 285,
+    "str": 16,
+    "mag": 28,
+    "vit": 17,
+    "agi": 15,
+    "luk": 14
+  },
+  "race": "Femme",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 67
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 67
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 67
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 67
+    },
+    {
+      "name": "elec boost",
+      "unlockLevel": 68
+    },
+    {
+      "name": "force boost",
+      "unlockLevel": 69
+    },
+    {
+      "name": "ice boost",
+      "unlockLevel": 70
+    },
+    {
+      "name": "mana surge",
+      "unlockLevel": 71
+    },
+    {
+      "name": "megidola",
+      "unlockLevel": 72
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    },
+    "elec boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "force boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "ice boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mana surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "megidola": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 37
+    }
+  },
+  "id": "Atropos",
+  "version": 1,
+  "name": "Atropos",
+  "model": "models/Nocturne/Atropos.glb",
+  "lore": "Moiras gregas: Atropos encerra o fio do destino.",
+  "description": "Moiras gregas: Atropos encerra o fio do destino.",
+  "nocturneSource": {
+    "modelCode": "0xaf",
+    "profileType": "compendium",
+    "originalSha256": "079bfda8160ca9080a0f52fd8e794f5c0ece76d8e3b771eddccd3792fa95cdef",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "ziodyne": "special_attack",
+    "zandyne": "special_attack",
+    "bufudyne": "special_attack",
+    "megidola": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

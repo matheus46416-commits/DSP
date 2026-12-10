@@ -1,0 +1,148 @@
+{
+  "minLevel": 25,
+  "baseStats": {
+    "hp": 204,
+    "sp": 120,
+    "str": 8,
+    "mag": 15,
+    "vit": 9,
+    "agi": 8,
+    "luk": 5
+  },
+  "race": "Wilder",
+  "affinities": {
+    "elec": "drain",
+    "force": "weak",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 25
+    },
+    {
+      "name": "zionga",
+      "unlockLevel": 25
+    },
+    {
+      "name": "lightoma",
+      "unlockLevel": 25
+    },
+    {
+      "name": "feral claw",
+      "unlockLevel": 26
+    },
+    {
+      "name": "shock",
+      "unlockLevel": 27
+    },
+    {
+      "name": "needle rush",
+      "unlockLevel": 28
+    },
+    {
+      "name": "elec boost",
+      "unlockLevel": 29
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 6,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 25
+    },
+    "lightoma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "feral claw": {
+      "element": "physical",
+      "power": 1.1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 6
+    },
+    "shock": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 0.8333,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 17,
+      "cost": 9
+    },
+    "needle rush": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "cost": 0,
+      "hpPercent": 10
+    },
+    "elec boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Raiju",
+  "version": 1,
+  "name": "Raiju",
+  "model": "models/Nocturne/Raiju.glb",
+  "lore": "Animal sobrenatural japonês dos raios e das tempestades.",
+  "description": "Animal sobrenatural japonês dos raios e das tempestades.",
+  "nocturneSource": {
+    "modelCode": "0x7b",
+    "profileType": "compendium",
+    "originalSha256": "8570a7bc69b379d0588c7046c75758098cdc39f58fa0d308a794d40bb99249e8",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zionga": "special_attack",
+    "feral claw": "special_attack",
+    "shock": "special_attack",
+    "needle rush": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

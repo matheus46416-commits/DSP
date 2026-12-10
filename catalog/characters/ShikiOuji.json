@@ -1,0 +1,154 @@
+{
+  "minLevel": 54,
+  "baseStats": {
+    "hp": 420,
+    "sp": 234,
+    "str": 14,
+    "mag": 24,
+    "vit": 16,
+    "agi": 10,
+    "luk": 10
+  },
+  "race": "Brute",
+  "affinities": {
+    "physical": "null",
+    "fire": "weak",
+    "expel": "repel",
+    "death": "repel",
+    "curse": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 54
+    },
+    {
+      "name": "stun needle",
+      "unlockLevel": 54
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 54
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 54
+    },
+    {
+      "name": "brainwash",
+      "unlockLevel": 55
+    },
+    {
+      "name": "mute gaze",
+      "unlockLevel": 56
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 57
+    },
+    {
+      "name": "megido",
+      "unlockLevel": 58
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "stun needle": {
+      "effect": "status",
+      "cost": 0,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 40,
+      "hpPercent": 7
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "brainwash": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mute gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40,
+      "cost": 5
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "megido": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    }
+  },
+  "id": "ShikiOuji",
+  "version": 1,
+  "name": "Shiki-Ouji",
+  "model": "models/Nocturne/ShikiOuji.glb",
+  "lore": "Espírito de papel associado ao onmyodo.",
+  "description": "Espírito de papel associado ao onmyodo.",
+  "nocturneSource": {
+    "modelCode": "0x5d",
+    "profileType": "compendium",
+    "originalSha256": "0a14342230c29f779137d323a41f93959aad87b968befed7a3d60fc40f9702d8",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stun needle": "special_attack",
+    "mamudoon": "special_attack",
+    "dekaja": "special_attack",
+    "mute gaze": "special_attack",
+    "mahamaon": "special_attack",
+    "megido": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

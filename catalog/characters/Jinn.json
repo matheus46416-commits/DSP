@@ -1,0 +1,144 @@
+{
+  "minLevel": 44,
+  "baseStats": {
+    "hp": 342,
+    "sp": 189,
+    "str": 14,
+    "mag": 19,
+    "vit": 13,
+    "agi": 14,
+    "luk": 8
+  },
+  "race": "Yoma",
+  "affinities": {
+    "force": "drain",
+    "nerve": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 44
+    },
+    {
+      "name": "force boost",
+      "unlockLevel": 44
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 44
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 44
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 45
+    },
+    {
+      "name": "kamikaze",
+      "unlockLevel": 46
+    },
+    {
+      "name": "flatter",
+      "unlockLevel": 47
+    },
+    {
+      "name": "taunt",
+      "unlockLevel": 48
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "force boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    },
+    "kamikaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "flatter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "taunt": {
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -2,
+      "provoke": true,
+      "cost": 20
+    }
+  },
+  "id": "Jinn",
+  "version": 1,
+  "name": "Jinn",
+  "model": "models/Nocturne/Jinn.glb",
+  "lore": "Espírito da tradição árabe capaz de assumir formas diversas.",
+  "description": "Espírito da tradição árabe capaz de assumir formas diversas.",
+  "nocturneSource": {
+    "modelCode": "0x2f",
+    "profileType": "compendium",
+    "originalSha256": "24efa11954469f9a07fea4e3cae2a25cbdeff7dba062e63092e50cd1450e5e20",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zandyne": "special_attack",
+    "mazanma": "special_attack",
+    "diarama": "special_attack",
+    "taunt": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

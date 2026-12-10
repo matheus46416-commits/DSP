@@ -1,0 +1,71 @@
+{
+  "minLevel": 85,
+  "baseStats": {
+    "hp": 13000,
+    "sp": 5000,
+    "str": 35,
+    "mag": 30,
+    "vit": 20,
+    "agi": 20,
+    "luk": 20
+  },
+  "race": "Deity",
+  "affinities": {
+    "expel": "repel",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 85
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "BaalAvatar",
+  "version": 1,
+  "name": "Baal Avatar",
+  "model": "models/Nocturne/BaalAvatar.glb",
+  "lore": "Entidade divina ligada à Razão Yosuga e à supremacia dos fortes.",
+  "description": "Entidade divina ligada à Razão Yosuga e à supremacia dos fortes.",
+  "nocturneSource": {
+    "modelCode": "0x120",
+    "profileType": "internal_boss",
+    "originalSha256": "26360178f01ffca1d078b58cdcb14ce095481128685253c050934405435e3372",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 215
+}

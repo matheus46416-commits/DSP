@@ -1,0 +1,165 @@
+{
+  "minLevel": 21,
+  "baseStats": {
+    "hp": 186,
+    "sp": 99,
+    "str": 9,
+    "mag": 12,
+    "vit": 10,
+    "agi": 7,
+    "luk": 7
+  },
+  "race": "Holy",
+  "affinities": {
+    "elec": "weak",
+    "expel": "null",
+    "curse_status": "null",
+    "mind": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 21
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 21
+    },
+    {
+      "name": "mabufu",
+      "unlockLevel": 21
+    },
+    {
+      "name": "media",
+      "unlockLevel": 21
+    },
+    {
+      "name": "life refill",
+      "unlockLevel": 22
+    },
+    {
+      "name": "stun bite",
+      "unlockLevel": 23
+    },
+    {
+      "name": "tetraja",
+      "unlockLevel": 24
+    },
+    {
+      "name": "me patra",
+      "unlockLevel": 25
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 26
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "mabufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 10
+    },
+    "media": {
+      "effect": "heal",
+      "cost": 12,
+      "target": "allies",
+      "heal": 0.22
+    },
+    "life refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stun bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "tetraja": {
+      "effect": "tetraja",
+      "target": "allies",
+      "cost": 15
+    },
+    "me patra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    }
+  },
+  "id": "Unicorn",
+  "version": 1,
+  "name": "Unicorn",
+  "model": "models/Nocturne/Unicorn.glb",
+  "lore": "Animal lendário de chifre único, associado à pureza.",
+  "description": "Animal lendário de chifre único, associado à pureza.",
+  "nocturneSource": {
+    "modelCode": "0x23",
+    "profileType": "compendium",
+    "originalSha256": "dd543d52cd8cdeda10f7bca82e33a05334479294d0740e57cfbe7c6ed480d905",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "rakukaja": "special_attack",
+    "mabufu": "special_attack",
+    "media": "special_attack",
+    "stun bite": "special_attack",
+    "tetraja": "special_attack",
+    "diarama": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 140
+}

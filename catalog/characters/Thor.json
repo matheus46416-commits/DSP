@@ -1,90 +1,72 @@
 {
   "id": "Thor",
-  "lore": "O poderoso deus nórdico do trovão, da tempestade e da força, filho de Odin. Empunhando seu martelo mágico Mjölnir, ele protege Asgard e Midgard contra os gigantes, muitas vezes alinhando-se às forças da Ordem como um executor implacável.",
+  "lore": "Deus nórdico do trovão, defensor de Asgard e portador de Mjölnir.",
   "name": "Thor",
   "race": "Kishin",
-  "minLevel": 32,
+  "minLevel": 76,
   "baseStats": {
-    "hp": 420,
-    "sp": 180,
+    "hp": 612,
+    "sp": 288,
     "str": 28,
     "mag": 20,
-    "vit": 24,
-    "agi": 16,
-    "luk": 14
+    "vit": 26,
+    "agi": 12,
+    "luk": 17
   },
   "affinities": {
-    "elec": "repel",
-    "expel": "repel",
-    "curse": "null",
-    "ailments": "null"
+    "elec": "drain",
+    "expel": "null",
+    "nerve": "weak",
+    "mind": "weak",
+    "bless": "null"
   },
-  "description": "Guerreiro do trovão armado com um martelo.",
+  "description": "Deus nórdico do trovão, defensor de Asgard e portador de Mjölnir.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 32
+      "unlockLevel": 76
     },
     {
-      "name": "zionga",
-      "unlockLevel": 32
-    },
-    {
-      "name": "mazio",
-      "unlockLevel": 36
-    },
-    {
-      "name": "mazionga",
-      "unlockLevel": 42
+      "name": "avenge",
+      "unlockLevel": 76
     },
     {
       "name": "ziodyne",
-      "unlockLevel": 48
+      "unlockLevel": 76
     },
     {
-      "name": "diarama",
-      "unlockLevel": 52
+      "name": "hades blast",
+      "unlockLevel": 76
     },
     {
-      "name": "dekaja",
-      "unlockLevel": 58
+      "name": "mediarahan",
+      "unlockLevel": 77
     },
     {
-      "name": "dekunda",
-      "unlockLevel": 58
+      "name": "maziodyne",
+      "unlockLevel": 78
+    },
+    {
+      "name": "stasis blade",
+      "unlockLevel": 79
+    },
+    {
+      "name": "fire repel",
+      "unlockLevel": 80
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "zionga": {
-      "element": "elec",
-      "power": 1.45,
-      "cost": 6,
-      "target": "enemy",
-      "status": "shock",
-      "chance": 25
-    },
-    "mazio": {
-      "element": "elec",
-      "power": 1,
-      "cost": 8,
-      "target": "enemies",
-      "status": "shock",
-      "chance": 10
-    },
-    "mazionga": {
-      "element": "elec",
-      "power": 1.45,
-      "cost": 15,
-      "target": "enemies",
-      "status": "shock",
-      "chance": 13
+    "avenge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     },
     "ziodyne": {
       "element": "elec",
@@ -94,33 +76,63 @@
       "status": "shock",
       "chance": 30
     },
-    "diarama": {
-      "effect": "heal",
-      "target": "ally",
-      "cost": 7,
-      "heal": 0.5
-    },
-    "dekaja": {
-      "effect": "clearPositive",
+    "hades blast": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
       "target": "enemies",
-      "cost": 10
+      "physical": true,
+      "baseAccuracy": 90,
+      "baseCritical": 43,
+      "cost": 0,
+      "hpPercent": 32
     },
-    "dekunda": {
-      "effect": "clearNegative",
+    "mediarahan": {
+      "effect": "heal",
       "target": "allies",
-      "cost": 10
+      "cost": 35,
+      "heal": 1
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "stasis blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.7667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 60,
+      "baseCritical": 40,
+      "status": "bind",
+      "chance": 65,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "fire repel": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     }
   },
   "model": "models/Thor.glb",
   "animations": [
     "idle",
-    "idle_low_hp",
     "attack",
-    "special_attack",
     "hurt",
-    "critical_hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack",
+    "critical_hurt"
   ],
   "renderSize": 2.65,
   "viewportScale": 2.1,
@@ -148,17 +160,43 @@
   "portrait": "catalog/portraits/Thor.png",
   "visual": {
     "canvasPadding": 220,
-    "materialLighten": {"mant1_Ba6": 0.90},
-    "smoothMaterials": {"ham11": true, "ham43": true, "ham22": true, "ham34": true},
-    "animationOverrides": {"hurt": {"reactionHalfSeconds": 0.26}}
+    "materialLighten": {
+      "mant1_Ba6": 0.9
+    },
+    "smoothMaterials": {
+      "ham11": true,
+      "ham43": true,
+      "ham22": true,
+      "ham34": true
+    },
+    "animationOverrides": {
+      "hurt": {
+        "reactionHalfSeconds": 0.26
+      }
+    }
   },
   "animationClips": {
     "idle": "b00",
     "hurt": "b01",
-    "critical_hurt": "b01",
     "idle_low_hp": "b02",
     "attack": "b03",
     "special_attack": "b04",
+    "critical_hurt": "b01",
     "victory": "b15"
-  }
+  },
+  "nocturneSource": {
+    "modelCode": "0x16",
+    "profileType": "compendium",
+    "originalSha256": "f6f85e3d56daaa58cd5d316477e56308cd50146e8b0e28ac2df0add91d2a18e1",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "ziodyne": "special_attack",
+    "hades blast": "special_attack",
+    "mediarahan": "special_attack",
+    "maziodyne": "special_attack",
+    "stasis blade": "special_attack"
+  },
+  "targetHeightPx": 175
 }

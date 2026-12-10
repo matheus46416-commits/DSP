@@ -1,0 +1,160 @@
+{
+  "minLevel": 58,
+  "baseStats": {
+    "hp": 450,
+    "sp": 240,
+    "str": 15,
+    "mag": 22,
+    "vit": 17,
+    "agi": 12,
+    "luk": 12
+  },
+  "race": "Fallen",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 58
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 58
+    },
+    {
+      "name": "haggle",
+      "unlockLevel": 58
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 58
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 59
+    },
+    {
+      "name": "hell gaze",
+      "unlockLevel": 60
+    },
+    {
+      "name": "eternal rest",
+      "unlockLevel": 61
+    },
+    {
+      "name": "trafuri",
+      "unlockLevel": 62
+    },
+    {
+      "name": "megido",
+      "unlockLevel": 63
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "haggle": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "hell gaze": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "chance": 70,
+      "cost": 10
+    },
+    "eternal rest": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "sleep",
+      "chance": 100,
+      "cost": 16
+    },
+    "trafuri": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 25
+    },
+    "megido": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    }
+  },
+  "id": "Decarabia",
+  "version": 1,
+  "name": "Decarabia",
+  "model": "models/Nocturne/Decarabia.glb",
+  "lore": "Espírito goético associado a aves e pedras.",
+  "description": "Espírito goético associado a aves e pedras.",
+  "nocturneSource": {
+    "modelCode": "0x46",
+    "profileType": "compendium",
+    "originalSha256": "c2e79cd8838f80454ec0c365fab044fc45f4f49d1266b2736642b818c4d3f098",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tetrakarn": "special_attack",
+    "sukukaja": "special_attack",
+    "hell gaze": "special_attack",
+    "eternal rest": "special_attack",
+    "megido": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 84
+}

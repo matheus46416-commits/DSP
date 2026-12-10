@@ -79,5 +79,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/Spider.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 86
 }

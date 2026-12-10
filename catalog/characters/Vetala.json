@@ -1,83 +1,159 @@
 {
   "id": "Vetala",
-  "lore": "Um espírito vampírico do folclore hindu que possui cadáveres abandonados em cemitérios. Ele utiliza esses corpos em decomposição para assombrar os vivos e enlouquecer aqueles que perturbam os mortos.",
+  "lore": "Espírito indiano que habita corpos, conhecido por narrativas de enigmas.",
   "name": "Vetala",
   "race": "Haunt",
-  "minLevel": 22,
+  "minLevel": 63,
   "baseStats": {
-    "hp": 200,
-    "sp": 110,
-    "str": 10,
-    "mag": 14,
-    "vit": 11,
-    "agi": 8,
-    "luk": 8
+    "hp": 474,
+    "sp": 249,
+    "str": 22,
+    "mag": 20,
+    "vit": 16,
+    "agi": 11,
+    "luk": 14
   },
   "affinities": {
-    "fire": "weak",
-    "bless": "weak",
-    "curse": "null",
-    "poison": "null"
+    "elec": "weak",
+    "expel": "weak",
+    "death": "repel",
+    "curse": "repel",
+    "bless": "weak"
   },
-  "description": "Espírito vampírico.",
+  "description": "Espírito indiano que habita corpos, conhecido por narrativas de enigmas.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 22
+      "unlockLevel": 63
     },
     {
-      "name": "mamudo",
-      "unlockLevel": 22
+      "name": "stun claw",
+      "unlockLevel": 63
     },
     {
-      "name": "tentarafoo",
-      "unlockLevel": 26
+      "name": "sacrifice",
+      "unlockLevel": 63
     },
     {
-      "name": "dormina",
-      "unlockLevel": 30
+      "name": "life drain",
+      "unlockLevel": 64
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 65
+    },
+    {
+      "name": "retaliate",
+      "unlockLevel": 66
+    },
+    {
+      "name": "megido",
+      "unlockLevel": 67
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 68
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "mamudo": {
-      "effect": "death",
-      "element": "curse",
+    "stun claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "sacrifice": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "life drain": {
+      "element": "almighty",
+      "power": 1.35,
+      "cost": 10,
+      "hpDrain": 0.5,
+      "mpDrain": 0.35
+    },
+    "rakunda": {
+      "effect": "stage",
       "target": "enemies",
       "cost": 12,
-      "chance": 25
+      "stage": "defense",
+      "delta": -1
     },
-    "tentarafoo": {
-      "effect": "status",
-      "target": "enemies",
-      "cost": 15,
-      "status": "panic",
-      "chance": 45
+    "retaliate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     },
-    "dormina": {
-      "effect": "status",
+    "megido": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.3333,
       "target": "enemies",
-      "cost": 12,
-      "status": "sleep",
-      "chance": 45
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
     }
   },
-  "model": "models/SMT2/Vetala/idle.png",
+  "model": "models/Nocturne/Vetala.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 1.104,
+  "viewportScale": 1.0,
   "airborne": false,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x7f",
+    "profileType": "compendium",
+    "originalSha256": "9d3e648f0ee0df1845fe9b9aa7b77dcbcc1b021bcaed75749e834c0b3f072646",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stun claw": "special_attack",
+    "life drain": "special_attack",
+    "rakunda": "special_attack",
+    "megido": "special_attack",
+    "berserk": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 162
 }

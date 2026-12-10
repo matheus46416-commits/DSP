@@ -1,0 +1,154 @@
+{
+  "minLevel": 15,
+  "baseStats": {
+    "hp": 150,
+    "sp": 63,
+    "str": 10,
+    "mag": 6,
+    "vit": 10,
+    "agi": 5,
+    "luk": 4
+  },
+  "race": "Wilder",
+  "affinities": {
+    "elec": "weak",
+    "death": "null",
+    "curse_status": "resist",
+    "nerve": "resist",
+    "mind": "resist",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 15
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 15
+    },
+    {
+      "name": "charm bite",
+      "unlockLevel": 15
+    },
+    {
+      "name": "maragi",
+      "unlockLevel": 16
+    },
+    {
+      "name": "bright might",
+      "unlockLevel": 17
+    },
+    {
+      "name": "anti-nerve",
+      "unlockLevel": 18
+    },
+    {
+      "name": "pulinpa",
+      "unlockLevel": 19
+    },
+    {
+      "name": "stun gaze",
+      "unlockLevel": 20
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "charm bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "charm",
+      "chance": 55,
+      "cost": 0,
+      "hpPercent": 18
+    },
+    "maragi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 8,
+      "target": "enemies"
+    },
+    "bright might": {
+      "effect": "passive",
+      "cost": 0
+    },
+    "anti-nerve": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "pulinpa": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "panic",
+      "chance": 60,
+      "cost": 5
+    },
+    "stun gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "stun",
+      "chance": 40,
+      "cost": 5
+    }
+  },
+  "id": "Bicorn",
+  "version": 1,
+  "name": "Bicorn",
+  "model": "models/Nocturne/Bicorn.glb",
+  "lore": "Criatura lendária europeia de dois chifres.",
+  "description": "Criatura lendária europeia de dois chifres.",
+  "nocturneSource": {
+    "modelCode": "0x7d",
+    "profileType": "compendium",
+    "originalSha256": "2399354208e35a01b09343c011febd0c0bbd77d7e2e0aca3ef7a28dcb1ea6827",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "sukukaja": "special_attack",
+    "charm bite": "special_attack",
+    "maragi": "special_attack",
+    "pulinpa": "special_attack",
+    "stun gaze": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 140
+}

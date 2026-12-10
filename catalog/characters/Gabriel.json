@@ -1,0 +1,160 @@
+{
+  "minLevel": 87,
+  "baseStats": {
+    "hp": 654,
+    "sp": 351,
+    "str": 24,
+    "mag": 30,
+    "vit": 22,
+    "agi": 24,
+    "luk": 22
+  },
+  "race": "Seraph",
+  "affinities": {
+    "fire": "null",
+    "elec": "null",
+    "force": "null",
+    "expel": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 87
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 87
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 87
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 87
+    },
+    {
+      "name": "blight",
+      "unlockLevel": 88
+    },
+    {
+      "name": "persuade",
+      "unlockLevel": 89
+    },
+    {
+      "name": "elec boost",
+      "unlockLevel": 90
+    },
+    {
+      "name": "radiance",
+      "unlockLevel": 91
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "blight": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 91,
+      "baseCritical": 36,
+      "status": "poison",
+      "chance": 20,
+      "cost": 0,
+      "hpPercent": 36
+    },
+    "persuade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "elec boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "radiance": {
+      "element": "expel",
+      "effect": "damage",
+      "power": 2.5,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    }
+  },
+  "id": "Gabriel",
+  "version": 1,
+  "name": "Gabriel",
+  "model": "models/Nocturne/Gabriel.glb",
+  "lore": "Arcanjo associado à transmissão de mensagens divinas.",
+  "description": "Arcanjo associado à transmissão de mensagens divinas.",
+  "nocturneSource": {
+    "modelCode": "0x8b",
+    "profileType": "compendium",
+    "originalSha256": "fcb3ef4f1560949e7357f0edb95df407442a09ace1f06a9fc152935d27606732",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "samarecarm": "special_attack",
+    "ziodyne": "special_attack",
+    "maziodyne": "special_attack",
+    "blight": "special_attack",
+    "radiance": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 175
+}

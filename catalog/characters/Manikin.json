@@ -1,0 +1,70 @@
+{
+  "minLevel": 13,
+  "baseStats": {
+    "hp": 34,
+    "sp": 54,
+    "str": 7,
+    "mag": 5,
+    "vit": 1,
+    "agi": 7,
+    "luk": 7
+  },
+  "race": "Corpus",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 13
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "Manikin",
+  "version": 1,
+  "name": "Manikin",
+  "model": "models/Nocturne/Manikin.glb",
+  "lore": "Ser artificial do Mundo Vórtice, pertencente ao povo dos Manikins.",
+  "description": "Ser artificial do Mundo Vórtice, pertencente ao povo dos Manikins.",
+  "nocturneSource": {
+    "modelCode": "0x9c",
+    "profileType": "internal_auxiliary",
+    "originalSha256": "4d55d967a47efb5dfe029ca73d1ae6a9fcf4a6be026932f75dfcd16ebd799d74",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

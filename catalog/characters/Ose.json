@@ -1,0 +1,161 @@
+{
+  "minLevel": 45,
+  "baseStats": {
+    "hp": 354,
+    "sp": 168,
+    "str": 17,
+    "mag": 11,
+    "vit": 14,
+    "agi": 12,
+    "luk": 11
+  },
+  "race": "Fallen",
+  "affinities": {
+    "death": "null",
+    "nerve": "weak",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 45
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 45
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 45
+    },
+    {
+      "name": "blight",
+      "unlockLevel": 45
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 46
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 47
+    },
+    {
+      "name": "threaten",
+      "unlockLevel": 48
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 49
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 50
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "blight": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 91,
+      "baseCritical": 36,
+      "status": "poison",
+      "chance": 20,
+      "cost": 0,
+      "hpPercent": 36
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "threaten": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "target": "allies",
+      "cost": 45,
+      "barrier": "magic"
+    }
+  },
+  "id": "Ose",
+  "version": 1,
+  "name": "Ose",
+  "model": "models/Nocturne/Ose.glb",
+  "lore": "Espírito goético de aparência felina, ligado à metamorfose.",
+  "description": "Espírito goético de aparência felina, ligado à metamorfose.",
+  "nocturneSource": {
+    "modelCode": "0x47",
+    "profileType": "compendium",
+    "originalSha256": "8dd2f8096d537457fe9e03c5eb6cc0a1e04c1fad031baf0b842b379878a20dd2",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "rakukaja": "special_attack",
+    "war cry": "special_attack",
+    "blight": "special_attack",
+    "dekaja": "special_attack",
+    "dekunda": "special_attack",
+    "focus": "special_attack",
+    "makarakarn": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

@@ -1,0 +1,140 @@
+{
+  "minLevel": 29,
+  "baseStats": {
+    "hp": 234,
+    "sp": 117,
+    "str": 10,
+    "mag": 10,
+    "vit": 10,
+    "agi": 16,
+    "luk": 10
+  },
+  "race": "Mitama",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 29
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 29
+    },
+    {
+      "name": "persuade",
+      "unlockLevel": 29
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 29
+    },
+    {
+      "name": "fire boost",
+      "unlockLevel": 30
+    },
+    {
+      "name": "elec boost",
+      "unlockLevel": 31
+    },
+    {
+      "name": "ice boost",
+      "unlockLevel": 32
+    },
+    {
+      "name": "force boost",
+      "unlockLevel": 33
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    },
+    "persuade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "fire boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "elec boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "ice boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "force boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "NigiMitama",
+  "version": 1,
+  "name": "Nigi Mitama",
+  "model": "models/Nocturne/NigiMitama.glb",
+  "lore": "Aspecto harmonizador da alma na tradição xintoísta.",
+  "description": "Aspecto harmonizador da alma na tradição xintoísta.",
+  "nocturneSource": {
+    "modelCode": "0x2a",
+    "profileType": "compendium",
+    "originalSha256": "69ad06907aa0ce7e9e629604588bb4f85f6e7d96051dcaa00a835964a05d4055",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "rakunda": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 84
+}

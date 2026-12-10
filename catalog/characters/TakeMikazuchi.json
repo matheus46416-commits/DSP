@@ -1,0 +1,150 @@
+{
+  "minLevel": 45,
+  "baseStats": {
+    "hp": 372,
+    "sp": 177,
+    "str": 19,
+    "mag": 14,
+    "vit": 17,
+    "agi": 11,
+    "luk": 11
+  },
+  "race": "Kishin",
+  "affinities": {
+    "elec": "repel",
+    "force": "weak",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 45
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 45
+    },
+    {
+      "name": "shock",
+      "unlockLevel": 45
+    },
+    {
+      "name": "arbitration",
+      "unlockLevel": 46
+    },
+    {
+      "name": "dark sword",
+      "unlockLevel": 47
+    },
+    {
+      "name": "life refill",
+      "unlockLevel": 48
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 49
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "shock": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 0.8333,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 17,
+      "cost": 9
+    },
+    "arbitration": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "dark sword": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.7667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 60,
+      "baseCritical": 40,
+      "status": "mute",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "life refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    }
+  },
+  "id": "TakeMikazuchi",
+  "version": 1,
+  "name": "Take-Mikazuchi",
+  "model": "models/Nocturne/TakeMikazuchi.glb",
+  "lore": "Divindade japonesa do trovão e da autoridade guerreira.",
+  "description": "Divindade japonesa do trovão e da autoridade guerreira.",
+  "nocturneSource": {
+    "modelCode": "0x18",
+    "profileType": "compendium",
+    "originalSha256": "8abd89c46baabe7eddc88a18a534483fd6eab576e74632e304094202b645a8be",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "ziodyne": "special_attack",
+    "shock": "special_attack",
+    "dark sword": "special_attack",
+    "mazionga": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

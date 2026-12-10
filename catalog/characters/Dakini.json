@@ -1,0 +1,148 @@
+{
+  "minLevel": 52,
+  "baseStats": {
+    "hp": 414,
+    "sp": 189,
+    "str": 21,
+    "mag": 11,
+    "vit": 17,
+    "agi": 13,
+    "luk": 10
+  },
+  "race": "Femme",
+  "affinities": {
+    "fire": "resist",
+    "ice": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 52
+    },
+    {
+      "name": "dismal tune",
+      "unlockLevel": 52
+    },
+    {
+      "name": "life aid",
+      "unlockLevel": 52
+    },
+    {
+      "name": "mamudo",
+      "unlockLevel": 53
+    },
+    {
+      "name": "kidnap",
+      "unlockLevel": 54
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 55
+    },
+    {
+      "name": "blight",
+      "unlockLevel": 56
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 57
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "dismal tune": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 15,
+      "cost": 30
+    },
+    "life aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mamudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 15,
+      "chance": 25
+    },
+    "kidnap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "blight": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 91,
+      "baseCritical": 36,
+      "status": "poison",
+      "chance": 20,
+      "cost": 0,
+      "hpPercent": 36
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Dakini",
+  "version": 1,
+  "name": "Dakini",
+  "model": "models/Nocturne/Dakini.glb",
+  "lore": "Entidade feminina hindu e budista, ligada ao poder espiritual.",
+  "description": "Entidade feminina hindu e budista, ligada ao poder espiritual.",
+  "nocturneSource": {
+    "modelCode": "0x63",
+    "profileType": "compendium",
+    "originalSha256": "e608331d9c3dcdff020e8eaa6f532ab4eddfbaa716cba59cc1651c739db0586a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "dismal tune": "special_attack",
+    "mamudo": "special_attack",
+    "agidyne": "special_attack",
+    "blight": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

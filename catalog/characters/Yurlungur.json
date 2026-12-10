@@ -1,0 +1,161 @@
+{
+  "minLevel": 66,
+  "baseStats": {
+    "hp": 576,
+    "sp": 246,
+    "str": 18,
+    "mag": 16,
+    "vit": 30,
+    "agi": 9,
+    "luk": 13
+  },
+  "race": "Snake",
+  "affinities": {
+    "fire": "null",
+    "ice": "null",
+    "elec": "null",
+    "force": "null",
+    "curse_status": "weak",
+    "nerve": "weak",
+    "mind": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 66
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 66
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 66
+    },
+    {
+      "name": "bolt storm",
+      "unlockLevel": 66
+    },
+    {
+      "name": "elec boost",
+      "unlockLevel": 67
+    },
+    {
+      "name": "mediarahan",
+      "unlockLevel": 68
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 69
+    },
+    {
+      "name": "wind cutter",
+      "unlockLevel": 70
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "bolt storm": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "elec boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mediarahan": {
+      "effect": "heal",
+      "target": "allies",
+      "cost": 35,
+      "heal": 1
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    },
+    "wind cutter": {
+      "element": "force",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 13
+    }
+  },
+  "id": "Yurlungur",
+  "version": 1,
+  "name": "Yurlungur",
+  "model": "models/Nocturne/Yurlungur.glb",
+  "lore": "Serpente ancestral australiana, ligada às águas e à criação.",
+  "description": "Serpente ancestral australiana, ligada às águas e à criação.",
+  "nocturneSource": {
+    "modelCode": "0x4b",
+    "profileType": "compendium",
+    "originalSha256": "b7ece53280116d7e70e64317186f3cc71e29b00c1e28fdf89b856e213e05b7b6",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00_off",
+    "hurt": "b01",
+    "idle_low_hp": "b02_off",
+    "attack": "b03",
+    "special_attack": "b04_off",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "ziodyne": "special_attack",
+    "rakukaja": "special_attack",
+    "bolt storm": "special_attack",
+    "mediarahan": "special_attack",
+    "samarecarm": "special_attack",
+    "wind cutter": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 205
+}

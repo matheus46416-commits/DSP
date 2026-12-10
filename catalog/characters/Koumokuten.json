@@ -1,0 +1,133 @@
+{
+  "minLevel": 33,
+  "baseStats": {
+    "hp": 282,
+    "sp": 135,
+    "str": 16,
+    "mag": 12,
+    "vit": 14,
+    "agi": 9,
+    "luk": 9
+  },
+  "race": "Kishin",
+  "affinities": {
+    "elec": "weak",
+    "force": "repel",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 33
+    },
+    {
+      "name": "mighty gust",
+      "unlockLevel": 33
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 33
+    },
+    {
+      "name": "life gain",
+      "unlockLevel": 34
+    },
+    {
+      "name": "beseech",
+      "unlockLevel": 35
+    },
+    {
+      "name": "mana bonus",
+      "unlockLevel": 36
+    },
+    {
+      "name": "tetraja",
+      "unlockLevel": 37
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mighty gust": {
+      "element": "force",
+      "power": 1.7,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 14
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "life gain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "beseech": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mana bonus": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tetraja": {
+      "effect": "tetraja",
+      "target": "allies",
+      "cost": 15
+    }
+  },
+  "id": "Koumokuten",
+  "version": 1,
+  "name": "Koumokuten",
+  "model": "models/Nocturne/Koumokuten.glb",
+  "lore": "Rei Celestial guardião do oeste, associado à vigilância.",
+  "description": "Rei Celestial guardião do oeste, associado à vigilância.",
+  "nocturneSource": {
+    "modelCode": "0x1a",
+    "profileType": "compendium",
+    "originalSha256": "cd5a5c4b54df82539ea43d5e175b0e4e833a2879a97242ce843cd0da7f5cdc00",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mighty gust": "special_attack",
+    "mazanma": "special_attack",
+    "tetraja": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

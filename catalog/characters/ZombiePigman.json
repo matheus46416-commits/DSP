@@ -93,5 +93,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/ZombiePigman.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 128
 }

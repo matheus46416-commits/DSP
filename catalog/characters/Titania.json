@@ -1,0 +1,151 @@
+{
+  "minLevel": 57,
+  "baseStats": {
+    "hp": 432,
+    "sp": 240,
+    "str": 14,
+    "mag": 23,
+    "vit": 15,
+    "agi": 12,
+    "luk": 13
+  },
+  "race": "Fairy",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "repel",
+    "death": "repel",
+    "curse": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 57
+    },
+    {
+      "name": "glacial blast",
+      "unlockLevel": 57
+    },
+    {
+      "name": "plead",
+      "unlockLevel": 57
+    },
+    {
+      "name": "mediarahan",
+      "unlockLevel": 58
+    },
+    {
+      "name": "pulinpa",
+      "unlockLevel": 59
+    },
+    {
+      "name": "charisma",
+      "unlockLevel": 60
+    },
+    {
+      "name": "mana surge",
+      "unlockLevel": 61
+    },
+    {
+      "name": "prayer",
+      "unlockLevel": 62
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "glacial blast": {
+      "element": "ice",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "freeze",
+      "chance": 15,
+      "cost": 25
+    },
+    "plead": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mediarahan": {
+      "effect": "heal",
+      "target": "allies",
+      "cost": 35,
+      "heal": 1
+    },
+    "pulinpa": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "panic",
+      "chance": 60,
+      "cost": 5
+    },
+    "charisma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mana surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "prayer": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 50
+    }
+  },
+  "id": "Titania",
+  "version": 1,
+  "name": "Titania",
+  "model": "models/Nocturne/Titania.glb",
+  "lore": "Rainha das fadas na tradição literária europeia.",
+  "description": "Rainha das fadas na tradição literária europeia.",
+  "nocturneSource": {
+    "modelCode": "0x35",
+    "profileType": "compendium",
+    "originalSha256": "1ce072e42f684cf56a633f7ccd86a12a9147c14602847a6bc0f21d8d38c6b13f",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "glacial blast": "special_attack",
+    "mediarahan": "special_attack",
+    "pulinpa": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

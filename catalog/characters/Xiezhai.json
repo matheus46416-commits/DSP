@@ -1,0 +1,148 @@
+{
+  "minLevel": 26,
+  "baseStats": {
+    "hp": 210,
+    "sp": 114,
+    "str": 13,
+    "mag": 12,
+    "vit": 9,
+    "agi": 9,
+    "luk": 7
+  },
+  "race": "Avatar",
+  "affinities": {
+    "ice": "null",
+    "expel": "null",
+    "curse_status": "weak",
+    "nerve": "weak",
+    "mind": "weak",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 26
+    },
+    {
+      "name": "toxic cloud",
+      "unlockLevel": 26
+    },
+    {
+      "name": "mutudi",
+      "unlockLevel": 26
+    },
+    {
+      "name": "hell thrust",
+      "unlockLevel": 26
+    },
+    {
+      "name": "hamaon",
+      "unlockLevel": 27
+    },
+    {
+      "name": "scout",
+      "unlockLevel": 28
+    },
+    {
+      "name": "paraladi",
+      "unlockLevel": 29
+    },
+    {
+      "name": "mabufula",
+      "unlockLevel": 30
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "toxic cloud": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "poison",
+      "chance": 20,
+      "cost": 8
+    },
+    "mutudi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "hell thrust": {
+      "element": "physical",
+      "power": 2.15,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 12
+    },
+    "hamaon": {
+      "effect": "death",
+      "cost": 10,
+      "target": "enemy",
+      "element": "bless",
+      "chance": 60
+    },
+    "scout": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "paraladi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "mabufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 15,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 12
+    }
+  },
+  "id": "Xiezhai",
+  "version": 1,
+  "name": "Xiezhai",
+  "model": "models/Nocturne/Xiezhai.glb",
+  "lore": "Criatura chinesa ligada ao julgamento e à distinção entre justiça e injustiça.",
+  "description": "Criatura chinesa ligada ao julgamento e à distinção entre justiça e injustiça.",
+  "nocturneSource": {
+    "modelCode": "0x22",
+    "profileType": "compendium",
+    "originalSha256": "eaa45baf0d2e10073f8bd6d64dce42d4f6c137af27799e485289d66cf30a7f47",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00b",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "toxic cloud": "special_attack",
+    "hell thrust": "special_attack",
+    "hamaon": "special_attack",
+    "mabufula": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

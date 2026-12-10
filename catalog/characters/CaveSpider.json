@@ -82,5 +82,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/CaveSpider.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 74
 }

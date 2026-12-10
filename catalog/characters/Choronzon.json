@@ -1,0 +1,140 @@
+{
+  "minLevel": 11,
+  "baseStats": {
+    "hp": 156,
+    "sp": 45,
+    "str": 9,
+    "mag": 4,
+    "vit": 15,
+    "agi": 1,
+    "luk": 2
+  },
+  "race": "Haunt",
+  "affinities": {
+    "physical": "resist",
+    "fire": "drain",
+    "force": "weak",
+    "expel": "weak",
+    "death": "null",
+    "curse": "null",
+    "bless": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 11
+    },
+    {
+      "name": "agi",
+      "unlockLevel": 11
+    },
+    {
+      "name": "sukunda",
+      "unlockLevel": 11
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 12
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 13
+    },
+    {
+      "name": "trafuri",
+      "unlockLevel": 14
+    },
+    {
+      "name": "stone gaze",
+      "unlockLevel": 15
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "sukunda": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -1
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "trafuri": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 25
+    },
+    "stone gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 6
+    }
+  },
+  "id": "Choronzon",
+  "version": 1,
+  "name": "Choronzon",
+  "model": "models/Nocturne/Choronzon.glb",
+  "lore": "Figura da tradição esotérica europeia associada ao caos.",
+  "description": "Figura da tradição esotérica europeia associada ao caos.",
+  "nocturneSource": {
+    "modelCode": "0x82",
+    "profileType": "compendium",
+    "originalSha256": "b298af78c76ab02b2cb5d039321f57d65222462c5bbbf16e91ee64584b8b2e3b",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "agi": "special_attack",
+    "sukunda": "special_attack",
+    "fire breath": "special_attack",
+    "berserk": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 90
+}

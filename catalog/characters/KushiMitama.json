@@ -1,0 +1,141 @@
+{
+  "minLevel": 32,
+  "baseStats": {
+    "hp": 240,
+    "sp": 150,
+    "str": 9,
+    "mag": 18,
+    "vit": 8,
+    "agi": 12,
+    "luk": 12
+  },
+  "race": "Mitama",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 32
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 32
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 32
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 32
+    },
+    {
+      "name": "anti-force",
+      "unlockLevel": 33
+    },
+    {
+      "name": "anti-ice",
+      "unlockLevel": 34
+    },
+    {
+      "name": "anti-elec",
+      "unlockLevel": 35
+    },
+    {
+      "name": "anti-fire",
+      "unlockLevel": 36
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "anti-force": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "anti-ice": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "anti-elec": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "anti-fire": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "KushiMitama",
+  "version": 1,
+  "name": "Kushi Mitama",
+  "model": "models/Nocturne/KushiMitama.glb",
+  "lore": "Aspecto espiritual ligado à sabedoria e ao poder misterioso.",
+  "description": "Aspecto espiritual ligado à sabedoria e ao poder misterioso.",
+  "nocturneSource": {
+    "modelCode": "0x29",
+    "profileType": "compendium",
+    "originalSha256": "f9c36fa75e003f1ac3082686098f4ba51493e30ff6a35aef91404521d10d930c",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "sukukaja": "special_attack",
+    "dekaja": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 84
+}

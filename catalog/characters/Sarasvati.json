@@ -1,0 +1,137 @@
+{
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 246,
+    "sp": 141,
+    "str": 9,
+    "mag": 17,
+    "vit": 11,
+    "agi": 9,
+    "luk": 12
+  },
+  "race": "Megami",
+  "affinities": {
+    "fire": "weak",
+    "expel": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mute gaze",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mana refill",
+      "unlockLevel": 30
+    },
+    {
+      "name": "recarm",
+      "unlockLevel": 31
+    },
+    {
+      "name": "seduce",
+      "unlockLevel": 32
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 33
+    },
+    {
+      "name": "force boost",
+      "unlockLevel": 34
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mute gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40,
+      "cost": 5
+    },
+    "mana refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "recarm": {
+      "effect": "revive",
+      "cost": 20,
+      "target": "ally",
+      "reviveRate": 0.5,
+      "priorityRevive": true
+    },
+    "seduce": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "force boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Sarasvati",
+  "version": 1,
+  "name": "Sarasvati",
+  "model": "models/Nocturne/Sarasvati.glb",
+  "lore": "Deusa hindu do conhecimento, das artes e das águas.",
+  "description": "Deusa hindu do conhecimento, das artes e das águas.",
+  "nocturneSource": {
+    "modelCode": "0x09",
+    "profileType": "compendium",
+    "originalSha256": "055829c3a222134aa0855be962eedec9de367c8403c6b126c2a6f03c4f54f56e",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mute gaze": "special_attack",
+    "recarm": "special_attack",
+    "mazanma": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

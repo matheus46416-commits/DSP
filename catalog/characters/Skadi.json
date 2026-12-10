@@ -1,0 +1,118 @@
+{
+  "minLevel": 74,
+  "baseStats": {
+    "hp": 570,
+    "sp": 309,
+    "str": 23,
+    "mag": 29,
+    "vit": 21,
+    "agi": 18,
+    "luk": 15
+  },
+  "race": "Lady",
+  "affinities": {
+    "elec": "weak",
+    "force": "null",
+    "expel": "null",
+    "mind": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 74
+    },
+    {
+      "name": "makajamon",
+      "unlockLevel": 75
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 76
+    },
+    {
+      "name": "elec repel",
+      "unlockLevel": 77
+    },
+    {
+      "name": "earthquake",
+      "unlockLevel": 78
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "makajamon": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 20,
+      "cost": 11
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "elec repel": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "earthquake": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 2.3333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 100,
+      "baseCritical": 0,
+      "cost": 0,
+      "hpPercent": 45
+    }
+  },
+  "id": "Skadi",
+  "version": 1,
+  "name": "Skadi",
+  "model": "models/Nocturne/Skadi.glb",
+  "lore": "Giganta nórdica das montanhas, do inverno e da caça.",
+  "description": "Giganta nórdica das montanhas, do inverno e da caça.",
+  "nocturneSource": {
+    "modelCode": "0x11",
+    "profileType": "compendium",
+    "originalSha256": "a22608e36982e43a0ee4c7bff6184db825de6705168dfe28786047522716de45",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "makajamon": "attack",
+    "makakaja": "attack",
+    "earthquake": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 168
+}

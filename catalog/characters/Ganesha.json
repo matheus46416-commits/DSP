@@ -1,0 +1,121 @@
+{
+  "minLevel": 58,
+  "baseStats": {
+    "hp": 474,
+    "sp": 237,
+    "str": 21,
+    "mag": 21,
+    "vit": 21,
+    "agi": 12,
+    "luk": 13
+  },
+  "race": "Wargod",
+  "affinities": {
+    "ice": "null",
+    "elec": "weak",
+    "force": "null",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 58
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 59
+    },
+    {
+      "name": "force drain",
+      "unlockLevel": 60
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 61
+    },
+    {
+      "name": "tempest",
+      "unlockLevel": 62
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "force drain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    },
+    "tempest": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "cost": 0,
+      "hpPercent": 25
+    }
+  },
+  "id": "Ganesha",
+  "version": 1,
+  "name": "Ganesha",
+  "model": "models/Nocturne/Ganesha.glb",
+  "lore": "Deus hindu de cabeça de elefante, associado à remoção de obstáculos.",
+  "description": "Deus hindu de cabeça de elefante, associado à remoção de obstáculos.",
+  "nocturneSource": {
+    "modelCode": "0x8e",
+    "profileType": "compendium",
+    "originalSha256": "3607d91f172e3ba0243dd10c0ba96653f5d1cfd1e8dfb5214a16a5f47f673f4b",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "debilitate": "special_attack",
+    "tempest": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

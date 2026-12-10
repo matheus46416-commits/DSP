@@ -1,0 +1,112 @@
+{
+  "minLevel": 27,
+  "baseStats": {
+    "hp": 216,
+    "sp": 123,
+    "str": 10,
+    "mag": 14,
+    "vit": 9,
+    "agi": 12,
+    "luk": 9
+  },
+  "race": "Holy",
+  "affinities": {
+    "elec": "weak",
+    "force": "drain",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 27
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 28
+    },
+    {
+      "name": "lucky find",
+      "unlockLevel": 29
+    },
+    {
+      "name": "stone hunt",
+      "unlockLevel": 30
+    },
+    {
+      "name": "drain attack",
+      "unlockLevel": 31
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "lucky find": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stone hunt": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "drain attack": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Senri",
+  "version": 1,
+  "name": "Senri",
+  "model": "models/Nocturne/Senri.glb",
+  "lore": "Felino sobrenatural chinês, associado à longevidade.",
+  "description": "Felino sobrenatural chinês, associado à longevidade.",
+  "nocturneSource": {
+    "modelCode": "0x1f",
+    "profileType": "compendium",
+    "originalSha256": "7f3c6ae2a13cba4ef68b57bb88a4329936b5093e33e8a15aeca76a649004947e",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mazanma": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -1,0 +1,158 @@
+{
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 294,
+    "sp": 120,
+    "str": 14,
+    "mag": 10,
+    "vit": 19,
+    "agi": 6,
+    "luk": 9
+  },
+  "race": "Vile",
+  "affinities": {
+    "physical": "null",
+    "fire": "weak",
+    "ice": "repel",
+    "elec": "weak",
+    "force": "weak",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "weak",
+    "nerve": "weak",
+    "mind": "weak",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 30
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mabufula",
+      "unlockLevel": 31
+    },
+    {
+      "name": "stone gaze",
+      "unlockLevel": 32
+    },
+    {
+      "name": "mudo",
+      "unlockLevel": 33
+    },
+    {
+      "name": "panic voice",
+      "unlockLevel": 34
+    },
+    {
+      "name": "drain attack",
+      "unlockLevel": 35
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "mabufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 15,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 12
+    },
+    "stone gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 6
+    },
+    "mudo": {
+      "effect": "status",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 6,
+      "status": "mute",
+      "chance": 50
+    },
+    "panic voice": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 30,
+      "cost": 8
+    },
+    "drain attack": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Arahabaki",
+  "version": 1,
+  "name": "Arahabaki",
+  "model": "models/Nocturne/Arahabaki.glb",
+  "lore": "Divindade japonesa antiga associada à proteção de lugares.",
+  "description": "Divindade japonesa antiga associada à proteção de lugares.",
+  "nocturneSource": {
+    "modelCode": "0x90",
+    "profileType": "compendium",
+    "originalSha256": "8d2082ab27f1491537aa10ea95aa0382641b2284a9d1391dfe32dc632eb87c7b",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "lunge": "special_attack",
+    "focus": "special_attack",
+    "mabufula": "special_attack",
+    "mudo": "special_attack",
+    "panic voice": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 144
+}

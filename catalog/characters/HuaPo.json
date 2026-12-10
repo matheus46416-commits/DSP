@@ -1,0 +1,150 @@
+{
+  "minLevel": 5,
+  "baseStats": {
+    "hp": 60,
+    "sp": 30,
+    "str": 4,
+    "mag": 5,
+    "vit": 5,
+    "agi": 6,
+    "luk": 5
+  },
+  "race": "Jirae",
+  "affinities": {
+    "fire": "resist",
+    "ice": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 5
+    },
+    {
+      "name": "agi",
+      "unlockLevel": 5
+    },
+    {
+      "name": "plead",
+      "unlockLevel": 5
+    },
+    {
+      "name": "patra",
+      "unlockLevel": 6
+    },
+    {
+      "name": "nag",
+      "unlockLevel": 7
+    },
+    {
+      "name": "sexy gaze",
+      "unlockLevel": 8
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 9
+    },
+    {
+      "name": "maragi",
+      "unlockLevel": 10
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "plead": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "patra": {
+      "effect": "cleanse",
+      "cost": 5,
+      "target": "ally",
+      "statuses": [
+        "panic",
+        "fear",
+        "sleep",
+        "charm",
+        "mute"
+      ]
+    },
+    "nag": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "sexy gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "charm",
+      "chance": 55,
+      "cost": 5
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "maragi": {
+      "element": "fire",
+      "power": 1.05,
+      "cost": 8,
+      "target": "enemies"
+    }
+  },
+  "id": "HuaPo",
+  "version": 1,
+  "name": "Hua Po",
+  "model": "models/Nocturne/HuaPo.glb",
+  "lore": "Espírito floral chinês, associado às árvores.",
+  "description": "Espírito floral chinês, associado às árvores.",
+  "nocturneSource": {
+    "modelCode": "0x5b",
+    "profileType": "compendium",
+    "originalSha256": "746b84955c2594af4a080c41e3d084477b35f48524766ce9572f50ea756129ee",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "victory": "b0f",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "agi": "special_attack",
+    "patra": "special_attack",
+    "sexy gaze": "special_attack",
+    "rakukaja": "special_attack",
+    "maragi": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 78
+}

@@ -1,0 +1,161 @@
+{
+  "minLevel": 25,
+  "baseStats": {
+    "hp": 222,
+    "sp": 96,
+    "str": 13,
+    "mag": 7,
+    "vit": 12,
+    "agi": 6,
+    "luk": 7
+  },
+  "race": "Brute",
+  "affinities": {
+    "physical": "resist",
+    "nerve": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 25
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 25
+    },
+    {
+      "name": "haggle",
+      "unlockLevel": 25
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 25
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 26
+    },
+    {
+      "name": "estoma",
+      "unlockLevel": 27
+    },
+    {
+      "name": "begging",
+      "unlockLevel": 28
+    },
+    {
+      "name": "life gain",
+      "unlockLevel": 29
+    },
+    {
+      "name": "dark sword",
+      "unlockLevel": 30
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    },
+    "haggle": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "estoma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "begging": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "life gain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "dark sword": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.7667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 60,
+      "baseCritical": 40,
+      "status": "mute",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 22
+    }
+  },
+  "id": "Oni",
+  "version": 1,
+  "name": "Oni",
+  "model": "models/Nocturne/Oni.glb",
+  "lore": "Ogro do folclore japonês, conhecido por sua força.",
+  "description": "Ogro do folclore japonês, conhecido por sua força.",
+  "nocturneSource": {
+    "modelCode": "0x5e",
+    "profileType": "compendium",
+    "originalSha256": "8ca9b897dc1d4389b2c0f41522221bb9ed0769dd2381536ddceae41cb2ec7920",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "victory": "b0f",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "rakunda": "special_attack",
+    "berserk": "special_attack",
+    "war cry": "special_attack",
+    "dark sword": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

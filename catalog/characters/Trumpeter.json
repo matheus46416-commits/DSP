@@ -1,0 +1,173 @@
+{
+  "minLevel": 77,
+  "baseStats": {
+    "hp": 588,
+    "sp": 324,
+    "str": 21,
+    "mag": 31,
+    "vit": 21,
+    "agi": 24,
+    "luk": 15
+  },
+  "race": "Fiend",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 77
+    },
+    {
+      "name": "holy melody",
+      "unlockLevel": 77
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 77
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 77
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 77
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 77
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 78
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 79
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 80
+    },
+    {
+      "name": "evil melody",
+      "unlockLevel": 81
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "holy melody": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 1
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    },
+    "evil melody": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 1
+    }
+  },
+  "id": "Trumpeter",
+  "version": 1,
+  "name": "Trumpeter",
+  "model": "models/Nocturne/Trumpeter.glb",
+  "lore": "Fiend associado às trombetas do Apocalipse.",
+  "description": "Fiend associado às trombetas do Apocalipse.",
+  "nocturneSource": {
+    "modelCode": "0xcb",
+    "profileType": "compendium",
+    "originalSha256": "e54a684350b083d88c7447451cf04368bdb3d08028bfdb7d49880c79338fe94d",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "maragidyne": "attack",
+    "mabufudyne": "attack",
+    "maziodyne": "attack",
+    "mazandyne": "attack",
+    "makakaja": "attack",
+    "dekaja": "attack",
+    "megidolaon": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

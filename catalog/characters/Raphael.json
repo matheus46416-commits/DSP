@@ -1,0 +1,149 @@
+{
+  "minLevel": 84,
+  "baseStats": {
+    "hp": 636,
+    "sp": 330,
+    "str": 26,
+    "mag": 26,
+    "vit": 22,
+    "agi": 28,
+    "luk": 17
+  },
+  "race": "Seraph",
+  "affinities": {
+    "fire": "null",
+    "force": "null",
+    "expel": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 84
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 84
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 84
+    },
+    {
+      "name": "mana refill",
+      "unlockLevel": 84
+    },
+    {
+      "name": "prayer",
+      "unlockLevel": 85
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 86
+    },
+    {
+      "name": "stasis blade",
+      "unlockLevel": 87
+    },
+    {
+      "name": "holy wrath",
+      "unlockLevel": 88
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "target": "allies",
+      "cost": 45,
+      "barrier": "magic"
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "mana refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "prayer": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 50
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "stasis blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.7667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 60,
+      "baseCritical": 40,
+      "status": "bind",
+      "chance": 65,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "holy wrath": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 36
+    }
+  },
+  "id": "Raphael",
+  "version": 1,
+  "name": "Raphael",
+  "model": "models/Nocturne/Raphael.glb",
+  "lore": "Arcanjo associado à cura e à proteção dos viajantes.",
+  "description": "Arcanjo associado à cura e à proteção dos viajantes.",
+  "nocturneSource": {
+    "modelCode": "0x8c",
+    "profileType": "compendium",
+    "originalSha256": "87f9c518f96eee78c2fd83e2f82905bb2745b1db936c6476bc271e22758e6aa6",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "makarakarn": "special_attack",
+    "tetrakarn": "special_attack",
+    "mahamaon": "special_attack",
+    "stasis blade": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 175
+}

@@ -1,0 +1,146 @@
+{
+  "minLevel": 75,
+  "baseStats": {
+    "hp": 564,
+    "sp": 285,
+    "str": 20,
+    "mag": 20,
+    "vit": 19,
+    "agi": 25,
+    "luk": 11
+  },
+  "race": "Wilder",
+  "affinities": {
+    "fire": "weak",
+    "ice": "repel",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 75
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 75
+    },
+    {
+      "name": "ice boost",
+      "unlockLevel": 75
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 75
+    },
+    {
+      "name": "anti-phys",
+      "unlockLevel": 76
+    },
+    {
+      "name": "iron claw",
+      "unlockLevel": 77
+    },
+    {
+      "name": "life refill",
+      "unlockLevel": 78
+    },
+    {
+      "name": "elec repel",
+      "unlockLevel": 79
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "ice boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "anti-phys": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "iron claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.8667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 55,
+      "baseCritical": 45,
+      "cost": 0,
+      "hpPercent": 15
+    },
+    "life refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "elec repel": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Hresvelgr",
+  "version": 1,
+  "name": "Hresvelgr",
+  "model": "models/Nocturne/Hresvelgr.glb",
+  "lore": "Gigante nórdico que assume forma de águia e produz os ventos.",
+  "description": "Gigante nórdico que assume forma de águia e produz os ventos.",
+  "nocturneSource": {
+    "modelCode": "0x79",
+    "profileType": "compendium",
+    "originalSha256": "b8fa31a48771bef9b35214545c24c458bdc989f88632fbdd83f6f83464bd2fdb",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mabufudyne": "special_attack",
+    "wing buffet": "special_attack",
+    "iron claw": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 185
+}

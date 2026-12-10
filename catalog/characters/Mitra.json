@@ -1,0 +1,165 @@
+{
+  "minLevel": 78,
+  "baseStats": {
+    "hp": 630,
+    "sp": 309,
+    "str": 27,
+    "mag": 25,
+    "vit": 27,
+    "agi": 16,
+    "luk": 18
+  },
+  "race": "Deity",
+  "affinities": {
+    "physical": "repel",
+    "ice": "weak",
+    "expel": "null",
+    "death": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 78
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 78
+    },
+    {
+      "name": "megidola",
+      "unlockLevel": 78
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 78
+    },
+    {
+      "name": "death pact",
+      "unlockLevel": 79
+    },
+    {
+      "name": "holy wrath",
+      "unlockLevel": 80
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 81
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 82
+    },
+    {
+      "name": "mana surge",
+      "unlockLevel": 83
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    },
+    "megidola": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 37
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "death pact": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "holy wrath": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 36
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "mana surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Mitra",
+  "version": 1,
+  "name": "Mitra",
+  "model": "models/Nocturne/Mitra.glb",
+  "lore": "Divindade iraniana ligada aos pactos, à luz e à justiça.",
+  "description": "Divindade iraniana ligada aos pactos, à luz e à justiça.",
+  "nocturneSource": {
+    "modelCode": "0x02",
+    "profileType": "compendium",
+    "originalSha256": "4d49de876951424ae99335ca1019a24e28dac06a72b741f2bbc02b47e98f3716",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "debilitate": "special_attack",
+    "megidola": "special_attack",
+    "mamudoon": "special_attack",
+    "fog breath": "special_attack",
+    "mahamaon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

@@ -1,79 +1,144 @@
 {
   "id": "Baphomet",
-  "lore": "Uma divindade pagã com cabeça de bode e torso humano, venerada em rituais ocultistas e posteriormente demonizada como um símbolo de heresia. Representa a união profana dos opostos e os segredos proibidos da alquimia negra.",
+  "lore": "Figura simbólica da tradição esotérica europeia com traços caprinos.",
   "name": "Baphomet",
   "race": "Vile",
-  "minLevel": 30,
+  "minLevel": 33,
   "baseStats": {
-    "hp": 280,
-    "sp": 140,
+    "hp": 300,
+    "sp": 150,
     "str": 8,
-    "mag": 16,
-    "vit": 16,
+    "mag": 17,
+    "vit": 17,
     "agi": 9,
     "luk": 10
   },
   "affinities": {
+    "expel": "weak",
+    "death": "repel",
+    "curse": "repel",
     "bless": "weak"
   },
-  "description": "Ídolo da bruxaria.",
+  "description": "Figura simbólica da tradição esotérica europeia com traços caprinos.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 30
+      "unlockLevel": 33
     },
     {
-      "name": "agilao",
-      "unlockLevel": 30
+      "name": "makakaja",
+      "unlockLevel": 33
     },
     {
-      "name": "mamudo",
+      "name": "beckon call",
+      "unlockLevel": 33
+    },
+    {
+      "name": "dark pledge",
+      "unlockLevel": 33
+    },
+    {
+      "name": "evil gaze",
       "unlockLevel": 34
     },
     {
-      "name": "dormina",
+      "name": "maragion",
+      "unlockLevel": 35
+    },
+    {
+      "name": "eternal rest",
       "unlockLevel": 36
+    },
+    {
+      "name": "dismal tune",
+      "unlockLevel": 37
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "agilao": {
-      "element": "fire",
-      "power": 1.55,
-      "cost": 6,
-      "target": "enemy"
-    },
-    "mamudo": {
-      "effect": "death",
-      "element": "curse",
-      "target": "enemies",
+    "makakaja": {
+      "effect": "stage",
       "cost": 12,
-      "chance": 25
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
     },
-    "dormina": {
+    "beckon call": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 15
+    },
+    "dark pledge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "evil gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 8
+    },
+    "maragion": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "eternal rest": {
       "effect": "status",
       "target": "enemies",
-      "cost": 12,
       "status": "sleep",
-      "chance": 45
+      "chance": 100,
+      "cost": 16
+    },
+    "dismal tune": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 15,
+      "cost": 30
     }
   },
-  "model": "models/SMT2/Tenshizoku/Baphomet/idle.png",
+  "model": "models/Nocturne/Baphomet.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 1.076,
+  "viewportScale": 1.0,
   "airborne": false,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x6c",
+    "profileType": "compendium",
+    "originalSha256": "4b62c78f7fe8c75a94c2ffd3e75cd06dd4d180e084d00166d476f1f5d67e48af",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "makakaja": "special_attack",
+    "maragion": "special_attack",
+    "eternal rest": "special_attack",
+    "dismal tune": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 126
 }

@@ -1,0 +1,137 @@
+{
+  "minLevel": 90,
+  "baseStats": {
+    "hp": 678,
+    "sp": 360,
+    "str": 29,
+    "mag": 30,
+    "vit": 23,
+    "agi": 25,
+    "luk": 18
+  },
+  "race": "Seraph",
+  "affinities": {
+    "fire": "null",
+    "ice": "null",
+    "elec": "null",
+    "force": "null",
+    "expel": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 90
+    },
+    {
+      "name": "deathbound",
+      "unlockLevel": 90
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 90
+    },
+    {
+      "name": "victory cry",
+      "unlockLevel": 91
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 92
+    },
+    {
+      "name": "mana surge",
+      "unlockLevel": 93
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 94
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "deathbound": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "random",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 2,
+      "hpPercent": 25
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "victory cry": {
+      "effect": "passive",
+      "cost": 0
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "mana surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    }
+  },
+  "id": "Michael",
+  "version": 1,
+  "name": "Michael",
+  "model": "models/Nocturne/Michael.glb",
+  "lore": "Arcanjo das tradições abraâmicas associado à defesa celestial.",
+  "description": "Arcanjo das tradições abraâmicas associado à defesa celestial.",
+  "nocturneSource": {
+    "modelCode": "0x8a",
+    "profileType": "compendium",
+    "originalSha256": "609c23cbf75b5e8c46fafa7a4f26cd0d5451d9786589cec4918d0af66cbba089",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "victory": "b0f",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "deathbound": "special_attack",
+    "tarukaja": "special_attack",
+    "megidolaon": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 175
+}

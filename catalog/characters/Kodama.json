@@ -1,0 +1,131 @@
+{
+  "minLevel": 3,
+  "baseStats": {
+    "hp": 42,
+    "sp": 21,
+    "str": 4,
+    "mag": 4,
+    "vit": 4,
+    "agi": 6,
+    "luk": 5
+  },
+  "race": "Jirae",
+  "affinities": {
+    "fire": "weak",
+    "force": "resist"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 3
+    },
+    {
+      "name": "zan",
+      "unlockLevel": 3
+    },
+    {
+      "name": "kinspeak",
+      "unlockLevel": 3
+    },
+    {
+      "name": "dia",
+      "unlockLevel": 4
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 5
+    },
+    {
+      "name": "scout",
+      "unlockLevel": 6
+    },
+    {
+      "name": "anti-force",
+      "unlockLevel": 7
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zan": {
+      "element": "force",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "kinspeak": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "dia": {
+      "effect": "heal",
+      "cost": 3,
+      "target": "ally",
+      "heal": 0.22
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    },
+    "scout": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "anti-force": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Kodama",
+  "version": 1,
+  "name": "Kodama",
+  "model": "models/Nocturne/Kodama.glb",
+  "lore": "Espírito das árvores na tradição japonesa.",
+  "description": "Espírito das árvores na tradição japonesa.",
+  "nocturneSource": {
+    "modelCode": "0x5c",
+    "profileType": "compendium",
+    "originalSha256": "6b733efc8a5ed02acf01e7ef56101c30f9ca37243244e321d736727a6bd7ddf2",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zan": "special_attack",
+    "dia": "special_attack",
+    "lunge": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 72
+}

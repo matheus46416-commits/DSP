@@ -1,0 +1,145 @@
+{
+  "minLevel": 44,
+  "baseStats": {
+    "hp": 342,
+    "sp": 177,
+    "str": 17,
+    "mag": 15,
+    "vit": 13,
+    "agi": 9,
+    "luk": 10
+  },
+  "race": "Brute",
+  "affinities": {
+    "force": "weak",
+    "nerve": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 44
+    },
+    {
+      "name": "arid needle",
+      "unlockLevel": 44
+    },
+    {
+      "name": "petradi",
+      "unlockLevel": 44
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 44
+    },
+    {
+      "name": "begging",
+      "unlockLevel": 45
+    },
+    {
+      "name": "dark pledge",
+      "unlockLevel": 46
+    },
+    {
+      "name": "mighty gust",
+      "unlockLevel": 47
+    },
+    {
+      "name": "mudoon",
+      "unlockLevel": 48
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "arid needle": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 12
+    },
+    "petradi": {
+      "effect": "cleanse",
+      "cost": 5,
+      "target": "ally",
+      "statuses": [
+        "stone"
+      ]
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "begging": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "dark pledge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mighty gust": {
+      "element": "force",
+      "power": 1.7,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 14
+    },
+    "mudoon": {
+      "effect": "death",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 10,
+      "chance": 65
+    }
+  },
+  "id": "YomotsuIkusa",
+  "version": 1,
+  "name": "Yomotsu-Ikusa",
+  "model": "models/Nocturne/YomotsuIkusa.glb",
+  "lore": "Guerreiro sobrenatural do reino japonês de Yomi.",
+  "description": "Guerreiro sobrenatural do reino japonês de Yomi.",
+  "nocturneSource": {
+    "modelCode": "0x5f",
+    "profileType": "compendium",
+    "originalSha256": "62df9b999459a4284426b6350f3f00db74c89a003c57febb5e7bfbfdc07a13cf",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "arid needle": "special_attack",
+    "petradi": "special_attack",
+    "mighty gust": "special_attack",
+    "mudoon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

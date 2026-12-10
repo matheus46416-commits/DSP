@@ -1,69 +1,108 @@
 {
   "id": "Metatron",
-  "lore": "O anjo supremo e escriba celestial, frequentemente chamado de \"O Menor YHWH\". Dotado de uma forma mecânica ou ofuscante de pura luz divina, ele atua como a voz de Deus e o executor absoluto da Ordem suprema.",
+  "lore": "Anjo de elevada hierarquia das tradições místicas judaicas.",
   "name": "Metatron",
   "race": "Seraph",
-  "minLevel": 80,
+  "minLevel": 95,
   "baseStats": {
-    "hp": 720,
-    "sp": 380,
-    "str": 30,
-    "mag": 36,
-    "vit": 28,
+    "hp": 744,
+    "sp": 387,
+    "str": 32,
+    "mag": 34,
+    "vit": 29,
     "agi": 24,
-    "luk": 18
+    "luk": 16
   },
   "affinities": {
     "physical": "resist",
     "fire": "resist",
     "elec": "resist",
     "force": "resist",
-    "bless": "null",
-    "curse": "null",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
     "mind": "null",
-    "nerve": "null"
+    "curse": "null",
+    "bless": "null"
   },
-  "description": "A Voz de Deus.",
+  "description": "Anjo de elevada hierarquia das tradições místicas judaicas.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 80
+      "unlockLevel": 95
     },
     {
-      "name": "fire of sinai",
-      "unlockLevel": 80
-    },
-    {
-      "name": "debilitate",
-      "unlockLevel": 82
-    },
-    {
-      "name": "victory cry",
-      "unlockLevel": 85
+      "name": "mahamaon",
+      "unlockLevel": 95
     },
     {
       "name": "megidolaon",
-      "unlockLevel": 90
+      "unlockLevel": 95
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 95
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 95
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 95
+    },
+    {
+      "name": "holy wrath",
+      "unlockLevel": 96
+    },
+    {
+      "name": "fire of sinai",
+      "unlockLevel": 97
+    },
+    {
+      "name": "victory cry",
+      "unlockLevel": 98
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "fire of sinai": {
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "megidolaon": {
       "element": "almighty",
-      "power": 1.8,
-      "cost": 42,
-      "target": "random",
-      "hits": 4
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
     },
     "debilitate": {
       "effect": "stage",
-      "cost": 30,
+      "cost": 48,
       "target": "enemies",
       "stages": [
         "attack",
@@ -72,26 +111,59 @@
       ],
       "delta": -1
     },
-    "victory cry": {
-      "effect": "passive"
+    "holy wrath": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 36
     },
-    "megidolaon": {
+    "fire of sinai": {
       "element": "almighty",
-      "power": 2.7,
+      "power": 1.8,
       "cost": 50,
-      "target": "enemies"
+      "target": "random",
+      "hits": 4
+    },
+    "victory cry": {
+      "effect": "passive",
+      "cost": 0
     }
   },
-  "model": "models/SMT2/Tenshizoku/Metatron/idle.png",
+  "model": "models/Nocturne/Metatron.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 1.09,
+  "viewportScale": 1.25,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0xc1",
+    "profileType": "compendium",
+    "originalSha256": "f1e99cfddd89ccb74a79f2f6ad0e58886a044412b8c4d30e00ed3e18bd6c979f",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mahamaon": "special_attack",
+    "megidolaon": "special_attack",
+    "tarukaja": "special_attack",
+    "makakaja": "special_attack",
+    "debilitate": "special_attack",
+    "fire of sinai": "special_attack"
+  },
+  "renderSize": 2.4,
+  "targetHeightPx": 185
 }

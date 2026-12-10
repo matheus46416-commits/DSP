@@ -1,93 +1,104 @@
 {
   "id": "Dominion",
-  "lore": "O quarto coro da hierarquia angelical. Eles regulam os deveres dos anjos inferiores e garantem que a vontade divina seja executada com autoridade absoluta em todo o cosmos.",
+  "lore": "Ordem angelical que administra as hierarquias inferiores.",
   "name": "Dominion",
   "race": "Divine",
-  "minLevel": 46,
+  "minLevel": 50,
   "baseStats": {
-    "hp": 360,
-    "sp": 190,
-    "str": 14,
-    "mag": 17,
-    "vit": 14,
+    "hp": 390,
+    "sp": 204,
+    "str": 15,
+    "mag": 18,
+    "vit": 15,
     "agi": 11,
     "luk": 11
   },
   "affinities": {
+    "expel": "repel",
     "death": "weak",
+    "mind": "weak",
     "curse": "weak",
     "bless": "repel"
   },
-  "description": "Dominação celestial.",
+  "description": "Ordem angelical que administra as hierarquias inferiores.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 46
+      "unlockLevel": 50
     },
     {
       "name": "diarahan",
-      "unlockLevel": 46
-    },
-    {
-      "name": "makajam",
-      "unlockLevel": 48
-    },
-    {
-      "name": "tetrakarn",
-      "unlockLevel": 55
+      "unlockLevel": 50
     },
     {
       "name": "violet flash",
       "unlockLevel": 50
     },
     {
-      "name": "makakaja",
+      "name": "tetrakarn",
+      "unlockLevel": 51
+    },
+    {
+      "name": "persuade",
       "unlockLevel": 52
     },
     {
+      "name": "makakaja",
+      "unlockLevel": 53
+    },
+    {
+      "name": "makajam",
+      "unlockLevel": 54
+    },
+    {
       "name": "mahamaon",
-      "unlockLevel": 58
+      "unlockLevel": 55
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
     "diarahan": {
       "effect": "heal",
-      "cost": 18,
+      "cost": 15,
       "target": "ally",
       "heal": 1
-    },
-    "makajam": {
-      "effect": "status",
-      "cost": 5,
-      "target": "enemy",
-      "status": "mute",
-      "chance": 40
-    },
-    "tetrakarn": {
-      "effect": "barrier",
-      "cost": 25,
-      "target": "allies",
-      "barrier": "physical"
     },
     "violet flash": {
       "element": "bless",
       "power": 1.5,
-      "cost": 12,
+      "cost": 10,
       "target": "enemies"
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "persuade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     },
     "makakaja": {
       "effect": "stage",
-      "cost": 8,
+      "cost": 12,
       "target": "allies",
       "stage": "magic",
       "delta": 1
+    },
+    "makajam": {
+      "effect": "status",
+      "cost": 4,
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40
     },
     "mahamaon": {
       "effect": "death",
@@ -97,16 +108,42 @@
       "chance": 60
     }
   },
-  "model": "models/SMT2/Tenshizoku/Dominion/idle.png",
+  "model": "models/Nocturne/Dominion.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 1.104,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x3f",
+    "profileType": "compendium",
+    "originalSha256": "b47f5144aba7cdec11b43328686a5e6940a5316f4bf8b25b515afb7893f5066c",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "diarahan": "special_attack",
+    "violet flash": "special_attack",
+    "tetrakarn": "special_attack",
+    "makakaja": "special_attack",
+    "makajam": "special_attack",
+    "mahamaon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 152
 }

@@ -1,0 +1,146 @@
+{
+  "minLevel": 91,
+  "baseStats": {
+    "hp": 732,
+    "sp": 369,
+    "str": 25,
+    "mag": 32,
+    "vit": 31,
+    "agi": 16,
+    "luk": 19
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "elec": "weak",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 91
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 91
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 91
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 91
+    },
+    {
+      "name": "beckon call",
+      "unlockLevel": 92
+    },
+    {
+      "name": "intimidate",
+      "unlockLevel": 93
+    },
+    {
+      "name": "force drain",
+      "unlockLevel": 94
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 95
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "beckon call": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 15
+    },
+    "intimidate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "force drain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    }
+  },
+  "id": "Mot",
+  "version": 1,
+  "name": "Mot",
+  "model": "models/Nocturne/Mot.glb",
+  "lore": "Divindade cananeia do mundo subterrâneo.",
+  "description": "Divindade cananeia do mundo subterrâneo.",
+  "nocturneSource": {
+    "modelCode": "0x6d",
+    "profileType": "compendium",
+    "originalSha256": "4d6fc80da6ca25ba77b6bd1587dc848995fa2767179e2c0c4b52b36ebb0c1b00",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "maragidyne": "special_attack",
+    "mazandyne": "special_attack",
+    "makakaja": "special_attack",
+    "megidolaon": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 195
+}

@@ -1,82 +1,157 @@
 {
   "id": "Legion",
-  "lore": "Um conglomerado grotesco formado por incontáveis espíritos malignos fundidos em uma única massa retorcida de rostos agonizantes. Quando questionado sobre seu nome nas escrituras, respondeu: \"Meu nome é Legião, pois somos muitos.\"",
+  "lore": "Entidade coletiva inspirada no relato bíblico de numerosos espíritos.",
   "name": "Legion",
   "race": "Haunt",
-  "minLevel": 42,
+  "minLevel": 49,
   "baseStats": {
-    "hp": 380,
-    "sp": 160,
-    "str": 18,
+    "hp": 420,
+    "sp": 180,
+    "str": 19,
     "mag": 11,
-    "vit": 20,
+    "vit": 21,
     "agi": 9,
     "luk": 9
   },
   "affinities": {
     "elec": "weak",
+    "expel": "weak",
+    "death": "repel",
+    "curse": "repel",
     "bless": "weak"
   },
-  "description": "Multidão de espíritos.",
+  "description": "Entidade coletiva inspirada no relato bíblico de numerosos espíritos.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 42
+      "unlockLevel": 49
     },
     {
-      "name": "berserk",
-      "unlockLevel": 42
+      "name": "tetrakarn",
+      "unlockLevel": 49
     },
     {
-      "name": "mazan",
-      "unlockLevel": 46
+      "name": "deathtouch",
+      "unlockLevel": 49
     },
     {
-      "name": "poison breath",
+      "name": "anti-phys",
       "unlockLevel": 50
+    },
+    {
+      "name": "tempest",
+      "unlockLevel": 51
+    },
+    {
+      "name": "hell gaze",
+      "unlockLevel": 52
+    },
+    {
+      "name": "pulinpa",
+      "unlockLevel": 53
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 54
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "berserk": {
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "deathtouch": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 1.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 5
+    },
+    "anti-phys": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tempest": {
       "element": "physical",
-      "power": 0.75,
-      "target": "random",
-      "physical": true,
-      "hits": 1,
-      "maxHits": 3,
-      "hpPercent": 8
-    },
-    "mazan": {
-      "element": "force",
-      "power": 1.05,
-      "cost": 8,
-      "target": "enemies"
-    },
-    "poison breath": {
-      "effect": "status",
-      "status": "poison",
-      "chance": 35,
+      "effect": "damage",
+      "power": 1.0333,
       "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "cost": 0,
+      "hpPercent": 25
+    },
+    "hell gaze": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "chance": 70,
       "cost": 10
+    },
+    "pulinpa": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "panic",
+      "chance": 60,
+      "cost": 5
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
     }
   },
-  "model": "models/SMT2/Legion/idle.png",
+  "model": "models/Nocturne/Legion.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 0.982,
+  "viewportScale": 1.0,
   "airborne": false,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x80",
+    "profileType": "compendium",
+    "originalSha256": "5dd8c24d34d92d6ac00e8e9efb46f4d212aefb06d2b8c30fe9be514d49b90474",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tetrakarn": "special_attack",
+    "deathtouch": "special_attack",
+    "tempest": "special_attack",
+    "hell gaze": "special_attack",
+    "pulinpa": "special_attack",
+    "mamudoon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 126
 }

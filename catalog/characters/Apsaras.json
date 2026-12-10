@@ -1,0 +1,144 @@
+{
+  "minLevel": 8,
+  "baseStats": {
+    "hp": 84,
+    "sp": 42,
+    "str": 6,
+    "mag": 6,
+    "vit": 6,
+    "agi": 5,
+    "luk": 5
+  },
+  "race": "Yoma",
+  "affinities": {
+    "fire": "weak",
+    "elec": "drain"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 8
+    },
+    {
+      "name": "lullaby",
+      "unlockLevel": 8
+    },
+    {
+      "name": "seduce",
+      "unlockLevel": 8
+    },
+    {
+      "name": "mutudi",
+      "unlockLevel": 8
+    },
+    {
+      "name": "mazio",
+      "unlockLevel": 9
+    },
+    {
+      "name": "anti-mind",
+      "unlockLevel": 10
+    },
+    {
+      "name": "makajam",
+      "unlockLevel": 11
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 12
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "lullaby": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "sleep",
+      "chance": 70,
+      "cost": 6
+    },
+    "seduce": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mutudi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "mazio": {
+      "element": "elec",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 10
+    },
+    "anti-mind": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "makajam": {
+      "effect": "status",
+      "cost": 4,
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 9,
+      "status": "sleep",
+      "chance": 45
+    }
+  },
+  "id": "Apsaras",
+  "version": 1,
+  "name": "Apsaras",
+  "model": "models/Nocturne/Apsaras.glb",
+  "lore": "Espírito celestial feminino hindu e budista, ligado à dança.",
+  "description": "Espírito celestial feminino hindu e budista, ligado à dança.",
+  "nocturneSource": {
+    "modelCode": "0x33",
+    "profileType": "compendium",
+    "originalSha256": "46ea8eee4d9a25c9f0efd95b00e6b7044dcdf9de96778132e2b0e4b1aef27763",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "lullaby": "special_attack",
+    "mazio": "special_attack",
+    "makajam": "special_attack",
+    "dormina": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

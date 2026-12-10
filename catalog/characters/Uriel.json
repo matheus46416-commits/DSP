@@ -1,0 +1,119 @@
+{
+  "minLevel": 73,
+  "baseStats": {
+    "hp": 558,
+    "sp": 291,
+    "str": 25,
+    "mag": 24,
+    "vit": 20,
+    "agi": 21,
+    "luk": 18
+  },
+  "race": "Seraph",
+  "affinities": {
+    "fire": "null",
+    "expel": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 73
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 74
+    },
+    {
+      "name": "drain attack",
+      "unlockLevel": 75
+    },
+    {
+      "name": "megidola",
+      "unlockLevel": 76
+    },
+    {
+      "name": "radiance",
+      "unlockLevel": 77
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
+    },
+    "drain attack": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "megidola": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 37
+    },
+    "radiance": {
+      "element": "expel",
+      "effect": "damage",
+      "power": 2.5,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    }
+  },
+  "id": "Uriel",
+  "version": 1,
+  "name": "Uriel",
+  "model": "models/Nocturne/Uriel.glb",
+  "lore": "Arcanjo relacionado à luz e à sabedoria.",
+  "description": "Arcanjo relacionado à luz e à sabedoria.",
+  "nocturneSource": {
+    "modelCode": "0x8d",
+    "profileType": "compendium",
+    "originalSha256": "4c9fee2c6d43d7ae53832cac0553310c93939fb83c4df507bed1fe3b9e4bc33e",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "heat wave": "special_attack",
+    "megidola": "special_attack",
+    "radiance": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 175
+}

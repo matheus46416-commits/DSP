@@ -1,0 +1,149 @@
+{
+  "minLevel": 25,
+  "baseStats": {
+    "hp": 198,
+    "sp": 117,
+    "str": 7,
+    "mag": 14,
+    "vit": 8,
+    "agi": 9,
+    "luk": 7
+  },
+  "race": "Night",
+  "affinities": {
+    "force": "weak",
+    "curse_status": "null",
+    "mind": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 25
+    },
+    {
+      "name": "flatter",
+      "unlockLevel": 25
+    },
+    {
+      "name": "sexy gaze",
+      "unlockLevel": 25
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 25
+    },
+    {
+      "name": "stun claw",
+      "unlockLevel": 26
+    },
+    {
+      "name": "wooing",
+      "unlockLevel": 27
+    },
+    {
+      "name": "evil gaze",
+      "unlockLevel": 28
+    },
+    {
+      "name": "life drain",
+      "unlockLevel": 29
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "flatter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "sexy gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "charm",
+      "chance": 55,
+      "cost": 5
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "stun claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "wooing": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "evil gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 8
+    },
+    "life drain": {
+      "element": "almighty",
+      "power": 1.35,
+      "cost": 10,
+      "hpDrain": 0.5,
+      "mpDrain": 0.35
+    }
+  },
+  "id": "Incubus",
+  "version": 1,
+  "name": "Incubus",
+  "model": "models/Nocturne/Incubus.glb",
+  "lore": "Espírito masculino das tradições medievais associado aos sonhos.",
+  "description": "Espírito masculino das tradições medievais associado aos sonhos.",
+  "nocturneSource": {
+    "modelCode": "0x76",
+    "profileType": "compendium",
+    "originalSha256": "5174325dafe4a8f3d3ddf661660968b71960bc30b77b17b6d0123546a0ffda7e",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "sexy gaze": "special_attack",
+    "wing buffet": "special_attack",
+    "stun claw": "special_attack",
+    "life drain": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -1,0 +1,146 @@
+{
+  "minLevel": 28,
+  "baseStats": {
+    "hp": 234,
+    "sp": 117,
+    "str": 12,
+    "mag": 11,
+    "vit": 11,
+    "agi": 10,
+    "luk": 8
+  },
+  "race": "Yoma",
+  "affinities": {
+    "force": "repel",
+    "mind": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 28
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 28
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 28
+    },
+    {
+      "name": "mana gain",
+      "unlockLevel": 29
+    },
+    {
+      "name": "kinspeak",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mahama",
+      "unlockLevel": 31
+    },
+    {
+      "name": "might",
+      "unlockLevel": 32
+    },
+    {
+      "name": "tornado",
+      "unlockLevel": 33
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "mana gain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "kinspeak": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mahama": {
+      "effect": "death",
+      "cost": 15,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 30
+    },
+    "might": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tornado": {
+      "element": "force",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "cost": 25
+    }
+  },
+  "id": "KarasuTengu",
+  "version": 1,
+  "name": "Karasu Tengu",
+  "model": "models/Nocturne/KarasuTengu.glb",
+  "lore": "Tengu japonês de aparência aviária, habitante das montanhas.",
+  "description": "Tengu japonês de aparência aviária, habitante das montanhas.",
+  "nocturneSource": {
+    "modelCode": "0x30",
+    "profileType": "compendium",
+    "originalSha256": "ed214f961b53b14dafcc2c092caa0528480c4b95ce156358f43eb64d016214ec",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "wing buffet": "special_attack",
+    "tarukaja": "special_attack",
+    "mahama": "special_attack",
+    "tornado": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

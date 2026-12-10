@@ -1,0 +1,146 @@
+{
+  "minLevel": 48,
+  "baseStats": {
+    "hp": 366,
+    "sp": 204,
+    "str": 11,
+    "mag": 20,
+    "vit": 13,
+    "agi": 15,
+    "luk": 17
+  },
+  "race": "Megami",
+  "affinities": {
+    "fire": "drain",
+    "ice": "weak",
+    "expel": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 48
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 48
+    },
+    {
+      "name": "recarm",
+      "unlockLevel": 48
+    },
+    {
+      "name": "sexy gaze",
+      "unlockLevel": 48
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 49
+    },
+    {
+      "name": "makatora",
+      "unlockLevel": 50
+    },
+    {
+      "name": "plead",
+      "unlockLevel": 51
+    },
+    {
+      "name": "allure",
+      "unlockLevel": 52
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "recarm": {
+      "effect": "revive",
+      "cost": 20,
+      "target": "ally",
+      "reviveRate": 0.5,
+      "priorityRevive": true
+    },
+    "sexy gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "charm",
+      "chance": 55,
+      "cost": 5
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "makatora": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "plead": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "allure": {
+      "effect": "status",
+      "cost": 13,
+      "target": "enemy",
+      "status": "charm",
+      "chance": 40
+    }
+  },
+  "id": "Sati",
+  "version": 1,
+  "name": "Sati",
+  "model": "models/Nocturne/Sati.glb",
+  "lore": "Primeira consorte de Shiva, associada à devoção e ao renascimento como Parvati.",
+  "description": "Primeira consorte de Shiva, associada à devoção e ao renascimento como Parvati.",
+  "nocturneSource": {
+    "modelCode": "0x0a",
+    "profileType": "compendium",
+    "originalSha256": "fdf696d185f0afa71abd74387e443bf4fda3f8eed92b45e80899f8d82aea9edd",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "agidyne": "special_attack",
+    "recarm": "special_attack",
+    "sexy gaze": "special_attack",
+    "maragidyne": "special_attack",
+    "allure": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

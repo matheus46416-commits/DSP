@@ -112,5 +112,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/Evoker.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 126
 }

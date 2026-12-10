@@ -1,0 +1,148 @@
+{
+  "minLevel": 26,
+  "baseStats": {
+    "hp": 210,
+    "sp": 117,
+    "str": 9,
+    "mag": 13,
+    "vit": 9,
+    "agi": 8,
+    "luk": 7
+  },
+  "race": "Fairy",
+  "affinities": {
+    "ice": "resist",
+    "force": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 26
+    },
+    {
+      "name": "pulinpa",
+      "unlockLevel": 26
+    },
+    {
+      "name": "arbitration",
+      "unlockLevel": 26
+    },
+    {
+      "name": "paraladi",
+      "unlockLevel": 26
+    },
+    {
+      "name": "stun bite",
+      "unlockLevel": 27
+    },
+    {
+      "name": "null nerve",
+      "unlockLevel": 28
+    },
+    {
+      "name": "marin karin",
+      "unlockLevel": 29
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 30
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "pulinpa": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "panic",
+      "chance": 60,
+      "cost": 5
+    },
+    "arbitration": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "paraladi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "stun bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "null nerve": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "marin karin": {
+      "effect": "status",
+      "status": "charm",
+      "target": "enemy",
+      "chance": 60,
+      "cost": 5
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    }
+  },
+  "id": "Kelpie",
+  "version": 1,
+  "name": "Kelpie",
+  "model": "models/Nocturne/Kelpie.glb",
+  "lore": "Espírito equino aquático do folclore escocês.",
+  "description": "Espírito equino aquático do folclore escocês.",
+  "nocturneSource": {
+    "modelCode": "0x39",
+    "profileType": "compendium",
+    "originalSha256": "eb47dbf3ce079eaa4b42c973d4000f8097aa89c4c1a19d0233258ab57e69e5e7",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "pulinpa": "special_attack",
+    "stun bite": "special_attack",
+    "marin karin": "special_attack",
+    "diarama": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 140
+}

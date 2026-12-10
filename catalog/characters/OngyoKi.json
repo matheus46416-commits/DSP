@@ -1,0 +1,112 @@
+{
+  "minLevel": 60,
+  "baseStats": {
+    "hp": 5500,
+    "sp": 1500,
+    "str": 30,
+    "mag": 23,
+    "vit": 20,
+    "agi": 7,
+    "luk": 10
+  },
+  "race": "Brute",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 60
+    },
+    {
+      "name": "replicate",
+      "unlockLevel": 60
+    },
+    {
+      "name": "mudoon",
+      "unlockLevel": 60
+    },
+    {
+      "name": "dark sword",
+      "unlockLevel": 60
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "replicate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mudoon": {
+      "effect": "death",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 10,
+      "chance": 65
+    },
+    "dark sword": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.7667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 60,
+      "baseCritical": 40,
+      "status": "mute",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 22
+    }
+  },
+  "id": "OngyoKi",
+  "version": 1,
+  "name": "Ongyo-Ki",
+  "model": "models/Nocturne/OngyoKi.glb",
+  "lore": "Oni da lenda de Fujiwara no Chikata, associado à ocultação.",
+  "description": "Oni da lenda de Fujiwara no Chikata, associado à ocultação.",
+  "nocturneSource": {
+    "modelCode": "0x10d",
+    "profileType": "internal_boss",
+    "originalSha256": "810f1a66a5c41bf95c85c88c3bfcc5b8a76a9a22de6caf3594d22d7185d8f169",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mudoon": "special_attack",
+    "dark sword": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

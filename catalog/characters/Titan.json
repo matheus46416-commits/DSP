@@ -1,0 +1,150 @@
+{
+  "minLevel": 49,
+  "baseStats": {
+    "hp": 396,
+    "sp": 177,
+    "str": 21,
+    "mag": 10,
+    "vit": 17,
+    "agi": 8,
+    "luk": 13
+  },
+  "race": "Jirae",
+  "affinities": {
+    "elec": "weak",
+    "force": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 49
+    },
+    {
+      "name": "beseech",
+      "unlockLevel": 49
+    },
+    {
+      "name": "guillotine",
+      "unlockLevel": 49
+    },
+    {
+      "name": "taunt",
+      "unlockLevel": 49
+    },
+    {
+      "name": "stun gaze",
+      "unlockLevel": 50
+    },
+    {
+      "name": "life surge",
+      "unlockLevel": 51
+    },
+    {
+      "name": "retaliate",
+      "unlockLevel": 52
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 53
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "beseech": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "guillotine": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.5667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 67,
+      "baseCritical": 33,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "taunt": {
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -2,
+      "provoke": true,
+      "cost": 20
+    },
+    "stun gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "stun",
+      "chance": 40,
+      "cost": 5
+    },
+    "life surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "retaliate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    }
+  },
+  "id": "Titan",
+  "version": 1,
+  "name": "Titan",
+  "model": "models/Nocturne/Titan.glb",
+  "lore": "Integrante da antiga geração de divindades gregas.",
+  "description": "Integrante da antiga geração de divindades gregas.",
+  "nocturneSource": {
+    "modelCode": "0x58",
+    "profileType": "compendium",
+    "originalSha256": "a65446365428757efada4c754bcf23856cc0a924e3f5434a693e26ca63a460af",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "guillotine": "special_attack",
+    "taunt": "special_attack",
+    "stun gaze": "special_attack",
+    "fire breath": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 185
+}

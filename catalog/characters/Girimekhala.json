@@ -1,0 +1,163 @@
+{
+  "minLevel": 58,
+  "baseStats": {
+    "hp": 474,
+    "sp": 225,
+    "str": 22,
+    "mag": 17,
+    "vit": 21,
+    "agi": 13,
+    "luk": 13
+  },
+  "race": "Vile",
+  "affinities": {
+    "physical": "repel",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 58
+    },
+    {
+      "name": "binding cry",
+      "unlockLevel": 58
+    },
+    {
+      "name": "chaos blade",
+      "unlockLevel": 58
+    },
+    {
+      "name": "dismal tune",
+      "unlockLevel": 59
+    },
+    {
+      "name": "shock",
+      "unlockLevel": 60
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 61
+    },
+    {
+      "name": "tempest",
+      "unlockLevel": 62
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "binding cry": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "bind",
+      "chance": 20,
+      "cost": 14
+    },
+    "chaos blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 95,
+      "baseCritical": 20,
+      "status": "panic",
+      "chance": 30,
+      "cost": 0,
+      "hpPercent": 32
+    },
+    "dismal tune": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 15,
+      "cost": 30
+    },
+    "shock": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 0.8333,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 17,
+      "cost": 9
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    },
+    "tempest": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "cost": 0,
+      "hpPercent": 25
+    }
+  },
+  "id": "Girimekhala",
+  "version": 1,
+  "name": "Girimekhala",
+  "model": "models/Nocturne/Girimekhala.glb",
+  "lore": "Demônio elefantino da tradição budista do Sri Lanka.",
+  "description": "Demônio elefantino da tradição budista do Sri Lanka.",
+  "nocturneSource": {
+    "modelCode": "0x69",
+    "profileType": "compendium",
+    "originalSha256": "c10d3d075fa452f552478bbafbba707af6a95652a999e7fc06fe50ec8fc8cb02",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "binding cry": "special_attack",
+    "chaos blade": "special_attack",
+    "dismal tune": "special_attack",
+    "shock": "special_attack",
+    "debilitate": "special_attack",
+    "tempest": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 195
+}

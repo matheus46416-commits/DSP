@@ -1,0 +1,59 @@
+{
+  "minLevel": 99,
+  "baseStats": {
+    "hp": 32767,
+    "sp": 32767,
+    "str": 40,
+    "mag": 40,
+    "vit": 40,
+    "agi": 40,
+    "luk": 40
+  },
+  "race": "Emperor",
+  "affinities": {},
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 99
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "Masakado",
+  "version": 1,
+  "name": "Masakado",
+  "model": "models/Nocturne/Masakado.glb",
+  "lore": "Figura histórica japonesa divinizada, associada ao espírito de Taira no Masakado.",
+  "description": "Figura histórica japonesa divinizada, associada ao espírito de Taira no Masakado.",
+  "nocturneSource": {
+    "modelCode": "0x14a",
+    "profileType": "internal_auxiliary",
+    "originalSha256": "ffcacfc173022d60bd678093c0868636aa088c97ccabe3d156225d365941656f",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise"
+  ],
+  "animationClips": {
+    "idle": "b00"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

@@ -1,0 +1,148 @@
+{
+  "minLevel": 58,
+  "baseStats": {
+    "hp": 438,
+    "sp": 240,
+    "str": 16,
+    "mag": 22,
+    "vit": 15,
+    "agi": 16,
+    "luk": 12
+  },
+  "race": "Femme",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 58
+    },
+    {
+      "name": "hell gaze",
+      "unlockLevel": 58
+    },
+    {
+      "name": "mahama",
+      "unlockLevel": 58
+    },
+    {
+      "name": "nag",
+      "unlockLevel": 58
+    },
+    {
+      "name": "mediarahan",
+      "unlockLevel": 59
+    },
+    {
+      "name": "eternal rest",
+      "unlockLevel": 60
+    },
+    {
+      "name": "allure",
+      "unlockLevel": 61
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 62
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "hell gaze": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "chance": 70,
+      "cost": 10
+    },
+    "mahama": {
+      "effect": "death",
+      "cost": 15,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 30
+    },
+    "nag": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mediarahan": {
+      "effect": "heal",
+      "target": "allies",
+      "cost": 35,
+      "heal": 1
+    },
+    "eternal rest": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "sleep",
+      "chance": 100,
+      "cost": 16
+    },
+    "allure": {
+      "effect": "status",
+      "cost": 13,
+      "target": "enemy",
+      "status": "charm",
+      "chance": 40
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    }
+  },
+  "id": "Clotho",
+  "version": 1,
+  "name": "Clotho",
+  "model": "models/Nocturne/Clotho.glb",
+  "lore": "Moiras gregas: Clotho fia o destino.",
+  "description": "Moiras gregas: Clotho fia o destino.",
+  "nocturneSource": {
+    "modelCode": "0xad",
+    "profileType": "compendium",
+    "originalSha256": "847462b9d2043b83995e962e4c62f052496ca42c084cc510f0a6829093e0722e",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hell gaze": "special_attack",
+    "mahama": "special_attack",
+    "mediarahan": "special_attack",
+    "eternal rest": "special_attack",
+    "allure": "special_attack",
+    "samarecarm": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

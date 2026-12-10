@@ -1,0 +1,155 @@
+{
+  "minLevel": 83,
+  "baseStats": {
+    "hp": 678,
+    "sp": 312,
+    "str": 30,
+    "mag": 21,
+    "vit": 30,
+    "agi": 14,
+    "luk": 16
+  },
+  "race": "Vile",
+  "affinities": {
+    "physical": "drain",
+    "death": "null",
+    "mind": "weak",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 83
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 83
+    },
+    {
+      "name": "hades blast",
+      "unlockLevel": 83
+    },
+    {
+      "name": "threaten",
+      "unlockLevel": 83
+    },
+    {
+      "name": "intoxicate",
+      "unlockLevel": 84
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 85
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 86
+    },
+    {
+      "name": "life surge",
+      "unlockLevel": 87
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    },
+    "hades blast": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 90,
+      "baseCritical": 43,
+      "cost": 0,
+      "hpPercent": 32
+    },
+    "threaten": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "intoxicate": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 60,
+      "cost": 15
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 15,
+      "heal": 1
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "life surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Mada",
+  "version": 1,
+  "name": "Mada",
+  "model": "models/Nocturne/Mada.glb",
+  "lore": "Gigante hindu associado à embriaguez e ao orgulho.",
+  "description": "Gigante hindu associado à embriaguez e ao orgulho.",
+  "nocturneSource": {
+    "modelCode": "0x68",
+    "profileType": "compendium",
+    "originalSha256": "93e99419586097b1b9f6907427831910537c7c94c2b40cc6f866df9f21dcf4ad",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "debilitate": "special_attack",
+    "hades blast": "special_attack",
+    "intoxicate": "special_attack",
+    "diarahan": "special_attack",
+    "tarukaja": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 215
+}

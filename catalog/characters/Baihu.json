@@ -1,0 +1,152 @@
+{
+  "minLevel": 43,
+  "baseStats": {
+    "hp": 348,
+    "sp": 153,
+    "str": 19,
+    "mag": 8,
+    "vit": 15,
+    "agi": 17,
+    "luk": 8
+  },
+  "race": "Holy",
+  "affinities": {
+    "fire": "weak",
+    "ice": "null",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 43
+    },
+    {
+      "name": "life aid",
+      "unlockLevel": 43
+    },
+    {
+      "name": "stone bite",
+      "unlockLevel": 43
+    },
+    {
+      "name": "ice breath",
+      "unlockLevel": 43
+    },
+    {
+      "name": "might",
+      "unlockLevel": 44
+    },
+    {
+      "name": "beseech",
+      "unlockLevel": 45
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 46
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 47
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "life aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stone bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "status": "stone",
+      "chance": 60,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "ice breath": {
+      "element": "ice",
+      "power": 0.72,
+      "cost": 9,
+      "target": "random",
+      "hits": 3,
+      "status": "freeze",
+      "chance": 17
+    },
+    "might": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "beseech": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    }
+  },
+  "id": "Baihu",
+  "version": 1,
+  "name": "Baihu",
+  "model": "models/Nocturne/Baihu.glb",
+  "lore": "Tigre Branco chinês, guardião do oeste e símbolo do outono.",
+  "description": "Tigre Branco chinês, guardião do oeste e símbolo do outono.",
+  "nocturneSource": {
+    "modelCode": "0x1e",
+    "profileType": "compendium",
+    "originalSha256": "bd1c2412cb759542096b748bd5f75b834c8793d125ec423d5626de18212b1916",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stone bite": "special_attack",
+    "ice breath": "special_attack",
+    "focus": "special_attack",
+    "bufudyne": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

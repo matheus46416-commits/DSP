@@ -81,5 +81,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/MagmaCube.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 92
 }

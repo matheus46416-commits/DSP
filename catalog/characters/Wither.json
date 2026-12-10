@@ -107,5 +107,6 @@
   "airborne": true,
   "version": 1,
   "portrait": "catalog/portraits/Wither.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 198
 }

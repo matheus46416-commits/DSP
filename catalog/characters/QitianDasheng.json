@@ -1,0 +1,111 @@
+{
+  "minLevel": 54,
+  "baseStats": {
+    "hp": 432,
+    "sp": 201,
+    "str": 22,
+    "mag": 13,
+    "vit": 18,
+    "agi": 20,
+    "luk": 16
+  },
+  "race": "Fury",
+  "affinities": {
+    "physical": "null",
+    "expel": "null",
+    "death": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 54
+    },
+    {
+      "name": "hassohappa",
+      "unlockLevel": 55
+    },
+    {
+      "name": "dark pledge",
+      "unlockLevel": 56
+    },
+    {
+      "name": "attack all",
+      "unlockLevel": 57
+    },
+    {
+      "name": "avenge",
+      "unlockLevel": 58
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "hassohappa": {
+      "element": "physical",
+      "power": 1.75,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 35
+    },
+    "dark pledge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "attack all": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "avenge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "QitianDasheng",
+  "version": 1,
+  "name": "Qitian Dasheng",
+  "model": "models/Nocturne/QitianDasheng.glb",
+  "lore": "Rei Macaco da literatura chinesa, protagonista da Jornada ao Oeste.",
+  "description": "Rei Macaco da literatura chinesa, protagonista da Jornada ao Oeste.",
+  "nocturneSource": {
+    "modelCode": "0x0e",
+    "profileType": "compendium",
+    "originalSha256": "ef81dbbe0df7281d6a9cfe5223e4108a0a55f8e2e466fdc5d067285716e5ebb2",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hassohappa": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

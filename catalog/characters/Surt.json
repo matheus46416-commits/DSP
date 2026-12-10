@@ -1,0 +1,157 @@
+{
+  "minLevel": 74,
+  "baseStats": {
+    "hp": 588,
+    "sp": 282,
+    "str": 28,
+    "mag": 20,
+    "vit": 24,
+    "agi": 15,
+    "luk": 19
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "fire": "drain",
+    "ice": "weak",
+    "expel": "resist",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "resist",
+    "curse": "null",
+    "bless": "resist"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 74
+    },
+    {
+      "name": "hellfire",
+      "unlockLevel": 74
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 74
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 74
+    },
+    {
+      "name": "elec drain",
+      "unlockLevel": 75
+    },
+    {
+      "name": "attack all",
+      "unlockLevel": 76
+    },
+    {
+      "name": "wooing",
+      "unlockLevel": 77
+    },
+    {
+      "name": "ragnarok",
+      "unlockLevel": 78
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "hellfire": {
+      "element": "fire",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "cost": 18
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
+    },
+    "elec drain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "attack all": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "wooing": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "ragnarok": {
+      "element": "fire",
+      "effect": "damage",
+      "power": 2.6667,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    }
+  },
+  "id": "Surt",
+  "version": 1,
+  "name": "Surt",
+  "model": "models/Nocturne/Surt.glb",
+  "lore": "Gigante de fogo nórdico associado a Muspelheim.",
+  "description": "Gigante de fogo nórdico associado a Muspelheim.",
+  "nocturneSource": {
+    "modelCode": "0x6f",
+    "profileType": "compendium",
+    "originalSha256": "2ace8f43e2a1e216820a6e68adac138d4c623aaee7f9a650865be936973b5d8f",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hellfire": "special_attack",
+    "war cry": "special_attack",
+    "heat wave": "special_attack",
+    "ragnarok": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 195
+}

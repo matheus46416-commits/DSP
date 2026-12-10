@@ -1,94 +1,101 @@
 {
   "id": "HellBiker",
-  "lore": "Um motociclista possuído por uma fúria demoníaca e obsessão pela velocidade, cuja alma fundiu-se à sua máquina em chamas infernais. Reduzido a um esqueleto ardente, ele rasga as estradas do abismo em busca de oponentes dignos de sua violência.",
+  "lore": "Fiend motociclista que aparece nos eventos de Maniax.",
   "name": "Hell Biker",
   "race": "Fiend",
-  "minLevel": 38,
+  "minLevel": 42,
   "baseStats": {
-    "hp": 410,
-    "sp": 190,
-    "str": 24,
-    "mag": 18,
-    "vit": 18,
-    "agi": 30,
-    "luk": 15
+    "hp": 336,
+    "sp": 168,
+    "str": 17,
+    "mag": 14,
+    "vit": 14,
+    "agi": 17,
+    "luk": 10
   },
   "affinities": {
-    "fire": "repel",
+    "fire": "null",
     "force": "drain",
     "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
     "curse": "null",
-    "ailments": "null"
+    "bless": "null"
   },
-  "description": "Motociclista infernal.",
+  "description": "Fiend motociclista que aparece nos eventos de Maniax.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 38
-    },
-    {
-      "name": "hell exhaust",
-      "unlockLevel": 38
+      "unlockLevel": 42
     },
     {
       "name": "hell spin",
       "unlockLevel": 42
     },
     {
-      "name": "maragion",
-      "unlockLevel": 48
+      "name": "hell burner",
+      "unlockLevel": 42
     },
     {
-      "name": "tentarafoo",
-      "unlockLevel": 55
+      "name": "hell exhaust",
+      "unlockLevel": 43
+    },
+    {
+      "name": "attack all",
+      "unlockLevel": 44
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
-    },
-    "hell exhaust": {
-      "element": "force",
-      "power": 1.45,
-      "cost": 18,
-      "target": "enemies",
-      "clear": true
     },
     "hell spin": {
       "element": "physical",
       "power": 1.35,
       "cost": 0,
       "target": "enemies",
-      "hpPercent": 15,
+      "hpPercent": 25,
       "physical": true
     },
-    "maragion": {
+    "hell burner": {
       "element": "fire",
+      "effect": "damage",
+      "power": 1.0,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 8
+    },
+    "hell exhaust": {
+      "element": "force",
       "power": 1.45,
       "cost": 15,
-      "target": "enemies"
-    },
-    "tentarafoo": {
-      "effect": "status",
       "target": "enemies",
-      "cost": 15,
-      "status": "panic",
-      "chance": 45
+      "clear": true
+    },
+    "attack all": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     }
   },
-  "model": "models/Hell Biker/model.DAE",
+  "model": "models/Nocturne/HellBiker.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
-    "victory"
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "clipPath": "animations/hellbiker.json",
-  "viewportScale": 1.091,
+  "viewportScale": 1.0,
   "airborne": false,
   "interaction": {
     "right": [
@@ -110,5 +117,35 @@
   },
   "version": 1,
   "portrait": "catalog/portraits/HellBiker.png",
-  "visual": {}
+  "visual": {
+    "animationOverrides": {
+      "attack": {
+        "clipEndSeconds": 5.0
+      },
+      "special_attack": {
+        "clipEndSeconds": 5.6
+      }
+    }
+  },
+  "nocturneSource": {
+    "modelCode": "0x15e",
+    "profileType": "compendium",
+    "originalSha256": "ac3b9f8ac7e69ef6c1014b06c0e029840157213f8e9bc7a8ad47b9f6b3c7966d",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hell spin": "special_attack",
+    "hell burner": "special_attack",
+    "hell exhaust": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 162
 }

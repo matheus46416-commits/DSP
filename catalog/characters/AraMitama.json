@@ -1,0 +1,144 @@
+{
+  "minLevel": 25,
+  "baseStats": {
+    "hp": 210,
+    "sp": 105,
+    "str": 12,
+    "mag": 10,
+    "vit": 10,
+    "agi": 10,
+    "luk": 10
+  },
+  "race": "Mitama",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 25
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 25
+    },
+    {
+      "name": "bright might",
+      "unlockLevel": 25
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 25
+    },
+    {
+      "name": "life aid",
+      "unlockLevel": 26
+    },
+    {
+      "name": "life refill",
+      "unlockLevel": 27
+    },
+    {
+      "name": "counter",
+      "unlockLevel": 28
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 29
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "bright might": {
+      "effect": "passive",
+      "cost": 0
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "life aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "life refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "counter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    }
+  },
+  "id": "AraMitama",
+  "version": 1,
+  "name": "Ara Mitama",
+  "model": "models/Nocturne/AraMitama.glb",
+  "lore": "Aspecto vigoroso da alma, relacionado à ação.",
+  "description": "Aspecto vigoroso da alma, relacionado à ação.",
+  "nocturneSource": {
+    "modelCode": "0x2b",
+    "profileType": "compendium",
+    "originalSha256": "3d3939fb6dd13639fba9841be10bc16370ffb812586179916a565efbe24214d6",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tarukaja": "special_attack",
+    "lunge": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 84
+}

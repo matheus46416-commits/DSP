@@ -102,5 +102,6 @@
     ]
   },
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 94
 }

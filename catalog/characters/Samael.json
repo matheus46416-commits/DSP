@@ -1,0 +1,146 @@
+{
+  "minLevel": 73,
+  "baseStats": {
+    "hp": 576,
+    "sp": 297,
+    "str": 19,
+    "mag": 26,
+    "vit": 23,
+    "agi": 19,
+    "luk": 16
+  },
+  "race": "Vile",
+  "affinities": {
+    "elec": "weak",
+    "expel": "repel",
+    "death": "repel",
+    "curse": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 73
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 73
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 73
+    },
+    {
+      "name": "prominence",
+      "unlockLevel": 73
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 74
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 75
+    },
+    {
+      "name": "avenge",
+      "unlockLevel": 76
+    },
+    {
+      "name": "phys repel",
+      "unlockLevel": 77
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "prominence": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 30,
+      "target": "random",
+      "hits": 3
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "avenge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "phys repel": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Samael",
+  "version": 1,
+  "name": "Samael",
+  "model": "models/Nocturne/Samael.glb",
+  "lore": "Figura angelical judaica ligada à severidade e ao juízo.",
+  "description": "Figura angelical judaica ligada à severidade e ao juízo.",
+  "nocturneSource": {
+    "modelCode": "0xa1",
+    "profileType": "compendium",
+    "originalSha256": "c56bfa5f3a9b8e2e43027e61498fd6bcce34935bf2f1d74d81cc6278a468ffd7",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mahamaon": "special_attack",
+    "mamudoon": "special_attack",
+    "prominence": "special_attack",
+    "samarecarm": "special_attack",
+    "tetrakarn": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 205
+}

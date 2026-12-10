@@ -1,0 +1,150 @@
+{
+  "minLevel": 55,
+  "baseStats": {
+    "hp": 426,
+    "sp": 204,
+    "str": 23,
+    "mag": 13,
+    "vit": 16,
+    "agi": 17,
+    "luk": 10
+  },
+  "race": "Holy",
+  "affinities": {
+    "fire": "drain",
+    "expel": "null",
+    "curse_status": "weak",
+    "nerve": "weak",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 55
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 55
+    },
+    {
+      "name": "fire boost",
+      "unlockLevel": 55
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 55
+    },
+    {
+      "name": "iron claw",
+      "unlockLevel": 56
+    },
+    {
+      "name": "kidnap",
+      "unlockLevel": 57
+    },
+    {
+      "name": "kamikaze",
+      "unlockLevel": 58
+    },
+    {
+      "name": "sonic wave",
+      "unlockLevel": 59
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    },
+    "fire boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "iron claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.8667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 55,
+      "baseCritical": 45,
+      "cost": 0,
+      "hpPercent": 15
+    },
+    "kidnap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "kamikaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "sonic wave": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 20,
+      "cost": 9
+    }
+  },
+  "id": "Chimera",
+  "version": 1,
+  "name": "Chimera",
+  "model": "models/Nocturne/Chimera.glb",
+  "lore": "Criatura híbrida grega com traços de leão, cabra e serpente.",
+  "description": "Criatura híbrida grega com traços de leão, cabra e serpente.",
+  "nocturneSource": {
+    "modelCode": "0x1d",
+    "profileType": "compendium",
+    "originalSha256": "6a1beac51695ab2bea11214cbed6b29301888b6fa274585498846c201785f4e8",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "fire breath": "special_attack",
+    "war cry": "special_attack",
+    "iron claw": "special_attack",
+    "sonic wave": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}
