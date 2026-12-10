@@ -106,7 +106,7 @@ void Service::syncBattleEffects(qint64 now) {
 }
 
 bool Service::interactionPresentationActive() const {
-    return battle.active() || !battle.postBattlePending().isEmpty() ||
+    return !herobrineIntroParty.isEmpty() || battle.active() || !battle.postBattlePending().isEmpty() ||
            !reportUntil.isEmpty() || battle.drawPresentationPending();
 }
 

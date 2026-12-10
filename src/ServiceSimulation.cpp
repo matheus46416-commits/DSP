@@ -8,6 +8,11 @@
 
 namespace dsp {
 void Service::tick() {
+    if (advanceHerobrineIntro()) {
+        previous=simulationTime();
+        return;
+    }
+    if (herobrineAudio && !battle.active()) stopHerobrineAudio();
     if (paused)
         return;
     PerformanceProbe::Sample sample(performanceProbe, "simulation");
@@ -25,6 +30,10 @@ void Service::tick() {
     if (!creeperInteraction.anyCharging() &&
         qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1) {
         tickHerobrine(now);
+        if (!herobrineIntroParty.isEmpty()) {
+            previous=simulationTime();
+            return;
+        }
         randomEncounter(now);
     }
     tickWander(dt);

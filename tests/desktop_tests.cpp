@@ -1,7 +1,6 @@
 #include "Service.h"
 #include "HudFrameChecks.h"
-#include "HerobrineScenarioAudio.h"
-#include "HerobrineScenarioDesktop.h"
+#include "BossAudio.h"
 #include <QEventLoop>
 #include <QElapsedTimer>
 #include <QThread>
@@ -79,58 +78,9 @@ struct HerobrineScenarioTestAccess {
         service.config.values["herobrineSightings"]=5;
         service.config.values["bossUnlocks"]=QJsonArray{};
         service.config.values["bossStreaks"]=QJsonObject{};
-        service.config.values["allowDesktopActions"]=false;
-        service.suppressHerobrineVictoryAudioForTest=true;
-        HerobrineScenarioAudio audio;
-        QTimer audioLifetime;
-        check(HerobrineScenarioAudio::resourceAvailable(),"embedded Herobrine theme available");
-
-        // The entire introduction runs before any character is summoned or
-        // the arena is attached. In particular, no battle turn can run early.
-        service.setPaused(true);
-        if (!verifyOnly && !audio.start(data.path())) {
-            std::cerr << "Audio setup failed; battle not started. See diagnostics above.\n";
-            return 1;
-        }
-        QElapsedTimer introClock;
-        introClock.start();
-        QEventLoop intro;
-        bool introComplete=false;
-        QTimer introTimer;
-        introTimer.setSingleShot(true);
-        introTimer.setTimerType(Qt::PreciseTimer);
-        QObject::connect(&introTimer,&QTimer::timeout,&intro,[&] {
-            introComplete=true;
-            intro.quit();
-        });
-        QObject::connect(&app,&QCoreApplication::aboutToQuit,&intro,&QEventLoop::quit);
-        introTimer.start(5000);
-        intro.exec();
-        if (!introComplete) return 0;
-        if (!verifyOnly && audio.failed()) {
-            std::cerr << "Audio stopped during the introduction; battle not started.\n";
-            return 1;
-        }
-        check(introClock.elapsed()>=5000,"full five-second introduction");
-        check(!service.battle.active() && service.manager.instances.isEmpty() &&
-              service.windows.isEmpty() && !service.desktopArena,
-              "no characters or arena before introduction ends");
-        if (!verifyOnly) {
-            if (!minimizeScenarioWindows())
-                std::cerr << "Could not minimize all application windows; continuing.\n";
-            // Allow the window manager to process minimization requests
-            // before the real battle creates its desktop arena and overlays.
-            QEventLoop reveal;
-            bool revealComplete=false;
-            QObject::connect(&app,&QCoreApplication::aboutToQuit,&reveal,&QEventLoop::quit);
-            QTimer::singleShot(200,Qt::PreciseTimer,&reveal,[&] {
-                revealComplete=true;
-                reveal.quit();
-            });
-            reveal.exec();
-            if (!revealComplete) return 0;
-        }
-        service.setPaused(false);
+        // Explicit opt-in to window minimization for the interactive run only.
+        service.config.values["allowDesktopActions"]=!verifyOnly;
+        check(HerobrineBattleAudio::resourceAvailable(),"embedded Herobrine theme available");
         QStringList party;
         for (const auto &species : roster) {
             const auto *definition=service.catalog.find(species);
@@ -151,10 +101,36 @@ struct HerobrineScenarioTestAccess {
                       << " HP " << unit.stats.hp << " SP " << unit.stats.mp
                       << " manual\n";
         }
-        if (!service.startBattle(party,{},&error,true)) {
+        if (verifyOnly) {
+            check(service.beginHerobrineIntro(party,true,false,&error),"silent production intro starts");
+            check(!service.startBattle(party,{},&error,true),"concurrent battle rejected during intro");
+            check(service.execute({"battle","stop"}).ok,"intro can be cancelled");
+            check(service.herobrineIntroParty.isEmpty() && !service.battle.active() &&
+                  !service.herobrineAudio,"cancelled intro cannot start a battle");
+        }
+        if (!service.beginHerobrineIntro(party,verifyOnly,!verifyOnly,&error)) {
             std::cerr << "Herobrine encounter: " << qPrintable(error) << '\n';
             return 1;
         }
+        QElapsedTimer introClock;
+        introClock.start();
+        QEventLoop intro;
+        QTimer poll;
+        poll.setInterval(10);
+        bool earlyReveal=false;
+        QObject::connect(&poll,&QTimer::timeout,&intro,[&] {
+            if (introClock.elapsed()<5000 &&
+                (service.battle.active() || !service.windows.isEmpty() || service.desktopArena))
+                earlyReveal=true;
+            if (service.herobrineIntroParty.isEmpty()) intro.quit();
+        });
+        QObject::connect(&app,&QCoreApplication::aboutToQuit,&intro,&QEventLoop::quit);
+        poll.start();
+        QTimer::singleShot(30000,&intro,&QEventLoop::quit);
+        intro.exec();
+        poll.stop();
+        check(introClock.elapsed()>=5000 && !earlyReveal,"five seconds before reveal");
+        check(service.herobrineIntroParty.isEmpty(),"production intro completed");
         check(service.battle.active(),"real battle active at startup");
         check(service.encounterBossSpecies=="Herobrine","real Herobrine encounter");
         check(service.encounterFirst==party && service.encounterSecond.size()==1 &&
@@ -192,13 +168,6 @@ struct HerobrineScenarioTestAccess {
             });
             QTimer::singleShot(3000,&app,[&] {app.exit(91);});
         } else {
-            QObject::connect(&audioLifetime,&QTimer::timeout,&app,[&] {
-                if (!service.battle.active()) {
-                    audioLifetime.stop();
-                    audio.stop();
-                }
-            });
-            audioLifetime.start(50);
             std::cout << "Use the active character's manual move menu. "
                          "Exit DSP from its menu to end this isolated test.\n"
                       << std::flush;
@@ -236,7 +205,7 @@ int main(int argc, char **argv) {
     try {
     const auto arguments=app.arguments();
     if (arguments.value(1)=="--herobrine-audio-lifecycle") {
-        dsp::ScenarioLoopPlayer player;
+        dsp::HerobrineLoopPlayer player;
         const auto exe=QCoreApplication::applicationFilePath();
         check(player.start({{exe,{"--mock-herobrine-audio","fail"}},
                             {exe,{"--mock-herobrine-audio","eof"}}}),

@@ -15,7 +15,7 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             *error = paused ? "Retome a simulação antes de batalhar." : "Aguarde a explosão do Creeper.";
         return false;
     }
-    if (battle.active() || battle.busy()) {
+    if (!herobrineIntroParty.isEmpty() || battle.active() || battle.busy()) {
         if (error)
             *error = "Já existe uma batalha ou apresentação em andamento.";
         return false;
@@ -122,6 +122,7 @@ void Service::advanceBattle() {
     }
     dirty = dirty || battle.turn() != previousTurn;
     if (wasActive && !battle.active() && !battle.result().isEmpty()) {
+        stopHerobrineAudio();
         finishBossProgress();
         logEvent(battle.result());
         lastBattleReport = battleReportText();

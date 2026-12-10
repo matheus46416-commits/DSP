@@ -20,6 +20,7 @@ struct CommandResult {
     QString text;
 };
 class DesktopArena;
+class HerobrineBattleAudio;
 class Service : public QObject {
     DemonCatalog catalog;
     ConfigurationManager config;
@@ -43,9 +44,17 @@ class Service : public QObject {
     QStringList availableSpecies() const;
     QStringList unlockedBossArenas() const;
     void finishBossProgress();
-    void playHerobrineTheme();
-    // A disposable interactive scenario already owns its looping track.
-    bool suppressHerobrineVictoryAudioForTest=false;
+    // A single encounter lifecycle is used by natural and test encounters.
+    std::unique_ptr<HerobrineBattleAudio> herobrineAudio;
+    QStringList herobrineIntroParty;
+    QElapsedTimer herobrineIntroClock;
+    bool herobrineIntroMinimize=false;
+    bool herobrineIntroRevealing=false;
+    bool beginHerobrineIntro(const QStringList &party, bool silent,
+                             bool minimize, QString *error=nullptr);
+    bool advanceHerobrineIntro();
+    void stopHerobrineAudio();
+    void cancelHerobrineIntro();
     std::optional<QRect> spawnZone;
     QSystemTrayIcon *tray = nullptr;
     std::unique_ptr<QDialog> panel;

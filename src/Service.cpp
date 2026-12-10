@@ -1,4 +1,5 @@
 #include "BossAudio.h"
+#include "HerobrineDesktop.h"
 #include "interactions/Sandbag.h"
 #include <QProcess>
 #include <QProcessEnvironment>
@@ -164,8 +165,6 @@ void Service::finishBossProgress() {
                     item->setData(Qt::UserRole, species->id);
                 }
                 logEvent("Chefe desbloqueado: " + encounterBossSpecies);
-                if (encounterBossSpecies == "Herobrine" && !suppressHerobrineVictoryAudioForTest)
-                    playHerobrineTheme();
             }
         }
         if (battle.result() == "Time B venceu") {
@@ -194,6 +193,7 @@ Service::Service(QObject *p)
     : QObject(p), config(dataPath() + "/config.json"), manager(catalog), battle(manager, catalog),
       lock(dataPath() + "/daemon.lock") {}
 Service::~Service() {
+    stopHerobrineAudio();
     qInfo("DSP_SHUTDOWN destructor begin");
 #ifdef Q_OS_WIN
     if (ready) logEvent("DSP_SHUTDOWN destructor begin");
@@ -397,7 +397,7 @@ bool Service::start(QString *error) {
         connect(menu, &QMenu::aboutToShow, this, [this, pause, hide, cancelBattle] {
             pause->setChecked(paused);
             hide->setChecked(demonsHidden);
-            cancelBattle->setEnabled(battle.active());
+            cancelBattle->setEnabled(battle.active() || !herobrineIntroParty.isEmpty());
         });
         if (catalog.ids().contains("Crash"))
             menu->addAction("Mostrar Crash", this, [this] { execute({"crash", "show"}); });
@@ -878,6 +878,9 @@ void Service::showPanel() {
 }
 
 void Service::syncWindows() {
+    // Existing characters remain visible during the music-only introduction;
+    // new battle overlays and the arena are not created until the reveal.
+    if (!herobrineIntroParty.isEmpty()) return;
     syncTurnHud();
     for (auto it = windows.begin(); it != windows.end();) {
         if (!manager.instances.contains(it.key())) {
@@ -1186,6 +1189,108 @@ CommandResult Service::handleTeamMenu(const QString &id, const QString &action) 
     return ok("Times atualizados.");
 }
 
+bool Service::beginHerobrineIntro(const QStringList &party, bool silent,
+                                  bool minimize, QString *error) {
+    const auto reject=[&](const QString &message) {
+        if (error) *error=message;
+        return false;
+    };
+    if (paused || demonsHidden || interactionPresentationActive() ||
+        battle.busy() || creeperInteraction.anyCharging())
+        return reject("O encontro não pode começar neste momento.");
+    if (!catalog.find("Herobrine") ||
+        config.values["herobrineSightings"].toInt()<5 ||
+        config.values["bossUnlocks"].toArray().contains("Herobrine"))
+        return reject("Herobrine ainda não está disponível.");
+    if (party.isEmpty() || party.size()>4 || manager.instances.size()>=DemonManager::MaxActive)
+        return reject("Equipe indisponível ou sem vaga para Herobrine.");
+    QSet<QString> seen;
+    for (const auto &id : party) {
+        const auto unit=manager.instances.constFind(id);
+        if (seen.contains(id) || unit==manager.instances.cend() ||
+            unit->removing || unit->stats.hp<=0 || unit->animation.state()!="idle")
+            return reject("Combatente indisponível.");
+        seen.insert(id);
+    }
+    stopHerobrineAudio();
+    if (!silent) {
+        auto audio=std::make_unique<HerobrineBattleAudio>();
+        if (!audio->start(dataPath()))
+            return reject("Não foi possível iniciar a música do encontro.");
+        herobrineAudio=std::move(audio);
+    }
+    herobrineIntroParty=party;
+    herobrineIntroMinimize=minimize && !silent;
+    herobrineIntroRevealing=false;
+    herobrineIntroClock.start();
+    logEvent("Herobrine: introdução iniciada.");
+    return true;
+}
+
+void Service::stopHerobrineAudio() {
+    if (herobrineAudio) {
+        herobrineAudio->stop();
+        herobrineAudio.reset();
+    }
+}
+
+void Service::cancelHerobrineIntro() {
+    herobrineIntroParty.clear();
+    herobrineIntroRevealing=false;
+    herobrineIntroMinimize=false;
+    herobrineIntroClock.invalidate();
+    stopHerobrineAudio();
+}
+
+bool Service::advanceHerobrineIntro() {
+    if (herobrineIntroParty.isEmpty()) return false;
+    // Use wall-clock time rather than the capped simulation timestep.
+    // Keep the regular game paused without changing the user's pause flag.
+    if (paused || demonsHidden || (herobrineAudio && herobrineAudio->failed())) {
+        logEvent("Herobrine: introdução cancelada.");
+        cancelHerobrineIntro();
+        return true;
+    }
+    for (const auto &id : herobrineIntroParty) {
+        const auto unit=manager.instances.constFind(id);
+        auto *window=windows.value(id);
+        if (unit==manager.instances.cend() || unit->removing || unit->stats.hp<=0 ||
+            unit->animation.state()!="idle" || (window && window->isDragging())) {
+            logEvent("Herobrine: combatente indisponível durante a introdução.");
+            cancelHerobrineIntro();
+            return true;
+        }
+    }
+    if (manager.instances.size()>=DemonManager::MaxActive) {
+        cancelHerobrineIntro();
+        return true;
+    }
+    if (!herobrineIntroRevealing && herobrineIntroClock.elapsed()<5000) return true;
+    if (herobrineIntroMinimize && !herobrineIntroRevealing) {
+        if (config.values["allowDesktopActions"].toBool(true) && !minimizeHerobrineWindows())
+            logEvent("Herobrine: não foi possível minimizar todas as janelas.");
+        herobrineIntroRevealing=true;
+        herobrineIntroClock.restart();
+        return true;
+    }
+    if (herobrineIntroRevealing && herobrineIntroClock.elapsed()<200) return true;
+    const auto party=herobrineIntroParty;
+    herobrineIntroParty.clear();
+    herobrineIntroRevealing=false;
+    herobrineIntroMinimize=false;
+    herobrineIntroClock.invalidate();
+    QString error;
+    if (!startBattle(party,{},&error,true)) {
+        stopHerobrineAudio();
+        logEvent("Herobrine: "+error);
+        return true;
+    }
+    logEvent("Herobrine desafiou a equipe.");
+    dirty=true;
+    syncWindows();
+    return true;
+}
+
 void Service::tickHerobrine(qint64 now) {
     if (!catalog.ids().contains("Herobrine") || now < nextHerobrineCheck)
         return;
@@ -1208,10 +1313,11 @@ void Service::tickHerobrine(qint64 now) {
                 unit.animation.state() == "idle" && window && window->isVisible() && !window->isDragging())
                 party.append(unit.id);
         }
-        if (!party.isEmpty() && startBattle(party, {}, nullptr, true)) {
-            logEvent("Herobrine desafiou a equipe.");
-            dirty = true;
-            syncWindows();
+        if (!party.isEmpty()) {
+            QString error;
+            if (!beginHerobrineIntro(party,false,
+                    config.values["allowDesktopActions"].toBool(true),&error))
+                logEvent("Herobrine: "+error);
         }
         return;
     }
@@ -1877,6 +1983,11 @@ CommandResult Service::execute(const QStringList &a) {
     auto arg = [&](int i) { return a.value(i); };
     auto arity = [&](int low, int high) { return a.size() >= low && a.size() <= high; };
     QString error;
+    if (!herobrineIntroParty.isEmpty() && cmd=="battle" && arity(2,2) &&
+        (arg(1)=="stop" || arg(1)=="cancel")) {
+        cancelHerobrineIntro();
+        return ok("Introdução do Herobrine cancelada.");
+    }
     if (!battle.postBattlePending().isEmpty() &&
         (cmd == "mode" || cmd == "ask" || cmd == "search" || cmd == "battle-team" ||
          (cmd == "battle" && arg(1) != "status") ||
@@ -2092,6 +2203,7 @@ CommandResult Service::execute(const QStringList &a) {
         if (!battle.active())
             return err("Nenhuma batalha ativa.");
         battle.cancel();
+        stopHerobrineAudio();
         config.values["bossStreaks"] = QJsonObject{};
         if (!encounterBossId.isEmpty())
             manager.play(encounterBossId, "exorcise");
@@ -2117,6 +2229,7 @@ CommandResult Service::execute(const QStringList &a) {
         if (!battle.active() && battle.busy())
             return err("Aguarde o fim das animações");
         battle.cancel();
+        stopHerobrineAudio();
         config.values["bossStreaks"] = QJsonObject{};
         if (!encounterBossId.isEmpty())
             manager.play(encounterBossId, "exorcise");
@@ -2291,6 +2404,7 @@ CommandResult Service::execute(const QStringList &a) {
                       .arg(config.values["interactionLimit"].toInt(3)));
     }
     if (cmd == "quit" && arity(1, 1)) {
+        cancelHerobrineIntro();
         if (!save(&error))
             return err(error);
         qInfo("DSP_SHUTDOWN quit accepted");
