@@ -112,8 +112,7 @@ struct HerobrineScenarioTestAccess {
             std::cerr << "Herobrine encounter: " << qPrintable(error) << '\n';
             return 1;
         }
-        QElapsedTimer introClock;
-        introClock.start();
+        const QElapsedTimer introClock=service.herobrineIntroClock;
         QEventLoop intro;
         QTimer poll;
         poll.setInterval(10);

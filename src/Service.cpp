@@ -1,3 +1,4 @@
+#include "Service.h"
 #include "BossAudio.h"
 #include "HerobrineDesktop.h"
 #include "interactions/Sandbag.h"
@@ -1267,7 +1268,14 @@ bool Service::advanceHerobrineIntro() {
     }
     if (!herobrineIntroRevealing && herobrineIntroClock.elapsed()<5000) return true;
     if (herobrineIntroMinimize && !herobrineIntroRevealing) {
-        if (config.values["allowDesktopActions"].toBool(true) && !minimizeHerobrineWindows())
+        // In natural encounters the allied overlays already exist.
+        // Minimize applications, not the characters that must fight.
+        QSet<quintptr> protectedWindows;
+        for (auto *window : windows)
+            if (window && window->isVisible())
+                protectedWindows.insert(quintptr(window->winId()));
+        if (config.values["allowDesktopActions"].toBool(true) &&
+            !minimizeHerobrineWindows(protectedWindows))
             logEvent("Herobrine: não foi possível minimizar todas as janelas.");
         herobrineIntroRevealing=true;
         herobrineIntroClock.restart();

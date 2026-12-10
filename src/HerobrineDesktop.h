@@ -6,15 +6,18 @@
 #include <QGuiApplication>
 #include <QLibrary>
 #include <QList>
+#include <QSet>
 #ifdef Q_OS_WIN
 #include <qt_windows.h>
 #endif
 
 namespace dsp {
-inline bool minimizeHerobrineWindows() {
+inline bool minimizeHerobrineWindows(const QSet<quintptr> &protectedWindows) {
 #ifdef Q_OS_WIN
-    const BOOL ok=EnumWindows([](HWND window, LPARAM) -> BOOL {
-        if (!IsWindowVisible(window) || IsIconic(window) ||
+    const BOOL ok=EnumWindows([](HWND window, LPARAM context) -> BOOL {
+        const auto &protectedWindows=*reinterpret_cast<const QSet<quintptr> *>(context);
+        if (protectedWindows.contains(reinterpret_cast<quintptr>(window)) ||
+            !IsWindowVisible(window) || IsIconic(window) ||
             window==GetShellWindow() || window==GetDesktopWindow())
             return TRUE;
         const LONG_PTR style=GetWindowLongPtrW(window,GWL_STYLE);
@@ -24,7 +27,7 @@ inline bool minimizeHerobrineWindows() {
             return TRUE;
         ShowWindowAsync(window,SW_MINIMIZE);
         return TRUE;
-    },0);
+    },reinterpret_cast<LPARAM>(&protectedWindows));
     return ok!=FALSE;
 #elif defined(Q_OS_LINUX) && QT_CONFIG(xcb)
     if (QGuiApplication::platformName()!="xcb") {
@@ -82,6 +85,7 @@ inline bool minimizeHerobrineWindows() {
     const Atom hidden=intern(display,"_NET_WM_STATE_HIDDEN",0);
     bool ok=true;
     for (Window window : clients) {
+        if (protectedWindows.contains(quintptr(window))) continue;
         const auto type=read(window,"_NET_WM_WINDOW_TYPE");
         if (type.contains(dock) || type.contains(wallpaper)) continue;
         const auto workspace=read(window,"_NET_WM_DESKTOP");
