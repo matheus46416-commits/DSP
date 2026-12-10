@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "desert",
+  "name": "Deserto",
+  "boss": null,
+  "image": "vfx/arena/desert.png",
+  "animation": {
+    "rect": [
+      111,
+      142,
+      40,
+      40
+    ],
+    "intervalMs": 160,
+    "frames": [
+      "vfx/arena/cyrax-00.png",
+      "vfx/arena/cyrax-01.png",
+      "vfx/arena/cyrax-02.png",
+      "vfx/arena/cyrax-03.png",
+      "vfx/arena/cyrax-04.png"
+    ]
+  }
+}

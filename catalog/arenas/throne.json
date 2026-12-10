@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "id": "throne",
+  "name": "Salão do Trono",
+  "boss": null,
+  "image": "vfx/arena/throne.png"
+}

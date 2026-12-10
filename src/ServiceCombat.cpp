@@ -89,11 +89,15 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             logEvent(QString("Manto de Neve: time %1 recebeu resistência a Gelo.").arg(team == 0 ? "A" : "B"));
     desktopArena.reset();
     if (!bossId.isEmpty() || config.values["desktopArena"].toBool(true)) {
-        auto arena = std::make_unique<DesktopArena>(bossName.isEmpty() ? QString() : "boss-" + bossName, unlockedBossArenas());
-        if (arena->attach())
-            desktopArena = std::move(arena);
-        else
-            logEvent("Arena indisponível nesta sessão do desktop.");
+        if (const auto *definition=arenaCatalog.select(bossName,unlockedArenaBosses())) {
+            auto arena=std::make_unique<DesktopArena>(*definition);
+            if (arena->attach())
+                desktopArena=std::move(arena);
+            else
+                logEvent("Arena indisponível nesta sessão do desktop.");
+        } else {
+            logEvent("Nenhum cenário elegível no catálogo; batalha sem fundo.");
+        }
     }
     arrangeTeams(party, enemies);
     double youngest = 1.6;

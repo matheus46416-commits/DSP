@@ -1,4 +1,5 @@
 #pragma once
+#include "ArenaCatalog.h"
 #include <QApplication>
 #include <QCloseEvent>
 #include <QGuiApplication>
@@ -37,18 +38,7 @@ class DesktopArena final : public QWidget {
 #endif
 
 public:
-    static const QList<QPair<QString, QString>> &choices() {
-        static const QList<QPair<QString, QString>> arenas{
-            {"temple", "Templo"}, {"cemetery", "Cemitério"}, {"tower", "Torre"},
-            {"pit", "Poço"}, {"rooftop", "Telhado"}, {"sanctuary", "Santuário"},
-            {"vortex", "Vórtice laranja"}, {"cavern", "Caverna"}, {"bridge", "Cidade"},
-            {"desert", "Deserto"}, {"throne", "Salão do Trono"},
-            {"waterfront", "Margem da Cidade"}, {"blue-vortex", "Vórtice azul"},
-            {"inferno", "Inferno"}};
-        return arenas;
-    }
-
-    explicit DesktopArena(QString arena = {}, const QStringList &extra = {})
+    explicit DesktopArena(const ArenaDefinition &arena)
         : QWidget(nullptr, Qt::FramelessWindowHint | Qt::Tool | Qt::WindowDoesNotAcceptFocus |
             Qt::WindowTransparentForInput
 #ifndef Q_OS_WIN
@@ -58,15 +48,18 @@ public:
         setAttribute(Qt::WA_ShowWithoutActivating);
         setAttribute(Qt::WA_OpaquePaintEvent);
         setAttribute(Qt::WA_NativeWindow);
-        if (arena.isEmpty())
-            arena = drawBattleArena(extra);
-        stage.load(":/vfx/arena/" + arena + (arena.startsWith("boss-") ? ".jpg" : ".png"));
-        if (arena == "temple")
-            loadAnimation("flame", 12, QRect(381, 84, 39, 75), 100);
-        else if (arena == "desert")
-            loadAnimation("cyrax", 5, QRect(111, 142, 40, 40), 160);
-        else if (arena == "waterfront")
-            loadAnimation("water", 16, QRect(0, 161, stage.width(), 50), 100);
+        setProperty("dspArenaId",arena.id);
+        stage.load(arena.image);
+        animationRect=arena.animationRect;
+        animationIntervalMs=arena.intervalMs;
+        for (const auto &path : arena.frames) {
+            QImage frame(path);
+            if (frame.isNull()) {
+                animationFrames.clear();
+                break;
+            }
+            animationFrames.append(frame);
+        }
         refresh.setInterval(16);
         connect(&refresh, &QTimer::timeout, this, [this] {
             if (!attached()) {
@@ -184,37 +177,6 @@ protected:
     void closeEvent(QCloseEvent *event) override { event->ignore(); }
 
 private:
-    static QString drawBattleArena(const QStringList &extra) {
-        static QStringList remaining;
-        static QString lastArena;
-        static QStringList previousExtra;
-        if (previousExtra != extra) {
-            remaining.clear();
-            previousExtra = extra;
-        }
-        if (remaining.isEmpty()) {
-            for (const auto &choice : choices())
-                remaining.append(choice.first);
-            remaining.append(extra);
-        }
-        auto *random = QRandomGenerator::global();
-        int index = random->bounded(int(remaining.size()));
-        if (remaining.size() > 1 && remaining[index] == lastArena)
-            index = (index + 1 + random->bounded(int(remaining.size()) - 1)) % remaining.size();
-        lastArena = remaining.takeAt(index);
-        return lastArena;
-    }
-
-    void loadAnimation(const QString &name, int count, const QRect &area, int intervalMs) {
-        animationRect = area;
-        animationIntervalMs = intervalMs;
-        for (int i = 0; i < count; ++i) {
-            QImage frame(QString(":/vfx/arena/%1-%2.png").arg(name).arg(i, 2, 10, QChar('0')));
-            if (!frame.isNull())
-                animationFrames.append(frame);
-        }
-    }
-
     void applyOpacity(qreal value) {
         opacity = value;
 #ifdef Q_OS_WIN

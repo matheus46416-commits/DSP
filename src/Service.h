@@ -1,6 +1,7 @@
 #pragma once
 #include "PerformanceProbe.h"
 #include "Core.h"
+#include "ArenaCatalog.h"
 #include "InteractionManager.h"
 #include "CreeperInteraction.h"
 #include "OverlayWidget.h"
@@ -23,6 +24,7 @@ class DesktopArena;
 class HerobrineBattleAudio;
 class Service : public QObject {
     DemonCatalog catalog;
+    ArenaCatalog arenaCatalog;
     ConfigurationManager config;
     DemonManager manager;
     TeamBattleController battle;
@@ -42,7 +44,7 @@ class Service : public QObject {
     QStringList encounterFirst, encounterSecond;
     static const QStringList bossSpecies;
     QStringList availableSpecies() const;
-    QStringList unlockedBossArenas() const;
+    QStringList unlockedArenaBosses() const;
     void finishBossProgress();
     // A single encounter lifecycle is used by natural and test encounters.
     std::unique_ptr<HerobrineBattleAudio> herobrineAudio;

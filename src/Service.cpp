@@ -144,13 +144,14 @@ QStringList Service::availableSpecies() const {
     return ids;
 }
 
-QStringList Service::unlockedBossArenas() const {
-    QStringList arenas;
-    const auto unlocked = config.values["bossUnlocks"].toArray();
-    for (const auto &id : bossSpecies)
-        if (catalog.ids().contains(id) && unlocked.contains(id))
-            arenas << "boss-" + id;
-    return arenas;
+QStringList Service::unlockedArenaBosses() const {
+    QStringList bosses;
+    const auto unlocked=config.values["bossUnlocks"].toArray();
+    for (const auto &entry : unlocked) {
+        const auto id=entry.toString();
+        if (!id.isEmpty() && catalog.find(id)) bosses.append(id);
+    }
+    return bosses;
 }
 
 void Service::finishBossProgress() {
@@ -235,6 +236,8 @@ bool Service::start(QString *error) {
     qInfo() << "DSP_STARTUP validating catalog" << catalogPath;
     if (!catalog.load(catalogPath, error))
         return false;
+    arenaCatalog.load(QFileInfo(catalogPath).absolutePath());
+    qInfo() << "DSP_STARTUP external arena definitions:" << arenaCatalog.ids().size();
     qInfo() << "DSP_STARTUP catalog validated in ms:" << catalogLoadTime.elapsed();
     if (!config.load(&startupError)) {
         if (error)
@@ -830,8 +833,9 @@ void Service::showPanel() {
         auto *arenaForm = new QFormLayout;
         arenaLayout->addLayout(arenaForm);
         auto *arenaChoice = new QComboBox(arenaTab);
-        for (const auto &[id, name] : DesktopArena::choices())
-            arenaChoice->addItem(name, id);
+        // Preview ordinary arenas just as before; no compiled list.
+        for (const auto &id : arenaCatalog.available())
+            arenaChoice->addItem(arenaCatalog.find(id)->name,id);
         arenaForm->addRow("Cenário", arenaChoice);
         auto *preview = new QPushButton("Mostrar prévia", arenaTab);
         auto *closePreview = new QPushButton("Fechar prévia", arenaTab);
@@ -846,7 +850,12 @@ void Service::showPanel() {
                 arenaStatus->setText("Aguarde o fim da batalha e do relatório.");
                 return;
             }
-            auto arena = std::make_unique<DesktopArena>(arenaChoice->currentData().toString());
+            const auto *definition=arenaCatalog.find(arenaChoice->currentData().toString());
+            if (!definition) {
+                arenaStatus->setText("Nenhum cenário disponível no catálogo.");
+                return;
+            }
+            auto arena = std::make_unique<DesktopArena>(*definition);
             if (!arena->attach()) {
                 arenaStatus->setText("A camada de cenários está indisponível nesta sessão.");
                 return;

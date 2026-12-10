@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "id": "pit",
+  "name": "Poço",
+  "boss": null,
+  "image": "vfx/arena/pit.png"
+}

@@ -263,6 +263,11 @@ target_link_libraries(dsp-character-definition-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-character-definition-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME character-definitions COMMAND dsp-character-definition-tests)
 
+add_executable(dsp-arena-catalog-tests tests/arena_catalog_tests.cpp)
+target_include_directories(dsp-arena-catalog-tests PRIVATE src)
+target_link_libraries(dsp-arena-catalog-tests PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME arena-catalog COMMAND dsp-arena-catalog-tests)
+
 add_executable(dsp-sprite-action-tests tests/sprite_action_tests.cpp)
 target_include_directories(dsp-sprite-action-tests PRIVATE src)
 target_link_libraries(dsp-sprite-action-tests PRIVATE Qt6::Core Qt6::Gui)

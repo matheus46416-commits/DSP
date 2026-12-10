@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "id": "rooftop",
+  "name": "Telhado",
+  "boss": null,
+  "image": "vfx/arena/rooftop.png"
+}

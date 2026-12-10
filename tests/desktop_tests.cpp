@@ -4,9 +4,7 @@
 #include <QEventLoop>
 #include <QElapsedTimer>
 #include <QThread>
-#ifdef Q_OS_WIN
 #include "DesktopArena.h"
-#endif
 #include <QTemporaryDir>
 #include <QFileInfo>
 #include <QFile>
@@ -132,6 +130,10 @@ struct HerobrineScenarioTestAccess {
         check(service.herobrineIntroParty.isEmpty(),"production intro completed");
         check(service.battle.active(),"real battle active at startup");
         check(service.encounterBossSpecies=="Herobrine","real Herobrine encounter");
+        if (service.desktopArena) {
+            const auto *arena=service.arenaCatalog.find(service.desktopArena->property("dspArenaId").toString());
+            check(arena && arena->boss=="Herobrine","Herobrine uses its external boss arena");
+        }
         check(service.encounterFirst==party && service.encounterSecond.size()==1 &&
               service.encounterSecond.first()==service.encounterBossId,"exact encounter teams");
         check(service.manager.instances.size()==party.size()+1,"no extra combatants");
@@ -304,7 +306,16 @@ int main(int argc, char **argv) {
         dsp::Service service;
         // An ordinary close must still be rejected, but explicit quit must
         // leave the application event loop even with this window visible.
-        dsp::DesktopArena arena("temple");
+        // Use a synthetic external image, independent of editable user arenas.
+        const QString backdrop=data.filePath("arena.png");
+        QImage fixture(32,32,QImage::Format_RGB32);
+        fixture.fill(Qt::black);
+        check(fixture.save(backdrop),"external arena fixture saved");
+        dsp::ArenaDefinition definition;
+        definition.id="shutdown-fixture";
+        definition.name="Shutdown fixture";
+        definition.image=backdrop;
+        dsp::DesktopArena arena(definition);
         arena.resize(32, 32);
         arena.show();
         check(!arena.close() && arena.isVisible(), "arena rejects ordinary close");
