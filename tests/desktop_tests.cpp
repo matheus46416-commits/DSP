@@ -1,6 +1,9 @@
 #include "Service.h"
 #include "HudFrameChecks.h"
 #include "HerobrineScenarioAudio.h"
+#include "HerobrineScenarioDesktop.h"
+#include <QEventLoop>
+#include <QElapsedTimer>
 #ifdef Q_OS_WIN
 #include "DesktopArena.h"
 #endif
@@ -76,6 +79,50 @@ struct HerobrineScenarioTestAccess {
         service.config.values["bossUnlocks"]=QJsonArray{};
         service.config.values["bossStreaks"]=QJsonObject{};
         service.config.values["allowDesktopActions"]=false;
+        HerobrineScenarioAudio audio;
+        QTimer audioLifetime;
+        check(HerobrineScenarioAudio::resourceAvailable(),"embedded Herobrine theme available");
+
+        // The entire introduction runs before any character is summoned or
+        // the arena is attached. In particular, no battle turn can run early.
+        service.setPaused(true);
+        if (!verifyOnly && !audio.start(data.path()))
+            std::cerr << "Audio setup failed; see warning above.\n";
+        QElapsedTimer introClock;
+        introClock.start();
+        QEventLoop intro;
+        bool introComplete=false;
+        QTimer introTimer;
+        introTimer.setSingleShot(true);
+        introTimer.setTimerType(Qt::PreciseTimer);
+        QObject::connect(&introTimer,&QTimer::timeout,&intro,[&] {
+            introComplete=true;
+            intro.quit();
+        });
+        QObject::connect(&app,&QCoreApplication::aboutToQuit,&intro,&QEventLoop::quit);
+        introTimer.start(5000);
+        intro.exec();
+        if (!introComplete) return 0;
+        check(introClock.elapsed()>=5000,"full five-second introduction");
+        check(!service.battle.active() && service.manager.instances.isEmpty() &&
+              service.windows.isEmpty() && !service.desktopArena,
+              "no characters or arena before introduction ends");
+        if (!verifyOnly) {
+            if (!minimizeScenarioWindows())
+                std::cerr << "Could not minimize all application windows; continuing.\n";
+            // Allow the window manager to process minimization requests
+            // before the real battle creates its desktop arena and overlays.
+            QEventLoop reveal;
+            bool revealComplete=false;
+            QObject::connect(&app,&QCoreApplication::aboutToQuit,&reveal,&QEventLoop::quit);
+            QTimer::singleShot(200,Qt::PreciseTimer,&reveal,[&] {
+                revealComplete=true;
+                reveal.quit();
+            });
+            reveal.exec();
+            if (!revealComplete) return 0;
+        }
+        service.setPaused(false);
         QStringList party;
         for (const auto &species : roster) {
             const auto *definition=service.catalog.find(species);
@@ -130,9 +177,6 @@ struct HerobrineScenarioTestAccess {
         service.syncWindows();
         std::cout << "Herobrine scenario " << scenario << " ready; boss level "
                   << boss.stats.level << "\n" << std::flush;
-        HerobrineScenarioAudio audio;
-        QTimer audioLifetime;
-        check(HerobrineScenarioAudio::resourceAvailable(),"embedded Herobrine theme available");
         if (verifyOnly) {
             // Automated runs must never alter the actual system volume.
             QTimer::singleShot(0,&app,[&] {
@@ -140,17 +184,13 @@ struct HerobrineScenarioTestAccess {
             });
             QTimer::singleShot(3000,&app,[&] {app.exit(91);});
         } else {
-            if (audio.start(data.path())) {
-                QObject::connect(&audioLifetime,&QTimer::timeout,&app,[&] {
-                    if (!service.battle.active()) {
-                        audioLifetime.stop();
-                        audio.stop();
-                    }
-                });
-                audioLifetime.start(50);
-            } else {
-                std::cerr << "Battle started, but audio setup failed; see warning above.\n";
-            }
+            QObject::connect(&audioLifetime,&QTimer::timeout,&app,[&] {
+                if (!service.battle.active()) {
+                    audioLifetime.stop();
+                    audio.stop();
+                }
+            });
+            audioLifetime.start(50);
             std::cout << "Use the active character's manual move menu. "
                          "Exit DSP from its menu to end this isolated test.\n"
                       << std::flush;
