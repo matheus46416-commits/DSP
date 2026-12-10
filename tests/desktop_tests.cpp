@@ -171,7 +171,16 @@ struct HerobrineScenarioTestAccess {
                          "Exit DSP from its menu to end this isolated test.\n"
                       << std::flush;
         }
-        return app.exec();
+        const int exitCode=app.exec();
+        if (verifyOnly) {
+            std::cout << "Herobrine scenario " << scenario
+                      << " shutdown exit code " << exitCode << "\n" << std::flush;
+            check(exitCode==0,"scenario quits normally with the boss arena present");
+            check(!service.desktopArena,"boss arena released by explicit shutdown");
+            check(!service.herobrineAudio,"battle audio released by explicit shutdown");
+            std::cout << "Herobrine scenario " << scenario << " regression passed\n";
+        }
+        return exitCode;
     }
 };
 } // namespace dsp

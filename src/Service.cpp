@@ -2416,23 +2416,18 @@ CommandResult Service::execute(const QStringList &a) {
         if (!save(&error))
             return err(error);
         qInfo("DSP_SHUTDOWN quit accepted");
-#ifdef Q_OS_WIN
-        // The arena intentionally rejects ordinary close events. Explicit
-        // service shutdown must not be vetoed by a transient battle window.
+        // DesktopArena rejects ordinary close events on ALL platforms.
+        // QApplication::quit() can therefore be vetoed on X11 as well.
         // Save has succeeded; leave time for the local reply to be delivered.
         logEvent("DSP_SHUTDOWN quit accepted");
         QTimer::singleShot(100, this, [this] {
+            qInfo("DSP_SHUTDOWN quit timer fired");
             logEvent("DSP_SHUTDOWN quit timer fired");
             desktopArena.reset();
+            qInfo("DSP_SHUTDOWN arena released");
             logEvent("DSP_SHUTDOWN arena released");
             QCoreApplication::exit(0);
         });
-#else
-        QTimer::singleShot(100, qApp, [] {
-            qInfo("DSP_SHUTDOWN quit timer fired");
-            QCoreApplication::quit();
-        });
-#endif
         return ok("DSP encerrando");
     }
     return err("Comando ou argumentos inválidos: " + cmd + ". Use help.");
