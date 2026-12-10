@@ -916,7 +916,7 @@
           "chance": 35
         }
       },
-      "model": "models/SMT2/Zombie/idle.png",
+      "model": "models/Doom/Imp/idle.png",
       "animations": [
         "idle",
         "attack",

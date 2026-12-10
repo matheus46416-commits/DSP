@@ -446,7 +446,7 @@ static bool mixedFrameStability() {
     };
     std::vector<Entry> entries;
     const QString catalog=QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/";
-    for(const QString &path:{QStringLiteral("models/SMT2/Zombie/idle.png"),
+    for(const QString &path:{QStringLiteral("models/Roster2D/Alice/idle.png"),
         QStringLiteral("models/Doom/Zombieman/idle.png"),
         QStringLiteral("models/Doom/ArchVile/idle.png"),
         QStringLiteral("models/Doom/Imp/idle.png"),

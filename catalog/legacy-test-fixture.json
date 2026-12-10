@@ -2163,7 +2163,7 @@
     "name": "Jack O'Lantern",
     "race": "Fairy",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/JackOLantern/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2233,7 +2233,7 @@
     "name": "High Pixie",
     "race": "Fairy",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/HighPixie/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2303,7 +2303,7 @@
     "name": "Corpse",
     "race": "Foul",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Corpse/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2360,7 +2360,7 @@
     "name": "Zombie Priest",
     "race": "Foul",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/ZombiePriest/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2435,7 +2435,7 @@
     "name": "Workaholic",
     "race": "Foul",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Workaholic/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2497,7 +2497,7 @@
     "name": "Bodyconian",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Bodyconian/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2567,7 +2567,7 @@
     "name": "Zombie",
     "race": "Foul",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Zombie/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2624,7 +2624,7 @@
     "name": "Zombie Dog",
     "race": "Foul",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/ZombieDog/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2689,7 +2689,7 @@
     "name": "Vetala",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Vetala/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2760,7 +2760,7 @@
     "name": "Yaka",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Yaka/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2834,7 +2834,7 @@
     "name": "Man-Eater",
     "race": "Foul",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/ManEater/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2902,7 +2902,7 @@
     "name": "Ghouleh",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Ghouleh/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -2972,7 +2972,7 @@
     "name": "Ghoul",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Ghoul/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3036,7 +3036,7 @@
     "name": "Gaki",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Gaki/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3091,7 +3091,7 @@
     "name": "Legion",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Legion/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3164,7 +3164,7 @@
     "name": "Inferno",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Inferno/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3235,7 +3235,7 @@
     "name": "Depth",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Depth/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3314,7 +3314,7 @@
     "name": "Hanged Man",
     "race": "Haunt",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/HangedMan/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3390,7 +3390,7 @@
     "name": "Poltergeist 2D",
     "race": "Element",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Poltergeist2D/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3458,7 +3458,7 @@
     "name": "Flaemis",
     "race": "Element",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Flaemis/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3545,7 +3545,7 @@
     "name": "Aquans",
     "race": "Element",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Aquans/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3627,7 +3627,7 @@
     "name": "Aeros",
     "race": "Element",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Aeros/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3698,7 +3698,7 @@
     "name": "Erthys",
     "race": "Element",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Erthys/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3771,7 +3771,7 @@
     "name": "Metatron",
     "race": "Seraph",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Metatron/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3855,7 +3855,7 @@
     "name": "Camael",
     "race": "Seraph",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Camael/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -3945,7 +3945,7 @@
     "name": "Sariel",
     "race": "Seraph",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Sariel/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4019,7 +4019,7 @@
     "name": "Haniel",
     "race": "Seraph",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Haniel/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4106,7 +4106,7 @@
     "name": "Kushiel",
     "race": "Divine",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Kushiel/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4187,7 +4187,7 @@
     "name": "Ofanim",
     "race": "Divine",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Ofanim/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4275,7 +4275,7 @@
     "name": "Raguel",
     "race": "Seraph",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Raguel/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4351,7 +4351,7 @@
     "name": "Ramiel",
     "race": "Seraph",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Ramiel/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4445,7 +4445,7 @@
     "name": "Zakifiel",
     "race": "Seraph",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Zakifiel/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4526,7 +4526,7 @@
     "name": "Dominion",
     "race": "Divine",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Dominion/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4627,7 +4627,7 @@
     "name": "Principality",
     "race": "Divine",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Principality/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4724,7 +4724,7 @@
     "name": "Virtue",
     "race": "Divine",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Virtue/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4815,7 +4815,7 @@
     "name": "Angel",
     "race": "Divine",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Angel/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4918,7 +4918,7 @@
     "name": "Power",
     "race": "Divine",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Power/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -4991,7 +4991,7 @@
     "name": "Archangel",
     "race": "Divine",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Archangel/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5090,7 +5090,7 @@
     "name": "Agares",
     "race": "Fallen",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Agares/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5171,7 +5171,7 @@
     "name": "Garp",
     "race": "Raptor",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Garp/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5250,7 +5250,7 @@
     "name": "Gagison",
     "race": "Brute",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Gagison/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5336,7 +5336,7 @@
     "name": "Bellis",
     "race": "Fairy",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Bellis/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5423,7 +5423,7 @@
     "name": "Eligor",
     "race": "Fallen",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Eligor/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5498,7 +5498,7 @@
     "name": "Baphomet",
     "race": "Vile",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Baphomet/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5566,7 +5566,7 @@
     "name": "Betelgeuse",
     "race": "Tyrant",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Betelgeuse/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5644,7 +5644,7 @@
     "name": "Ukobac",
     "race": "Foul",
     "description": "Sprite 2D de Shin Megami Tensei II.",
-    "model": "models/SMT2/Tenshizoku/Ukobac/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -5878,7 +5878,7 @@
     "name": "Chernobog",
     "race": "Tyrant",
     "description": "Personagem 2D.",
-    "model": "models/Roster2D/Chernobog/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
@@ -7520,7 +7520,7 @@
     "name": "Sandman",
     "race": "Night",
     "description": "Personagem 2D.",
-    "model": "models/Roster2D/Sandman/idle.png",
+    "model": "models/Doom/Imp/idle.png",
     "animations": [
       "idle",
       "attack",
