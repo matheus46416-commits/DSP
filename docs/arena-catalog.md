@@ -40,6 +40,32 @@ O limite anterior de 512 quadros por camada e intervalo de 16 a 60000 ms permane
 Uma lista vazia representa um cenário estático. Não combine `animation` e `animations` no mesmo JSON.
 Uma camada inválida invalida a definição inteira. As animações usam tempo decorrido independente e atualização de apresentação de 16 ms.
 
+## GIF e sprite sheet
+
+Para usar um GIF como fundo inteiro, basta indicar o arquivo em `image`:
+
+```json
+{"version":1,"id":"castelo","name":"Castelo","boss":null,"image":"vfx/arena/castelo.gif"}
+```
+
+O GIF repete continuamente e usa os intervalos dos próprios quadros (100 ms para intervalos não positivos). A apresentação é atualizada a cada 16 ms. É necessário o plugin GIF do Qt disponível na instalação.
+
+Para usar uma folha de sprites como fundo, substitua `image` por `spriteSheet`:
+
+```json
+{"version":1,"id":"portal","name":"Portal","boss":null,"spriteSheet":{"image":"vfx/arena/portal.png","columns":4,"rows":2,"frameCount":8,"intervalMs":100}}
+```
+
+As células devem ter dimensões iguais; a imagem deve ser divisível exatamente pelas linhas e colunas. A ordem é da esquerda para a direita, de cima para baixo. `frameCount` é opcional (usa todas as células por padrão). As coordenadas das camadas usam a dimensão de uma célula, não a folha inteira.
+
+Os formatos também podem ser combinados nas camadas:
+
+```json
+{"version":1,"id":"floresta","name":"Floresta","boss":null,"image":"vfx/arena/floresta.gif","animations":[{"rect":[0,0,40,40],"gif":"vfx/arena/fogo.gif"},{"rect":[80,20,40,40],"spriteSheet":{"image":"vfx/arena/agua.png","columns":4,"rows":2,"frameCount":7,"intervalMs":150}},{"rect":[120,20,40,40],"intervalMs":200,"frames":["vfx/arena/nuvem-00.png","vfx/arena/nuvem-01.png"]}]}
+```
+
+Cada camada deve ter exatamente uma fonte: `frames`, `gif` ou `spriteSheet`. O intervalo da folha fica dentro de `spriteSheet`; GIF usa o intervalo original. O fundo deve ter exatamente uma fonte: `image` ou `spriteSheet`. As imagens são decodificadas quando o cenário é aberto; GIFs longos e folhas grandes podem consumir bastante RAM. Não há limite fixo de camadas.
+
 Para adicionar, modificar ou remover, altere os arquivos e reinicie o
 DSP. Não é necessário recompilar. Não há fallback para cenários
 embutidos: um catálogo vazio, ausente ou sem cenário elegível permite
