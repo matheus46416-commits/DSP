@@ -1,5 +1,6 @@
 #include "Service.h"
 #include "HudFrameChecks.h"
+#include "HerobrineScenarioAudio.h"
 #ifdef Q_OS_WIN
 #include "DesktopArena.h"
 #endif
@@ -129,12 +130,27 @@ struct HerobrineScenarioTestAccess {
         service.syncWindows();
         std::cout << "Herobrine scenario " << scenario << " ready; boss level "
                   << boss.stats.level << "\n" << std::flush;
+        HerobrineScenarioAudio audio;
+        QTimer audioLifetime;
+        check(HerobrineScenarioAudio::resourceAvailable(),"embedded Herobrine theme available");
         if (verifyOnly) {
+            // Automated runs must never alter the actual system volume.
             QTimer::singleShot(0,&app,[&] {
                 if (!service.execute({"quit"}).ok) app.exit(92);
             });
             QTimer::singleShot(3000,&app,[&] {app.exit(91);});
         } else {
+            if (audio.start(data.path())) {
+                QObject::connect(&audioLifetime,&QTimer::timeout,&app,[&] {
+                    if (!service.battle.active()) {
+                        audioLifetime.stop();
+                        audio.stop();
+                    }
+                });
+                audioLifetime.start(50);
+            } else {
+                std::cerr << "Battle started, but audio setup failed; see warning above.\n";
+            }
             std::cout << "Use the active character's manual move menu. "
                          "Exit DSP from its menu to end this isolated test.\n"
                       << std::flush;
