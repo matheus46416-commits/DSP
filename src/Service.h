@@ -122,6 +122,7 @@ class Service : public QObject {
     friend struct EffectDispatcherTestAccess;
     friend struct ModuleBoundaryTestAccess;
     friend struct SimulationCoordinationTestAccess;
+    friend struct HerobrineScenarioTestAccess;
     void applyDesktopIllusion();
     void dispatchInteractionEffect(const EffectRequest &, const InteractionContext &, qint64,
                                    const std::function<void(const QString &)> &);

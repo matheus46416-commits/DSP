@@ -36,6 +36,114 @@ static void check(bool value, const char *message) {
         throw std::runtime_error(message);
     }
 }
+// Test-only access to the actual Service encounter entry point. Production
+// startup, the Herobrine trigger, stats, skills, AI and rewards stay untouched.
+namespace dsp {
+struct HerobrineScenarioTestAccess {
+    static int run(QApplication &app, int scenario, bool verifyOnly) {
+        QTemporaryDir data;
+        check(data.isValid(), "isolated Herobrine test data");
+        qputenv("DSP_DATA_DIR",data.path().toUtf8());
+        qputenv("DSP_BENCHMARK_CONTROLLED","1");
+        qputenv("DSP_BENCHMARK_ALLOW_OVERLAP","1");
+        Service service;
+        QString error;
+        if (!service.start(&error)) {
+            std::cerr << qPrintable(error) << '\n';
+            return 1;
+        }
+        check(service.manager.instances.isEmpty(),"no unrelated startup characters");
+        const QStringList roster = scenario==4
+            ? QStringList{"DemiFiend","Sonic","Creeper","Enderman"} : QStringList{"Steve"};
+        const int level = scenario==1 ? 10 : scenario==2 ? 30 : 70;
+        // A clean checkout may have the legacy level-99 DemiFiend definition.
+        // Do not fake its progression or silently change the requested level.
+        // The imported, current local Nocturne catalog supports level 70.
+        for (const auto &species : roster + QStringList{"Herobrine"}) {
+            const auto *definition=service.catalog.find(species);
+            if (!definition || definition->id!=species ||
+                (species!="Herobrine" && (level<definition->stats.level ||
+                    level>definition->stats.level+definition->gainLimit()))) {
+                std::cerr << "Scenario requires the current character JSON for "
+                          << qPrintable(species) << " at the requested level.\n";
+                return verifyOnly ? 77 : 1;
+            }
+        }
+        // Only the disposable session gets the prerequisites for the genuine
+        // boss encounter. No changes to the user's save or catalog files.
+        service.config.values["herobrineSightings"]=5;
+        service.config.values["bossUnlocks"]=QJsonArray{};
+        service.config.values["bossStreaks"]=QJsonObject{};
+        service.config.values["allowDesktopActions"]=false;
+        QStringList party;
+        for (const auto &species : roster) {
+            const auto *definition=service.catalog.find(species);
+            const auto id=service.summonAtDefaultPosition(species,&error);
+            if (id.isEmpty()) {
+                std::cerr << qPrintable(error) << '\n';
+                return 1;
+            }
+            auto &unit=service.manager.instances[id];
+            unit.levelsGained=level-definition->stats.level;
+            unit.stats=unit.effectiveStats(*definition);
+            unit.tactic="manual";
+            check(unit.stats.level==level,"exact requested player level");
+            check(unit.stats.hp==unit.maxHp(*definition) &&
+                  unit.stats.mp==unit.maxMp(*definition),"full starting HP/SP");
+            party << id;
+            std::cout << qPrintable(species) << " level " << unit.stats.level
+                      << " HP " << unit.stats.hp << " SP " << unit.stats.mp
+                      << " manual\n";
+        }
+        if (!service.startBattle(party,{},&error,true)) {
+            std::cerr << "Herobrine encounter: " << qPrintable(error) << '\n';
+            return 1;
+        }
+        check(service.battle.active(),"real battle active at startup");
+        check(service.encounterBossSpecies=="Herobrine","real Herobrine encounter");
+        check(service.encounterFirst==party && service.encounterSecond.size()==1 &&
+              service.encounterSecond.first()==service.encounterBossId,"exact encounter teams");
+        check(service.manager.instances.size()==party.size()+1,"no extra combatants");
+        const auto &boss=service.manager.instances[service.encounterBossId];
+        check(boss.species=="Herobrine" && boss.tactic=="attack","unchanged automatic boss tactic");
+        const auto *bossDefinition=service.catalog.find("Herobrine");
+        int bossLevel=bossDefinition->stats.level;
+        for(int unlock:bossDefinition->unlockLevels) bossLevel=std::max(bossLevel,unlock);
+        check(boss.stats.level==bossLevel,"original boss progression");
+        for (const auto &id : party) {
+            const auto &unit=service.manager.instances[id];
+            check(unit.tactic=="manual" && unit.stats.level==level &&
+                  service.battle.displayTeam(id)==1,"manual player team");
+        }
+        check(service.battle.displayTeam(service.encounterBossId)==2,"boss alone on opposing team");
+        if (service.battle.activeTeam()==0) {
+            check(service.battle.awaitingManual(),"manual input awaited on player turn");
+            check(!service.battle.manualMoves().isEmpty(),"manual moves available");
+            const int turn=service.battle.turn();
+            const auto actor=service.battle.currentActor();
+            service.battle.step();
+            check(service.battle.turn()==turn && service.battle.currentActor()==actor &&
+                  service.battle.awaitingManual(),"automatic step cannot take manual turn");
+        }
+        service.dirty=true;
+        service.syncWindows();
+        std::cout << "Herobrine scenario " << scenario << " ready; boss level "
+                  << boss.stats.level << "\n" << std::flush;
+        if (verifyOnly) {
+            QTimer::singleShot(0,&app,[&] {
+                if (!service.execute({"quit"}).ok) app.exit(92);
+            });
+            QTimer::singleShot(3000,&app,[&] {app.exit(91);});
+        } else {
+            std::cout << "Use the active character's manual move menu. "
+                         "Exit DSP from its menu to end this isolated test.\n"
+                      << std::flush;
+        }
+        return app.exec();
+    }
+};
+} // namespace dsp
+
 static void mouse(OverlayWidget &widget, QEvent::Type type, QPoint global, Qt::MouseButton button,
                   Qt::MouseButtons buttons) {
     QMouseEvent event(type, widget.mapFromGlobal(global), global, button, buttons, Qt::NoModifier);
@@ -52,6 +160,18 @@ int main(int argc, char **argv) {
     app.setApplicationName("DSP-desktop-tests");
     app.setQuitOnLastWindowClosed(false);
     try {
+    const auto arguments=app.arguments();
+    if (arguments.value(1)=="--herobrine-scenario") {
+        bool valid=false;
+        const int scenario=arguments.value(2).toInt(&valid);
+        const bool verify=arguments.value(3)=="--verify-start";
+        if (!valid || scenario<1 || scenario>4 ||
+            (arguments.size()!=3 && !(arguments.size()==4 && verify))) {
+            std::cerr << "Usage: dsp-desktop-tests --herobrine-scenario 1|2|3|4 [--verify-start]\n";
+            return 2;
+        }
+        return dsp::HerobrineScenarioTestAccess::run(app,scenario,verify);
+    }
     if (app.arguments().contains("--empty-catalog")) {
         QTemporaryDir data, empty;
         check(data.isValid() && empty.isValid(), "isolated empty catalog");

@@ -146,6 +146,15 @@ else()
     set_tests_properties(controlled-start PROPERTIES TIMEOUT 90)
 endif()
 
+# Verify the real encounter startup without waiting for a human to finish a battle.
+# The same executable without --verify-start is an interactive visual test.
+foreach(scenario RANGE 1 4)
+    add_test(NAME herobrine-scenario-${scenario}
+        COMMAND dsp-desktop-tests --herobrine-scenario ${scenario} --verify-start)
+    set_tests_properties(herobrine-scenario-${scenario} PROPERTIES
+        TIMEOUT 180 RUN_SERIAL TRUE SKIP_RETURN_CODE 77)
+endforeach()
+
 add_executable(dsp-visual-animation-tests tests/visual_animation_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp resources.qrc)
 target_include_directories(dsp-visual-animation-tests PRIVATE src)
 target_link_libraries(dsp-visual-animation-tests PRIVATE Qt6::Widgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
