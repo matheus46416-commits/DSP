@@ -4,6 +4,7 @@
 #include "HerobrineScenarioDesktop.h"
 #include <QEventLoop>
 #include <QElapsedTimer>
+#include <QThread>
 #ifdef Q_OS_WIN
 #include "DesktopArena.h"
 #endif
@@ -79,6 +80,7 @@ struct HerobrineScenarioTestAccess {
         service.config.values["bossUnlocks"]=QJsonArray{};
         service.config.values["bossStreaks"]=QJsonObject{};
         service.config.values["allowDesktopActions"]=false;
+        service.suppressHerobrineVictoryAudioForTest=true;
         HerobrineScenarioAudio audio;
         QTimer audioLifetime;
         check(HerobrineScenarioAudio::resourceAvailable(),"embedded Herobrine theme available");
@@ -86,8 +88,10 @@ struct HerobrineScenarioTestAccess {
         // The entire introduction runs before any character is summoned or
         // the arena is attached. In particular, no battle turn can run early.
         service.setPaused(true);
-        if (!verifyOnly && !audio.start(data.path()))
-            std::cerr << "Audio setup failed; see warning above.\n";
+        if (!verifyOnly && !audio.start(data.path())) {
+            std::cerr << "Audio setup failed; battle not started. See diagnostics above.\n";
+            return 1;
+        }
         QElapsedTimer introClock;
         introClock.start();
         QEventLoop intro;
@@ -103,6 +107,10 @@ struct HerobrineScenarioTestAccess {
         introTimer.start(5000);
         intro.exec();
         if (!introComplete) return 0;
+        if (!verifyOnly && audio.failed()) {
+            std::cerr << "Audio stopped during the introduction; battle not started.\n";
+            return 1;
+        }
         check(introClock.elapsed()>=5000,"full five-second introduction");
         check(!service.battle.active() && service.manager.instances.isEmpty() &&
               service.windows.isEmpty() && !service.desktopArena,
@@ -206,6 +214,16 @@ static void mouse(OverlayWidget &widget, QEvent::Type type, QPoint global, Qt::M
     QApplication::sendEvent(&widget, &event);
 }
 int main(int argc, char **argv) {
+    // A silent mock child lets CTest exercise early failure, EOF and stop
+    // without a real sound device or touching the user's mixer.
+    if (argc==3 && QByteArray(argv[1])=="--mock-herobrine-audio") {
+        if (QByteArray(argv[2])=="fail") return 3;
+        if (QByteArray(argv[2])=="eof") {
+            QThread::msleep(1300);
+            return 0;
+        }
+        return 2;
+    }
     QSurfaceFormat format;
     format.setVersion(3, 3);
     format.setProfile(QSurfaceFormat::CoreProfile);
@@ -217,6 +235,26 @@ int main(int argc, char **argv) {
     app.setQuitOnLastWindowClosed(false);
     try {
     const auto arguments=app.arguments();
+    if (arguments.value(1)=="--herobrine-audio-lifecycle") {
+        dsp::ScenarioLoopPlayer player;
+        const auto exe=QCoreApplication::applicationFilePath();
+        check(player.start({{exe,{"--mock-herobrine-audio","fail"}},
+                            {exe,{"--mock-herobrine-audio","eof"}}}),
+              "early failure falls back to a working player");
+        check(player.successfulStarts()==1 && player.running(),"player survives startup");
+        QEventLoop loop;
+        QTimer::singleShot(2300,&loop,&QEventLoop::quit);
+        loop.exec();
+        check(player.successfulStarts()>=2 && !player.failed(),"EOF automatically restarts track");
+        player.stop();
+        const int count=player.successfulStarts();
+        QEventLoop stopped;
+        QTimer::singleShot(350,&stopped,&QEventLoop::quit);
+        stopped.exec();
+        check(!player.running() && player.successfulStarts()==count,"stop prevents restarts");
+        std::cout << "Herobrine audio lifecycle passed\n";
+        return 0;
+    }
     if (arguments.value(1)=="--herobrine-scenario") {
         bool valid=false;
         const int scenario=arguments.value(2).toInt(&valid);

@@ -44,6 +44,8 @@ class Service : public QObject {
     QStringList unlockedBossArenas() const;
     void finishBossProgress();
     void playHerobrineTheme();
+    // A disposable interactive scenario already owns its looping track.
+    bool suppressHerobrineVictoryAudioForTest=false;
     std::optional<QRect> spawnZone;
     QSystemTrayIcon *tray = nullptr;
     std::unique_ptr<QDialog> panel;

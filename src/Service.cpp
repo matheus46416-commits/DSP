@@ -164,7 +164,7 @@ void Service::finishBossProgress() {
                     item->setData(Qt::UserRole, species->id);
                 }
                 logEvent("Chefe desbloqueado: " + encounterBossSpecies);
-                if (encounterBossSpecies == "Herobrine")
+                if (encounterBossSpecies == "Herobrine" && !suppressHerobrineVictoryAudioForTest)
                     playHerobrineTheme();
             }
         }

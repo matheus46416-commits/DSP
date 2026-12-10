@@ -146,6 +146,9 @@ else()
     set_tests_properties(controlled-start PROPERTIES TIMEOUT 90)
 endif()
 
+add_test(NAME herobrine-audio-lifecycle COMMAND dsp-desktop-tests --herobrine-audio-lifecycle)
+set_tests_properties(herobrine-audio-lifecycle PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+
 # Verify the real encounter startup without waiting for a human to finish a battle.
 # The same executable without --verify-start is an interactive visual test.
 foreach(scenario RANGE 1 4)
