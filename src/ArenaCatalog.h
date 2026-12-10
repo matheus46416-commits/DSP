@@ -4,6 +4,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImageReader>
+#include <QImage>
+#include <algorithm>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -19,11 +21,56 @@ struct ArenaAnimation {
     QStringList frames;
     QRect animationRect;
     int intervalMs=100;
+    QString gif, sheet;
+    int columns=0, rows=0, frameCount=0;
 };
 struct ArenaDefinition {
     QString id, name, boss, image;
     QList<ArenaAnimation> animations;
+    ArenaAnimation background;
+    QSize canvasSize;
 };
+
+// Decoded timeline shared by the renderer and regression tests.
+struct ArenaTimeline {
+    QList<QImage> frames;
+    QList<qint64> ends;
+    bool append(const QImage &frame,int delay) {
+        if (frame.isNull() || delay<=0) return false;
+        frames.append(frame);
+        ends.append((ends.isEmpty()?0:ends.last())+delay);
+        return true;
+    }
+    qsizetype indexAt(qint64 elapsed) const {
+        if (ends.isEmpty()) return 0;
+        const auto position=std::max(qint64(0),elapsed)%ends.last();
+        return std::upper_bound(ends.cbegin(),ends.cend(),position)-ends.cbegin();
+    }
+};
+inline ArenaTimeline decodeArenaAnimation(const ArenaAnimation &layer) {
+    ArenaTimeline result;
+    if (!layer.gif.isEmpty()) {
+        QImageReader reader(layer.gif);
+        if (reader.format()!="gif") return {};
+        while (reader.canRead()) {
+            const auto frame=reader.read();
+            const int delay=reader.nextImageDelay();
+            if (!result.append(frame,delay>0?delay:100)) return {};
+        }
+    } else if (!layer.sheet.isEmpty()) {
+        const QImage sheet(layer.sheet);
+        if (sheet.isNull() || layer.columns<=0 || layer.rows<=0 ||
+            sheet.width()%layer.columns || sheet.height()%layer.rows ||
+            layer.frameCount<=0 || qint64(layer.frameCount)>qint64(layer.columns)*layer.rows) return {};
+        const int w=sheet.width()/layer.columns,h=sheet.height()/layer.rows;
+        for (int i=0;i<layer.frameCount;++i)
+            if (!result.append(sheet.copy((i%layer.columns)*w,(i/layer.columns)*h,w,h),layer.intervalMs)) return {};
+    } else {
+        for (const auto &path : layer.frames)
+            if (!result.append(QImage(path),layer.intervalMs)) return {};
+    }
+    return result;
+}
 
 class ArenaCatalog {
     QMap<QString,ArenaDefinition> entries;
@@ -57,6 +104,27 @@ class ArenaCatalog {
         if (!reader.canRead()) return {};
         return path;
     }
+    static bool parseSheet(const QString &root,const QJsonValue &value,ArenaAnimation &layer,QSize &size) {
+        if (!value.isObject()) return false;
+        const auto sheet=value.toObject();
+        layer.sheet=asset(root,sheet.value("image"));
+        if (layer.sheet.isEmpty() || !integer(sheet.value("columns"),1,32768) ||
+            !integer(sheet.value("rows"),1,32768) || !integer(sheet.value("intervalMs"),16,60000)) return false;
+        layer.columns=sheet.value("columns").toInt();
+        layer.rows=sheet.value("rows").toInt();
+        const qint64 count=qint64(layer.columns)*layer.rows;
+        if (count>2147483647 || (sheet.contains("frameCount") &&
+            !integer(sheet.value("frameCount"),1,int(count)))) return false;
+        layer.frameCount=sheet.contains("frameCount")?sheet.value("frameCount").toInt():int(count);
+        layer.intervalMs=sheet.value("intervalMs").toInt();
+        QImageReader reader(layer.sheet);
+        const auto dimensions=reader.size();
+        if (!dimensions.isValid() || dimensions.width()%layer.columns ||
+            dimensions.height()%layer.rows || dimensions.width()<layer.columns ||
+            dimensions.height()<layer.rows) return false;
+        size=QSize(dimensions.width()/layer.columns,dimensions.height()/layer.rows);
+        return true;
+    }
     static bool parse(const QFileInfo &file,const QString &root,ArenaDefinition &out) {
         QFile input(file.absoluteFilePath());
         if (file.isSymLink() || !input.open(QIODevice::ReadOnly))
@@ -75,8 +143,19 @@ class ArenaCatalog {
             out.boss=j.value("boss").toString();
             if (!validId(out.boss)) return false;
         }
-        out.image=asset(root,j.value("image"));
-        if (out.image.isEmpty()) return false;
+        if (j.contains("image")==j.contains("spriteSheet")) return false;
+        if (j.contains("spriteSheet")) {
+            if (!parseSheet(root,j.value("spriteSheet"),out.background,out.canvasSize)) return false;
+            out.image=out.background.sheet;
+        } else {
+            out.image=asset(root,j.value("image"));
+            if (out.image.isEmpty()) return false;
+            QImageReader reader(out.image);
+            out.canvasSize=reader.size();
+            if (reader.format()=="gif") out.background.gif=out.image;
+        }
+        if (!out.canvasSize.isValid()) return false;
+        out.background.animationRect=QRect(QPoint(0,0),out.canvasSize);
         // Legacy single animation and new ordered list are mutually exclusive.
         if (j.contains("animation") && j.contains("animations")) return false;
         QJsonArray animations;
@@ -87,25 +166,38 @@ class ArenaCatalog {
             if (!j.value("animations").isArray()) return false;
             animations=j.value("animations").toArray();
         }
-        QImageReader reader(out.image);
-        const QRect bounds(QPoint(0,0),reader.size());
+        const QRect bounds(QPoint(0,0),out.canvasSize);
         for (const auto &value : animations) {
             if (!value.isObject()) return false;
             const auto animation=value.toObject();
             const auto rect=animation.value("rect").toArray();
-            const auto frames=animation.value("frames").toArray();
-            if (!integer(animation.value("intervalMs"),16,60000) || rect.size()!=4 ||
+            if (rect.size()!=4 ||
                 !integer(rect[0],0,32768) || !integer(rect[1],0,32768) ||
-                !integer(rect[2],1,32768) || !integer(rect[3],1,32768) ||
-                frames.isEmpty() || frames.size()>512) return false;
+                !integer(rect[2],1,32768) || !integer(rect[3],1,32768)) return false;
+            const int sources=int(animation.contains("frames"))+int(animation.contains("gif"))+
+                              int(animation.contains("spriteSheet"));
+            if (sources!=1) return false;
             ArenaAnimation layer;
             layer.animationRect=QRect(rect[0].toInt(),rect[1].toInt(),rect[2].toInt(),rect[3].toInt());
             if (!bounds.contains(layer.animationRect)) return false;
-            layer.intervalMs=animation.value("intervalMs").toInt();
-            for (const auto &frame : frames) {
-                const QString path=asset(root,frame);
-                if (path.isEmpty()) return false;
-                layer.frames.append(path);
+            if (animation.contains("gif")) {
+                layer.gif=asset(root,animation.value("gif"));
+                if (layer.gif.isEmpty() || QImageReader(layer.gif).format()!="gif" ||
+                    animation.contains("intervalMs")) return false;
+            } else if (animation.contains("spriteSheet")) {
+                QSize cellSize;
+                if (animation.contains("intervalMs") ||
+                    !parseSheet(root,animation.value("spriteSheet"),layer,cellSize)) return false;
+            } else {
+                const auto frames=animation.value("frames").toArray();
+                if (!integer(animation.value("intervalMs"),16,60000) ||
+                    frames.isEmpty() || frames.size()>512) return false;
+                layer.intervalMs=animation.value("intervalMs").toInt();
+                for (const auto &frame : frames) {
+                    const QString path=asset(root,frame);
+                    if (path.isEmpty()) return false;
+                    layer.frames.append(path);
+                }
             }
             out.animations.append(layer);
         }
