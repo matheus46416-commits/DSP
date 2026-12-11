@@ -17,6 +17,9 @@
 #include <QScreen>
 #include <QSurfaceFormat>
 #include <QUrlQuery>
+#include <QPainter>
+#include <QFontMetrics>
+#include <cmath>
 #include <cstdlib>
 #include <stdexcept>
 #include <iostream>
@@ -42,6 +45,7 @@ static void check(bool value, const char *message) {
 // startup, the Herobrine trigger, stats, skills, AI and rewards stay untouched.
 namespace dsp {
 struct HerobrineScenarioTestAccess {
+    static int presentationRegression(const QString &test);
     static int run(QApplication &app, int scenario, bool verifyOnly) {
         QTemporaryDir data;
         check(data.isValid(), "isolated Herobrine test data");
@@ -187,6 +191,322 @@ struct HerobrineScenarioTestAccess {
 };
 } // namespace dsp
 
+
+namespace dsp {
+int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
+    // Disposable definitions and asymmetric sprites; no production assets,
+    // source files, or user saves are changed by this test.
+    QTemporaryDir dir;
+    check(dir.isValid(), "presentation regression temporary directory");
+    qputenv("DSP_DATA_DIR", dir.path().toUtf8());
+    Service s;
+    s.clock.start();
+    s.config.values["wander"]=false;
+    s.config.values["effects"]=true;
+    s.config.values["desktopArena"]=false;
+    s.config.values["allowDesktopActions"]=false;
+    const QRect screen=QGuiApplication::primaryScreen()->availableGeometry();
+    check(screen.width()>=800 && screen.height()>=600,"real desktop >=800x600 required");
+    const QString longWord="SuperExtraordinaryUninterruptedSkillName";
+    QJsonObject details{
+        {"physical",QJsonObject{{"element","physical"},{"physical",true},{"power",2.0},{"cost",0},{"target","enemy"}}},
+        {"self buff",QJsonObject{{"effect","stage"},{"stage","evasion"},{"delta",1},{"target","self"},{"cost",0}}},
+        {"ally buff",QJsonObject{{"effect","stage"},{"stage","attack"},{"delta",1},{"target","ally"},{"cost",0}}},
+        {"enemy debuff",QJsonObject{{"effect","stage"},{"stage","defense"},{"delta",-1},{"target","enemy"},{"cost",0}}},
+        {"self heal",QJsonObject{{"effect","heal"},{"target","self"},{"heal",.2},{"cost",0}}},
+        {"ally heal",QJsonObject{{"effect","heal"},{"target","ally"},{"heal",.2},{"cost",0}}},
+        {"enemy heal",QJsonObject{{"effect","heal"},{"target","enemy"},{"heal",.2},{"cost",0}}},
+        {"long unlock",QJsonObject{{"name",longWord},{"effect","passive"}}},
+        {"short unlock",QJsonObject{{"name","Healing Light"},{"effect","passive"}}}
+    };
+    QJsonArray skills;
+    for(auto it=details.begin();it!=details.end();++it)
+        skills.append(QJsonObject{{"name",it.key()},{"unlockLevel",it.key().endsWith("unlock")?2:1}});
+    QJsonArray defs;
+    const auto definition=[&](QString id,int height,bool model3d) {
+        const QString folder=dir.filePath(id);
+        check(QDir().mkpath(folder),"create sprite fixture folder");
+        QString path=folder+"/idle.png";
+        if(model3d) {
+            path=QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath("model.DAE");
+            check(QFileInfo::exists(path),"legacy 3D reference model");
+        } else {
+            QImage sprite(48,height,QImage::Format_ARGB32);
+            sprite.fill(Qt::transparent);
+            QPainter p(&sprite);
+            p.fillRect(QRect(5,0,38,height),QColor(35,160,90));
+            p.fillRect(QRect(5,height/3,10,12),QColor(240,30,30));
+            p.fillRect(QRect(33,height/3,10,12),QColor(30,30,240));
+            p.end();
+            check(sprite.save(path),"save sprite reference");
+            for(const QString &action:QStringList{"idle","attack","hurt","victory","exorcise"})
+                check(sprite.save(folder+"/"+action+"-00.png"),"save action sprite");
+        }
+        QJsonObject d{{"id",id},{"name",id},{"model",path},{"minLevel",1},
+            {"baseStats",QJsonObject{{"hp",500},{"sp",100},{"str",40},{"mag",15},{"vit",10},{"agi",10},{"luk",10}}},
+            {"animations",QJsonArray{"idle","attack","hurt","victory","exorcise"}},
+            {"skills",skills},{"skillDetails",details},{"viewportScale",.75}};
+        if(model3d) {d["renderSize"]=.64;d["clipPath"]=QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath("animations/clips.json");}
+        defs.append(d);
+    };
+    definition("TestShort",48,false);
+    definition("TestTall",100,false);
+    if(test=="level-center") definition("TestModel",0,true);
+    QFile f(dir.filePath("fixture.json"));
+    check(f.open(QIODevice::WriteOnly),"open test fixture");
+    check(f.write(QJsonDocument(QJsonObject{{"maxLevel",99},{"demons",defs}}).toJson())>0,"write test fixture");
+    f.close();
+    QString error;
+    check(s.catalog.load(f.fileName(),&error),qPrintable(error));
+    const auto summon=[&](const QString &species,int x,int y) {
+        const QString id=s.manager.summon(species,QPoint(screen.left()+x,screen.top()+y));
+        check(!id.isEmpty(),"summon fixture");
+        auto &u=s.manager.instances[id];
+        u.tactic="manual";u.wander=false;u.manuallyPlaced=true;u.age=3.;
+        return id;
+    };
+    const auto sync=[&] {
+        s.syncWindows();
+        for(auto *w:s.windows) {
+            w->setProperty("previewTimeMs",2400);
+            w->setProperty("previewPoseTimeMs",2400);
+            w->setProperty("captureBodyBeforeHud",true);
+        }
+        QApplication::processEvents();
+    };
+    const auto capture=[&](OverlayWidget *w) {
+        check(w && w->rendererReady(),"actual GL renderer ready");
+        QImage frame;
+        for(int i=0;i<3;++i) { QApplication::processEvents();frame=w->grabFramebuffer(); }
+        check(!frame.isNull(),"nonempty framebuffer");
+        return frame;
+    };
+    const auto bounds=[](const QImage &im,const std::function<bool(QColor)> &predicate) {
+        QRect result;
+        for(int y=0;y<im.height();++y)
+            for(int x=0;x<im.width();++x)
+                if(predicate(im.pixelColor(x,y)))result|=QRect(x,y,1,1);
+        return result;
+    };
+    const auto colorBounds=[&](const QImage &im,QColor color) {
+        return bounds(im,[&](QColor c){return c==color;});
+    };
+    const auto pump=[&](double dt) {s.advanceInstances(dt);s.advanceBattle();sync();};
+    const auto finishAction=[&] {
+        for(int i=0;i<200 && s.battle.active() && s.battle.busy();++i)pump(.1);
+        check(!s.battle.active() || !s.battle.busy(),"action completed within bounded simulation");
+    };
+    const auto move=[&](const QString &skill,const QString &target) {
+        check(s.battle.awaitingManual(),"manual turn available");
+        check(s.battle.manualMoves().value(skill).contains(target),"requested real move legal");
+        const auto event=s.battle.step(CombatChoice{skill,target});
+        check(event.skill==skill && event.target==target,"requested real move started");
+        sync();
+        return event;
+    };
+    if(test=="facing") {
+        const QString far=summon("TestShort",20,150);
+        const QString ally=summon("TestShort",145,150);
+        const QString actor=summon("TestShort",330,150);
+        const QString near=summon("TestShort",550,150);
+        const QStringList a{actor,ally},b{far,near};
+        s.manager.instances[actor].stats.speed=90;
+        s.manager.instances[ally].stats.speed=20;
+        for(const auto &id:b)s.manager.instances[id].stats.speed=5;
+        for(const auto &id:a+b)s.manager.instances[id].stats.hp=250;
+        check(s.battle.start(a,b),"real facing battle");
+        sync();
+        int failures=0,samples=0;
+        const auto verify=[&](const QString &label) {
+            for(const auto &id:a+b) {
+                auto *w=s.windows.value(id);
+                capture(w);
+                const QPoint center=s.manager.instances[id].position+QPoint(w->width()/2,w->height()/2);
+                const QStringList enemies=a.contains(id)?b:a;
+                QString nearest;double distance=1e30;
+                for(const auto &foe:enemies) {
+                    auto *fw=s.windows.value(foe);
+                    const QPoint delta=s.manager.instances[foe].position+QPoint(fw->width()/2,fw->height()/2)-center;
+                    const double d=double(delta.x())*delta.x()+double(delta.y())*delta.y();
+                    if(d<distance){distance=d;nearest=foe;}
+                }
+                const bool expected=s.manager.instances[nearest].position.x()+s.windows.value(nearest)->width()/2>center.x();
+                const auto sprite=w->currentSprite;
+                const auto red=bounds(sprite,[](QColor c){return c.alpha()>100 && c.red()>c.blue()+60 && c.red()>c.green()+60;});
+                const auto blue=bounds(sprite,[](QColor c){return c.alpha()>100 && c.blue()>c.red()+60 && c.blue()>c.green()+60;});
+                check(!red.isEmpty()&&!blue.isEmpty(),"direction markers present in actual rendered sprite");
+                const bool actual=red.center().x()<blue.center().x();
+                ++samples;
+                if(actual!=expected) {
+                    ++failures;
+                    std::cerr<<"Facing mismatch "<<qPrintable(label)<<" actor="<<qPrintable(id)
+                        <<" nearest="<<qPrintable(nearest)<<" expectedRight="<<expected<<" actualRight="<<actual<<"\n";
+                }
+            }
+        };
+        verify("initial");
+        const QList<QPair<QString,QString>> cases{
+            {"self buff",actor},{"ally buff",ally},{"enemy debuff",far},
+            {"self heal",actor},{"ally heal",ally},{"enemy heal",far},{"physical",far},{"pass",actor}};
+        for(const auto &c:cases) {
+            // Pass other turns rather than modifying the controller's actor.
+            for(int n=0;n<12 && s.battle.currentActor()!=actor;++n) {
+                const QString other=s.battle.currentActor();
+                move("pass",other);finishAction();
+            }
+            check(s.battle.currentActor()==actor,"actor gets next legal turn");
+            for(const auto &id:a+b)s.manager.instances[id].stats.hp=250;
+            move(c.first,c.second);
+            verify(c.first+" start");
+            for(int n=0;n<200 && s.battle.active() && s.battle.busy();++n) {
+                pump(.1);verify(c.first+" animation/effect");
+            }
+            check(s.battle.active()&&!s.battle.busy(),"battle stays active after event");
+            verify(c.first+" settled");
+        }
+        std::cout<<"Facing samples="<<samples<<" mismatches="<<failures<<"\n";
+        check(failures==0,"always face nearest living enemy, never skill recipient");
+        return 0;
+    }
+    const QString first=summon("TestShort",100,200);
+    const QString second=summon(test=="level-center"?"TestModel":"TestTall",360,200);
+    const QString enemy=summon("TestShort",550,200);
+    const QStringList winners{first,second};
+    s.manager.instances[first].stats.speed=90;
+    s.manager.instances[first].stats.attack=999;
+    s.manager.instances[second].stats.speed=20;
+    s.manager.instances[enemy].stats.speed=1;
+    s.manager.instances[enemy].stats.hp=1;
+    check(s.battle.start(winners,{enemy}),"real progression battle");
+    sync();
+    for(int i=0;i<20 && s.battle.active();++i) {
+        const auto actor=s.battle.currentActor();
+        if(winners.contains(actor))move("physical",enemy);
+        else move("pass",actor);
+        finishAction();
+    }
+    check(!s.battle.active(),"battle really ended");
+    for(int i=0;i<100;++i) {
+        bool ready=true;
+        for(const auto &id:winners)ready=ready&&s.battle.victoryFinished(id);
+        if(ready)break;
+        pump(.1);
+    }
+    for(const auto &id:winners) {
+        check(s.battle.victoryFinished(id),"victory animation finished");
+        check(s.manager.instances[id].stats.level==2,"genuine level gain");
+        check(s.battle.levelUpPending().contains(id),"level-up queued by real battle");
+        check(s.battle.learnedSkills.value(id).contains(longWord) &&
+              s.battle.learnedSkills.value(id).contains("Healing Light"),"genuine new skill rewards");
+    }
+    const qint64 start=10000;
+    s.updateBattlePresentation(start);
+    s.updateBattlePresentation(start+500);
+    if(test=="level-center") {
+        int failures=0;
+        for(const auto &id:winners) {
+            auto *w=s.windows.value(id);
+            const auto frame=capture(w),bodyFrame=w->bodyBeforeHudForTest();
+            check(!bodyFrame.isNull()&&bodyFrame.size()==frame.size(),"same-frame pre-HUD capture");
+            const auto body=bounds(bodyFrame,[](QColor c){return c.alpha()>48;});
+            const auto gold=colorBounds(frame,QColor("#FFD700"));
+            check(!body.isEmpty()&&!gold.isEmpty(),"level-up and actual body both visible");
+            const QPointF expected(body.x()+body.width()/2.,body.y()+body.height()/2.);
+            const QPointF actual(gold.x()+gold.width()/2.,gold.y()+gold.height()/2.);
+            const double tolerance=2.*w->devicePixelRatioF();
+            std::cout<<qPrintable(id)<<" body="<<body.x()<<","<<body.y()<<","<<body.width()<<","<<body.height()
+                <<" expected="<<expected.x()<<","<<expected.y()<<" actual="<<actual.x()<<","<<actual.y()<<"\n";
+            if(std::abs(actual.y()-expected.y())>tolerance || std::abs(actual.x()-expected.x())>tolerance)++failures;
+        }
+        check(failures==0,"LEVEL UP at actual character midpoint, not viewport center");
+        return 0;
+    }
+    s.updateBattlePresentation(start+1801);
+    const auto noticeCheck=[&](const QString &id) {
+        auto *w=s.windows.value(id);
+        const QString notice=w->activeUnlockNotice();
+        check(notice.contains(longWord)&&notice.contains("Healing Light"),"actual reward activates full unlock message");
+        const QImage frame=capture(w);
+        const QRect panel=colorBounds(frame,QColor(18,15,26));
+        const QRect gold=bounds(frame,[](QColor c){return c.alpha()>200&&c.red()>180&&c.green()>145&&c.blue()<155;}).intersected(panel);
+        check(!panel.isEmpty()&&!gold.isEmpty(),"actual unlock notice visible in framebuffer");
+        check(panel.adjusted(2,2,-2,-2).contains(gold),"notice glyphs not clipped");
+        check(w->battleReport.isEmpty(),"notice precedes result");
+        return frame.copy(panel);
+    };
+    if(test=="unlock-visible") {
+        for(const auto &id:winners)noticeCheck(id);
+        return 0;
+    }
+    if(test=="unlock-layout") {
+        int failures=0;
+        for(const auto &id:winners) {
+            const auto actual=noticeCheck(id);
+            auto *w=s.windows.value(id);
+            const qreal dpr=w->devicePixelRatioF();
+            const QString notice=w->activeUnlockNotice();
+            // Reconstruct independent word-only layout using the measured
+            // panel, not the production TextWrapAnywhere flag. Compare the
+            // actual raster's glyph mask with each permissible font size.
+            const auto ink=[](QColor c){return c.red()>180&&c.green()>145&&c.blue()<155;};
+            double best=1.;
+            for(int px=6;px<=16;++px) {
+                QFont font=QApplication::font();font.setBold(true);
+                font.setStyleStrategy(QFont::PreferAntialias);font.setPixelSize(px);
+                const QRect area(8,8,qRound(actual.width()/dpr)-16,qRound(actual.height()/dpr)-16);
+                QFontMetrics metrics(font);
+                bool fits=true;
+                for(const auto &word:notice.split(' ',Qt::SkipEmptyParts))
+                    if(metrics.horizontalAdvance(word)>area.width())fits=false;
+                constexpr int flags=Qt::AlignCenter|Qt::TextWordWrap;
+                if(!fits || metrics.boundingRect(area,flags,notice).height()>area.height())continue;
+                QImage reference(actual.size(),QImage::Format_RGB32);
+                reference.setDevicePixelRatio(dpr);reference.fill(QColor(18,15,26));
+                QPainter p(&reference);p.setFont(font);p.setPen(QColor("#ffdf71"));
+                p.setRenderHint(QPainter::TextAntialiasing,true);p.drawText(area,flags,notice);p.end();
+                for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx) {
+                    int mismatch=0,united=0;
+                    for(int y=0;y<actual.height();++y)for(int x=0;x<actual.width();++x) {
+                        const bool a=ink(actual.pixelColor(x,y));
+                        const bool b=reference.rect().contains(x+dx,y+dy)&&ink(reference.pixelColor(x+dx,y+dy));
+                        mismatch+=a!=b;united+=a||b;
+                    }
+                    if(united)best=std::min(best,double(mismatch)/united);
+                }
+            }
+            std::cout<<qPrintable(id)<<" centered whole-word raster mismatch="<<best<<"\n";
+            if(best>.12)++failures;
+        }
+        check(failures==0,"all words unbroken, complete and centered in actual notice");
+        return 0;
+    }
+    check(test=="unlock-skip","known regression mode");
+    for(const auto &id:winners)noticeCheck(id);
+    auto *clicked=s.windows.value(first);
+    const QPoint point=clicked->logicalVisualBounds().center()+clicked->canvasOriginOffset();
+    const QPoint global=clicked->mapToGlobal(point);
+    check(clicked->rect().contains(point),"click on actual character body");
+    QMouseEvent press(QEvent::MouseButtonPress,QPointF(point),QPointF(global),Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);
+    QMouseEvent release(QEvent::MouseButtonRelease,QPointF(point),QPointF(global),Qt::LeftButton,Qt::NoButton,Qt::NoModifier);
+    QElapsedTimer clickClock;clickClock.start();
+    QApplication::sendEvent(clicked,&press);QApplication::sendEvent(clicked,&release);
+    // No simulated advance toward the five-second deadline.
+    s.updateBattlePresentation(start+1801);
+    QApplication::processEvents();
+    int failures=0;
+    for(const auto &id:winners) {
+        auto *w=s.windows.value(id);
+        if(!w->activeUnlockNotice().isEmpty() || w->battleReport.isEmpty())++failures;
+        std::cout<<qPrintable(id)<<" notice="<<!w->activeUnlockNotice().isEmpty()
+                 <<" result="<<!w->battleReport.isEmpty()<<"\n";
+    }
+    check(clickClock.elapsed()<1000,"click skips wait immediately");
+    check(failures==0,"click one winner skips ALL unlock waits and shows ALL results");
+    return 0;
+}
+} // namespace dsp
+
+
 static void mouse(OverlayWidget &widget, QEvent::Type type, QPoint global, Qt::MouseButton button,
                   Qt::MouseButtons buttons) {
     QMouseEvent event(type, widget.mapFromGlobal(global), global, button, buttons, Qt::NoModifier);
@@ -214,6 +534,8 @@ int main(int argc, char **argv) {
     app.setQuitOnLastWindowClosed(false);
     try {
     const auto arguments=app.arguments();
+    if (arguments.value(1)=="--presentation-regression")
+        return dsp::HerobrineScenarioTestAccess::presentationRegression(arguments.value(2));
     if (arguments.value(1)=="--herobrine-audio-lifecycle") {
         dsp::HerobrineLoopPlayer player;
         const auto exe=QCoreApplication::applicationFilePath();
