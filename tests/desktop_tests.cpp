@@ -209,7 +209,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     check(screen.width()>=800 && screen.height()>=600,"real desktop >=800x600 required");
     const QString longWord="SuperExtraordinaryUninterruptedSkillName";
     QJsonObject details{
-        {"physical",QJsonObject{{"element","physical"},{"physical",true},{"power",2.0},{"cost",0},{"target","enemy"}}},
+        {"physical",QJsonObject{{"element","physical"},{"physical",true},{"power",.2},{"cost",0},{"target","enemy"},{"ignoreEvasion",true},{"baseCritical",0}}},
         {"self buff",QJsonObject{{"effect","stage"},{"stage","evasion"},{"delta",1},{"target","self"},{"cost",0}}},
         {"ally buff",QJsonObject{{"effect","stage"},{"stage","attack"},{"delta",1},{"target","ally"},{"cost",0}}},
         {"enemy debuff",QJsonObject{{"effect","stage"},{"stage","defense"},{"delta",-1},{"target","enemy"},{"cost",0}}},
@@ -234,9 +234,9 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             QImage sprite(48,height,QImage::Format_ARGB32);
             sprite.fill(Qt::transparent);
             QPainter p(&sprite);
-            p.fillRect(QRect(5,0,38,height),QColor(35,160,90));
-            p.fillRect(QRect(5,height/3,10,12),QColor(240,30,30));
-            p.fillRect(QRect(33,height/3,10,12),QColor(30,30,240));
+            p.fillRect(QRect(10,0,28,height),QColor(35,160,90));
+            p.fillRect(QRect(10,height/3,10,12),QColor(240,30,30));
+            p.fillRect(QRect(38,height/3,10,12),QColor(30,30,240));
             p.end();
             check(sprite.save(path),"save sprite reference");
             for(const QString &action:QStringList{"idle","attack","hurt","victory","exorcise"})
@@ -251,7 +251,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     };
     definition("TestShort",48,false);
     definition("TestTall",100,false);
-    if(test=="level-center") definition("TestModel",0,true);
+    if(test=="level-center" || test=="facing") definition("TestModel",0,true);
     QFile f(dir.filePath("fixture.json"));
     check(f.open(QIODevice::WriteOnly),"open test fixture");
     check(f.write(QJsonDocument(QJsonObject{{"maxLevel",99},{"demons",defs}}).toJson())>0,"write test fixture");
@@ -308,7 +308,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         const QString far=summon("TestShort",20,150);
         const QString ally=summon("TestShort",145,150);
         const QString actor=summon("TestShort",330,150);
-        const QString near=summon("TestShort",550,150);
+        const QString near=summon("TestModel",550,150);
         const QStringList a{actor,ally},b{far,near};
         s.manager.instances[actor].stats.speed=90;
         s.manager.instances[ally].stats.speed=20;
@@ -331,11 +331,49 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                     if(d<distance){distance=d;nearest=foe;}
                 }
                 const bool expected=s.manager.instances[nearest].position.x()+s.windows.value(nearest)->width()/2>center.x();
-                const auto sprite=w->currentSprite;
-                const auto red=bounds(sprite,[](QColor c){return c.alpha()>100 && c.red()>c.blue()+60 && c.red()>c.green()+60;});
-                const auto blue=bounds(sprite,[](QColor c){return c.alpha()>100 && c.blue()>c.red()+60 && c.blue()>c.green()+60;});
-                check(!red.isEmpty()&&!blue.isEmpty(),"direction markers present in actual rendered sprite");
-                const bool actual=red.center().x()<blue.center().x();
+                bool actual=false;
+                if(s.manager.instances[id].species=="TestModel") {
+                    // Compare the real 3D body to independently forced left/right
+                    // renderings at the same frozen pose. Do not use the combat
+                    // target or a getter that could share the implementation bug.
+                    const QImage observed=w->bodyBeforeHudForTest();
+                    w->setBattleFacing(true,true);capture(w);
+                    const QImage right=w->bodyBeforeHudForTest();
+                    w->setBattleFacing(false,true);capture(w);
+                    const QImage left=w->bodyBeforeHudForTest();
+                    const auto difference=[](const QImage &x,const QImage &y) {
+                        if(x.isNull()||x.size()!=y.size())return 1e30;
+                        double sum=0.;int count=0;
+                        for(int j=0;j<x.height();++j)for(int i=0;i<x.width();++i) {
+                            const auto a=x.pixelColor(i,j),b=y.pixelColor(i,j);
+                            if(a.alpha()<=48&&b.alpha()<=48)continue;
+                            ++count;
+                            sum+=std::abs(a.red()-b.red())+std::abs(a.green()-b.green())+
+                                 std::abs(a.blue()-b.blue())+std::abs(a.alpha()-b.alpha());
+                        }
+                        return count?sum/count:1e30;
+                    };
+                    const double lr=difference(left,right);
+                    const double dr=difference(observed,right),dl=difference(observed,left);
+                    if(lr<1. || std::min(dr,dl)>=lr*.5) {
+                        ++failures;
+                        std::cerr<<"3D facing indistinguishable or inconsistent "<<qPrintable(label)
+                                 <<" left-right="<<lr<<" observed-right="<<dr<<" observed-left="<<dl<<"\n";
+                    }
+                    actual=dr<dl;
+                    s.syncWindows(); // restore the production presentation state
+                } else {
+                    // Alpha-only asymmetric silhouette survives hurt/status tint.
+                    const auto sprite=w->currentSprite;
+                    check(sprite.width()==48,"actual directional sprite captured");
+                    int left=0,right=0;
+                    for(int y=0;y<sprite.height();++y)for(int x=0;x<10;++x) {
+                        left+=sprite.pixelColor(x,y).alpha()>100;
+                        right+=sprite.pixelColor(sprite.width()-1-x,y).alpha()>100;
+                    }
+                    check((left>0)!=(right>0),"asymmetric direction marker present");
+                    actual=right>left;
+                }
                 ++samples;
                 if(actual!=expected) {
                     ++failures;
@@ -363,6 +401,11 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             }
             check(s.battle.active()&&!s.battle.busy(),"battle stays active after event");
             verify(c.first+" settled");
+            if(c.first=="self buff")check(s.battle.combatModifiers(actor)[1]>0,"self evasion buff actually applied");
+            if(c.first=="ally buff")check(s.battle.combatModifiers(ally)[0]>0,"ally attack buff actually applied");
+            if(c.first=="enemy debuff")check(s.battle.combatModifiers(far)[2]<0,"enemy defense debuff actually applied");
+            if(c.first.endsWith("heal"))check(s.manager.instances[c.second].stats.hp>250,"recipient actually healed");
+            if(c.first=="physical")check(s.manager.instances[far].stats.hp<250,"enemy actually took damage");
         }
         std::cout<<"Facing samples="<<samples<<" mismatches="<<failures<<"\n";
         check(failures==0,"always face nearest living enemy, never skill recipient");
@@ -371,7 +414,8 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     const QString first=summon("TestShort",100,200);
     const QString second=summon(test=="level-center"?"TestModel":"TestTall",360,200);
     const QString enemy=summon("TestShort",550,200);
-    const QStringList winners{first,second};
+    QStringList winners{first,second};
+    if(test=="level-center")winners.append(summon("TestTall",100,340));
     s.manager.instances[first].stats.speed=90;
     s.manager.instances[first].stats.attack=999;
     s.manager.instances[second].stats.speed=20;
