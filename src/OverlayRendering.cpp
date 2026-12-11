@@ -1469,15 +1469,16 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         if (m_levelText) {
             const QRect bounds = screen() ? rect().intersected(
                 screen()->availableGeometry().translated(-mapToGlobal(QPoint()))) : rect();
-            // Anchor to the character viewport, not the changing visible-area midpoint.
+            // Use the actual body bounds from this completed render pass.
             const QString text = QStringLiteral("LEVEL UP");
             const int scale = std::min({5, (bounds.width() - 10) / (4 * int(text.size()) - 1),
                                         (bounds.height() - 4) / 5});
             if (scale >= 1) {
                 const int halfWidth = ((4 * int(text.size()) - 1) * scale + 1) / 2;
-                const int x = std::clamp(rect().center().x(), bounds.left() + halfWidth,
+                const QPointF bodyCenter = frameBody.isValid() ? frameBody.center() : QPointF(rect().center());
+                const int x = std::clamp(qRound(bodyCenter.x()), bounds.left() + halfWidth,
                                          bounds.right() - halfWidth + 1);
-                const int y = std::clamp(rect().center().y() - 5 * scale / 2,
+                const int y = std::clamp(qRound(bodyCenter.y() - 2.5 * scale),
                                          bounds.top() + 2, bounds.bottom() - 5 * scale - 1);
                 drawPixelText(painter, text, x, y, scale, QColor("#FFD700"), false);
             }
@@ -1552,7 +1553,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         if (m_impactClock.isValid()) {
             const qint64 elapsed = m_impactClock.elapsed();
             painter.setOpacity(std::clamp((1000 - elapsed) / 240., 0., 1.));
-            const int y=dsp::hudLaneY(head,dsp::HudLane::Impact,top);
+            const int impactHead=frameBody.isValid()?std::min(head,int(std::floor(frameBody.top()))):head;
+            const int extra=m_impactIndicator.isEmpty()?0:16;
+            const int y=std::max(top,std::min(dsp::hudLaneY(impactHead,dsp::HudLane::Impact,top),impactHead-15-extra-4));
             if (!m_impactIndicator.isEmpty()) {
                 const bool bonus = m_impactIndicator.startsWith("WEAK") || m_impactIndicator == "CRÍTICO";
                 QFont font=painter.font();
@@ -1620,21 +1623,26 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         if (!unlockNotice.isEmpty()) {
             const QRect area = rect().intersected(visible).adjusted(4,4,-4,-4);
             if (area.width() >= 32 && area.height() >= 24) {
-                QFont font = painter.font();
+                QFont font = QApplication::font();
                 font.setBold(true);
                 font.setStyleStrategy(QFont::PreferAntialias);
                 // Measure and paint with EXACTLY the same width. Shrinking to
                 // the measured glyph width can introduce an additional line.
                 const int panelWidth=std::min(420,area.width());
                 QRect measured;
-                constexpr int flags = Qt::AlignCenter | Qt::TextWordWrap | Qt::TextWrapAnywhere;
-                for (int px=16;px>=6;--px) {
+                constexpr int flags = Qt::AlignCenter | Qt::TextWordWrap;
+                bool fits=false;
+                for (int px=16;px>=1;--px) {
                     font.setPixelSize(px);
-                    measured=QFontMetrics(font).boundingRect(QRect(0,0,panelWidth-16,area.height()),flags,unlockNotice);
-                    if (measured.height()+16<=area.height()) break;
+                    const QFontMetrics metrics(font);
+                    bool wordsFit=true;
+                    for (const auto &word : unlockNotice.split(' ', Qt::SkipEmptyParts))
+                        if (metrics.horizontalAdvance(word)>panelWidth-16) wordsFit=false;
+                    measured=metrics.boundingRect(QRect(0,0,panelWidth-16,area.height()),flags,unlockNotice);
+                    if (wordsFit && measured.height()+16<=area.height()) { fits=true; break; }
                 }
                 const int panelHeight=measured.height()+16;
-                if (panelHeight<=area.height()) {
+                if (fits) {
                     const int x=std::clamp(headCenter-panelWidth/2,area.left(),area.right()-panelWidth+1);
                     const int y=std::clamp(head-panelHeight-12,area.top(),area.bottom()-panelHeight+1);
                     const QRect box(x,y,panelWidth,panelHeight);
