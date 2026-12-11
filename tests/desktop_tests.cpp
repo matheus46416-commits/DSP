@@ -443,7 +443,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         check(s.battle.learnedSkills.value(id).contains(longWord) &&
               s.battle.learnedSkills.value(id).contains("Healing Light"),"genuine new skill rewards");
     }
-    const qint64 start=10000;
+    const qint64 start=s.simulationTime();
     s.updateBattlePresentation(start);
     s.updateBattlePresentation(start+500);
     if(test=="level-center") {
@@ -533,10 +533,16 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     QMouseEvent press(QEvent::MouseButtonPress,QPointF(point),QPointF(global),Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);
     QMouseEvent release(QEvent::MouseButtonRelease,QPointF(point),QPointF(global),Qt::LeftButton,Qt::NoButton,Qt::NoModifier);
     QElapsedTimer clickClock;clickClock.start();
-    QApplication::sendEvent(clicked,&press);QApplication::sendEvent(clicked,&release);
-    // No simulated advance toward the five-second deadline.
-    s.updateBattlePresentation(start+1801);
+    std::cout<<"unlock-skip: sending press"<<std::endl;
+    QApplication::sendEvent(clicked,&press);
+    std::cout<<"unlock-skip: sending release"<<std::endl;
+    QApplication::sendEvent(clicked,&release);
+    std::cout<<"unlock-skip: updating presentation"<<std::endl;
+    // Use the same monotonic clock as the click handler's report deadline.
+    // No artificial jump toward the five-second unlock deadline.
+    s.updateBattlePresentation(s.simulationTime());
     QApplication::processEvents();
+    std::cout<<"unlock-skip: checking collective reports"<<std::endl;
     int failures=0;
     for(const auto &id:winners) {
         auto *w=s.windows.value(id);
