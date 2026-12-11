@@ -14,7 +14,10 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
     if (event->button() == Qt::LeftButton && m_introFinished && m_action != "exorcise" &&
         acceptsVisualInput(event->position().toPoint())) {
         m_leftPressed = true;
-        m_dragging = !m_reportRect.contains(event->position().toPoint());
+        // Post-battle clicks are presentation controls, not drag gestures.
+        // Do not acquire/release native mouse capture while a notice is active.
+        m_dragging = !m_levelBlocked && activeUnlockNotice().isEmpty() &&
+                     battleReport.isEmpty() && !m_reportRect.contains(event->position().toPoint());
         m_dragMoved = false;
         m_pressGlobal = event->globalPosition().toPoint();
         m_dragOffset = event->globalPosition().toPoint() - frameGeometry().topLeft();
