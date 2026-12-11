@@ -293,3 +293,12 @@ add_executable(dsp-alpha-mask-tests tests/alpha_mask_tests.cpp)
 target_include_directories(dsp-alpha-mask-tests PRIVATE src)
 target_link_libraries(dsp-alpha-mask-tests PRIVATE Qt6::Core Qt6::Gui)
 add_test(NAME alpha-mask COMMAND dsp-alpha-mask-tests)
+
+# Cross-platform visual regressions, isolated from the user's catalog and saves.
+# Keep the complete existing CTest suite; these are additional required tests.
+foreach(case IN ITEMS level-center facing unlock-visible unlock-layout unlock-skip)
+    add_test(NAME battle-presentation-${case}
+        COMMAND dsp-desktop-tests --presentation-regression ${case})
+    set_tests_properties(battle-presentation-${case} PROPERTIES
+        RUN_SERIAL TRUE TIMEOUT 240 LABELS "desktop;presentation")
+endforeach()
