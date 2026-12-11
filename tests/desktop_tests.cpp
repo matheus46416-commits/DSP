@@ -305,11 +305,11 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         return event;
     };
     if(test=="facing") {
-        const QString far=summon("TestShort",20,150);
+        const QString farEnemy=summon("TestShort",20,150);
         const QString ally=summon("TestShort",145,150);
         const QString actor=summon("TestShort",330,150);
-        const QString near=summon("TestModel",550,150);
-        const QStringList a{actor,ally},b{far,near};
+        const QString nearEnemy=summon("TestModel",550,150);
+        const QStringList a{actor,ally},b{farEnemy,nearEnemy};
         s.manager.instances[actor].stats.speed=90;
         s.manager.instances[ally].stats.speed=20;
         for(const auto &id:b)s.manager.instances[id].stats.speed=5;
@@ -384,8 +384,8 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         };
         verify("initial");
         const QList<QPair<QString,QString>> cases{
-            {"self buff",actor},{"ally buff",ally},{"enemy debuff",far},
-            {"self heal",actor},{"ally heal",ally},{"enemy heal",far},{"physical",far},{"pass",actor}};
+            {"self buff",actor},{"ally buff",ally},{"enemy debuff",farEnemy},
+            {"self heal",actor},{"ally heal",ally},{"enemy heal",farEnemy},{"physical",farEnemy},{"pass",actor}};
         for(const auto &c:cases) {
             // Pass other turns rather than modifying the controller's actor.
             for(int n=0;n<12 && s.battle.currentActor()!=actor;++n) {
@@ -403,9 +403,9 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             verify(c.first+" settled");
             if(c.first=="self buff")check(s.battle.combatModifiers(actor)[1]>0,"self evasion buff actually applied");
             if(c.first=="ally buff")check(s.battle.combatModifiers(ally)[0]>0,"ally attack buff actually applied");
-            if(c.first=="enemy debuff")check(s.battle.combatModifiers(far)[2]<0,"enemy defense debuff actually applied");
+            if(c.first=="enemy debuff")check(s.battle.combatModifiers(farEnemy)[2]<0,"enemy defense debuff actually applied");
             if(c.first.endsWith("heal"))check(s.manager.instances[c.second].stats.hp>250,"recipient actually healed");
-            if(c.first=="physical")check(s.manager.instances[far].stats.hp<250,"enemy actually took damage");
+            if(c.first=="physical")check(s.manager.instances[farEnemy].stats.hp<250,"enemy actually took damage");
         }
         std::cout<<"Facing samples="<<samples<<" mismatches="<<failures<<"\n";
         check(failures==0,"always face nearest living enemy, never skill recipient");
