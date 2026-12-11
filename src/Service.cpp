@@ -73,6 +73,7 @@
 #include <QUuid>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #ifdef Q_OS_WIN
 #include <qt_windows.h>
@@ -1006,6 +1007,24 @@ void Service::syncWindows() {
                     crashAction(id, a.mid(6));
                     return;
                 }
+                if (a == "skip-unlock") {
+                    const auto *clicked=windows.value(id);
+                    if (!clicked || clicked->activeUnlockNotice().isEmpty()) return;
+                    const qint64 now=simulationTime();
+                    for (const auto &fighter : battle.postBattlePending()) {
+                        if (reportUntil.contains(fighter)) continue;
+                        if (auto *window=windows.value(fighter)) {
+                            const auto report=battle.reports.value(fighter);
+                            window->setUnlockNotice({});
+                            window->battleReport=QString("Dano causado: %1\nDano recebido: %2\nHP curado: %3\nRessurreições: %4\nÍcones convertidos: %5\nÍcones gastos: %6")
+                                .arg(report.damage).arg(report.received).arg(report.healing)
+                                .arg(report.revives).arg(report.gained).arg(report.spent);
+                            window->setLevelEffect(.73F,false,true);
+                            reportUntil[fighter]=now+20000;
+                        }
+                    }
+                    return;
+                }
                 if (a == "dismiss-report") {
                     const auto pending = battle.postBattlePending();
                     for (const auto &fighter : pending) {
@@ -1074,7 +1093,21 @@ void Service::syncWindows() {
                 w->show();
         }
         auto *w = windows[id];
-        const auto target = manager.instances.constFind(battle.opponent(id));
+        // Facing is independent of the current skill recipient. Choose the
+        // nearest living opposing combatant using the same logical window centers.
+        auto target = manager.instances.cend();
+        double nearestDistance = std::numeric_limits<double>::infinity();
+        const int ownTeam=battle.displayTeam(id);
+        if (ownTeam && !d.removing && d.stats.hp>0) {
+            const QPointF origin=d.position+QPoint(w->width()/2,w->height()/2);
+            for(auto foe=manager.instances.cbegin();foe!=manager.instances.cend();++foe) {
+                if(battle.displayTeam(foe.key())!=3-ownTeam || foe->removing || foe->stats.hp<=0)continue;
+                const auto *fw=windows.value(foe.key());
+                const QPointF delta=QPointF(foe->position+QPoint(fw?fw->width()/2:w->width()/2,fw?fw->height()/2:w->height()/2))-origin;
+                const double distance=delta.x()*delta.x()+delta.y()*delta.y();
+                if(distance<nearestDistance){nearestDistance=distance;target=foe;}
+            }
+        }
         const bool engaged = target != manager.instances.cend() && !target->removing && !d.removing;
         bool faceRight = true;
         if (engaged) {
