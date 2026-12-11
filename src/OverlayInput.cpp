@@ -191,6 +191,10 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
         m_dragging = false;
         setCursor(acceptsVisualInput(event->position().toPoint()) ? Qt::OpenHandCursor : Qt::ArrowCursor);
         event->accept();
+        if (!m_dragMoved && !activeUnlockNotice().isEmpty()) {
+            if (onAction) onAction("skip-unlock");
+            return;
+        }
         if (!m_dragMoved && !battleReport.isEmpty()) {
             if (onAction)
                 onAction("dismiss-report");
