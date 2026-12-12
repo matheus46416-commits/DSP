@@ -544,7 +544,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     s.manager.instances[second].stats.speed=20;
     s.manager.instances[enemy].stats.speed=1;
     s.manager.instances[enemy].stats.hp=1;
-    if(test=="arena-fade") {
+    if(test.startsWith("arena-fade")) {
         // A tiny synthetic backdrop exercises the real desktop layer and
         // battle lifecycle without relying on the user's arena artwork.
         QDir root(dir.path());
@@ -592,9 +592,15 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         check(intermediate,"fade contains a genuinely intermediate alpha");
         check(rising?previous>=.99:(previous<=.01 && !s.desktopArena->isVisible()),"fade reaches correct endpoint");
     };
-    if(test=="arena-fade") {
+    if(test.startsWith("arena-fade")) {
         check(arenaOpacity()<=.01,"battle wallpaper starts transparent");
         sampleFade(true);
+        if(test=="arena-fade-stop") {
+            check(s.execute({"battle","stop"}).ok,"real battle stop");
+            check(s.desktopArena && s.desktopArena->isVisible() && arenaOpacity()>=.98,"stop begins fade before hiding wallpaper");
+            sampleFade(false);
+            return 0;
+        }
     }
     sync();
     for(int i=0;i<20 && s.battle.active();++i) {
@@ -642,15 +648,21 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     if(test=="report-timeout-sync" || test=="report-click-sync" || test=="arena-fade") {
         // Force a real presentation-start offset, like winners with different
         // victory animation durations; do not forge or bypass battle rewards.
-        s.levelEffectStarts[second]=start+700;
-        s.updateBattlePresentation(start+6801);
-        check(!s.windows.value(first)->battleReport.isEmpty(),"first result begins");
-        check(s.windows.value(second)->battleReport.isEmpty(),"second winner still showing unlock notice");
-        s.updateBattlePresentation(start+7501);
+        if(test!="arena-fade") {
+            s.levelEffectStarts[second]=start+700;
+            s.updateBattlePresentation(start+6801);
+            check(!s.windows.value(first)->battleReport.isEmpty(),"first result begins");
+            check(s.windows.value(second)->battleReport.isEmpty(),"second winner still showing unlock notice");
+            s.updateBattlePresentation(start+7501);
+        } else {
+            // Same report start isolates the fade test from report synchronization.
+            s.updateBattlePresentation(start+6801);
+        }
         for(const auto &id:winners)
             check(!s.windows.value(id)->battleReport.isEmpty(),"all result panels now displayed");
         if(test=="report-click-sync") {
             auto *w=s.windows.value(second);
+            capture(w);
             const QPoint point=w->logicalVisualBounds().center()+w->canvasOriginOffset();
             const QPoint global=w->mapToGlobal(point);
             check(w->rect().contains(point),"click on result owner");
