@@ -1419,6 +1419,35 @@ void Service::randomEncounter(qint64 now) {
             return;
         group.append(demon.id);
     }
+    // Determine boss eligibility before any random summon. A qualified
+    // existing party must never acquire unrelated randomly generated allies
+    // or opponents, even when the boss cannot currently be placed.
+    const auto streaks = config.values["bossStreaks"].toObject();
+    const auto unlocked = config.values["bossUnlocks"].toArray();
+    QStringList qualified;
+    for (const auto &id : group)
+        if (streaks.value(id).toInt() >= 20) qualified.append(id);
+    const bool lockedBoss = std::any_of(bossSpecies.cbegin(), bossSpecies.cend(),
+        [&](const QString &id) {
+            return id != "Herobrine" && catalog.find(id) && !unlocked.contains(id);
+        });
+    if (!qualified.isEmpty() && lockedBoss) {
+        if (manager.instances.size() >= DemonManager::MaxActive ||
+            !randomSchedule.takeDue(now, random))
+            return;
+        // Keep eligible members first, then fill the party only from
+        // already-present living demons. No normal opponent is summoned.
+        QStringList party = qualified.mid(0, 4);
+        for (const auto &id : group) {
+            if (party.size() >= 4) break;
+            if (!party.contains(id)) party.append(id);
+        }
+        if (startBattle(party, {})) {
+            dirty = true;
+            logEvent("Random: encontro prioritário com chefe " + encounterBossSpecies);
+        }
+        return;
+    }
     const int capacity = std::min(8, int(group.size()) +
         std::max(0, manager.effectiveLimit() - int(manager.instances.size())));
     if (group.size() > 8 || capacity < 2 || !randomSchedule.takeDue(now, random))
