@@ -199,7 +199,21 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     QTemporaryDir dir;
     check(dir.isValid(), "presentation regression temporary directory");
     qputenv("DSP_DATA_DIR", dir.path().toUtf8());
+    const bool formation=test.startsWith("formation-");
+    const bool boss=test.startsWith("boss-");
+    if (formation || boss) {
+        qputenv("DSP_BENCHMARK_CONTROLLED","1");
+        qunsetenv("DSP_BENCHMARK_ALLOW_OVERLAP");
+    }
     Service s;
+    if (formation || boss) {
+        QString startupError;
+        check(s.start(&startupError),qPrintable(startupError));
+        for(auto *timer:s.findChildren<QTimer *>(QString(),Qt::FindDirectChildrenOnly))timer->stop();
+        check(s.manager.instances.isEmpty(),"controlled startup has no unrelated characters");
+        // Use the production spawn-position callback with isolated synthetic species.
+        s.arenaCatalog.load(dir.path());
+    }
     s.clock.start();
     s.config.values["wander"]=false;
     s.config.values["effects"]=true;
@@ -223,7 +237,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     for(auto it=details.begin();it!=details.end();++it)
         skills.append(QJsonObject{{"name",it.key()},{"unlockLevel",it.key().endsWith("unlock")?2:1}});
     QJsonArray defs;
-    const auto definition=[&](QString id,int height,bool model3d) {
+    const auto definition=[&](QString id,int height,bool model3d,float viewportScale=.75F) {
         const QString folder=dir.filePath(id);
         check(QDir().mkpath(folder),"create sprite fixture folder");
         QString path=folder+"/idle.png";
@@ -245,13 +259,20 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         QJsonObject d{{"id",id},{"name",id},{"model",path},{"minLevel",1},
             {"baseStats",QJsonObject{{"hp",500},{"sp",100},{"str",40},{"mag",15},{"vit",10},{"agi",10},{"luk",10}}},
             {"animations",QJsonArray{"idle","attack","hurt","victory","exorcise"}},
-            {"skills",skills},{"skillDetails",details},{"viewportScale",.75}};
+            {"skills",skills},{"skillDetails",details},{"viewportScale",double(viewportScale)}};
         if(model3d) {d["renderSize"]=.64;d["clipPath"]=QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath("animations/clips.json");}
         defs.append(d);
     };
     definition("TestShort",48,false);
     definition("TestTall",100,false);
     if(test=="level-center" || test=="facing") definition("TestModel",0,true);
+    if (boss) {
+        definition("Thor",48,false);
+        definition("EnderDragon",48,false);
+    }
+    if (formation) {
+        for(int i=3;i<=16;++i)definition(QString("Formation%1").arg(i),48,false,i/4.F);
+    }
     QFile f(dir.filePath("fixture.json"));
     check(f.open(QIODevice::WriteOnly),"open test fixture");
     check(f.write(QJsonDocument(QJsonObject{{"maxLevel",99},{"demons",defs}}).toJson())>0,"write test fixture");
@@ -304,6 +325,108 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         sync();
         return event;
     };
+    if (formation) {
+        const QRect available=screen.adjusted(0,36,0,-16);
+        const int half=std::min(available.width()/2,(available.width()+1)/2);
+        const auto small=OverlayWidget::spawnBounds(.75F);
+        check(small.width()<=half && small.height()<=available.height(),"desktop can fit one member per team");
+        QString species="TestShort";
+        int n=std::min(4,half/small.width());
+        bool row=test=="formation-line";
+        if (!row) {
+            // Choose a footprint for which the row does not fit but a grid
+            // provably does. No arbitrary resolution-specific fixture.
+            n=0;
+            for(int k=16;k>=3 && !n;--k) {
+                const QRect box=OverlayWidget::spawnBounds(k/4.F);
+                for(int count=4;count>=2;--count) {
+                    if(box.width()*count>half && box.width()<=half &&
+                       (half/box.width())*(available.height()/box.height())>=count) {
+                        n=count;species=QString("Formation%1").arg(k);break;
+                    }
+                }
+            }
+            check(n>=2,"screen supports a crowded but nonoverlapping formation fixture");
+        }
+        // Bypass placement ONLY to seed an intentionally stacked initial
+        // arrangement; startBattle must invoke the real production planner.
+        const auto placement=s.manager.findSpawnPosition;
+        s.manager.findSpawnPosition={};
+        QStringList a,b;
+        for(int i=0;i<n;++i) {
+            a<<summon(species,screen.width()/2,screen.height()/2);
+            b<<summon(species,screen.width()/2,screen.height()/2);
+        }
+        s.manager.findSpawnPosition=placement;
+        check(s.startBattle(a,b,&error),qPrintable(error));
+        check(s.battle.active(),"real battle started");
+        const auto box=OverlayWidget::spawnBounds(s.catalog.find(species)->viewportScale);
+        QList<QRect> occupied;
+        int baseline=0;
+        for(const auto &id:a+b) {
+            const QRect footprint=box.translated(s.manager.instances[id].position);
+            check(screen.contains(footprint),"combatant footprint remains on screen");
+            for(const auto &other:occupied)
+                check(!footprint.intersects(other),"no overlap when a nonoverlapping arrangement exists");
+            if(row) {
+                if(occupied.isEmpty())baseline=footprint.bottom();
+                check(footprint.bottom()==baseline,"all fighters share one horizontal line when it fits");
+            }
+            occupied.append(footprint);
+        }
+        sync();
+        for(const auto &id:a+b) {
+            auto *w=s.windows.value(id);
+            capture(w);
+            check(!w->bodyBeforeHudForTest().isNull(),"real body frame available");
+        }
+        QList<QRect> bodies;
+        for(const auto &id:a+b) {
+            auto *w=s.windows.value(id);
+            const QRect body=bounds(w->bodyBeforeHudForTest(),[](QColor c){return c.alpha()>48;});
+            check(!body.isEmpty(),"actual body visible");
+            const qreal dpr=w->devicePixelRatioF();
+            const QRect logical=QRectF(body.x()/dpr,body.y()/dpr,body.width()/dpr,body.height()/dpr).toAlignedRect();
+            const QRect global=logical.translated(w->mapToGlobal(QPoint()));
+            for(const auto &other:bodies)check(!global.intersects(other),"rendered character bodies do not overlap");
+            bodies.append(global);
+        }
+        return 0;
+    }
+    if (boss) {
+        const QString hero=summon("TestShort",100,150);
+        s.config.values["bossUnlocks"]=QJsonArray{};
+        s.config.values["bossStreaks"]=QJsonObject{{hero,20}};
+        if(test=="boss-manual") {
+            const QString ordinary=summon("TestTall",450,150);
+            const auto before=s.manager.instances.keys();
+            // Qualified fighter deliberately supplied in the second team.
+            check(s.startBattle({ordinary},{hero},&error),qPrintable(error));
+            check(s.encounterFirst==QStringList{hero},"qualified party takes priority");
+            check(s.encounterBossSpecies=="Thor" && s.encounterSecond.size()==1,"next battle is the first locked boss");
+            check(s.encounterSecond.first()==s.encounterBossId,"boss is the only enemy");
+            check(s.manager.instances.size()==before.size()+1,"only boss summoned by manual encounter");
+            for(const auto &id:s.manager.instances.keys())
+                if(!before.contains(id))check(id==s.encounterBossId,"no unrelated new summon");
+            check(s.battle.displayTeam(ordinary)==0,"ordinary opponent excluded from boss battle");
+        } else {
+            if(test=="boss-next-locked")s.config.values["bossUnlocks"]=QJsonArray{"Thor"};
+            const QString expected=test=="boss-next-locked"?"EnderDragon":"Thor";
+            const auto before=s.manager.instances.keys();
+            // Exercise the real random scheduler at successive due times.
+            // A missed random draw is fine; no ordinary battle may precede the boss.
+            for(int attempt=0;attempt<100 && !s.battle.active();++attempt)
+                s.randomEncounter(s.randomSchedule.nextAt());
+            check(s.battle.active(),"eligible encounter eventually starts");
+            check(s.encounterBossSpecies==expected,"first eligible battle is the next locked boss");
+            check(s.encounterFirst==QStringList{hero},"only the existing qualified party participates");
+            check(s.encounterSecond==QStringList{s.encounterBossId},"only the selected boss is opposing");
+            check(s.manager.instances.size()==before.size()+1,"random boss encounter summons no extra demons");
+            for(const auto &id:s.manager.instances.keys())
+                if(!before.contains(id))check(id==s.encounterBossId,"new instance belongs to boss encounter");
+        }
+        return 0;
+    }
     if(test=="facing") {
         const QString farEnemy=summon("TestShort",20,150);
         const QString ally=summon("TestShort",145,150);
@@ -421,7 +544,58 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     s.manager.instances[second].stats.speed=20;
     s.manager.instances[enemy].stats.speed=1;
     s.manager.instances[enemy].stats.hp=1;
-    check(s.battle.start(winners,{enemy}),"real progression battle");
+    if(test=="arena-fade") {
+        // A tiny synthetic backdrop exercises the real desktop layer and
+        // battle lifecycle without relying on the user's arena artwork.
+        QDir root(dir.path());
+        check(root.mkpath("catalog/arenas"),"create external arena catalog");
+        QImage backdrop(32,32,QImage::Format_RGB32);backdrop.fill(QColor(40,80,160));
+        check(backdrop.save(root.filePath("backdrop.png")),"save backdrop");
+        QFile definition(root.filePath("catalog/arenas/fade.json"));
+        check(definition.open(QIODevice::WriteOnly),"open fade fixture");
+        check(definition.write(QJsonDocument(QJsonObject{{"version",1},{"id","fade"},{"name","Fade"},
+            {"boss",QJsonValue(QJsonValue::Null)},{"image","backdrop.png"}}).toJson())>0,"write fade fixture");
+        definition.close();
+        s.arenaCatalog.load(root.filePath("catalog"));
+        check(s.arenaCatalog.find("fade")!=nullptr,"external arena loaded");
+        s.config.values["desktopArena"]=true;
+        // This fixture does not test placement; it is covered separately.
+        s.manager.findSpawnPosition=[](const DemonSpecies &,QPoint p)->std::optional<QPoint>{return p;};
+        check(s.startBattle(winners,{enemy},&error),qPrintable(error));
+        check(s.desktopArena && s.desktopArena->isVisible(),"arena actually attached at battle start");
+    } else {
+        check(s.battle.start(winners,{enemy}),"real progression battle");
+    }
+    const auto arenaOpacity=[&]()->double {
+#ifdef Q_OS_WIN
+        BYTE alpha=0;DWORD flags=0;
+        check(GetLayeredWindowAttributes(reinterpret_cast<HWND>(s.desktopArena->winId()),nullptr,&alpha,&flags)!=0 &&
+              (flags & LWA_ALPHA),"native desktop alpha readable");
+        return double(alpha)/255.;
+#else
+        return s.desktopArena->windowOpacity();
+#endif
+    };
+    const auto sampleFade=[&](bool rising) {
+        QElapsedTimer timer;timer.start();
+        double previous=arenaOpacity();
+        bool intermediate=previous>.02 && previous<.98;
+        while(timer.elapsed()<850) {
+            QApplication::processEvents();
+            const double current=arenaOpacity();
+            check(rising?current+0.01>=previous:current-0.01<=previous,"fade opacity monotonic");
+            intermediate=intermediate || (current>.02 && current<.98);
+            previous=current;
+            if(rising?current>=.99:!s.desktopArena->isVisible())break;
+            QThread::msleep(8);
+        }
+        check(intermediate,"fade contains a genuinely intermediate alpha");
+        check(rising?previous>=.99:(previous<=.01 && !s.desktopArena->isVisible()),"fade reaches correct endpoint");
+    };
+    if(test=="arena-fade") {
+        check(arenaOpacity()<=.01,"battle wallpaper starts transparent");
+        sampleFade(true);
+    }
     sync();
     for(int i=0;i<20 && s.battle.active();++i) {
         const auto actor=s.battle.currentActor();
@@ -463,6 +637,46 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             if(std::abs(actual.y()-expected.y())>tolerance || std::abs(actual.x()-expected.x())>tolerance)++failures;
         }
         check(failures==0,"LEVEL UP at actual character midpoint, not viewport center");
+        return 0;
+    }
+    if(test=="report-timeout-sync" || test=="report-click-sync" || test=="arena-fade") {
+        // Force a real presentation-start offset, like winners with different
+        // victory animation durations; do not forge or bypass battle rewards.
+        s.levelEffectStarts[second]=start+700;
+        s.updateBattlePresentation(start+6801);
+        check(!s.windows.value(first)->battleReport.isEmpty(),"first result begins");
+        check(s.windows.value(second)->battleReport.isEmpty(),"second winner still showing unlock notice");
+        s.updateBattlePresentation(start+7501);
+        for(const auto &id:winners)
+            check(!s.windows.value(id)->battleReport.isEmpty(),"all result panels now displayed");
+        if(test=="report-click-sync") {
+            auto *w=s.windows.value(second);
+            const QPoint point=w->logicalVisualBounds().center()+w->canvasOriginOffset();
+            const QPoint global=w->mapToGlobal(point);
+            check(w->rect().contains(point),"click on result owner");
+            QMouseEvent press(QEvent::MouseButtonPress,QPointF(point),QPointF(global),Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);
+            QMouseEvent release(QEvent::MouseButtonRelease,QPointF(point),QPointF(global),Qt::LeftButton,Qt::NoButton,Qt::NoModifier);
+            QApplication::sendEvent(w,&press);
+            QApplication::sendEvent(w,&release);
+        } else {
+            check(s.reportUntil.contains(first) && s.reportUntil.contains(second),"both reports have deadlines");
+            const qint64 deadline=std::min(s.reportUntil.value(first),s.reportUntil.value(second));
+            s.updateBattlePresentation(deadline-1);
+            for(const auto &id:winners)check(!s.windows.value(id)->battleReport.isEmpty(),"no early dismissal");
+            if(test=="arena-fade")
+                check(s.desktopArena->isVisible() && arenaOpacity()>=.99,"wallpaper remains opaque until reports finish");
+            s.updateBattlePresentation(deadline);
+        }
+        for(const auto &id:winners) {
+            check(s.windows.value(id)->battleReport.isEmpty(),"all reports disappear in same transition");
+            check(s.windows.value(id)->activeUnlockNotice().isEmpty(),"no leftover unlock notice");
+            check(!s.battle.postBattlePending().contains(id),"all winners released together");
+            check(!s.reportUntil.contains(id),"no leftover report deadline");
+        }
+        if(test=="arena-fade") {
+            check(s.desktopArena && s.desktopArena->isVisible() && arenaOpacity()>=.98,"fade-out starts before wallpaper disappears");
+            sampleFade(false);
+        }
         return 0;
     }
     s.updateBattlePresentation(start+1801);
