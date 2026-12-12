@@ -2303,12 +2303,12 @@ CommandResult Service::execute(const QStringList &a) {
         if (panel)
             panel->findChild<QPlainTextEdit *>("latestBattle")->setPlainText(lastBattleReport);
         logEvent(lastBattleReport);
-        if (desktopArena)
-            desktopArena->fadeOut();
         if (paused)
             setPaused(false);
         dirty = true;
         syncWindows();
+        if (desktopArena)
+            desktopArena->fadeOut();
         return ok(lastBattleReport);
     }
     if (cmd == "battle" && arg(1) == "stop" && arity(2, 2)) {
@@ -2320,9 +2320,11 @@ CommandResult Service::execute(const QStringList &a) {
         if (!encounterBossId.isEmpty())
             manager.play(encounterBossId, "exorcise");
         dirty = true;
+        // Window creation and GL initialization may block the GUI thread.
+        // Start the fade clock only after this synchronous work completes.
+        syncWindows();
         if (desktopArena)
             desktopArena->fadeOut();
-        syncWindows();
         return ok("Batalha encerrada");
     }
     if (cmd == "battle" || cmd == "battle-team") {
