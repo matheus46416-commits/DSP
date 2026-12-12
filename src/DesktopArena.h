@@ -102,7 +102,7 @@ public:
             // stretches a 450ms transition indefinitely under render load.
             // If the first callback was delayed past the fade midpoint,
             // publish a midpoint before allowing the final frame.
-            qreal progress = std::clamp(elapsed.elapsed() / qreal(fadeDurationMs), 0., 1.);
+            qreal progress = std::clamp(elapsed.elapsed() / qreal(fadeDurationMs), .1, 1.);
             if (!fadeFrameDelivered) {
                 progress = std::clamp(progress, .1, .5);
                 fadeFrameDelivered = true;
