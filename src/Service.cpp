@@ -1093,31 +1093,6 @@ void Service::syncWindows() {
                 w->show();
         }
         auto *w = windows[id];
-        // Facing is independent of the current skill recipient. Choose the
-        // nearest living opposing combatant using the same logical window centers.
-        auto target = manager.instances.cend();
-        double nearestDistance = std::numeric_limits<double>::infinity();
-        const int ownTeam=battle.displayTeam(id);
-        if (ownTeam && !d.removing && d.stats.hp>0) {
-            const QPointF origin=d.position+QPoint(w->width()/2,w->height()/2);
-            for(auto foe=manager.instances.cbegin();foe!=manager.instances.cend();++foe) {
-                if(battle.displayTeam(foe.key())!=3-ownTeam || foe->removing || foe->stats.hp<=0)continue;
-                const auto *fw=windows.value(foe.key());
-                const QPointF delta=QPointF(foe->position+QPoint(fw?fw->width()/2:w->width()/2,fw?fw->height()/2:w->height()/2))-origin;
-                const double distance=delta.x()*delta.x()+delta.y()*delta.y();
-                if(distance<nearestDistance){nearestDistance=distance;target=foe;}
-            }
-        }
-        const bool engaged = target != manager.instances.cend() && !target->removing && !d.removing;
-        bool faceRight = true;
-        if (engaged) {
-            const auto *targetWindow = windows.value(target.key());
-            const int targetWidth = targetWindow ? targetWindow->width() : w->width();
-            const int horizontal = target->position.x() + targetWidth / 2 -
-                                   (d.position.x() + w->width() / 2);
-            faceRight = horizontal == 0 ? battle.isFirst(id) : horizontal > 0;
-        }
-        w->setBattleFacing(faceRight, engaged);
         const auto *definition = catalog.find(d.species);
         const bool wandering = crash || (config.values["wander"].toBool(true) && d.wander);
         w->setWanderPose(d.pet.velocity, definition->airborne && wandering &&
@@ -1171,6 +1146,38 @@ void Service::syncWindows() {
         w->chargedCreeper = d.chargedCreeper;
         w->setVitals(d.stats.hp, maxHp, d.stats.mp, d.maxMp(*species));
         w->setDesktopPosition(d.position);
+    }
+    // Resolve facing only after all combatant windows have been synchronized.
+    for (auto it=manager.instances.cbegin(); it!=manager.instances.cend(); ++it) {
+        const auto id=it.key();
+        const auto &d=it.value();
+        auto *w=windows.value(id);
+        if (!w) continue;
+        // Facing is independent of the current skill recipient. Choose the
+        // nearest living opposing combatant using the same logical window centers.
+        auto target = manager.instances.cend();
+        double nearestDistance = std::numeric_limits<double>::infinity();
+        const int ownTeam=battle.displayTeam(id);
+        if (ownTeam && !d.removing && d.stats.hp>0) {
+            const QPointF origin=d.position+QPoint(w->width()/2,w->height()/2);
+            for(auto foe=manager.instances.cbegin();foe!=manager.instances.cend();++foe) {
+                if(battle.displayTeam(foe.key())!=3-ownTeam || foe->removing || foe->stats.hp<=0)continue;
+                const auto *fw=windows.value(foe.key());
+                const QPointF delta=QPointF(foe->position+QPoint(fw?fw->width()/2:w->width()/2,fw?fw->height()/2:w->height()/2))-origin;
+                const double distance=delta.x()*delta.x()+delta.y()*delta.y();
+                if(distance<nearestDistance){nearestDistance=distance;target=foe;}
+            }
+        }
+        const bool engaged = target != manager.instances.cend() && !target->removing && !d.removing;
+        bool faceRight = true;
+        if (engaged) {
+            const auto *targetWindow = windows.value(target.key());
+            const int targetWidth = targetWindow ? targetWindow->width() : w->width();
+            const int horizontal = target->position.x() + targetWidth / 2 -
+                                   (d.position.x() + w->width() / 2);
+            faceRight = horizontal == 0 ? battle.isFirst(id) : horizontal > 0;
+        }
+        w->setBattleFacing(faceRight, engaged);
     }
 }
 void Service::configureShortcuts(OverlayWidget *w) {
