@@ -35,6 +35,7 @@ class DesktopArena final : public QWidget {
     qreal opacity = 0.;
     qreal fadeFrom = 0.;
     QElapsedTimer elapsed;
+    qint64 fadeProgressMs = 0;
     QTimer refresh;
 #ifdef Q_OS_WIN
     HWND host = nullptr;
@@ -97,7 +98,12 @@ public:
                 if (changed) update();
             }
             if (!fadingOut && opacity >= 1.) return;
-            const qreal progress = std::clamp(elapsed.elapsed() / qreal(fadeDurationMs), 0., 1.);
+            // A synchronous renderer or desktop operation can block the GUI
+            // thread longer than the entire fade. Advance by bounded delivered
+            // frame time so the first callback after a stall cannot jump
+            // straight from fully opaque to hidden (or vice versa).
+            fadeProgressMs += std::clamp(elapsed.restart(), qint64(1), qint64(50));
+            const qreal progress = std::clamp(fadeProgressMs / qreal(fadeDurationMs), 0., 1.);
             const qreal eased = progress * progress * (3. - 2. * progress);
             applyOpacity(fadeFrom + ((fadingOut ? 0. : 1.) - fadeFrom) * eased);
             if (progress >= 1.) {
@@ -118,6 +124,7 @@ public:
         fadingOut = true;
         fadeFrom = opacity;
         refresh.setInterval(16);
+        fadeProgressMs = 0;
         elapsed.restart();
         refresh.start();
     }
@@ -177,6 +184,7 @@ public:
         lowerWindow(native->display(), winId());
         flush(native->display());
 #endif
+        fadeProgressMs = 0;
         elapsed.start();
         animationClock.start();
         refresh.start();
