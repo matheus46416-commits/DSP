@@ -860,7 +860,7 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
     m_heightZoom=dsp::desktopHeightScale(natural,m_targetHeightPx,
         m_desktopScale,heightReferenceScreen());
     m_effectiveReferenceHeight=natural.height()*m_heightZoom;
-    m_referenceBodyWidth=natural.width()*m_heightZoom;
+    m_referenceBodyWidth=std::min(natural.width(),natural.height()*1.25)*m_heightZoom;
     m_heightCalibrated=true;
     // Reserve a stable locomotion envelope before any visible frame. Use
     // the measured idle foot plus the change in the projected skin envelope,
@@ -868,6 +868,12 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
     if (const auto anchor=dsp::projectedAnchor(m_projection*view,glm::vec3(0.F),size())) {
         const double probeCenter=estimate.isValid()?estimate.center().y():height()/2.;
         const double rawBottom=probeCenter+((h-top)/devicePixelRatioF()-height()/2.)/probeScale;
+        const double probeCenterX=estimate.isValid()?estimate.center().x():width()/2.;
+        const double rawCenterX=probeCenterX+((left+right+1)/(2.*devicePixelRatioF())-width()/2.)/probeScale;
+        projectHudAnchors(m_projection*view*model);
+        const QPointF resting(m_hudFeetScreen ? m_hudFeetScreen->x() : rawCenterX, rawBottom);
+        m_summonAnchor=(*anchor+(resting-*anchor)*m_heightZoom+
+            dsp::visualModelOffset(m_visual,QStringLiteral("idle")))-QPointF(canvasOriginOffset());
         double extra=0.;
         if (estimate.isValid() && !m_staticModel) {
             for (const QString &action : {QStringLiteral("idle"),QStringLiteral("walk"),QStringLiteral("run"),QStringLiteral("idle_low_hp")}) {
@@ -952,12 +958,7 @@ void OverlayWidget::renderFrame() {
     if (m_targetHeightPx>0) {
         if (!m_spriteFrames.isEmpty()) {
             m_summonAnchor=QPointF(width()/2.+dsp::visualNumber(m_visual,"offsetX",0,-500,500),
-                m_visualPadding+RestingBounds.bottom()*m_viewportScale+dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500));
-        } else {
-            // Use the full-size calibrated idle ground anchor before reveal.
-            const auto groundView=glm::lookAt(glm::vec3(0.F,1.35F,7.20F),glm::vec3(0.F,1.35F,.15F),glm::vec3(0.F,1.F,0.F));
-            if (const auto ground=dsp::projectedAnchor(m_projection*groundView,glm::vec3(0.F),size()))
-                m_summonAnchor=*ground+dsp::visualModelOffset(m_visual,QStringLiteral("idle"));
+                m_visualPadding+RestingBounds.bottom()*m_viewportScale+dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500))-QPointF(canvasOriginOffset());
         }
     }
     const QVariant previewTime = property("previewTimeMs");
