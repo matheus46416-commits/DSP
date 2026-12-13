@@ -710,12 +710,20 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             const auto body=bounds(bodyFrame,[](QColor c){return c.alpha()>48;});
             const auto gold=colorBounds(frame,QColor("#FFD700"));
             check(!body.isEmpty()&&!gold.isEmpty(),"level-up and actual body both visible");
-            const QPointF expected(body.x()+body.width()/2.,body.y()+body.height()/2.);
+            const auto anatomy=w->anatomicalBoundsForTest();
+            check(anatomy.isValid(),"valid anatomy for level-up");
+            const QPointF expected=anatomy.center()*w->devicePixelRatioF();
             const QPointF actual(gold.x()+gold.width()/2.,gold.y()+gold.height()/2.);
             const double tolerance=2.*w->devicePixelRatioF();
             std::cout<<qPrintable(id)<<" body="<<body.x()<<","<<body.y()<<","<<body.width()<<","<<body.height()
                 <<" expected="<<expected.x()<<","<<expected.y()<<" actual="<<actual.x()<<","<<actual.y()<<"\n";
             if(std::abs(actual.y()-expected.y())>tolerance || std::abs(actual.x()-expected.x())>tolerance)++failures;
+            // The synthetic sprites have no wings or equipment and their
+            // actual midpoint must remain close to the painted body midpoint.
+            if(s.manager.instances[id].species!="TestModel") {
+                const QPointF bodyMid(body.x()+body.width()/2.,body.y()+body.height()/2.);
+                if(std::abs(actual.y()-bodyMid.y())>tolerance || std::abs(actual.x()-bodyMid.x())>tolerance)++failures;
+            }
         }
         check(failures==0,"LEVEL UP at actual character midpoint, not viewport center");
         return 0;

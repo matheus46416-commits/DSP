@@ -1321,13 +1321,34 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         m_renderedLogicalY=actualY-frameLift;
         m_inputBody=frameBody;
     }
-    // Anatomical envelope: projected head and feet, not the accessory silhouette.
-    const double anatomyHeight=std::max(12.,m_effectiveReferenceHeight>0?m_effectiveReferenceHeight:double(RestingBounds.height()*m_viewportScale));
-    const QPointF anatomicalHead=m_hudHeadScreen.value_or(spriteHead.value_or(m_headAnchor));
-    const QPointF anatomicalFeet=m_hudFeetScreen.value_or(QPointF(anatomicalHead.x(),anatomicalHead.y()+anatomyHeight));
-    const double bodyHeight=std::max(12.,std::abs(anatomicalFeet.y()-anatomicalHead.y()));
-    const QPointF bodyCenter((anatomicalHead.x()+anatomicalFeet.x())*.5,(anatomicalHead.y()+anatomicalFeet.y())*.5-frameLift);
-    m_anatomicalBody=QRectF(bodyCenter-QPointF(bodyHeight*.28,bodyHeight*.5),QSizeF(bodyHeight*.56,bodyHeight));
+    // Prefer actual skeletal landmarks. For assets without a skeleton,
+    // use the visible body as a fallback only when no authored anatomy exists.
+    // A nominal viewport height is not the height of a rendered character.
+    const auto authored=m_visual.value("anatomy").toObject();
+    if (frameBody.isValid()) {
+        const double height=frameBody.height();
+        QPointF head=m_hudHeadScreen.value_or(QPointF(frameBody.center().x(),frameBody.top()+frameLift));
+        QPointF feet=m_hudFeetScreen.value_or(QPointF(head.x(),frameBody.bottom()+frameLift));
+        if (!m_hudHeadScreen && m_hudFeetScreen)
+            head.setX(feet.x());
+        head.ry()-=frameLift; feet.ry()-=frameLift;
+        const double span=std::max(12.,std::abs(feet.y()-head.y()));
+        const QPointF center((head.x()+feet.x())*.5,(head.y()+feet.y())*.5);
+        const double width=std::min(frameBody.width(),span*.56);
+        m_anatomicalBody=QRectF(center-QPointF(width*.5,span*.5),QSizeF(width,span));
+        // Explicit normalized body rectangle relative to rendered asset bounds.
+        // Enables asymmetric 2D and non-skeletal models to exclude equipment.
+        if(authored.contains("x") && authored.contains("y") &&
+           authored.contains("width") && authored.contains("height")) {
+            const QRectF body(frameBody.x()+frameBody.width()*authored["x"].toDouble(),
+                              frameBody.y()+height*authored["y"].toDouble(),
+                              frameBody.width()*authored["width"].toDouble(),
+                              height*authored["height"].toDouble());
+            if(body.isValid())m_anatomicalBody=body;
+        }
+    } else {
+        m_anatomicalBody={};
+    }
     // A separately captured body-only image can belong to a different
     // native window position during X11 movement. For regression tests,
     // capture the actual post-compensation pixels of this very draw target.
@@ -1459,7 +1480,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 painter.drawEllipse(center, radius * .54, radius * .38);
             }
         }
-        if (m_levelText) {
+        if (m_levelText && m_anatomicalBody.isValid()) {
             const QRect bounds = screen() ? rect().intersected(
                 screen()->availableGeometry().translated(-mapToGlobal(QPoint()))) : rect();
             // Use the actual body bounds from this completed render pass.

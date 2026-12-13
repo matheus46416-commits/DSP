@@ -146,6 +146,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         setViewportScale(viewportScale);
         refreshRenderInterval();
     }
+    QRectF anatomicalBoundsForTest() const { return m_anatomicalBody; }
     QRect logicalAnatomicalBounds() const { return m_anatomicalBody.toAlignedRect().translated(-canvasOriginOffset()); }
     QPoint sharedFrameOrigin() const { return m_sharedFrameOrigin; }
     const QImage &sharedCompletedFrame() const { return m_sharedCompletedFrame; }
