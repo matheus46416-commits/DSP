@@ -146,6 +146,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         setViewportScale(viewportScale);
         refreshRenderInterval();
     }
+    const QImage &sharedCompletedFrame() const { return m_sharedCompletedFrame; }
+    static float actionFacingYaw(float wanderingYaw, float battleYaw, bool battle) { return battle ? battleYaw : wanderingYaw; }
     QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
     void setVisualSettings(const QJsonObject &visual);
     QPoint canvasOriginOffset() const { const int pad = m_targetHeightPx==0 && m_characterSize==1.F && m_animationClips.isEmpty() && !m_animationPadding ? dsp::animationCanvasPadding(m_visual) : m_visualPadding; return QPoint(pad,pad); }
@@ -309,6 +311,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void setViewportScale(float scale);
     bool acceptsVisualInput(QPoint point) const;
     QRegion m_visibleShape;
+    QImage m_sharedCompletedFrame;
     QRectF m_inputBody;
     // Raw (unshifted) silhouette for movement; presentation may lift the frame.
     int m_rawVitalsFoot = -1;

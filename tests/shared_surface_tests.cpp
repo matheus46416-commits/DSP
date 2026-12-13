@@ -13,6 +13,15 @@ int main() {
     layers[0].origin=QPoint(-50,-50);
     if(Surface::hitLayer(layers,QPoint(-49,-49))!=0)return 5;
     if(Surface::hitLayer(layers,QPoint(11,21))!=-1)return 6;
-    std::puts("Shared desktop geometry and z-order passed");
+    if(OverlayWidget::actionFacingYaw(-45.F,45.F,false)!=-45.F)return 7;
+    if(OverlayWidget::actionFacingYaw(45.F,-45.F,true)!=-45.F)return 8;
+    // A completed image must retain its dimensions and data independently
+    // of subsequent changes to the producer's temporary readback.
+    QImage frame(32,32,QImage::Format_RGBA8888_Premultiplied);
+    frame.fill(Qt::red);
+    layers[0].image=frame;
+    frame.fill(Qt::transparent);
+    if(layers[0].image.pixelColor(0,0)!=QColor(Qt::red))return 9;
+    std::puts("Shared desktop geometry, frame lifetime and facing passed");
     return 0;
 }

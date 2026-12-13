@@ -315,3 +315,6 @@ add_executable(dsp-shared-surface-tests tests/shared_surface_tests.cpp)
 target_include_directories(dsp-shared-surface-tests PRIVATE src)
 target_link_libraries(dsp-shared-surface-tests PRIVATE Qt6::Widgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets glm::glm)
 add_test(NAME shared-desktop-hit-testing COMMAND dsp-shared-surface-tests)
+
+add_test(NAME shared-desktop-frame-coherence COMMAND dsp-shared-surface-tests)
+add_test(NAME shared-desktop-facing COMMAND dsp-shared-surface-tests)

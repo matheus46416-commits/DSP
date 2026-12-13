@@ -1764,7 +1764,7 @@ void OverlayWidget::syncVisibleShape() {
     glPixelStorei(GL_PACK_SKIP_PIXELS,0);
     glPixelStorei(GL_PACK_SKIP_ROWS,0);
 
-    if (m_asyncMaskPbo && !dsp::synchronousAlpha(!m_spriteFrames.isEmpty(),m_clips.usesImportedAnimations(),!m_introFinished || m_action == "exorcise",!m_staticModel || m_action != "idle") && pixels.width() > 0 && pixels.height() > 0) {
+    if (!property("_dspSharedProducer").toBool() && m_asyncMaskPbo && !dsp::synchronousAlpha(!m_spriteFrames.isEmpty(),m_clips.usesImportedAnimations(),!m_introFinished || m_action == "exorcise",!m_staticModel || m_action != "idle") && pixels.width() > 0 && pixels.height() > 0) {
         if (m_maskPboSize != pixels) {
             resetAsyncMaskReadback();
             m_maskPboSize = pixels;
@@ -1842,6 +1842,9 @@ void OverlayWidget::syncVisibleShape() {
     }
     QRegion visible = m_visibleShape;
     if (property("_dspSharedProducer").toBool()) {
+        QImage raw(m_shapePixels.data(),pixels.width(),pixels.height(),pitch,QImage::Format_RGBA8888_Premultiplied);
+        m_sharedCompletedFrame=raw.mirrored(false,true);
+        m_sharedCompletedFrame.setDevicePixelRatio(dpr);
         m_shapeDirty=false;
         return;
     }

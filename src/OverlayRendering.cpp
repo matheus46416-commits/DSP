@@ -1085,11 +1085,11 @@ void OverlayWidget::renderFrame() {
     m_wanderYaw += yawBlend * (desiredYaw - m_wanderYaw);
     // Direction changes are presentation changes; clip-driven yaw is not.
     // Wait for a walking turn to settle instead of caching a transitional pose.
-    const bool fixedFacing=m_inBattle || !m_wanderEnabled;
+    const bool fixedFacing=m_inBattle;
     m_hudFacing=(fixedFacing ? m_facingYaw : desiredYaw)>=0.F ? 1 : -1;
     m_hudFacingSettled=!m_spriteFrames.isEmpty() || fixedFacing ||
         std::abs(m_wanderYaw-desiredYaw)<3.F;
-    const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (m_inBattle ? 1.F : 1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
+    const float yaw = actionFacingYaw(m_wanderYaw,m_facingYaw,m_inBattle);
     m_renderedFacingYaw = yaw;
     const auto visualAction = m_visual.value("animationOverrides").toObject().value(m_action).toObject();
     const float visualScale = m_targetHeightPx>0 ? 1.F : m_characterSize*float(m_desktopScale) *
@@ -1734,7 +1734,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         setStraightAlphaBlend();
     }
     glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
-    if (m_shapeDirty || !m_staticModel || intro || m_impactClock.isValid() || previousLabel != m_hoverLabel ||
+    if (property("_dspSharedProducer").toBool()) syncVisibleShape();
+    else if (m_shapeDirty || !m_staticModel || intro || m_impactClock.isValid() || previousLabel != m_hoverLabel ||
         previousReport != m_reportRect || interactionScale != 1.F)
         if (dsp::synchronousAlpha(!m_spriteFrames.isEmpty(),m_clips.usesImportedAnimations(),intro||exorcising,!m_staticModel) || m_shapeDirty || !m_shapeRefresh.isValid() || m_shapeRefresh.elapsed() >= 32)
             syncVisibleShape();

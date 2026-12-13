@@ -12,6 +12,8 @@
 #include <QGuiApplication>
 #include <QTimer>
 #include <QMap>
+#include <QLibrary>
+#include <vector>
 #include "OverlayWidget.h"
 
 namespace dsp {
@@ -45,7 +47,7 @@ public:
         QVector<Layer> next;
         for (auto* source:sources) {
             if (!source || !source->isVisible()) continue;
-            QImage frame=source->grabFramebuffer();
+            QImage frame=source->sharedCompletedFrame();
             if (frame.isNull() || !source->rendererReady()) continue;
             next.push_back({source,source->mapToGlobal(QPoint())-desktop.topLeft(),
                             std::move(frame),source->visualShape()});
@@ -53,8 +55,8 @@ public:
         layers=std::move(next);
         QRegion region=combinedRegion(layers).intersected(rect());
         if (region.isEmpty()) region=QRegion(QRect(-1,-1,1,1));
-        if (mask()!=region) setMask(region);
         if (!layers.isEmpty() && !isVisible()) show();
+        applyInputRegion(region);
         if (layers.isEmpty()) hide();
         update();
     }
@@ -90,6 +92,42 @@ protected:
         QApplication::sendEvent(target,&event);
     }
 private:
+    void applyInputRegion(const QRegion& region) {
+#ifdef Q_OS_LINUX
+        if (QGuiApplication::platformName()==QStringLiteral("xcb")) {
+            struct NativeRect { short x,y; unsigned short width,height; };
+            using Open=void*(*)(const char*);
+            using Combine=void(*)(void*,unsigned long,int,int,int,NativeRect*,int,int,int);
+            using Flush=int(*)(void*);
+            using Query=int(*)(void*,int*,int*);
+            static QLibrary x("libX11.so.6"), shape("libXext.so.6");
+            static auto open=reinterpret_cast<Open>(x.resolve("XOpenDisplay"));
+            static auto combine=reinterpret_cast<Combine>(shape.resolve("XShapeCombineRectangles"));
+            static auto flush=reinterpret_cast<Flush>(x.resolve("XFlush"));
+            static auto query=reinterpret_cast<Query>(shape.resolve("XShapeQueryExtension"));
+            static void* display=open?open(nullptr):nullptr;
+            int event=0,error=0;
+            if(display && combine && flush && query && query(display,&event,&error)) {
+                if (!mask().isEmpty()) { clearMask(); QGuiApplication::sync(); }
+                const auto handle=winId();
+                if (region==nativeInput && handle==nativeWindow) return;
+                std::vector<NativeRect> rectangles;
+                const auto dpr=devicePixelRatioF();
+                for(const auto& r:region) {
+                    const auto p=QRectF(r.x()*dpr,r.y()*dpr,r.width()*dpr,r.height()*dpr).toAlignedRect();
+                    rectangles.push_back({short(p.x()),short(p.y()),static_cast<unsigned short>(p.width()),static_cast<unsigned short>(p.height())});
+                }
+                combine(display,handle,2,0,0,rectangles.data(),int(rectangles.size()),0,0);
+                flush(display);
+                nativeInput=region; nativeWindow=handle;
+                return;
+            }
+        }
+#endif
+        if(mask()!=region)setMask(region);
+    }
+    QRegion nativeInput;
+    WId nativeWindow=0;
     QVector<Layer> layers;
     QPointer<OverlayWidget> captured;
     void forward(QMouseEvent* e,QPointer<OverlayWidget> target) {
