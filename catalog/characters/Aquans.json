@@ -109,7 +109,7 @@
     "special_attack"
   ],
   "viewportScale": 1.0,
-  "airborne": false,
+  "airborne": true,
   "version": 1,
   "visual": {},
   "nocturneSource": {
