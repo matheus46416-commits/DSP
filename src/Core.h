@@ -191,6 +191,7 @@ class TeamBattleController {
     CombatAI ai;
     int side = 0, phase_ = 0, turn_ = 0;
     bool active_ = false;
+    quint64 encounterSerial_ = 0;
     bool bossEncounter_ = false;
     QSet<QString> defeated_;
     QString actor, target, playing;
@@ -246,6 +247,8 @@ class TeamBattleController {
     bool drawPresentationPending() const { return drawPosition.has_value(); }
     void completeDraw() { drawPosition.reset(); }
     bool active() const { return active_; }
+    quint64 encounterSerial() const { return encounterSerial_; }
+    int encounterTeam(const QString &id) const { return teamOf(id) + 1; }
     bool wasDefeated(const QString &id) const { return defeated_.contains(id); }
     QString currentActor() const { return actor; }
     QString opponent(const QString &id) const;
