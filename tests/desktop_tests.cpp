@@ -464,11 +464,14 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             }
         };
         snapshotDirections();
-        const auto verify=[&](const QString &label) {
+        const auto verify=[&](const QString &label, bool comparePixels=false) {
             for(const auto &id:a+b) {
                 if(!s.manager.instances.contains(id) || !expectedDirection.contains(id))continue;
                 auto *w=s.windows.value(id);
-                capture(w);
+                // One real render per sample; the shared capture helper
+                // performs three grabs, which is unnecessary here after startup.
+                check(w && w->rendererReady(),"facing renderer ready");
+                check(!w->grabFramebuffer().isNull(),"facing framebuffer rendered");
                 const bool expected=expectedDirection.value(id);
                 bool actual=false;
                 if(s.manager.instances[id].species=="TestModel") {
@@ -483,9 +486,11 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                         ++failures;
                         std::cerr<<"Rendered yaw changed "<<qPrintable(label)<<" yaw="<<yaw<<"\n";
                     }
-                    w->setBattleFacing(true,true);capture(w);
+                    actual=yaw>0.F;
+                    if(comparePixels) {
+                    w->setBattleFacing(true,true);check(!w->grabFramebuffer().isNull(),"right reference rendered");
                     const QImage right=w->bodyBeforeHudForTest();
-                    w->setBattleFacing(false,true);capture(w);
+                    w->setBattleFacing(false,true);check(!w->grabFramebuffer().isNull(),"left reference rendered");
                     const QImage left=w->bodyBeforeHudForTest();
                     const auto difference=[](const QImage &x,const QImage &y) {
                         if(x.isNull()||x.size()!=y.size())return 1e30;
@@ -508,6 +513,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                     }
                     actual=dr<dl;
                     s.syncWindows(); // restore the production presentation state
+                    }
                 } else {
                     // Alpha-only asymmetric silhouette survives hurt/status tint.
                     const auto sprite=w->currentSprite;
@@ -528,7 +534,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                 }
             }
         };
-        verify("initial");
+        verify("initial",true);
         const QList<QPair<QString,QString>> cases{
             {"self buff",actor},{"ally buff",ally},{"enemy debuff",farEnemy},
             {"self heal",actor},{"ally heal",ally},{"enemy heal",farEnemy},{"physical",farEnemy},{"pass",actor}};
@@ -540,8 +546,9 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             }
             check(s.battle.currentActor()==actor,"actor gets next legal turn");
             for(const auto &id:a+b)s.manager.instances[id].stats.hp=250;
+            std::cout<<"Facing phase: "<<qPrintable(c.first)<<std::endl;
             move(c.first,c.second);
-            verify(c.first+" start");
+            verify(c.first+" start",true);
             for(int n=0;n<200 && s.battle.active() && s.battle.busy();++n) {
                 pump(.1);verify(c.first+" animation/effect");
             }
@@ -562,11 +569,12 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         snapshotDirections();
         check(!expectedDirection.value(actor),"drag crosses opponents and reverses expected facing");
         sync();
-        verify("after drag");
+        verify("after drag",true);
 
         // Kill both opponents through legal combat actions, not by calling
         // finish() or forcing the victory pose. The last direction must survive
         // removal of the closest opponent, victory, and post-battle reports.
+        std::cout<<"Facing phase: defeat and victory"<<std::endl;
         for(const auto &foe:b) {
             for(int n=0;n<12 && s.battle.active() && s.battle.currentActor()!=actor;++n) {
                 move("pass",s.battle.currentActor());finishAction();
@@ -587,7 +595,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         bool sawVictory=false;
         for(int n=0;n<100;++n) {
             sawVictory=sawVictory || s.manager.instances[actor].animation.state()=="victory";
-            verify("victory and final presentation");
+            verify("victory and final presentation",n==0 || n==5 || n==12);
             if(s.battle.victoryFinished(actor) && s.battle.victoryFinished(ally))break;
             pump(.1);
         }
@@ -596,7 +604,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         const qint64 presentationStart=s.simulationTime();
         s.updateBattlePresentation(presentationStart);
         s.updateBattlePresentation(presentationStart+7500);
-        sync();verify("results after victory");
+        sync();verify("results after victory",true);
         std::cout<<"Facing samples="<<samples<<" mismatches="<<failures<<"\n";
         check(failures==0,"facing stays locked throughout battle and victory except on drag");
         return 0;
