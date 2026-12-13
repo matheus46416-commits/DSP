@@ -115,11 +115,12 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     void setBattleFacing(bool faceRight, bool engaged) {
         const float yaw = faceRight ? DefaultYaw : -DefaultYaw;
-        if (m_inBattle != engaged || m_facingYaw != yaw)
-            updateInputMask();
+        const bool changed = m_inBattle != engaged || m_facingYaw != yaw;
         m_facingYaw = yaw;
         m_inBattle = engaged;
+        if (changed) { updateInputMask(); update(); }
     }
+    float renderedFacingYawForTest() const { return m_renderedFacingYaw; }
     void setInteractionMode(const QString &mode) {
         m_mode = mode;
     }
@@ -458,6 +459,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QElapsedTimer m_moveClock;
     static constexpr float DefaultYaw = 45.0F;
     float m_facingYaw = DefaultYaw;
+    float m_renderedFacingYaw = DefaultYaw;
     bool m_inBattle = false;
     QPointF m_wanderVelocity;
     bool m_wanderFloat = false, m_wanderRight = true, m_wanderEnabled = true, m_wanderIndividual = true;
