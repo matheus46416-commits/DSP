@@ -36,6 +36,7 @@ class DesktopArena final : public QWidget {
     qreal fadeFrom = 0.;
     QElapsedTimer elapsed;
     bool fadeFrameDelivered = false;
+    qreal fadeInitialProgress = 0.;
     QTimer refresh;
 #ifdef Q_OS_WIN
     HWND host = nullptr;
@@ -98,15 +99,19 @@ public:
                 if (changed) update();
             }
             if (!fadingOut && opacity >= 1.) return;
-            // Use a wall-clock deadline: capping every timer interval
-            // stretches a 450ms transition indefinitely under render load.
-            // If the first callback was delayed past the fade midpoint,
-            // publish a midpoint before allowing the final frame.
-            qreal progress = std::clamp(elapsed.elapsed() / qreal(fadeDurationMs), .1, 1.);
+            // Anchor the remaining transition to the first delivered frame,
+            // not to a deadline that may already have expired while the GUI
+            // thread was busy. A late first frame must remain visible long
+            // enough for the compositor to present it.
             if (!fadeFrameDelivered) {
-                progress = std::clamp(progress, .1, .5);
+                fadeInitialProgress = std::clamp(elapsed.elapsed() / qreal(fadeDurationMs), .1, .5);
                 fadeFrameDelivered = true;
+                elapsed.restart();
             }
+            constexpr qint64 firstFrameHoldMs = 64;
+            const qreal progress = std::clamp(
+                fadeInitialProgress + std::max(qint64(0), elapsed.elapsed() - firstFrameHoldMs) /
+                    qreal(fadeDurationMs), fadeInitialProgress, 1.);
             const qreal eased = progress * progress * (3. - 2. * progress);
             applyOpacity(fadeFrom + ((fadingOut ? 0. : 1.) - fadeFrom) * eased);
             if (progress >= 1.) {
