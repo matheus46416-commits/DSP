@@ -405,8 +405,6 @@ bool Service::start(QString *error) {
             hide->setChecked(demonsHidden);
             cancelBattle->setEnabled(battle.active() || !herobrineIntroParty.isEmpty());
         });
-        if (catalog.ids().contains("Crash"))
-            menu->addAction("Mostrar Crash", this, [this] { execute({"crash", "show"}); });
         menu->addAction("Encerrar DSP", this, [this] { execute({"quit"}); });
         tray->setContextMenu(menu);
         connect(tray, &QObject::destroyed, menu, &QObject::deleteLater);
@@ -1136,8 +1134,7 @@ void Service::syncWindows() {
                     break;
                 }
         w->setCombatStatus(status);
-        const bool visible = !demonsHidden && status != "absence" &&
-            (!crash || battle.active() || !prefs.value("hidden").toBool());
+        const bool visible = !demonsHidden && status != "absence";
         if (w->isVisible() != visible)
             w->setVisible(visible);
         w->combatModifiers = battle.combatModifiers(id);
@@ -1910,7 +1907,9 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
             window->swallowed |= type == InteractionEffect::Swallowed && unexpired &&
                                  !window->isDragging() && !battle.active();
         }
-        if (window->swallowed)
+        if (window->property("_dspSharedProducer").toBool())
+            window->setWindowOpacity(0.);
+        else if (window->swallowed)
             window->setWindowOpacity(.12);
         else if (window->windowOpacity() < .99)
             window->setWindowOpacity(1.);
@@ -1986,29 +1985,32 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
             actor->stats.hp <= 0 || target->stats.hp <= 0 || carrier->isDragging() ||
             passenger->isDragging())
             return true;
-        const QRect body = carrier->logicalVisualBounds();
+        const QRect body = carrier->logicalAnatomicalBounds();
+        if (!body.isValid()) return true;
         if (it.value().expires <= now) {
             const auto *screen = QGuiApplication::screenAt(actor->position + body.center());
             if (!screen)
                 screen = QGuiApplication::primaryScreen();
             if (!screen)
                 return true;
-            const int ground = screen->availableGeometry().bottom() - body.bottom();
+            const int ground = screen->availableGeometry().bottom() - carrier->logicalVitalsFoot() - 40;
+            if (carrier->logicalVitalsFoot()<0) return true;
             constexpr double descentPixelsPerSecond = 520.;
             actor->position.setY(std::min(ground, actor->position.y() +
                 std::max(1, qRound(descentPixelsPerSecond * dt))));
             if (actor->position.y() == ground) {
-                target->position.setY(screen->availableGeometry().bottom() -
-                                      passenger->logicalVisualBounds().bottom());
+                actor->pet = {}; target->pet = {};
+                passenger->heldHurt=false;
+                carrier->endermanHolding=false;
                 return true;
             }
         }
         const QPoint grip(body.center().x() + (carrier->facesRight() ? 1 : -1) * body.height() / 10,
                           body.top() + body.height() * 45 / 100);
-        target->position = actor->position + grip - passenger->logicalVisualBounds().center();
+        target->position = actor->position + grip - passenger->logicalAnatomicalBounds().center();
         carrier->endermanHolding = true;
         passenger->heldHurt = true;
-        passenger->raise();
+        if (!passenger->property("_dspSharedProducer").toBool()) passenger->raise();
         return false;
     });
     for (auto it = interactionStatuses.cbegin(); it != interactionStatuses.cend(); ++it) {

@@ -1,4 +1,5 @@
 #include "SimulationPolicies.h"
+#include "WanderPolicy.h"
 #include <QCoreApplication>
 #include <cstdio>
 #include <cstdlib>
@@ -9,6 +10,8 @@ static void check(bool ok, const char *message) {
 }
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    check(approachGround(400,200,.016)==398,"no ground teleport");
+    check(approachGround(201,200,.016)==200,"ground correction stops at floor");
     qint64 previous = 1000;
     check(std::abs(simulation::advanceTickTime(1033, previous) - .033) < 1e-9 &&
           previous == 1033, "normal tick");

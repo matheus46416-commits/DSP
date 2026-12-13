@@ -309,8 +309,7 @@ void OverlayWidget::showBattleEffect(const QString &effect) {
         return result;
     }();
     m_battleEffectRow = rows.value(effect, rows.value("impact", 11));
-    m_battleEffectBody = m_modelPath.endsWith(".png", Qt::CaseInsensitive) ? QRectF() :
-        QRectF(visualShape().boundingRect().intersected(rect()));
+    m_battleEffectBody = {};
     m_battleEffectClock.restart();
     update();
 }
@@ -414,7 +413,7 @@ void OverlayWidget::contextMenuEvent(QContextMenuEvent *event) {
                 {"Correr","run"}, {"Sentar","sit"}, {"Dormir","sleep"}, {"Ficar parado","stand"},
                 {"Vem cá!","come"}, {"Alternar seguir cursor","follow"},
                 {"Alternar autonomia","autonomous"}, {"Alternar posição na barra","floor"},
-                {"Esconder","hide"}};
+                {"Ficar parado","stand"}};
             for (const auto &[label, command] : commands)
                 actions[crash->addAction(label)] = "crash-" + command;
             auto *skins = crash->addMenu("Aparência");
@@ -1845,6 +1844,7 @@ void OverlayWidget::syncVisibleShape() {
         QImage raw(m_shapePixels.data(),pixels.width(),pixels.height(),pitch,QImage::Format_RGBA8888_Premultiplied);
         m_sharedCompletedFrame=raw.mirrored(false,true);
         m_sharedCompletedFrame.setDevicePixelRatio(dpr);
+        m_sharedFrameOrigin=mapToGlobal(QPoint());
         m_shapeDirty=false;
         return;
     }

@@ -4,6 +4,10 @@
 #include <algorithm>
 
 namespace dsp {
+inline int approachGround(int y,int ground,double dt) {
+    if(y<=ground) return y;
+    return std::max(ground,y-std::max(1,int(180.*dt)));
+}
 inline int hudSafeGround(QRect bounds, int workAreaBottom, int logicalFoot) {
     constexpr int vitalsClearance = 40;
     if (logicalFoot < 0) return bounds.bottom();

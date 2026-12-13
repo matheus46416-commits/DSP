@@ -1075,7 +1075,7 @@ void OverlayWidget::renderFrame() {
     const bool floating = !shotPoseLocked && !ghastMouthOpen && m_wanderFloat && !m_inBattle && !intro;
     const float pace = float(std::min(1., std::abs(m_wanderVelocity.x()) / 170.));
     const float wave = std::sin(motionSeconds * (floating ? 2.8F : 11.F));
-    const float bob = outsideLift + (floating ? 4.F * wave : moving ? 3.F * pace * std::abs(wave) : 0.F);
+    const float bob = outsideLift + (moving && !floating && std::abs(m_wanderVelocity.y())<1. ? 3.F * pace * std::abs(wave) : 0.F);
     const float roll = outsideTilt + (moving ? pace * (floating ? (m_wanderRight ? -5.F : 5.F) : wave * 4.F) : 0.F);
     const float desiredYaw = m_wanderRight ? DefaultYaw : -DefaultYaw;
     const float frameSeconds = m_renderFrameClock.isValid()
@@ -1278,7 +1278,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             m_presentedY=logicalY;
         }
         if (!m_presentedY) m_presentedY=logicalY;
-        if (!visible.isEmpty()) {
+        if (!visible.isEmpty() && !m_wanderFloat && std::abs(m_wanderVelocity.y())<1. && !endermanHolding) {
             *m_presentedY=dsp::stableVitalsRoot(*m_presentedY,actualY,
                 frameBody.bottom(),visible.bottom());
         }
@@ -1321,6 +1321,13 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         m_renderedLogicalY=actualY-frameLift;
         m_inputBody=frameBody;
     }
+    // Anatomical envelope: projected head and feet, not the accessory silhouette.
+    const double anatomyHeight=std::max(12.,m_effectiveReferenceHeight>0?m_effectiveReferenceHeight:double(RestingBounds.height()*m_viewportScale));
+    const QPointF anatomicalHead=m_hudHeadScreen.value_or(spriteHead.value_or(m_headAnchor));
+    const QPointF anatomicalFeet=m_hudFeetScreen.value_or(QPointF(anatomicalHead.x(),anatomicalHead.y()+anatomyHeight));
+    const double bodyHeight=std::max(12.,std::abs(anatomicalFeet.y()-anatomicalHead.y()));
+    const QPointF bodyCenter((anatomicalHead.x()+anatomicalFeet.x())*.5,(anatomicalHead.y()+anatomicalFeet.y())*.5-frameLift);
+    m_anatomicalBody=QRectF(bodyCenter-QPointF(bodyHeight*.28,bodyHeight*.5),QSizeF(bodyHeight*.56,bodyHeight));
     // A separately captured body-only image can belong to a different
     // native window position during X11 movement. For regression tests,
     // capture the actual post-compensation pixels of this very draw target.
@@ -1343,38 +1350,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             static const QImage atlas(":/vfx/smt_inspired_vfx_spritesheet.png");
             const QRect frameRect(int(frame) * frameSize, m_battleEffectRow * frameSize,
                                   frameSize, frameSize);
-            auto body = m_battleEffectBody;
-            if (!body.isValid()) {
-                const qreal scale = devicePixelRatioF();
-                const int w = qRound(width() * scale), h = qRound(height() * scale);
-                auto &rgba = auxiliaryReadPixels();
-                rgba.resize(qsizetype(w) * h * 4);
-                { PerformanceProbe::Sample read(effectReadProbe, "effectRead", true);
-                  glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data()); }
-                int left = w, top = h, right = -1, bottom = -1;
-                for (int y = 0; y < h; ++y) {
-                    const auto *row = reinterpret_cast<const unsigned char *>(rgba.constData()) + qsizetype(y) * w * 4;
-                    // Only the outermost opaque pixels of each row affect the bounds.
-                    int first = 0;
-                    while (first < w && row[first * 4 + 3] <= 16)
-                        ++first;
-                    if (first == w)
-                        continue;
-                    int last = w - 1;
-                    while (last > first && row[last * 4 + 3] <= 16)
-                        --last;
-                    left = std::min(left, first); right = std::max(right, last);
-                    top = std::min(top, h - 1 - y); bottom = std::max(bottom, h - 1 - y);
-                }
-                if (right >= left)
-                    m_battleEffectBody = body = QRectF(left / scale, top / scale,
-                        (right - left + 1) / scale, (bottom - top + 1) / scale);
-            }
-            if (!body.isValid())
-                body = QRectF(RestingBounds.topLeft() * m_viewportScale,
-                              RestingBounds.size() * m_viewportScale);
-            const qreal x = body.width() * .10, y = body.height() * .08;
-            body = body.adjusted(-x, -y, x, y).intersected(QRectF(rect()));
+            auto body = m_anatomicalBody.intersected(QRectF(rect()));
             static const auto rowBounds = [](const QImage &sheet) {
                 QList<QRect> bounds;
                 for (int row = 0; row < sheet.height() / frameSize; ++row) {
@@ -1492,7 +1468,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                                         (bounds.height() - 4) / 5});
             if (scale >= 1) {
                 const int halfWidth = ((4 * int(text.size()) - 1) * scale + 1) / 2;
-                const QPointF bodyCenter = frameBody.isValid() ? frameBody.center() : QPointF(rect().center());
+                const QPointF bodyCenter = m_anatomicalBody.center();
                 const int x = std::clamp(qRound(bodyCenter.x()), bounds.left() + halfWidth,
                                          bounds.right() - halfWidth + 1);
                 const int y = std::clamp(qRound(bodyCenter.y() - 2.5 * scale),
@@ -1534,7 +1510,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         const int labelY=dsp::hudLaneY(head,dsp::HudLane::Team,top);
         if (m_combatStatus == "sleep" || m_action == "sleep")
-            drawPixelText(painter,"Z Z Z Z",headCenter,dsp::hudLaneY(head,dsp::HudLane::Sleep,top),2,QColor("#e3c6ff"),false);
+            drawPixelText(painter,"Z Z Z Z",headCenter,std::max(top,labelY-16),2,QColor("#e3c6ff"),false);
         if (m_team && !isDragging() && acceptsVisualInput(cursor) && !previousLabel.contains(cursor)) {
             const int count = int(std::count_if(combatModifiers.begin(), combatModifiers.end(),
                                                [](int stage) { return stage != 0; }));

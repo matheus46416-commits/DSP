@@ -49,7 +49,7 @@ public:
             if (!source || !source->isVisible()) continue;
             QImage frame=source->sharedCompletedFrame();
             if (frame.isNull() || !source->rendererReady()) continue;
-            next.push_back({source,source->mapToGlobal(QPoint())-desktop.topLeft(),
+            next.push_back({source,source->sharedFrameOrigin()-desktop.topLeft(),
                             std::move(frame),source->visualShape()});
         }
         layers=std::move(next);

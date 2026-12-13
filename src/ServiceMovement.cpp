@@ -16,8 +16,7 @@ void Service::crashAction(const QString &id, const QString &action) {
     if (unit == manager.instances.end() || unit->species != "Crash" || unit->removing || paused || wanderBlocked())
         return;
     auto prefs = config.values["crash"].toObject();
-    if (action == "follow" || action == "floor" || action == "hidden" ||
-        action == "autonomous" || action == "hide") {
+    if (action == "follow" || action == "floor" || action == "autonomous") {
         const auto key = action == "hide" ? QStringLiteral("hidden") : action;
         prefs[key] = !prefs.value(key).toBool(key == "autonomous");
     } else if (action.startsWith("skin-")) {
@@ -64,7 +63,7 @@ bool Service::tickCrash(DemonInstance &unit, OverlayWidget *window, const QRect 
         return true;
     }
     const auto prefs = config.values["crash"].toObject();
-    if (!window || prefs.value("hidden").toBool() || unit.age < 1.6)
+    if (!window || unit.age < 1.6)
         return true;
     if (window->isDragging()) {
         unit.wanderClip = "held";
@@ -72,9 +71,9 @@ bool Service::tickCrash(DemonInstance &unit, OverlayWidget *window, const QRect 
     }
     if (!motion.arrived) {
         motion.arrived = true;
-        motion.position = QPointF(unit.position.x(), bounds.top());
+        motion.position = unit.position;
         motion.velocity = {};
-        motion.flying = true;
+        motion.flying = motion.position.y() < bounds.bottom();
     }
     if (motion.flying) {
         motion.velocity.ry() += 1150. * dt;
@@ -159,7 +158,7 @@ void Service::tickWander(double dt) {
                      QPoint(area.right() - footprint.right(), area.bottom() - footprint.bottom()));
         // Grounded models must leave space for the HP/SP block below their
         // actual feet. The nominal footprint alone is too short for tall GLBs.
-        if (!definition->airborne && window && unit.species != "Crash") {
+        if (!definition->airborne && window) {
             const int foot = window->logicalVitalsFoot();
             if (foot >= 0) {
                 bounds.setBottom(hudSafeGround(bounds, area.bottom(), foot));
@@ -169,6 +168,7 @@ void Service::tickWander(double dt) {
                 QRect(bounds.topLeft(), QPoint(bounds.right(), config.values["crash"].toObject().value("floor").toBool()
                     ? screen->geometry().bottom() - footprint.bottom() : bounds.bottom())), dt))
             continue;
+        if (unit.age < 1.6 || (window && !window->targetHeightReady())) continue;
         const auto previous = unit.position;
         const auto action = unit.animation.state();
 
@@ -188,8 +188,8 @@ void Service::tickWander(double dt) {
         if (!definition->airborne && unit.position.y() > bounds.bottom() &&
             !immobilized && !(window && window->endermanHolding) &&
             !wanderBlocked() && !interactions.isActive(unit.id) && !unit.removing && unit.age >= 1.6)
-            unit.position.setY(bounds.bottom());
-        const bool hovered = window && window->mask().contains(window->mapFromGlobal(QCursor::pos()));
+            unit.position.setY(approachGround(unit.position.y(),bounds.bottom(),dt));
+        const bool hovered = window && window->visualShape().contains(window->mapFromGlobal(QCursor::pos()));
         const auto policy = wanderPolicy(bounds, unit.position, definition->airborne,
             unit.manuallyPlaced, dragging,
             immobilized || (window && window->endermanHolding) || wanderBlocked() ||
@@ -201,6 +201,7 @@ void Service::tickWander(double dt) {
             continue;
         }
         const bool blocked = policy.blocked;
+        if (!definition->airborne && unit.position.y()>bounds.bottom()) continue;
         unit.pet.advance(unit.position, policy.bounds, definition->airborne, policy.walk, blocked,
                          (unit.species == "Snowman" ? 70. : WanderState::speedFor(unit.effectiveStats(*definition).speed)) * speedMultiplier, dt, rng,
                          [&](QPoint candidate) {

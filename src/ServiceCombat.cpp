@@ -148,6 +148,13 @@ void Service::updateBattlePresentation(qint64 now) {
 }
 
 void Service::scheduleBattleTurn(double dt) {
+    if (battle.active()) {
+        for (const auto &id : encounterFirst + encounterSecond) {
+            const auto it=manager.instances.constFind(id);
+            auto *window=windows.value(id);
+            if(it!=manager.instances.cend() && (it->age<1.6 || (!demonsHidden && (!window || !window->summonFinished())))) return;
+        }
+    }
     if (simulation::turnDue(battle.active(), battle.active() && battle.busy(), dt, battleElapsed)) {
         auto e = battle.step();
         if (!e.message.isEmpty()) {
