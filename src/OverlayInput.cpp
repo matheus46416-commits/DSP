@@ -26,7 +26,7 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
             if (m_independentActive && m_independentSurface) SetCapture(m_independentSurface->handle());
             else
 #endif
-                grabMouse();
+                if (!property("_dspSharedProducer").toBool()) grabMouse();
         }
         event->accept();
         return;
@@ -187,7 +187,7 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
                 if (GetCapture() == m_independentSurface->handle()) ReleaseCapture();
             } else
 #endif
-                releaseMouse();
+                if (!property("_dspSharedProducer").toBool()) releaseMouse();
             if (m_dragMoved && onDragEnd)
                 onDragEnd();
         }
@@ -231,6 +231,7 @@ void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
     updateInputMask();
 }
 bool OverlayWidget::acceptsVisualInput(QPoint point) const {
+    if (property("_dspSharedProducer").toBool()) return rect().contains(point) && m_hasMaskSample && m_visibleShape.contains(point);
 #ifdef Q_OS_WIN
     if (m_independentActive) {
         if (!rect().contains(point) || !m_hasMaskSample || !m_visibleShape.contains(point)) return false;

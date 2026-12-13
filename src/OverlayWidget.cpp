@@ -581,7 +581,7 @@ void OverlayWidget::setStraightAlphaBlend() {
 void OverlayWidget::renderTick() {
     PerformanceProbe::Sample tick(renderTickProbe, "renderTick", true);
 #ifdef Q_OS_WIN
-    if (m_independentRequested && isWindow() && !property("previewTimeMs").isValid()
+    if (m_independentRequested && !property("_dspSharedProducer").toBool() && isWindow() && !property("previewTimeMs").isValid()
         && isVisible() && context() && m_ready) {
         if (renderIndependentFrame()) return;
     }
@@ -1841,6 +1841,10 @@ void OverlayWidget::syncVisibleShape() {
         dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     }
     QRegion visible = m_visibleShape;
+    if (property("_dspSharedProducer").toBool()) {
+        m_shapeDirty=false;
+        return;
+    }
 #ifdef Q_OS_LINUX
     // Coalesce input changes after the full GL callback returns. Window
     // geometry and native shapes must never mutate a framebuffer in use.

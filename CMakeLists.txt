@@ -310,3 +310,8 @@ foreach(case IN ITEMS formation-line formation-crowded boss-manual boss-random b
     add_test(NAME battle-${case} COMMAND dsp-desktop-tests --presentation-regression ${case})
     set_tests_properties(battle-${case} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 LABELS "desktop;presentation")
 endforeach()
+
+add_executable(dsp-shared-surface-tests tests/shared_surface_tests.cpp)
+target_include_directories(dsp-shared-surface-tests PRIVATE src)
+target_link_libraries(dsp-shared-surface-tests PRIVATE Qt6::Widgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets glm::glm)
+add_test(NAME shared-desktop-hit-testing COMMAND dsp-shared-surface-tests)

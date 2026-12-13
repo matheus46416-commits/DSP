@@ -44,9 +44,9 @@ public:
         if (geometry()!=desktop) setGeometry(desktop);
         QVector<Layer> next;
         for (auto* source:sources) {
-            if (!source || !source->isVisible() || !source->rendererReady()) continue;
+            if (!source || !source->isVisible()) continue;
             QImage frame=source->grabFramebuffer();
-            if (frame.isNull()) continue;
+            if (frame.isNull() || !source->rendererReady()) continue;
             next.push_back({source,source->mapToGlobal(QPoint())-desktop.topLeft(),
                             std::move(frame),source->visualShape()});
         }

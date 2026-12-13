@@ -5,6 +5,7 @@
 #include "InteractionManager.h"
 #include "CreeperInteraction.h"
 #include "OverlayWidget.h"
+#include "SharedDesktopSurface.h"
 #include <QElapsedTimer>
 #include <QLocalServer>
 #include <QLockFile>
@@ -31,6 +32,7 @@ class Service : public QObject {
     QLocalServer server;
     QLockFile lock;
     QMap<QString, OverlayWidget *> windows;
+    std::unique_ptr<SharedDesktopSurface> sharedSurface;
     PerformanceProbe performanceProbe;
     QElapsedTimer clock;
     qint64 previous = 0;

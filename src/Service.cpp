@@ -196,6 +196,7 @@ Service::Service(QObject *p)
     : QObject(p), config(dataPath() + "/config.json"), manager(catalog), battle(manager, catalog),
       lock(dataPath() + "/daemon.lock") {}
 Service::~Service() {
+    sharedSurface.reset();
     stopHerobrineAudio();
     qInfo("DSP_SHUTDOWN destructor begin");
 #ifdef Q_OS_WIN
@@ -889,6 +890,8 @@ void Service::showPanel() {
 }
 
 void Service::syncWindows() {
+    const bool shared = qEnvironmentVariableIntValue("DSP_SHARED_DESKTOP") == 1;
+    if (shared && !sharedSurface) sharedSurface=std::make_unique<SharedDesktopSurface>();
     // Existing characters remain visible during the music-only introduction;
     // new battle overlays and the arena are not created until the reveal.
     if (!herobrineIntroParty.isEmpty()) return;
@@ -942,6 +945,10 @@ void Service::syncWindows() {
         }
         if (!windows.contains(id)) {
             auto *w = new OverlayWidget;
+            if (shared) {
+                w->setProperty("_dspSharedProducer",true);
+                w->setWindowOpacity(0.);
+            }
             w->setProperty("dspAppearance", appearanceKey);
             windows[id] = w;
             const auto *s = catalog.find(appearance);
@@ -1195,6 +1202,7 @@ void Service::syncWindows() {
         w->setBattleFacing(encounterFacing.value(id), true);
     }
     facingDragChanged = false;
+    if (sharedSurface) sharedSurface->refresh(windows);
 }
 void Service::configureShortcuts(OverlayWidget *w) {
     for (auto *shortcut : w->findChildren<QShortcut *>())
