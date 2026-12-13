@@ -984,7 +984,11 @@ void Service::syncWindows() {
                 auto unit = manager.instances.find(id);
                 if (unit == manager.instances.end())
                     return;
-                unit->position = position + windows.value(id)->canvasOriginOffset();
+                const QPoint logical = position + windows.value(id)->canvasOriginOffset();
+                if (unit->position != logical && battle.encounterTeam(id) &&
+                    (battle.active() || battle.busy()))
+                    facingDragChanged = true;
+                unit->position = logical;
                 unit->manuallyPlaced = true;
                 unit->pet = {};
                 unit->wanderClip.clear();
@@ -1147,38 +1151,50 @@ void Service::syncWindows() {
         w->setVitals(d.stats.hp, maxHp, d.stats.mp, d.maxMp(*species));
         w->setDesktopPosition(d.position);
     }
-    // Resolve facing only after all combatant windows have been synchronized.
-    for (auto it=manager.instances.cbegin(); it!=manager.instances.cend(); ++it) {
-        const auto id=it.key();
-        const auto &d=it.value();
-        auto *w=windows.value(id);
-        if (!w) continue;
-        // Facing is independent of the current skill recipient. Choose the
-        // nearest living opposing combatant using the same logical window centers.
-        auto target = manager.instances.cend();
-        double nearestDistance = std::numeric_limits<double>::infinity();
-        const int ownTeam=battle.displayTeam(id);
-        if (ownTeam && !d.removing && d.stats.hp>0) {
-            const QPointF origin=d.position+QPoint(w->width()/2,w->height()/2);
-            for(auto foe=manager.instances.cbegin();foe!=manager.instances.cend();++foe) {
-                if(battle.displayTeam(foe.key())!=3-ownTeam || foe->removing || foe->stats.hp<=0)continue;
-                const auto *fw=windows.value(foe.key());
-                const QPointF delta=QPointF(foe->position+QPoint(fw?fw->width()/2:w->width()/2,fw?fw->height()/2:w->height()/2))-origin;
-                const double distance=delta.x()*delta.x()+delta.y()*delta.y();
-                if(distance<nearestDistance){nearestDistance=distance;target=foe;}
-            }
-        }
-        const bool engaged = target != manager.instances.cend() && !target->removing && !d.removing;
-        bool faceRight = true;
-        if (engaged) {
-            const auto *targetWindow = windows.value(target.key());
-            const int targetWidth = targetWindow ? targetWindow->width() : w->width();
-            const int horizontal = target->position.x() + targetWidth / 2 -
-                                   (d.position.x() + w->width() / 2);
-            faceRight = horizontal == 0 ? battle.isFirst(id) : horizontal > 0;
-        }
-        w->setBattleFacing(faceRight, engaged);
+    // Facing is a property of the encounter, not the current action, HP,
+    // animation canvas, or current skill recipient. Only manual movement
+    // may redirect an established combatant.
+    if (facingEncounter != battle.encounterSerial()) {
+        facingEncounter = battle.encounterSerial();
+        encounterFacing.clear();
+        facingDragChanged = false;
     }
+    const bool presenting = battle.active() || battle.busy();
+    if (!presenting) encounterFacing.clear();
+    const auto center = [&](const DemonInstance &unit) {
+        const auto *species = catalog.find(unit.species);
+        return QPointF(unit.position + OverlayWidget::spawnBounds(
+            species ? species->viewportScale : 1.F).center());
+    };
+    for (auto it=manager.instances.cbegin(); it!=manager.instances.cend(); ++it) {
+        const auto id = it.key();
+        auto *w = windows.value(id);
+        if (!w) continue;
+        const int team = battle.encounterTeam(id);
+        const bool engaged = presenting && team != 0;
+        if (!engaged) {
+            w->setBattleFacing(true, false);
+            continue;
+        }
+        if (!encounterFacing.contains(id) || (facingDragChanged && battle.active())) {
+            const QPointF origin = center(it.value());
+            double nearest = std::numeric_limits<double>::infinity();
+            bool right = encounterFacing.value(id, team == 1);
+            for (auto foe=manager.instances.cbegin(); foe!=manager.instances.cend(); ++foe) {
+                if (battle.encounterTeam(foe.key()) != 3-team || foe->removing || foe->stats.hp<=0)
+                    continue;
+                const QPointF delta = center(foe.value()) - origin;
+                const double distance = delta.x()*delta.x() + delta.y()*delta.y();
+                if (distance < nearest) {
+                    nearest = distance;
+                    if (delta.x() != 0.) right = delta.x() > 0.;
+                }
+            }
+            encounterFacing[id] = right;
+        }
+        w->setBattleFacing(encounterFacing.value(id), true);
+    }
+    facingDragChanged = false;
 }
 void Service::configureShortcuts(OverlayWidget *w) {
     for (auto *shortcut : w->findChildren<QShortcut *>())
