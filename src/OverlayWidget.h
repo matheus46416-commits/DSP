@@ -157,6 +157,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         return visualShape().boundingRect().translated(-canvasOriginOffset());
     }
     // Stable model-local floor reference, excluding HUD and transient effects.
+    QRectF summonSealForTest() const { return sealBounds(); }
+    std::optional<QPointF> anatomicalFeetForTest() const { return m_hudFeetScreen; }
     int logicalVitalsFoot() const {
         // Physical ground does not depend on facing, individual animation
         // frames, framebuffer recreation or transparent canvas padding.
@@ -349,6 +351,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void projectInteraction(const glm::mat4 &camera, const glm::mat4 &model, float yaw);
     struct InteractionAnchor { QPointF chest, head; };
     QRectF sealBounds() const;
+    std::optional<QPointF> m_summonAnchor;
+    double m_referenceBodyWidth = 0.;
     void evaluateNode(const aiNode *node, const glm::mat4 &parentTransform);
     glm::mat4 proceduralOffset(const std::string &nodeName) const;
     int boneIndex(const std::string &name);
