@@ -42,6 +42,9 @@ class Service : public QObject {
     std::unique_ptr<DesktopArena> desktopArena;
     QString encounterBossId, encounterBossSpecies;
     QStringList encounterFirst, encounterSecond;
+    quint64 facingEncounter = 0;
+    bool facingDragChanged = false;
+    QMap<QString, bool> encounterFacing;
     static const QStringList bossSpecies;
     QStringList availableSpecies() const;
     QStringList unlockedArenaBosses() const;
