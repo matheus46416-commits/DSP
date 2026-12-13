@@ -1130,6 +1130,93 @@ static bool characterSizePresentation(const QString &path) {
         qPrintable(path),small.width(),small.height(),large.width(),large.height());
     return true;
 }
+// Focused regression using the real Nocturne catalog and renderers.
+static bool summonAnatomyRegression() {
+    dsp::DemonCatalog catalog;
+    QString error;
+    if (!catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/demons.json",&error)) {
+        std::fprintf(stderr,"Catalog: %s\n",qPrintable(error));return false;
+    }
+    const auto *cerberus=catalog.find("Cerberus"), *thor=catalog.find("Thor");
+    if(!cerberus || !thor || cerberus->targetHeightPx>=thor->targetHeightPx ||
+       cerberus->targetHeightPx>100) return false;
+    for(const auto &id:catalog.ids()) {
+        const auto *s=catalog.find(id);
+        if((s->animations.contains("fly") || s->animations.contains("float")) && !s->airborne) {
+            std::fprintf(stderr,"Flight animation without airborne: %s\n",qPrintable(id));return false;
+        }
+    }
+    for(const QString &id: {QStringLiteral("Dionysus"),QStringLiteral("Decarabia"),QStringLiteral("Kaiwan"),QStringLiteral("Mot")}) {
+        const auto *s=catalog.find(id);
+        if(!s || !s->airborne) { std::fprintf(stderr,"Floating species grounded: %s\n",qPrintable(id));return false; }
+    }
+    double cerberusHeight=0.,thorHeight=0.;
+    for(const QString &id:{QStringLiteral("Cerberus"),QStringLiteral("Thor"),QStringLiteral("BaalAvatar"),QStringLiteral("Dionysus")}) {
+        const auto *s=catalog.find(id);
+        if(!s)return false;
+        OverlayWidget w;
+        w.setModelPath(s->model,s->isStatic(),s->pitch,s->yaw,s->clipPath,s->renderSize,
+            s->viewportScale,s->animationClips,s->size,s->targetHeightPx);
+        w.setVisualSettings(s->visual);
+        w.setSpriteDefinitions(s->spriteActions,s->moveAnimations);
+        w.setWanderPose({},false,false,false);
+        w.setBattleFacing(true,true);
+        w.setProperty("previewPoseTimeMs",1600);
+        w.setProperty("previewTimeMs",600);
+        w.setEffects(false);
+        w.show();
+        const auto capture=[&] {
+            QImage frame;
+            for(int n=0;n<3;++n){QApplication::processEvents();frame=w.grabFramebuffer();}
+            return frame;
+        };
+        capture();
+        if(!w.rendererReady() || !w.targetHeightReady())return false;
+        if(auto *screen=w.screen())w.move(screen->availableGeometry().center()-w.rect().center());
+        capture();
+        const auto seal=w.summonSealForTest();
+        const auto sealCenter=seal.center()+QPointF(w.mapToGlobal(QPoint()));
+        if(!seal.isValid() || seal.width()>w.effectiveReferenceHeight()*1.42+1.) {
+            std::fprintf(stderr,"Oversized seal: %s\n",qPrintable(id));return false;
+        }
+        QRectF previous;
+        for(int ms:{1100,1400,1590,1600,1650}) {
+            w.setProperty("previewTimeMs",ms);
+            const auto frame=capture();
+            const auto pixels=modelAlphaBounds(frame);
+            const auto dpr=w.devicePixelRatioF();
+            const QRectF body(QPointF(pixels.x()/dpr,pixels.y()/dpr),QSizeF(pixels.width()/dpr,pixels.height()/dpr));
+            if(body.isEmpty())return false;
+            const QRectF global=body.translated(w.mapToGlobal(QPoint()));
+            if(previous.isValid() && (std::abs(previous.bottom()-global.bottom())>5. ||
+               std::abs(previous.center().x()-global.center().x())>5.)) {
+                std::fprintf(stderr,"Summon position jumps: %s at %d ms\n",qPrintable(id),ms);return false;
+            }
+            previous=global;
+        }
+        const double expectedX=w.anatomicalFeetForTest() ?
+            w.anatomicalFeetForTest()->x()+w.mapToGlobal(QPoint()).x() : previous.center().x();
+        if(std::abs(sealCenter.x()-expectedX)>8. || std::abs(sealCenter.y()-previous.bottom())>8.) {
+            std::fprintf(stderr,"Seal center misses final body anchor: %s\n",qPrintable(id));return false;
+        }
+        if(id=="Cerberus")cerberusHeight=previous.height();
+        if(id=="Thor")thorHeight=previous.height();
+        if(id=="BaalAvatar") {
+            w.setVitals(s->stats.hp,s->stats.hp,s->stats.mp,s->stats.mp);
+            capture();
+            const auto feet=w.anatomicalFeetForTest();
+            if(!feet || w.vitalsPanelBounds().isEmpty() ||
+                std::abs(w.vitalsPanelBounds().center().x()-feet->x())>5.) {
+                std::fprintf(stderr,"Baal HP/SP not centered on anatomical feet\n");return false;
+            }
+        }
+    }
+    if(cerberusHeight<=0. || thorHeight<=0. || cerberusHeight>=thorHeight) {
+        std::fprintf(stderr,"Rendered Cerberus not shorter than Thor\n");return false;
+    }
+    return true;
+}
+
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -1139,6 +1226,7 @@ int main(int argc, char **argv) {
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
+    if (app.arguments().contains("--summon-anatomy")) return summonAnatomyRegression() ? 0 : 1;
     if (app.arguments().contains("--all-characters")) {
 #ifdef Q_OS_WIN
         qunsetenv("DSP_WINDOWS_LAYERED_INDEPENDENT");
