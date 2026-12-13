@@ -429,9 +429,9 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     }
     if(test=="facing") {
         const QString farEnemy=summon("TestShort",20,150);
-        const QString ally=summon("TestShort",145,150);
+        const QString ally=summon("TestModel",145,150);
         const QString actor=summon("TestShort",330,150);
-        const QString nearEnemy=summon("TestModel",550,150);
+        const QString nearEnemy=summon("TestShort",550,150);
         const QStringList a{actor,ally},b{farEnemy,nearEnemy};
         s.manager.instances[actor].stats.speed=90;
         s.manager.instances[ally].stats.speed=20;
@@ -440,26 +440,49 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         check(s.battle.start(a,b),"real facing battle");
         sync();
         int failures=0,samples=0;
-        const auto verify=[&](const QString &label) {
+        QMap<QString,bool> expectedDirection;
+        const auto logicalCenter=[&](const QString &id) {
+            const auto &unit=s.manager.instances[id];
+            return unit.position+OverlayWidget::spawnBounds(s.catalog.find(unit.species)->viewportScale).center();
+        };
+        // The oracle is sampled only when a battle starts or the user moves
+        // a combatant. It is not derived from the frame, action, or target.
+        const auto snapshotDirections=[&] {
             for(const auto &id:a+b) {
-                auto *w=s.windows.value(id);
-                capture(w);
-                const QPoint center=s.manager.instances[id].position+QPoint(w->width()/2,w->height()/2);
-                const QStringList enemies=a.contains(id)?b:a;
+                if(!s.manager.instances.contains(id))continue;
+                const auto center=logicalCenter(id);
                 QString nearest;double distance=1e30;
-                for(const auto &foe:enemies) {
-                    auto *fw=s.windows.value(foe);
-                    const QPoint delta=s.manager.instances[foe].position+QPoint(fw->width()/2,fw->height()/2)-center;
+                for(const auto &foe:(a.contains(id)?b:a)) {
+                    if(!s.manager.instances.contains(foe) || s.manager.instances[foe].stats.hp<=0 ||
+                       s.manager.instances[foe].removing)continue;
+                    const auto delta=logicalCenter(foe)-center;
                     const double d=double(delta.x())*delta.x()+double(delta.y())*delta.y();
                     if(d<distance){distance=d;nearest=foe;}
                 }
-                const bool expected=s.manager.instances[nearest].position.x()+s.windows.value(nearest)->width()/2>center.x();
+                if(!nearest.isEmpty() && logicalCenter(nearest).x()!=center.x())
+                    expectedDirection[id]=logicalCenter(nearest).x()>center.x();
+            }
+        };
+        snapshotDirections();
+        const auto verify=[&](const QString &label) {
+            for(const auto &id:a+b) {
+                if(!s.manager.instances.contains(id) || !expectedDirection.contains(id))continue;
+                auto *w=s.windows.value(id);
+                capture(w);
+                const bool expected=expectedDirection.value(id);
                 bool actual=false;
                 if(s.manager.instances[id].species=="TestModel") {
                     // Compare the real 3D body to independently forced left/right
                     // renderings at the same frozen pose. Do not use the combat
                     // target or a getter that could share the implementation bug.
                     const QImage observed=w->bodyBeforeHudForTest();
+                    // The actual model yaw must stay at +/-45 even when a
+                    // clip requests a frontal pose, including victory.
+                    const float yaw=w->renderedFacingYawForTest();
+                    if(std::abs(yaw-(expected?45.F:-45.F))>.01F) {
+                        ++failures;
+                        std::cerr<<"Rendered yaw changed "<<qPrintable(label)<<" yaw="<<yaw<<"\n";
+                    }
                     w->setBattleFacing(true,true);capture(w);
                     const QImage right=w->bodyBeforeHudForTest();
                     w->setBattleFacing(false,true);capture(w);
@@ -501,7 +524,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                 if(actual!=expected) {
                     ++failures;
                     std::cerr<<"Facing mismatch "<<qPrintable(label)<<" actor="<<qPrintable(id)
-                        <<" nearest="<<qPrintable(nearest)<<" expectedRight="<<expected<<" actualRight="<<actual<<"\n";
+                        <<" expectedRight="<<expected<<" actualRight="<<actual<<"\n";
                 }
             }
         };
@@ -530,8 +553,52 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             if(c.first.endsWith("heal"))check(s.manager.instances[c.second].stats.hp>250,"recipient actually healed");
             if(c.first=="physical")check(s.manager.instances[farEnemy].stats.hp<250,"enemy actually took damage");
         }
+        // Exercise the same movement callback used by the real drag handler.
+        // Move a previously right-facing actor beyond both opponents.
+        check(expectedDirection.value(actor),"actor initially faces right");
+        auto *dragged=s.windows.value(actor);
+        check(bool(dragged->onMoved),"real drag callback installed");
+        dragged->onMoved(QPoint(screen.left()+720,screen.top()+150)-dragged->canvasOriginOffset());
+        snapshotDirections();
+        check(!expectedDirection.value(actor),"drag crosses opponents and reverses expected facing");
+        sync();
+        verify("after drag");
+
+        // Kill both opponents through legal combat actions, not by calling
+        // finish() or forcing the victory pose. The last direction must survive
+        // removal of the closest opponent, victory, and post-battle reports.
+        for(const auto &foe:b) {
+            for(int n=0;n<12 && s.battle.active() && s.battle.currentActor()!=actor;++n) {
+                move("pass",s.battle.currentActor());finishAction();
+            }
+            check(s.battle.active() && s.battle.currentActor()==actor,"legal finishing turn");
+            s.manager.instances[actor].stats.attack=999;
+            s.manager.instances[foe].stats.hp=1;
+            move("physical",foe);
+            verify("finishing attack");
+            for(int n=0;n<200 && s.battle.active() && s.battle.busy();++n) {
+                pump(.1);verify("defeat transition");
+            }
+            check(!s.battle.active() || !s.battle.busy(),"finishing action completed");
+        }
+        check(!s.battle.active() && s.battle.result()=="Time A venceu","real victory reached");
+        check(s.battle.postBattlePending().contains(actor) && s.battle.postBattlePending().contains(ally),
+              "both sprite and model are presenting victory");
+        bool sawVictory=false;
+        for(int n=0;n<100;++n) {
+            sawVictory=sawVictory || s.manager.instances[actor].animation.state()=="victory";
+            verify("victory and final presentation");
+            if(s.battle.victoryFinished(actor) && s.battle.victoryFinished(ally))break;
+            pump(.1);
+        }
+        check(sawVictory,"actual victory animation sampled");
+        check(s.battle.victoryFinished(actor) && s.battle.victoryFinished(ally),"victory completed");
+        const qint64 presentationStart=s.simulationTime();
+        s.updateBattlePresentation(presentationStart);
+        s.updateBattlePresentation(presentationStart+7500);
+        sync();verify("results after victory");
         std::cout<<"Facing samples="<<samples<<" mismatches="<<failures<<"\n";
-        check(failures==0,"always face nearest living enemy, never skill recipient");
+        check(failures==0,"facing stays locked throughout battle and victory except on drag");
         return 0;
     }
     const QString first=summon("TestShort",100,200);
