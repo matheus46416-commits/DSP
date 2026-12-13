@@ -1516,7 +1516,7 @@ void OverlayWidget::updatePose(float seconds) {
         m_phase *= float(1.0 - blend);
     }
     m_mobPoseSeconds = seconds;
-    m_hudHeadWorld.reset(); m_hudFeetWorld.clear();
+    m_hudHeadWorld.reset(); m_hudFeetWorld.clear(); m_gripWorld.clear();
     std::fill(m_boneMatrices.begin(), m_boneMatrices.end(), glm::mat4(1.0F));
     if (m_rig.empty()) {
         evaluateNode(m_scene->mRootNode, glm::mat4(1.0F));
@@ -1553,7 +1553,7 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
     const float pace = float(std::clamp(std::abs(m_wanderVelocity.x()) / 55., 0., 1.));
     if (endermanHolding && m_modelPath == "models/Minecraft/Enderman/enderman.obj" &&
         (boneName.startsWith("rightArm") || boneName.startsWith("leftArm"))) {
-        constexpr float liftDegrees = 25.F;
+        constexpr float liftDegrees = 75.F;
         const glm::vec3 shoulder(boneName.startsWith("right") ? .3125F : -.3125F, 2.375F, 0.F);
         offset = rotateAt(shoulder, glm::radians(liftDegrees), glm::vec3(1, 0, 0));
     }
@@ -1645,6 +1645,12 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
             : toGlm(node->mTransformation))
         : toGlm(node->mTransformation) * offset;
     const glm::mat4 globalTransform = parentTransform * nodeTransform;
+    if (m_modelPath == "models/Minecraft/Enderman/enderman.obj" &&
+        (boneName.startsWith("rightArm") || boneName.startsWith("leftArm"))) {
+        const float x=boneName.startsWith("right") ? .3125F : -.3125F;
+        const auto hand=globalTransform*glm::vec4(x,.5F,0.F,1.F);
+        m_gripWorld.push_back(glm::vec3(hand));
+    }
     if(importedAnimation) {
         if(boneName==m_hudHeadJoint) m_hudHeadWorld=glm::vec3(globalTransform[3]);
         if(m_hudFootJoints.contains(boneName)) m_hudFeetWorld.push_back(glm::vec3(globalTransform[3]));
@@ -1844,7 +1850,7 @@ void OverlayWidget::syncVisibleShape() {
         QImage raw(m_shapePixels.data(),pixels.width(),pixels.height(),pitch,QImage::Format_RGBA8888_Premultiplied);
         m_sharedCompletedFrame=raw.mirrored(false,true);
         m_sharedCompletedFrame.setDevicePixelRatio(dpr);
-        m_sharedFrameOrigin=mapToGlobal(QPoint());
+        m_sharedFrameOrigin=m_desktopPosition.value_or(mapToGlobal(canvasOriginOffset()))-canvasOriginOffset();
         m_shapeDirty=false;
         return;
     }

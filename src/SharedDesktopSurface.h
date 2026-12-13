@@ -14,6 +14,7 @@
 #include <QMap>
 #include <QLibrary>
 #include <vector>
+#include <algorithm>
 #include "OverlayWidget.h"
 
 namespace dsp {
@@ -52,6 +53,10 @@ public:
             next.push_back({source,source->sharedFrameOrigin()-desktop.topLeft(),
                             std::move(frame),source->visualShape()});
         }
+        // Draw the carrier last so its head and arms remain visible.
+        std::stable_sort(next.begin(),next.end(),[](const Layer& a,const Layer& b){
+            return int(a.source && a.source->endermanHolding)<int(b.source && b.source->endermanHolding);
+        });
         layers=std::move(next);
         QRegion region=combinedRegion(layers).intersected(rect());
         if (region.isEmpty()) region=QRegion(QRect(-1,-1,1,1));

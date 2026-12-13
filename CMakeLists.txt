@@ -318,3 +318,5 @@ add_test(NAME shared-desktop-hit-testing COMMAND dsp-shared-surface-tests)
 
 add_test(NAME shared-desktop-frame-coherence COMMAND dsp-shared-surface-tests)
 add_test(NAME shared-desktop-facing COMMAND dsp-shared-surface-tests)
+
+add_test(NAME carry-attachment-regression COMMAND dsp-simulation-policy-tests)

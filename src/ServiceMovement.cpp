@@ -168,7 +168,7 @@ void Service::tickWander(double dt) {
                 QRect(bounds.topLeft(), QPoint(bounds.right(), config.values["crash"].toObject().value("floor").toBool()
                     ? screen->geometry().bottom() - footprint.bottom() : bounds.bottom())), dt))
             continue;
-        if (unit.age < 1.6 || (window && !window->targetHeightReady())) continue;
+        if (unit.age < 1.6 || (window && (!window->targetHeightReady() || !window->summonFinished()))) continue;
         const auto previous = unit.position;
         const auto action = unit.animation.state();
 
@@ -182,6 +182,9 @@ void Service::tickWander(double dt) {
             immobilized |= type == InteractionEffect::Freeze || type == InteractionEffect::Stun ||
                            type == InteractionEffect::Faint || type == InteractionEffect::Carried ||
                            type == InteractionEffect::Swallowed;
+        }
+        if (window && (window->carryMotionOwned || window->heldHurt || window->endermanHolding)) {
+            unit.pet.velocity={}; unit.wanderClip.clear(); continue;
         }
         // Also correct manually placed characters below the safe ground.
         // Do not fight dragging, battle movement or another interaction.

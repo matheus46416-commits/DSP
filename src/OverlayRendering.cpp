@@ -438,7 +438,10 @@ void OverlayWidget::projectInteraction(const glm::mat4 &camera, const glm::mat4 
 }
 
 void OverlayWidget::projectHudAnchors(const glm::mat4 &camera) {
-    m_hudHeadScreen.reset();m_hudFeetScreen.reset();
+    m_hudHeadScreen.reset();m_hudFeetScreen.reset();m_gripScreen.reset();
+    QPointF grip; int hands=0;
+    for (const auto &hand:m_gripWorld) if(const auto p=dsp::projectedAnchor(camera,hand,size())) {grip+=*p;++hands;}
+    if(hands) m_gripScreen=grip/double(hands);
     if(m_hudHeadWorld) m_hudHeadScreen=dsp::projectedAnchor(camera,*m_hudHeadWorld,size());
     double sumX=0.,bottom=std::numeric_limits<double>::lowest();
     int count=0;
@@ -1278,13 +1281,15 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             m_presentedY=logicalY;
         }
         if (!m_presentedY) m_presentedY=logicalY;
-        if (!visible.isEmpty() && !m_wanderFloat && std::abs(m_wanderVelocity.y())<1. && !endermanHolding) {
+        const bool shared=property("_dspSharedProducer").toBool();
+        if (shared || carryMotionOwned || heldHurt || endermanHolding) *m_presentedY=logicalY;
+        if (!shared && !carryMotionOwned && !heldHurt && !visible.isEmpty() && !m_wanderFloat && std::abs(m_wanderVelocity.y())<1. && !endermanHolding) {
             *m_presentedY=dsp::stableVitalsRoot(*m_presentedY,actualY,
                 frameBody.bottom(),visible.bottom());
         }
         // Signed compensation keeps the global root stable even when Qt
         // repositions an oversized transparent window.
-        frameLift=actualY-*m_presentedY;
+        frameLift=shared ? 0 : actualY-*m_presentedY;
         if (frameLift!=0) {
             const QSize pixels(w,h);
             if(!m_vitalsLiftFbo || m_vitalsLiftFbo->size()!=pixels) {
@@ -1427,6 +1432,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         if(m_sampledHead) spriteHead=m_sampledHead;
     }
     if (frameLift) {
+        if(m_gripScreen) m_gripScreen->ry()-=frameLift;
         if (spriteHead) spriteHead->ry()-=frameLift;
         m_headAnchor.ry()-=frameLift;
         m_chestArea.translate(0,-frameLift);

@@ -1,4 +1,5 @@
 #include "Service.h"
+#include "WanderPolicy.h"
 #include "BossAudio.h"
 #include "HerobrineDesktop.h"
 #include "interactions/Sandbag.h"
@@ -1888,6 +1889,7 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         window->swallowed = false;
         window->gripping = false;
         window->endermanHolding = false;
+        window->carryMotionOwned=false;
         window->heldHurt = false;
         window->outsideFrozen = false;
         const bool performing = !battle.active() && interactions.isActive(unit.id) && !window->isDragging();
@@ -1987,6 +1989,8 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
             return true;
         const QRect body = carrier->logicalAnatomicalBounds();
         if (!body.isValid()) return true;
+        carrier->carryMotionOwned=true;
+        passenger->carryMotionOwned=true;
         if (it.value().expires <= now) {
             const auto *screen = QGuiApplication::screenAt(actor->position + body.center());
             if (!screen)
@@ -2000,14 +2004,16 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
                 std::max(1, qRound(descentPixelsPerSecond * dt))));
             if (actor->position.y() == ground) {
                 actor->pet = {}; target->pet = {};
+                carrier->carryMotionOwned=false; passenger->carryMotionOwned=false;
                 passenger->heldHurt=false;
                 carrier->endermanHolding=false;
                 return true;
             }
         }
-        const QPoint grip(body.center().x() + (carrier->facesRight() ? 1 : -1) * body.height() / 10,
-                          body.top() + body.height() * 45 / 100);
-        target->position = actor->position + grip - passenger->logicalAnatomicalBounds().center();
+        const QRect passengerBody=passenger->logicalAnatomicalBounds();
+        if (!passengerBody.isValid()) return false;
+        const QPointF grip=carrier->logicalGrip().value_or(QPointF(body.center().x() + (carrier->facesRight()?1:-1)*body.width()*.35,body.top()+body.height()*.65));
+        target->position=actor->position+dsp::carryAttachment(grip,body,passengerBody,carrier->facesRight());
         carrier->endermanHolding = true;
         passenger->heldHurt = true;
         if (!passenger->property("_dspSharedProducer").toBool()) passenger->raise();

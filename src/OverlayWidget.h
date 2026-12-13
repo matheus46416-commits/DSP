@@ -148,6 +148,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     QRectF anatomicalBoundsForTest() const { return m_anatomicalBody; }
     QRect logicalAnatomicalBounds() const { return m_anatomicalBody.toAlignedRect().translated(-canvasOriginOffset()); }
+    std::optional<QPointF> logicalGrip() const { return m_gripScreen ? std::optional<QPointF>(*m_gripScreen-QPointF(canvasOriginOffset())) : std::nullopt; }
+    bool carryMotionOwned=false;
     QPoint sharedFrameOrigin() const { return m_sharedFrameOrigin; }
     const QImage &sharedCompletedFrame() const { return m_sharedCompletedFrame; }
     static float actionFacingYaw(float wanderingYaw, float battleYaw, bool battle) { return battle ? battleYaw : wanderingYaw; }
@@ -318,6 +320,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QImage m_sharedCompletedFrame;
     QPoint m_sharedFrameOrigin;
     QRectF m_anatomicalBody;
+    std::vector<glm::vec3> m_gripWorld;
+    std::optional<QPointF> m_gripScreen;
     QRectF m_inputBody;
     // Raw (unshifted) silhouette for movement; presentation may lift the frame.
     int m_rawVitalsFoot = -1;

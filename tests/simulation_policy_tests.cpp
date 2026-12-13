@@ -12,6 +12,11 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     check(approachGround(400,200,.016)==398,"no ground teleport");
     check(approachGround(201,200,.016)==200,"ground correction stops at floor");
+    const QRect carrier(40,20,30,100), passenger(10,5,80,175);
+    const QPointF grip(65,85);
+    const auto attached=passenger.translated(carryAttachment(grip,carrier,passenger,true));
+    check(attached.contains(grip.toPoint()),"passenger intersects hand grip");
+    check(attached.top()>=50,"passenger does not cover carrier face");
     qint64 previous = 1000;
     check(std::abs(simulation::advanceTickTime(1033, previous) - .033) < 1e-9 &&
           previous == 1033, "normal tick");

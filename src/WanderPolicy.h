@@ -1,9 +1,17 @@
 #pragma once
 
 #include <QRect>
+#include <QPointF>
 #include <algorithm>
 
 namespace dsp {
+inline QPoint carryAttachment(QPointF grip,QRect carrier,QRect passenger,bool right) {
+    // Hold at the hands, below the head; oversized passengers extend down
+    // instead of covering the carrier face. Keep the grip inside their body.
+    const double top=std::max(grip.y()-passenger.height()*.25,carrier.top()+carrier.height()*.30);
+    const double x=grip.x()-passenger.center().x();
+    return QPoint(qRound(x),qRound(top-passenger.top()));
+}
 inline int approachGround(int y,int ground,double dt) {
     if(y<=ground) return y;
     return std::max(ground,y-std::max(1,int(180.*dt)));
