@@ -935,6 +935,7 @@ bool TeamBattleController::start(QStringList a, QStringList b, QString *error, b
     result_.clear();
     turn_ = phase_ = 0;
     active_ = true;
+    ++encounterSerial_;
     icons.begin(int(teams[side].members.size()));
     prepareNext();
     return true;
