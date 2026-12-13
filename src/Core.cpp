@@ -213,6 +213,12 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         for (auto it = s.spriteActions.begin(); it != s.spriteActions.end(); ++it)
             if (it.value().isArray() && !it.value().toArray().isEmpty() && !s.animations.contains(it.key()))
                 s.animations.append(it.key());
+        // A declared locomotion animation is sufficient to enable flight,
+        // even for a wingless model. Opaque clip names (b00 etc.) require
+        // an explicit airborne declaration in the character's JSON.
+        if (s.animations.contains("fly") || s.animations.contains("float") ||
+            s.animationClips.contains("fly") || s.animationClips.contains("float"))
+            s.airborne = true;
         for (const auto &name : s.animations) {
             const double duration = clips.value(name).toObject().value("duration").toDouble();
             if (name != "idle" && std::isfinite(duration) && duration > 0.)
