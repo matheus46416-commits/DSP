@@ -176,9 +176,12 @@ static bool realModelPresentation(const QJsonObject &d) {
         std::fprintf(stderr,"GLB vitals too far from idle silhouette: %s\n",qPrintable(d["id"].toString()));
         return false;
     }
-    if(std::abs(hp.center().x()-enlargedBody.center().x())>qRound(5*dpr) ||
-       std::abs(sp.center().x()-enlargedBody.center().x())>qRound(5*dpr)) {
-        std::fprintf(stderr,"GLB vitals not centered on idle silhouette: %s\n",qPrintable(d["id"].toString()));
+    // Wings and weapons may extend asymmetrically beyond the actual body.
+    const auto feet=widget.anatomicalFeetForTest();
+    const double centerX=feet ? feet->x()*dpr : enlargedBody.center().x();
+    if(std::abs(hp.center().x()-centerX)>qRound(5*dpr) ||
+       std::abs(sp.center().x()-centerX)>qRound(5*dpr)) {
+        std::fprintf(stderr,"GLB vitals not centered on anatomical anchor: %s\n",qPrintable(d["id"].toString()));
         return false;
     }
     const auto previousPos=widget.pos();
@@ -222,14 +225,15 @@ static bool directionalVitals(const QJsonObject &d) {
     widget.setVitals(74,78,42,45);
     auto frame=widget.grabFramebuffer();
     auto hp=colorBounds(frame,QColor("#51f777")),sp=colorBounds(frame,QColor("#ca83ff"));
-    const auto close=[&](QRect ref,QRect health,QRect spirit) {
+    const auto close=[&](QRect ref,QRect health,QRect spirit,double centerX) {
         const int gap=health.top()-ref.bottom();
         return !ref.isEmpty()&&!health.isEmpty()&&!spirit.isEmpty() &&
-            std::abs(health.center().x()-ref.center().x())<=qRound(5*ratio) &&
-            std::abs(spirit.center().x()-ref.center().x())<=qRound(5*ratio) &&
+            std::abs(health.center().x()-centerX)<=qRound(5*ratio) &&
+            std::abs(spirit.center().x()-centerX)<=qRound(5*ratio) &&
             gap>=qRound(2*ratio) && gap<=qRound(14*ratio);
     };
-    if(!close(body,hp,sp)) {
+    const auto idleFeet=widget.anatomicalFeetForTest();
+    if(!close(body,hp,sp,idleFeet ? idleFeet->x()*ratio : body.center().x())) {
         std::fprintf(stderr,"Idle HUD separated from model: %s\n",qPrintable(d["id"].toString()));return false;
     }
     // A normal turn invalidates the idle reference; attack must not.
@@ -253,7 +257,9 @@ static bool directionalVitals(const QJsonObject &d) {
     const auto refBody=alphaBounds(reference.grabFramebuffer()).translated(
         qRound((widget.canvasOriginOffset().x()-reference.canvasOriginOffset().x())*ratio),
         qRound((widget.canvasOriginOffset().y()-reference.canvasOriginOffset().y())*ratio));
-    if(!close(refBody,hp,sp)) {
+    const auto turnedFeet=reference.anatomicalFeetForTest();
+    const double turnedX=turnedFeet ? (turnedFeet->x()+widget.canvasOriginOffset().x()-reference.canvasOriginOffset().x())*ratio : refBody.center().x();
+    if(!close(refBody,hp,sp,turnedX)) {
         std::fprintf(stderr,"Turned HUD separated from model: %s\n",qPrintable(d["id"].toString()));return false;
     }
     reference.hide();
