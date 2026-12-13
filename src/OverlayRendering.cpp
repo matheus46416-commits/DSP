@@ -633,7 +633,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
                         qRound(center.y() * dpr - pixels.height() * meta.anchor.y() + meta.offset.y() * dpr));
     const bool frontalVictory = m_action == "victory" &&
                                   m_modelPath == "models/Doom/DoomMarine/idle.png";
-    if (mirrorSprite && !directionalIdle && !frontalVictory)
+    if (mirrorSprite && !directionalIdle && (!frontalVictory || m_inBattle))
         frame = frame.mirrored(true, false);
     if (minecraftDeath) {
         painter.translate(center);
@@ -809,7 +809,7 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
     const glm::mat4 view=glm::lookAt(glm::vec3(0.F,1.35F,7.20F),
         glm::vec3(0.F,1.35F,.15F),glm::vec3(0.F,1.F,0.F));
     const float yaw=(m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) *
-        (1.F-m_clips.frontalBlend(activeClip(),visualClipTime()));
+        (m_inBattle ? 1.F : 1.F-m_clips.frontalBlend(activeClip(),visualClipTime()));
     // Height mode is authoritative: old global/action scale overrides
     // do not multiply the requested character height.
     constexpr float visualScale=1.F;
@@ -1075,7 +1075,8 @@ void OverlayWidget::renderFrame() {
     m_hudFacing=(fixedFacing ? m_facingYaw : desiredYaw)>=0.F ? 1 : -1;
     m_hudFacingSettled=!m_spriteFrames.isEmpty() || fixedFacing ||
         std::abs(m_wanderYaw-desiredYaw)<3.F;
-    const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
+    const float yaw = (m_inBattle || !m_wanderEnabled ? m_facingYaw : m_wanderYaw) * (m_inBattle ? 1.F : 1.0F - m_clips.frontalBlend(activeClip(), visualClipTime()));
+    m_renderedFacingYaw = yaw;
     const auto visualAction = m_visual.value("animationOverrides").toObject().value(m_action).toObject();
     const float visualScale = m_targetHeightPx>0 ? 1.F : m_characterSize*float(m_desktopScale) *
         float(dsp::visualNumber(m_visual,"scale",1,.1,4) * dsp::visualNumber(visualAction,"scale",1,.1,4));
@@ -1090,7 +1091,7 @@ void OverlayWidget::renderFrame() {
             width = 1.F + .1F * std::min(1.F, t * 5.F);
         } else if (m_action == "dance" || m_action == "victory") {
             height = .26F * std::abs(std::sin(t * 5.F));
-            spin = t * 4.F;
+            spin = m_inBattle ? 0.F : t * 4.F;
             tilt = .1F * std::sin(t * 5.F);
         } else if (m_action == "wave" || m_action == "attack") {
             tilt = .25F * std::sin(t * 9.F);
