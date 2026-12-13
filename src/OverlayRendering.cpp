@@ -378,6 +378,7 @@ void OverlayWidget::initializeGL() {
             m_spriteScale=dsp::desktopHeightScale(QSizeF(refW,refH),
                 m_targetHeightPx,m_desktopScale,heightReferenceScreen());
             m_effectiveReferenceHeight=refH*m_spriteScale;
+            m_referenceBodyWidth=refW*m_spriteScale;
             m_heightCalibrated=true;
         } else m_spriteScale*=m_desktopScale;
 #ifdef Q_OS_LINUX
@@ -671,7 +672,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
                 spriteRect.topLeft() + QPointF(left * sx, top * sy),
                 QSizeF((right - left + 1) * sx, (bottom - top + 1) * sy));
             QRectF body = painter.transform().mapRect(untransformedBody);
-            if (intro) {
+            if (intro && m_targetHeightPx<=0) {
                 const double sec=property("previewTimeMs").isValid()?property("previewTimeMs").toDouble()/1000.:m_clock.elapsed()/1000.;
                 const auto delta=dsp::summonShift(QPointF(body.center().x(),body.bottom()),sealBounds().center(),(1.6-sec)/.20);
                 const auto inverse=painter.worldTransform().inverted();
@@ -859,6 +860,7 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
     m_heightZoom=dsp::desktopHeightScale(natural,m_targetHeightPx,
         m_desktopScale,heightReferenceScreen());
     m_effectiveReferenceHeight=natural.height()*m_heightZoom;
+    m_referenceBodyWidth=natural.width()*m_heightZoom;
     m_heightCalibrated=true;
     // Reserve a stable locomotion envelope before any visible frame. Use
     // the measured idle foot plus the change in the projected skin envelope,
@@ -946,6 +948,17 @@ void OverlayWidget::renderFrame() {
         }
         // The one-off measurement does not consume the summoning animation.
         if (!property("previewTimeMs").isValid()) m_clock.restart();
+    }
+    if (m_targetHeightPx>0) {
+        if (!m_spriteFrames.isEmpty()) {
+            m_summonAnchor=QPointF(width()/2.+dsp::visualNumber(m_visual,"offsetX",0,-500,500),
+                m_visualPadding+RestingBounds.bottom()*m_viewportScale+dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500));
+        } else {
+            // Use the full-size calibrated idle ground anchor before reveal.
+            const auto groundView=glm::lookAt(glm::vec3(0.F,1.35F,7.20F),glm::vec3(0.F,1.35F,.15F),glm::vec3(0.F,1.F,0.F));
+            if (const auto ground=dsp::projectedAnchor(m_projection*groundView,glm::vec3(0.F),size()))
+                m_summonAnchor=*ground+dsp::visualModelOffset(m_visual,QStringLiteral("idle"));
+        }
     }
     const QVariant previewTime = property("previewTimeMs");
     const float seconds =
@@ -1137,7 +1150,7 @@ void OverlayWidget::renderFrame() {
             m_ghastMouth = QPoint(qRound((1.F + clip.x / clip.w) * width() / 2.F),
                                   qRound((1.F - clip.y / clip.w) * height() / 2.F));
     }
-    if(m_spriteFrames.isEmpty() && intro) {
+    if(m_spriteFrames.isEmpty() && intro && m_targetHeightPx<=0) {
         const auto bounds=projectedSkinBounds(projection*view*wanderModel);
         const auto ground=dsp::projectedAnchor(projection*view,glm::vec3(0.F),size());
         const QPointF base=bounds.isValid()?QPointF(bounds.center().x(),bounds.bottom()):ground.value_or(sealBounds().center());
@@ -1229,7 +1242,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         const bool refresh=dsp::hudReferenceChanged(m_sampledFeet.has_value(),
             m_restHudFacing,m_hudFacing,m_restHudCanvas,size());
         if (dsp::idleHudName(m_action) && !m_canvasResizeQueued && m_hudFacingSettled && refresh) {
-            m_sampledFeet=dsp::vitalsAnchor(QPointF(frameBody.center().x(),frameBody.bottom()),width(),m_visualPadding);
+            const double anatomicalX=m_hudFeetScreen ? m_hudFeetScreen->x() :
+                m_hudHeadScreen ? m_hudHeadScreen->x() : frameBody.center().x();
+            m_sampledFeet=dsp::vitalsAnchor(QPointF(anatomicalX,frameBody.bottom()),width(),m_visualPadding);
             if (!m_groundFoot)
                 m_groundFoot=std::max(0,m_rawVitalsFoot+16);
             m_restHudCanvas=size();
