@@ -158,6 +158,6 @@
   "renderSize": 2.0,
   "viewportScale": 1.0,
   "visual": {},
-  "airborne": false,
+  "airborne": true,
   "targetHeightPx": 126
 }
