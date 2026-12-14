@@ -921,6 +921,17 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         // logical origin. Nothing in the simulation treats a negative foot
         // as a real reference.
         m_groundFoot=std::max(0,int(std::ceil(floor))-canvasOriginOffset().y()+24);
+        // Calibrate before the first visible seal, not after the body appears.
+        if (m_desktopPosition && !isDragging()) {
+            if (const auto *display=QGuiApplication::screenAt(*m_desktopPosition+canvasOriginOffset())) {
+                QPoint p=*m_desktopPosition;
+                p.setY(std::min(p.y(),display->availableGeometry().bottom()-*m_groundFoot-40));
+                if(p!=*m_desktopPosition) {
+                    setDesktopPosition(p);
+                    if(onMoved) onMoved(p);
+                }
+            }
+        }
     }
     // Arrange any required initial padding before the visible summon starts.
     // A resize preserves the focal length and does not recalibrate the model.
@@ -929,6 +940,7 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         if (anchor) {
             QRectF scaled(*anchor+(estimate.topLeft()-*anchor)*m_heightZoom,
                           estimate.size()*m_heightZoom);
+            scaled=scaled.united(sealBounds());
             scaled.adjust(0,0,0,40.);
             expandCanvasIfNeeded(scaled);
         }
@@ -1384,6 +1396,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             m_testHudOrigin=mapToGlobal(QPoint());
         }
     }
+    m_effectDrawBounds={};
     if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;
         const auto frame = m_battleEffectClock.elapsed() * fps / 1000;
@@ -1414,10 +1427,11 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             if (!crop.isEmpty() && !body.isEmpty()) {
                 QPainter effect(renderPaintDevice());
                 effect.setRenderHint(QPainter::SmoothPixmapTransform);
-                QSizeF size = crop.size();
-                size.scale(body.size(), Qt::KeepAspectRatio);
-                effect.drawImage(QRectF(body.center() + dsp::visualEffectOffset(m_visual) - QPointF(size.width(), size.height()) / 2., size),
-                                 atlas, crop.translated(frameRect.topLeft()));
+                // Fill the anatomical rectangle, not a square limited by
+                // the narrowest dimension of a tall character.
+                const QSizeF size=body.size();
+                m_effectDrawBounds=QRectF(body.center()+dsp::visualEffectOffset(m_visual)-QPointF(size.width(),size.height())/2.,size);
+                effect.drawImage(m_effectDrawBounds,atlas,crop.translated(frameRect.topLeft()));
             }
         } else {
             m_battleEffectClock.invalidate();

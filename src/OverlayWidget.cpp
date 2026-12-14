@@ -1720,7 +1720,7 @@ glm::mat4 OverlayWidget::proceduralOffset(const std::string &nodeName) const {
 QRectF OverlayWidget::sealBounds() const {
     if (m_targetHeightPx > 0 && m_referenceBodyWidth > 0.) {
         const QPointF center = m_summonAnchor ? *m_summonAnchor + QPointF(canvasOriginOffset()) : QPointF(width()/2., m_visualPadding+RestingBounds.bottom()*m_viewportScale);
-        const qreal diameter = std::max(24., m_referenceBodyWidth*1.12);
+        const qreal diameter = std::max({32., m_referenceBodyWidth*1.45, m_effectiveReferenceHeight*.85});
         return QRectF(center-QPointF(diameter/2.,diameter*.19), QSizeF(diameter,diameter*.38));
     }
     const qreal inset = m_action == "exorcise" ? 8.0 : 0.0;

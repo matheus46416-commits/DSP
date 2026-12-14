@@ -165,6 +165,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     // Stable model-local floor reference, excluding HUD and transient effects.
     QRectF summonSealForTest() const { return sealBounds(); }
+    QRectF battleEffectBoundsForTest() const { return m_effectDrawBounds; }
     std::optional<QPointF> anatomicalFeetForTest() const { return m_hudFeetScreen; }
     int logicalVitalsFoot() const {
         // Physical ground does not depend on facing, individual animation
@@ -320,6 +321,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QImage m_sharedCompletedFrame;
     QPoint m_sharedFrameOrigin;
     QRectF m_anatomicalBody;
+    QRectF m_effectDrawBounds;
     std::vector<glm::vec3> m_gripWorld;
     std::optional<QPointF> m_gripScreen;
     QRectF m_inputBody;

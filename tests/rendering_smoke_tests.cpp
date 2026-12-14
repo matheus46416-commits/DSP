@@ -1207,8 +1207,8 @@ static bool summonAnatomyRegression() {
         capture();
         const auto seal=w.summonSealForTest();
         const auto sealCenter=seal.center()+QPointF(w.mapToGlobal(QPoint()));
-        if(!seal.isValid() || seal.width()>w.effectiveReferenceHeight()*1.42+1.) {
-            std::fprintf(stderr,"Oversized seal: %s\n",qPrintable(id));return false;
+        if(!seal.isValid() || seal.width()+1.<w.effectiveReferenceHeight()*.85 || seal.width()>std::max(32.,w.effectiveReferenceHeight()*1.25*1.45)+1.) {
+            std::fprintf(stderr,"Non-proportional seal: %s\n",qPrintable(id));return false;
         }
         QRectF previous;
         for(int ms:{1100,1400,1590,1600,1650}) {
