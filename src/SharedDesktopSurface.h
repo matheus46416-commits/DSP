@@ -28,7 +28,9 @@ public:
         setAttribute(Qt::WA_TranslucentBackground);
         setAttribute(Qt::WA_ShowWithoutActivating);
         setMouseTracking(true);
+#ifndef Q_OS_WIN
         setMask(QRegion(QRect(-1,-1,1,1)));
+#endif
     }
     static int hitLayer(const QVector<Layer>& layers, QPoint point) {
         for (int i=layers.size()-1;i>=0;--i)
@@ -37,6 +39,20 @@ public:
     }
     static QRegion dragPresentationRegion(const QRegion &previous,const QRegion &next,bool dragging) {
         return dragging ? previous.united(next) : next;
+    }
+    static QRegion changedLayerRegion(const QVector<Layer> &old,const QVector<Layer> &next) {
+        QRegion dirty;
+        for(const auto &l:old) {
+            auto it=std::find_if(next.cbegin(),next.cend(),[&](const Layer &n){return n.source==l.source;});
+            if(it==next.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit)
+                dirty|=l.hit.boundingRect().translated(l.origin).adjusted(-2,-2,2,2);
+        }
+        for(const auto &l:next) {
+            auto it=std::find_if(old.cbegin(),old.cend(),[&](const Layer &n){return n.source==l.source;});
+            if(it==old.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit)
+                dirty|=l.hit.boundingRect().translated(l.origin).adjusted(-2,-2,2,2);
+        }
+        return dirty;
     }
     static QRegion combinedRegion(const QVector<Layer>& layers) {
         QRegion result;
@@ -60,13 +76,14 @@ public:
         std::stable_sort(next.begin(),next.end(),[](const Layer& a,const Layer& b){
             return int(a.source && a.source->endermanHolding)<int(b.source && b.source->endermanHolding);
         });
+        const QRegion dirty=changedLayerRegion(layers,next);
         layers=std::move(next);
         QRegion region=combinedRegion(layers).intersected(rect());
         if (region.isEmpty()) region=QRegion(QRect(-1,-1,1,1));
         if (!layers.isEmpty() && !isVisible()) show();
         commitRegion(region);
         if (layers.isEmpty()) hide();
-        update();
+        if(!dirty.isEmpty()) update(dirty);
     }
 protected:
     void paintEvent(QPaintEvent*) override {
@@ -98,9 +115,14 @@ protected:
         if (!target) { int i=hitLayer(layers,e->position().toPoint()); if(i>=0)target=layers[i].source; }
         forward(e,target);
         if(captured && captured->isDragging()) {
-            for(auto &layer:layers) if(layer.source==captured) layer.origin=captured->sharedFrameOrigin()-geometry().topLeft();
+            QRegion dirty;
+            for(auto &layer:layers) if(layer.source==captured) {
+                dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
+                layer.origin=captured->sharedFrameOrigin()-geometry().topLeft();
+                dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
+            }
             commitRegion(combinedRegion(layers).intersected(rect()));
-            update();
+            if(!dirty.isEmpty()) update(dirty);
         }
     }
     void mouseReleaseEvent(QMouseEvent* e) override {
@@ -126,7 +148,10 @@ private:
 #ifdef Q_OS_WIN
         // Expanding rather than replacing the native clipping region during
         // capture avoids clipping the previously committed backing-store frame.
-        region=dragPresentationRegion(mask(),region,captured && captured->isDragging());
+        // Windows layered windows already pass through zero-alpha pixels.
+        // Do not change the native clipping region during presentation.
+        nativeInput=region;
+        return;
 #endif
         applyInputRegion(region);
     }

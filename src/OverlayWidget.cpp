@@ -498,7 +498,11 @@ void OverlayWidget::resizeEvent(QResizeEvent *event) {
 void OverlayWidget::refreshRenderInterval() {
     const int fps = dsp::visualRenderFps(m_visual, m_action,
                                         qEnvironmentVariableIntValue("DSP_RENDER_FPS"));
-    const int interval = renderIntervalMs(m_modelPath.endsWith(".png", Qt::CaseInsensitive), fps);
+    int interval = renderIntervalMs(m_modelPath.endsWith(".png", Qt::CaseInsensitive), fps);
+#ifdef Q_OS_WIN
+    if(property("_dspSharedProducer").toBool() && !property("previewTimeMs").isValid() && qEnvironmentVariableIntValue("DSP_WINDOWS_UNLIMITED_RENDER")==0)
+        interval=std::max(interval, 40); // 25 FPS ceiling per producer on older hardware
+#endif
     // Updating an active QTimer restarts it; avoid that when the cadence
     // is unchanged. The central clock reads the same live interval.
     if (m_renderTimer && m_renderTimer->interval() != interval)

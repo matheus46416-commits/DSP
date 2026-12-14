@@ -1286,6 +1286,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     QRectF frameBody;
     const qreal ratio=devicePixelRatioF();
     const int w=qRound(width()*ratio), h=qRound(height()*ratio);
+    bool bodyPixelsCurrent=false;
     if (!intro && w>0 && h>0) {
         if (!m_spriteFrames.isEmpty() && m_inputBody.isValid() && !exorcising) {
             frameBody=m_inputBody.intersected(QRectF(rect()));
@@ -1294,6 +1295,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             pixels.resize(qsizetype(w)*h*4);
             { PerformanceProbe::Sample read(headReadProbe,"frameBodyRead",true);
               glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data()); }
+            bodyPixelsCurrent=true;
             int left=w,right=-1,top=h,bottom=-1;
             for (int y=0;y<h;++y) {
                 const auto *row=reinterpret_cast<const unsigned char*>(pixels.constData())+qsizetype(y)*w*4;
@@ -1402,7 +1404,8 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     if(!intro && frameBody.isValid() && w>0 && h>0) {
         glBindFramebuffer(GL_FRAMEBUFFER,drawTarget);
         auto &bodyPixels=auxiliaryReadPixels(); bodyPixels.resize(qsizetype(w)*h*4);
-        glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,bodyPixels.data());
+        if(!bodyPixelsCurrent || frameLift!=0) glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,bodyPixels.data());
+        QVector<QRect> runs;
         for(int y=0;y<h;++y) {
             const auto *row=reinterpret_cast<const unsigned char*>(bodyPixels.constData())+qsizetype(h-1-y)*w*4;
             int start=-1;
@@ -1411,10 +1414,13 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 if(opaque && start<0) start=x;
                 if(!opaque && start>=0) {
                     const QRectF run(start/ratio,y/ratio,(x-start)/ratio,1./ratio);
-                    m_itemBodyRegion|=QRegion(run.toAlignedRect().translated(-canvasOriginOffset()));start=-1;
+                    runs.append(run.toAlignedRect().translated(-canvasOriginOffset()));start=-1;
                 }
             }
         }
+        // Merge scanline runs once rather than repeatedly unioning a growing region.
+        if(ratio==1. && !runs.isEmpty()) m_itemBodyRegion.setRects(runs.constData(),int(runs.size()));
+        else for(const auto &run:runs) m_itemBodyRegion|=QRegion(run);
     }
     // Prefer actual skeletal landmarks. For assets without a skeleton,
     // use the visible body as a fallback only when no authored anatomy exists.

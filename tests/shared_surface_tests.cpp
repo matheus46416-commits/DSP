@@ -34,6 +34,12 @@ int main() {
            !Surface::dragPresentationRegion(old,next,true).contains(next.boundingRect()) ||
            Surface::dragPresentationRegion(old,next,false)!=next) return 11;
     }
+    QVector<Surface::Layer> before{{{},QPoint(10,20),QImage(32,32,QImage::Format_RGBA8888),QRegion(QRect(0,0,32,32))}};
+    auto after=before;
+    if(!Surface::changedLayerRegion(before,after).isEmpty())return 12;
+    after[0].origin+=QPoint(50,0);
+    const auto dirty=Surface::changedLayerRegion(before,after);
+    if(!dirty.contains(QPoint(10,20))||!dirty.contains(QPoint(60,20))||dirty.contains(QPoint(500,500)))return 13;
     std::puts("Shared desktop geometry, frame lifetime, drag continuity and facing passed");
     return 0;
 }
