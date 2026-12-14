@@ -71,6 +71,9 @@ protected:
         painter.setCompositionMode(QPainter::CompositionMode_Source);
         painter.fillRect(rect(),Qt::transparent);
         painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+#ifdef Q_OS_WIN
+        painter.setRenderHint(QPainter::SmoothPixmapTransform,true);
+#endif
         for (const auto& layer:layers) {
             if(layer.source && layer.source->carriedBy && !layer.source->carriedBy->carryRearFrame().isNull() && !layer.source->carriedBy->carryFrontFrame().isNull()) continue;
             if(layer.source && layer.source->endermanHolding && !layer.source->carryRearFrame().isNull() && !layer.source->carryFrontFrame().isNull()) {

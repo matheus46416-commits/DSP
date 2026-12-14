@@ -270,10 +270,8 @@ OverlayWidget::~OverlayWidget() {
 #ifdef Q_OS_WIN
         releaseIndependentGl();
 #endif
-#ifdef Q_OS_LINUX
         m_linuxFrameDevice.reset();
         m_linuxFrameFbo.reset();
-#endif
         resetAsyncMaskReadback();
         destroyGlResources();
         doneCurrent();
@@ -551,9 +549,7 @@ void OverlayWidget::hideEvent(QHideEvent *event) {
 }
 
 QPaintDevice *OverlayWidget::renderPaintDevice() {
-#ifdef Q_OS_LINUX
     if (m_linuxFrameActive && m_linuxFrameDevice) return m_linuxFrameDevice.get();
-#endif
 #ifdef Q_OS_WIN
     if (m_independentPaintDevice) return m_independentPaintDevice;
 #endif
@@ -561,7 +557,7 @@ QPaintDevice *OverlayWidget::renderPaintDevice() {
 }
 
 void OverlayWidget::setStraightAlphaBlend() {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
     if (m_linuxFrameActive) {
         glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
         return;
@@ -1441,8 +1437,12 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     };
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode(modes[0]));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode(modes[1]));
-    const bool smooth = nativeGlb && (m_modelPath.endsWith("/HellBiker.glb",Qt::CaseInsensitive) ||
-        m_visual.value("smoothMaterials").toObject().value(materialKey).toBool(false));
+    const bool smooth =
+#ifdef Q_OS_WIN
+        qEnvironmentVariableIntValue("DSP_WINDOWS_PIXEL_TEXTURES") != 1 ||
+#endif
+        (nativeGlb && (m_modelPath.endsWith("/HellBiker.glb",Qt::CaseInsensitive) ||
+        m_visual.value("smoothMaterials").toObject().value(materialKey).toBool(false)));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, smooth ? GL_LINEAR : GL_NEAREST);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);

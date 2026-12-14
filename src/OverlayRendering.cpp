@@ -51,7 +51,6 @@
 #include <string_view>
 
 namespace {
-#ifdef Q_OS_LINUX
 class LinuxFramePaintDevice final : public QOpenGLPaintDevice {
     QOpenGLFramebufferObject &m_target;
 public:
@@ -59,7 +58,6 @@ public:
         : QOpenGLPaintDevice(target.size()),m_target(target) {}
     void ensureActiveTarget() override {m_target.bind();}
 };
-#endif
 // Both readbacks run sequentially on the GUI thread; no per-character duplication.
 QByteArray &auxiliaryReadPixels() { static QByteArray buffer; return buffer; }
 
@@ -230,12 +228,10 @@ QImage sharedSpriteFrame(const QString &path) {
 
 void OverlayWidget::initializeGL() {
     initializeOpenGLFunctions();
-#ifdef Q_OS_LINUX
     // A recreated Qt context must never reuse an FBO from the old one.
     m_linuxFrameDevice.reset();
     m_linuxFrameFbo.reset();
     m_linuxShapeSamplePending=false;
-#endif
     if (qEnvironmentVariableIntValue("DSP_PERF") == 1) {
         const auto string = [this](GLenum name) {
             const auto *value = glGetString(name);
@@ -717,6 +713,10 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
 void OverlayWidget::paintGL() {
 #ifdef Q_OS_WIN
     if (m_independentActive && !m_independentPaintDevice) return;
+    if (!m_independentPaintDevice && property("_dspSharedProducer").toBool()) {
+        renderIsolatedLinuxFrame();
+        return;
+    }
 #endif
     PerformanceProbe::Sample sample(performanceProbe,"paintGL");
 #ifdef Q_OS_LINUX
@@ -729,7 +729,6 @@ void OverlayWidget::paintGL() {
     renderFrame();
 }
 
-#ifdef Q_OS_LINUX
 void OverlayWidget::renderIsolatedLinuxFrame() {
     // Qt owns only the presentation destination. All draws and readbacks
     // for the model, sprite, seal and HUD use our own complete RGBA8 FBO.
@@ -781,7 +780,7 @@ void OverlayWidget::renderIsolatedLinuxFrame() {
         m_shapeDirty=true;
     }
     if(!m_linuxFrameDevice || !m_linuxFrameFbo->bind()) {
-        qWarning()<<"DSP isolated Linux framebuffer unavailable:"<<m_modelPath<<pixels;
+        qWarning()<<"DSP isolated framebuffer unavailable:"<<m_modelPath<<pixels;
         glBindFramebuffer(GL_FRAMEBUFFER,destination);
         setProperty("_dspIsolatedFrameReady",false);
         return;
@@ -812,10 +811,11 @@ void OverlayWidget::renderIsolatedLinuxFrame() {
         m_shapeDirty=true;
         return;
     }
+#ifdef Q_OS_LINUX
     if(m_linuxShapeSamplePending)queueLinuxShapeCommit();
+#endif
     setProperty("_dspIsolatedFrameReady",true);
 }
-#endif
 
 bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
     // The calibration draw is never presented. It contains a complete,
