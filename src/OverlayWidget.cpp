@@ -1553,7 +1553,7 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
     const float pace = float(std::clamp(std::abs(m_wanderVelocity.x()) / 55., 0., 1.));
     if (endermanHolding && m_modelPath == "models/Minecraft/Enderman/enderman.obj" &&
         (boneName.startsWith("rightArm") || boneName.startsWith("leftArm"))) {
-        constexpr float liftDegrees = 75.F;
+        constexpr float liftDegrees = 25.F;
         const glm::vec3 shoulder(boneName.startsWith("right") ? .3125F : -.3125F, 2.375F, 0.F);
         offset = rotateAt(shoulder, glm::radians(liftDegrees), glm::vec3(1, 0, 0));
     }
