@@ -986,6 +986,13 @@ void Service::syncWindows() {
             w->onDoubleClick = [publishInput] { publishInput(InteractionEventType::DoubleClick); };
             w->onDragStart = [publishInput] { publishInput(InteractionEventType::DragStart); };
             w->onDragEnd = [publishInput] { publishInput(InteractionEventType::DragEnd); };
+            w->onSummonPositionCalibrated = [this,id](QPoint logical) {
+                auto unit=manager.instances.find(id);
+                if(unit==manager.instances.end()) return;
+                unit->position=logical;
+                unit->pet={};
+                dirty=true;
+            };
             w->onMoved = [this, id, crash](QPoint position) {
                 auto unit = manager.instances.find(id);
                 if (unit == manager.instances.end())

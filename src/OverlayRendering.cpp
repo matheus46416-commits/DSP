@@ -928,7 +928,7 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
                 p.setY(std::min(p.y(),display->availableGeometry().bottom()-*m_groundFoot-40));
                 if(p!=*m_desktopPosition) {
                     setDesktopPosition(p);
-                    if(onMoved) onMoved(p);
+                    if(onSummonPositionCalibrated) onSummonPositionCalibrated(p);
                 }
             }
         }

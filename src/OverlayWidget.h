@@ -239,7 +239,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     std::function<void(const QString &)> onAction;
     std::function<void()> onClick, onDoubleClick, onDragStart, onDragEnd;
-    std::function<void(QPoint)> onMoved;
+    std::function<void(QPoint)> onMoved, onSummonPositionCalibrated;
     std::function<QString(const QString &)> onCommand;
 
   protected:
