@@ -8,7 +8,7 @@ namespace dsp {
 inline QPoint carryAttachment(QPointF grip,QRect carrier,QRect passenger,bool right) {
     // Hold at the hands, below the head; oversized passengers extend down
     // instead of covering the carrier face. Keep the grip inside their body.
-    const double top=std::max(grip.y()-passenger.height()*.25,carrier.top()+carrier.height()*.30);
+    const double top=grip.y()-passenger.height()*.5;
     const double x=grip.x()-passenger.center().x();
     return QPoint(qRound(x),qRound(top-passenger.top()));
 }
@@ -19,8 +19,7 @@ inline int approachGround(int y,int ground,double dt) {
 inline int hudSafeGround(QRect bounds, int workAreaBottom, int logicalFoot) {
     constexpr int vitalsClearance = 40;
     if (logicalFoot < 0) return bounds.bottom();
-    return std::max(bounds.top(), std::min(bounds.bottom(),
-        workAreaBottom - logicalFoot - vitalsClearance));
+    return std::max(bounds.top(), workAreaBottom - logicalFoot - vitalsClearance);
 }
 struct WanderPolicy {
     QRect bounds;

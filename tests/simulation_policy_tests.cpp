@@ -16,7 +16,9 @@ int main(int argc, char **argv) {
     const QPointF grip(65,85);
     const auto attached=passenger.translated(carryAttachment(grip,carrier,passenger,true));
     check(attached.contains(grip.toPoint()),"passenger intersects hand grip");
-    check(attached.top()>=50,"passenger does not cover carrier face");
+    check((attached.center()-grip.toPoint()).manhattanLength()<=2,"grip at passenger midpoint");
+    check(hudSafeGround(QRect(0,0,500,500),700,80)+80==660,"common ground short");
+    check(hudSafeGround(QRect(0,0,500,500),700,200)+200==660,"common ground tall");
     qint64 previous = 1000;
     check(std::abs(simulation::advanceTickTime(1033, previous) - .033) < 1e-9 &&
           previous == 1033, "normal tick");

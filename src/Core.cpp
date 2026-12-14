@@ -419,6 +419,11 @@ void WanderState::advance(QPoint &current, const QRect &bounds, bool airborne, b
                 if (!occupied || !occupied(next.toPoint())) {
                     velocity = delta * (speed / distance);
                     position = next;
+                } else {
+                    // End a blocked movement rather than retrying the same
+                    // direction every frame at an obstacle.
+                    phase=Resting;
+                    remaining=1.5+2.*rng.generateDouble();
                 }
             }
         }

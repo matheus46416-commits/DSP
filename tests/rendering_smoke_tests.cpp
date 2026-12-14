@@ -961,6 +961,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
             const int foot=widget.logicalVitalsFoot();
             if (foot<0) { fail("missing resting foot reference",direction); ok=false; }
             const int ground=dsp::hudSafeGround(nominal,area.bottom(),foot);
+            if(foot>=0 && ground+foot!=area.bottom()-40 && ground!=nominal.top()) {fail("inconsistent ground plane",direction);ok=false;}
             QRect movement=nominal;
             movement.setBottom(ground);
             const QPoint pad=widget.canvasOriginOffset();
@@ -1006,6 +1007,12 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 widget.setDesktopPosition(position);
                 QApplication::processEvents();
                 widget.grabFramebuffer();
+                const auto panel=widget.vitalsPanelBounds();
+                const auto anatomy=widget.anatomicalBoundsForTest();
+                const auto feet=widget.anatomicalFeetForTest();
+                if(panel.isEmpty() || !anatomy.isValid() || std::abs(panel.center().x()-(feet?feet->x():anatomy.center().x()))>3.) {
+                    fail("moving HUD horizontal drift",QString::number(frame)); ok=false;
+                }
                 const int root=widget.presentedLogicalY();
                 minRoot=std::min(minRoot,root);maxRoot=std::max(maxRoot,root);
                 minPhysical=std::min(minPhysical,position.y());maxPhysical=std::max(maxPhysical,position.y());

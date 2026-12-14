@@ -1085,7 +1085,8 @@ void OverlayWidget::renderFrame() {
         ? float(m_renderFrameClock.nsecsElapsed()) / 1.e9F : 1.F / 60.F;
     m_renderFrameClock.restart();
     const float yawBlend = previewTime.isValid() ? .16F : wanderYawBlend(frameSeconds);
-    m_wanderYaw += yawBlend * (desiredYaw - m_wanderYaw);
+    if (!m_inBattle && std::abs(m_wanderVelocity.x())>1.) m_wanderYaw=desiredYaw;
+    else m_wanderYaw += yawBlend * (desiredYaw - m_wanderYaw);
     // Direction changes are presentation changes; clip-driven yaw is not.
     // Wait for a walking turn to settle instead of caching a transitional pose.
     const bool fixedFacing=m_inBattle;
@@ -1512,7 +1513,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 +QPointF(m_visualPadding,m_visualPadding);
             const double bottom=frameBody.isValid()?frameBody.bottom():feet.y()-frameLift;
             const int y=dsp::vitalsTextBelow(bottom);
-            const int feetX=qRound(feet.x());
+            const int feetX=qRound(m_hudFeetScreen ? m_hudFeetScreen->x() : m_anatomicalBody.isValid() ? m_anatomicalBody.center().x() : feet.x());
             const auto hpPanel=drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
             const auto spPanel=drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);
             if (!hpPanel.isEmpty() && !spPanel.isEmpty())
@@ -1520,7 +1521,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         const QPointF labelAnchor = stableDragonLabel
             ? QPointF(width() / 2., m_visualPadding + RestingBounds.top() * m_viewportScale)
-            : spriteHead.value_or(m_headAnchor);
+            : m_hudHeadScreen ? *m_hudHeadScreen-QPointF(0,frameLift) : m_anatomicalBody.isValid() ? QPointF(m_anatomicalBody.center().x(),m_anatomicalBody.top()) : spriteHead.value_or(m_headAnchor);
         const int head = qRound(labelAnchor.y());
         const int headCenter = qRound(labelAnchor.x());
         const int top = std::max(5, visible.top() + 4);
