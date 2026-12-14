@@ -1,0 +1,16 @@
+{
+  "id": "frozen-clock",
+  "name": "Frozen Clock",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "freeze",
+    "target": "enemies",
+    "turns": 1
+  }
+}

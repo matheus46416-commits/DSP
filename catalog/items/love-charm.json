@@ -1,0 +1,16 @@
+{
+  "id": "love-charm",
+  "name": "Love Charm",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "charm",
+    "target": "enemies",
+    "turns": 2
+  }
+}

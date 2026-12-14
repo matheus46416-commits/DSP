@@ -1,0 +1,16 @@
+{
+  "id": "plague-banner",
+  "name": "Plague Banner",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "poison",
+    "target": "everyone",
+    "turns": 3
+  }
+}

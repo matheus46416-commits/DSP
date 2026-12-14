@@ -1,0 +1,16 @@
+{
+  "id": "broken-heart",
+  "name": "Broken Heart",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "charm",
+    "target": "self",
+    "turns": 2
+  }
+}

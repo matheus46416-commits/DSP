@@ -233,6 +233,29 @@ class TeamBattleController {
     QMap<QString, QStringList> manualMoves() const;
     bool hasSnowWard(int team) const { return active_ && team >= 0 && team < 2 && snowWard[team]; }
     bool participated(const QString &id) const { return teamOf(id) >= 0; }
+    // Opening item conditions deliberately bypass affinity rolls: the item
+    // defines the initial state of the encounter, not a castable skill.
+    QStringList applyItemCondition(const QString &collector,const QString &condition,const QString &scope,int turns) {
+        const int team=active_?teamOf(collector):-1;
+        if(team<0 || turns<1 || turns>10 ||
+           !QStringList{"charm","sleep","poison","shock","freeze","panic","mute","fear","burn","curse","berserk"}.contains(condition)) return {};
+        QStringList targets;
+        if(scope=="self") targets={collector};
+        else if(scope=="allies") targets=living(team);
+        else if(scope=="enemies") targets=living(1-team);
+        else if(scope=="everyone") targets=living(team)+living(1-team);
+        QStringList applied;
+        for(const auto &id:targets) {
+            const auto unit=manager.instances.constFind(id);
+            if(unit==manager.instances.cend()||unit->removing||unit->stats.hp<=0) continue;
+            const QString source=teamOf(id)==team?QString():collector;
+            // Repeated pickup refreshes the condition. Different conditions
+            // follow the existing engine's single-condition, last-wins rule.
+            conditions[id]={condition,turns,source};
+            applied.append(id);
+        }
+        return applied;
+    }
     bool applyItemStage(const QString &id,const QString &stat,int delta) {
         const int team=active_?teamOf(id):-1;
         if(team<0) return false;

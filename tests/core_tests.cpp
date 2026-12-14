@@ -31,6 +31,28 @@ int main(int argc, char **argv) {
                                       "Izanagi", "Demi-Fiend", "Kirby", "Ness", "Lucas",
                                       "PainElemental", "IceClimbers", "Isabelle", "Jigglypuff", "PacMan"})
         check(!c.find(id), "removed species");
+    // Real battle controller, both encounter modes. Conditions must only
+    // affect the selected side and never leak into a subsequent encounter.
+    for(bool boss:{false,true}) {
+        DemonManager itemsManager(c);
+        const auto a=itemsManager.summon("JackFrost",QPoint(0,0),&e);
+        const auto b=itemsManager.summon("BlackFrost",QPoint(300,0),&e);
+        const auto ally=itemsManager.summon("Snowman",QPoint(600,0),&e);
+        check(!a.isEmpty()&&!b.isEmpty()&&!ally.isEmpty(),"item battle participants");
+        TeamBattleController encounter(itemsManager,c);
+        check(encounter.start({a,ally},{b},&e,false,boss),"item encounter start");
+        for(const auto &condition:QStringList{"charm","sleep","poison","shock","freeze","panic","mute","fear","burn","curse","berserk"}) {
+            check(encounter.applyItemCondition(a,condition,"enemies",2)==QStringList{b},"enemy condition scope");
+            check(encounter.status(b)==condition && encounter.status(a).isEmpty() && encounter.status(ally).isEmpty(),"enemy only");
+            check(encounter.applyItemCondition(a,condition,"enemies",3)==QStringList{b},"repeat condition");
+        }
+        check(encounter.applyItemCondition(a,"sleep","self",2)==QStringList{a} && encounter.status(a)=="sleep" && encounter.status(ally).isEmpty(),"self curse");
+        check(encounter.applyItemCondition(a,"poison","allies",3).size()==2 && encounter.status(ally)=="poison","allied curse");
+        check(encounter.applyItemCondition(a,"shock","everyone",1).size()==3,"global condition");
+        check(encounter.applyItemCondition(a,"invalid","everyone",1).isEmpty(),"reject unknown condition");
+        encounter.cancel();
+        check(encounter.applyItemCondition(a,"sleep","enemies",2).isEmpty(),"no effects outside battle");
+    }
     const auto *minecraftZombie = c.find("MinecraftZombie");
     const auto *herobrine = c.find("Herobrine");
     const auto *pikachu = c.find("Pikachu");

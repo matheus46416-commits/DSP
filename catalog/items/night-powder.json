@@ -1,0 +1,16 @@
+{
+  "id": "night-powder",
+  "name": "Night Powder",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "sleep",
+    "target": "enemies",
+    "turns": 3
+  }
+}

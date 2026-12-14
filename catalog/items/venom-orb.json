@@ -1,0 +1,16 @@
+{
+  "id": "venom-orb",
+  "name": "Venom Orb",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "poison",
+    "target": "enemies",
+    "turns": 4
+  }
+}

@@ -57,6 +57,18 @@ void Service::applyItem(const QString &id,const PendingItem &item) {
     if(unit==manager.instances.end() || unit->removing || unit->stats.hp<=0) return;
     const auto *species=catalog.find(unit->species);
     if(!species) return;
+    if(item.effect.kind=="condition") {
+        if(!battle.active() || !battle.participated(id)) {pendingItems[id].append(item);return;}
+        const auto targets=battle.applyItemCondition(id,item.effect.condition,item.effect.target,item.effect.turns);
+        for(const auto &target:targets) {
+            if(auto *w=windows.value(target)) {
+                w->setCombatStatus(item.effect.condition);
+                w->showMoveName(item.name);
+            }
+        }
+        logEvent(QString("Item %1: %2 -> %3").arg(item.name,item.effect.condition,targets.join(", ")));
+        return;
+    }
     if(item.effect.kind=="scale") {
         itemScales[id]={item.effect.scale,simulationTime()+1000LL*item.effect.durationSeconds};
         if(auto *w=windows.value(id)) w->showMoveName(item.name);

@@ -25,6 +25,13 @@ int main(int argc,char **argv){
     PendingItems pending;pending["a"].append({"red",d->effect});pending["a"].append({"red",d->effect});
     check(takeBattleItems(pending,"b").isEmpty() && pending.contains("a"),"nonparticipant retains effect");
     check(takeBattleItems(pending,"a").size()==2 && takeBattleItems(pending,"a").isEmpty(),"one-shot consumption");
+    QFile condition(dir.filePath("items/condition.json"));
+    check(condition.open(QIODevice::WriteOnly),"write condition");
+    condition.write(R"({"id":"sleep","visual":{"type":"square"},"effect":{"kind":"condition","trigger":"nextBattle","condition":"sleep","target":"enemies","turns":3}})");condition.close();
+    check(c.load(root.path()).isEmpty(),"load condition definition");
+    auto *sleep=c.find("sleep");
+    check(sleep && sleep->effect.condition=="sleep" && sleep->effect.target=="enemies" && sleep->effect.turns==3,"condition metadata");
+    QFile::remove(condition.fileName());
     QFile::remove(f.fileName());check(c.load(root.path()).isEmpty()&&c.ids().isEmpty(),"removed definition stays absent");
     return 0;
 }

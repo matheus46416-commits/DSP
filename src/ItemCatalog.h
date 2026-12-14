@@ -19,6 +19,8 @@ struct ItemEffect {
     int percent=0;
     bool nextBattle=false;
     QString kind="resource",stat;
+    QString condition,target="self";
+    int turns=2;
     int stages=0,durationSeconds=20;
     double scale=1.25;
     int apply(int current,int maximum) const {
@@ -58,13 +60,20 @@ public:
             d.effect.nextBattle=trigger=="nextBattle";
             d.effect.kind=effect.value("kind").toString("resource");
             d.effect.stat=effect.value("stat").toString();
+            d.effect.condition=effect.value("condition").toString();
+            d.effect.target=effect.value("target").toString("self");
+            d.effect.turns=effect.value("turns").toInt(2);
             d.effect.stages=effect.value("stages").toInt();
             d.effect.durationSeconds=effect.value("durationSeconds").toInt(20);
             d.effect.scale=effect.value("scale").toDouble(1.25);
             const bool validEffect=(d.effect.kind=="resource" && (d.effect.resource=="hp"||d.effect.resource=="sp") && d.effect.percent!=0 && d.effect.percent>=-100 && d.effect.percent<=100) ||
                 (d.effect.kind=="scale" && d.effect.scale>=.5 && d.effect.scale<=2. && d.effect.durationSeconds>=1 && d.effect.durationSeconds<=300) ||
                 (d.effect.kind=="stage" && QStringList{"attack","defense","accuracy","magic","evasion"}.contains(d.effect.stat) && d.effect.stages!=0 && std::abs(d.effect.stages)<=4) ||
-                (d.effect.kind=="encounter" && !d.effect.nextBattle);
+                (d.effect.kind=="encounter" && !d.effect.nextBattle) ||
+                (d.effect.kind=="condition" && d.effect.nextBattle &&
+                 QStringList{"charm","sleep","poison","shock","freeze","panic","mute","fear","burn","curse","berserk"}.contains(d.effect.condition) &&
+                 QStringList{"self","allies","enemies","everyone"}.contains(d.effect.target) &&
+                 d.effect.turns>=1 && d.effect.turns<=10);
             if(parse.error!=QJsonParseError::NoError || !doc.isObject() || d.id.isEmpty() ||
                definitions.contains(d.id) || d.size<12 || d.size>128 ||
                (trigger!="contact" && trigger!="nextBattle") ||

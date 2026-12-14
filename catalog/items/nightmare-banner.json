@@ -1,0 +1,16 @@
+{
+  "id": "nightmare-banner",
+  "name": "Nightmare Banner",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "panic",
+    "target": "allies",
+    "turns": 2
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "thunder-seal",
+  "name": "Thunder Seal",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "shock",
+    "target": "enemies",
+    "turns": 2
+  }
+}

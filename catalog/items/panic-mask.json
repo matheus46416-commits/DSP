@@ -1,0 +1,16 @@
+{
+  "id": "panic-mask",
+  "name": "Panic Mask",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "panic",
+    "target": "enemies",
+    "turns": 2
+  }
+}
