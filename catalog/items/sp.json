@@ -1,0 +1,14 @@
+{
+  "id": "sp",
+  "name": "SP Recovery",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "trigger": "contact",
+    "resource": "sp",
+    "percent": 30
+  }
+}

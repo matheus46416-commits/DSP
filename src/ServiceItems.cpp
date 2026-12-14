@@ -57,6 +57,17 @@ void Service::applyItem(const QString &id,const PendingItem &item) {
     if(unit==manager.instances.end() || unit->removing || unit->stats.hp<=0) return;
     const auto *species=catalog.find(unit->species);
     if(!species) return;
+    if(item.effect.kind=="scale") {
+        itemScales[id]={item.effect.scale,simulationTime()+1000LL*item.effect.durationSeconds};
+        if(auto *w=windows.value(id)) w->showMoveName(item.name);
+        return;
+    }
+    if(item.effect.kind=="stage") {
+        if(!battle.applyItemStage(id,item.effect.stat,item.effect.stages)) pendingItems[id].append(item);
+        else if(auto *w=windows.value(id)) w->showMoveName(item.name);
+        return;
+    }
+    if(item.effect.kind=="encounter") {itemEncounterRequested=true;randomSchedule.start(simulationTime());return;}
     auto &value=item.effect.resource=="hp"?unit->stats.hp:unit->stats.mp;
     const int before=value;
     value=item.effect.apply(value,item.effect.resource=="hp"?unit->maxHp(*species):unit->maxMp(*species));
@@ -72,6 +83,7 @@ void Service::applyOpeningItems(const QStringList &participants) {
         for(const auto &item:takeBattleItems(pendingItems,id)) applyItem(id,item);
 }
 void Service::tickItems(double dt) {
+    for(auto it=itemScales.begin();it!=itemScales.end();) if(!manager.instances.contains(it.key())||it.value().second<=simulationTime()) it=itemScales.erase(it);else ++it;
     for(auto it=pendingItems.begin();it!=pendingItems.end();)
         if(!manager.instances.contains(it.key())) it=pendingItems.erase(it);else ++it;
     if(demonsHidden || interactionPresentationActive()) {
@@ -94,9 +106,9 @@ void Service::tickItems(double dt) {
         for(const auto &unit:manager.instances) {
             auto *w=windows.value(unit.id);
             if(!w || !w->isVisible() || !w->summonFinished() || unit.removing || unit.stats.hp<=0 || w->swallowed) continue;
-            const QRect body=w->logicalAnatomicalBounds().translated(unit.position);
-            if(body.isValid() && swept.intersects(QRectF(body)) && body.top()<first) {
-                recipient=unit.id;first=body.top();
+            const QRegion body=w->itemCollisionRegion().translated(unit.position);
+            if(!body.isEmpty() && itemTouchesBody(swept,body) && body.boundingRect().top()<first) {
+                recipient=unit.id;first=body.boundingRect().top();
             }
         }
         if(!recipient.isEmpty()) {
@@ -117,5 +129,6 @@ void Service::tickItems(double dt) {
         if(!item.window->isVisible()) item.window->show();
         ++it;
     }
+    if(itemEncounterRequested) randomEncounter(simulationTime());
 }
 }

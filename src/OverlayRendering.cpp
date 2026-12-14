@@ -1380,6 +1380,25 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         m_renderedLogicalY=actualY-frameLift;
         m_inputBody=frameBody;
     }
+    // Collision uses actual body alpha before HUD, not the anatomy rectangle.
+    m_itemBodyRegion=QRegion();
+    if(!intro && frameBody.isValid() && w>0 && h>0) {
+        glBindFramebuffer(GL_FRAMEBUFFER,drawTarget);
+        auto &bodyPixels=auxiliaryReadPixels(); bodyPixels.resize(qsizetype(w)*h*4);
+        glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,bodyPixels.data());
+        for(int y=0;y<h;++y) {
+            const auto *row=reinterpret_cast<const unsigned char*>(bodyPixels.constData())+qsizetype(h-1-y)*w*4;
+            int start=-1;
+            for(int x=0;x<=w;++x) {
+                const bool opaque=x<w && row[x*4+3]>48;
+                if(opaque && start<0) start=x;
+                if(!opaque && start>=0) {
+                    const QRectF run(start/ratio,y/ratio,(x-start)/ratio,1./ratio);
+                    m_itemBodyRegion|=QRegion(run.toAlignedRect().translated(-canvasOriginOffset()));start=-1;
+                }
+            }
+        }
+    }
     // Prefer actual skeletal landmarks. For assets without a skeleton,
     // use the visible body as a fallback only when no authored anatomy exists.
     // A nominal viewport height is not the height of a rendered character.

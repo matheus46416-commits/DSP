@@ -1,0 +1,13 @@
+{
+  "id": "battle",
+  "name": "Instant Battle",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "encounter",
+    "trigger": "contact"
+  }
+}

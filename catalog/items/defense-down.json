@@ -1,0 +1,15 @@
+{
+  "id": "defense-down",
+  "name": "Defense Down",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "defense",
+    "stages": -2
+  }
+}

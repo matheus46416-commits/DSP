@@ -1,3 +1,4 @@
+#include "ItemCatalog.h"
 #include <limits>
 #include "OverlayWidget.h"
 #include "Core.h"
@@ -871,6 +872,20 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
     widget.setAnimation("idle",0.);
     auto idle=settle();
     if (idle.isNull() || modelAlphaBounds(idle).isEmpty()) return fail("empty idle frame");
+    // Use the production collision region of each rendered asset, in both directions.
+    for(bool right:{true,false}) {
+        widget.setBattleFacing(right,true);settle();
+        const auto region=widget.itemCollisionRegion();
+        if(region.isEmpty()) return fail("empty item collision region");
+        const auto box=region.boundingRect();
+        for(int pickup=0;pickup<2;++pickup) {
+            dsp::ItemFall item;item.position=QPointF(box.center().x()-14,box.top()-100);
+            bool collected=false;
+            for(int n=0;n<100 && !collected;++n) collected=dsp::itemTouchesBody(item.advance(.033,box.bottom()+100),region);
+            if(!collected) return fail("item missed character during fall");
+        }
+        if(dsp::itemTouchesBody(QRectF(box.right()+10,box.top(),28,box.height()),region)) return fail("item collected without contact");
+    }
     // A body-only framebuffer is measured independently of the HUD. Use the
     // rectangles actually passed to QPainter::fillRect, not the colored text
     // alone: black panel padding can overlap a model even if its glyphs do not.

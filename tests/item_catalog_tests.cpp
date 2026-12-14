@@ -22,9 +22,9 @@ int main(int argc,char **argv){
     check(sweep.intersects(QRectF(10,60,28,5)),"swept pickup prevents tunneling");
     for(int i=0;i<100;++i)fall.advance(.1,400);
     check(fall.bounds().bottom()==400 && fall.landedAge>0,"land at shared floor");
-    PendingItems pending;pending["a"].append({"red",d->effect});
+    PendingItems pending;pending["a"].append({"red",d->effect});pending["a"].append({"red",d->effect});
     check(takeBattleItems(pending,"b").isEmpty() && pending.contains("a"),"nonparticipant retains effect");
-    check(takeBattleItems(pending,"a").size()==1 && takeBattleItems(pending,"a").isEmpty(),"one-shot consumption");
+    check(takeBattleItems(pending,"a").size()==2 && takeBattleItems(pending,"a").isEmpty(),"one-shot consumption");
     QFile::remove(f.fileName());check(c.load(root.path()).isEmpty()&&c.ids().isEmpty(),"removed definition stays absent");
     return 0;
 }

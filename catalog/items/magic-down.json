@@ -1,0 +1,15 @@
+{
+  "id": "magic-down",
+  "name": "Magic Down",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "magic",
+    "stages": -1
+  }
+}

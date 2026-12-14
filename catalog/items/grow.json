@@ -1,0 +1,15 @@
+{
+  "id": "grow",
+  "name": "Growth",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "scale",
+    "trigger": "contact",
+    "scale": 1.4,
+    "durationSeconds": 25
+  }
+}

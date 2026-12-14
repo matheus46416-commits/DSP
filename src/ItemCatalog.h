@@ -8,6 +8,7 @@
 #include <QList>
 #include <QMap>
 #include <QRectF>
+#include <QRegion>
 #include <QStringList>
 #include <algorithm>
 #include <cmath>
@@ -17,6 +18,9 @@ struct ItemEffect {
     QString resource;
     int percent=0;
     bool nextBattle=false;
+    QString kind="resource",stat;
+    int stages=0,durationSeconds=20;
+    double scale=1.25;
     int apply(int current,int maximum) const {
         return std::clamp(current+qRound(maximum*percent/100.),0,std::max(0,maximum));
     }
@@ -52,11 +56,19 @@ public:
             d.effect.percent=effect.value("percent").toInt();
             const QString trigger=effect.value("trigger").toString();
             d.effect.nextBattle=trigger=="nextBattle";
+            d.effect.kind=effect.value("kind").toString("resource");
+            d.effect.stat=effect.value("stat").toString();
+            d.effect.stages=effect.value("stages").toInt();
+            d.effect.durationSeconds=effect.value("durationSeconds").toInt(20);
+            d.effect.scale=effect.value("scale").toDouble(1.25);
+            const bool validEffect=(d.effect.kind=="resource" && (d.effect.resource=="hp"||d.effect.resource=="sp") && d.effect.percent!=0 && d.effect.percent>=-100 && d.effect.percent<=100) ||
+                (d.effect.kind=="scale" && d.effect.scale>=.5 && d.effect.scale<=2. && d.effect.durationSeconds>=1 && d.effect.durationSeconds<=300) ||
+                (d.effect.kind=="stage" && QStringList{"attack","defense","accuracy","magic","evasion"}.contains(d.effect.stat) && d.effect.stages!=0 && std::abs(d.effect.stages)<=4) ||
+                (d.effect.kind=="encounter" && !d.effect.nextBattle);
             if(parse.error!=QJsonParseError::NoError || !doc.isObject() || d.id.isEmpty() ||
                definitions.contains(d.id) || d.size<12 || d.size>128 ||
                (trigger!="contact" && trigger!="nextBattle") ||
-               (d.effect.resource!="hp" && d.effect.resource!="sp") ||
-               d.effect.percent==0 || d.effect.percent<-100 || d.effect.percent>100) {
+               !validEffect) {
                 errors<<filename;continue;
             }
             const QString type=visual.value("type").toString();
@@ -94,6 +106,9 @@ struct ItemFall {
         return old.united(bounds());
     }
 };
+inline bool itemTouchesBody(const QRectF &swept,const QRegion &body) {
+    return !body.intersected(QRegion(swept.toAlignedRect())).isEmpty();
+}
 struct PendingItem { QString name; ItemEffect effect; };
 using PendingItems=QMap<QString,QList<PendingItem>>;
 inline QList<PendingItem> takeBattleItems(PendingItems &pending,const QString &id) {

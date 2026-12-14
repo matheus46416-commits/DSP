@@ -29,6 +29,8 @@ class Service : public QObject {
     ArenaCatalog arenaCatalog;
     ItemCatalog itemCatalog;
     PendingItems pendingItems;
+    QMap<QString,QPair<double,qint64>> itemScales;
+    bool itemEncounterRequested=false;
     struct DesktopItem {
         ItemDefinition definition;
         ItemFall fall;

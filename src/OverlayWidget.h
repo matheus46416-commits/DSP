@@ -148,6 +148,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         refreshRenderInterval();
     }
     QRectF anatomicalBoundsForTest() const { return m_anatomicalBody; }
+    QRegion itemCollisionRegion() const { return m_itemBodyRegion; }
     QRect logicalAnatomicalBounds() const { return m_anatomicalBody.toAlignedRect().translated(-canvasOriginOffset()); }
     std::optional<QPointF> logicalGrip() const { return m_gripScreen ? std::optional<QPointF>(*m_gripScreen-QPointF(canvasOriginOffset())) : std::nullopt; }
     bool carryMotionOwned=false;
@@ -329,6 +330,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::unique_ptr<QOpenGLFramebufferObject> m_carryFbo;
     QPoint m_sharedFrameOrigin;
     QRectF m_anatomicalBody;
+    QRegion m_itemBodyRegion;
     QRectF m_effectDrawBounds;
     std::vector<glm::vec3> m_gripWorld;
     std::optional<QPointF> m_gripScreen;

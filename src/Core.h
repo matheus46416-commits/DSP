@@ -233,6 +233,13 @@ class TeamBattleController {
     QMap<QString, QStringList> manualMoves() const;
     bool hasSnowWard(int team) const { return active_ && team >= 0 && team < 2 && snowWard[team]; }
     bool participated(const QString &id) const { return teamOf(id) >= 0; }
+    bool applyItemStage(const QString &id,const QString &stat,int delta) {
+        const int team=active_?teamOf(id):-1;
+        if(team<0) return false;
+        if(stat=="evasion") personalEvasion[id]=std::clamp(personalEvasion.value(id)+delta,-4,4);
+        else teams[team].stages[stat]=std::clamp(teams[team].stages.value(stat)+delta,-4,4);
+        return true;
+    }
     QMap<QString, BattleReport> reports;
     std::optional<CombatImpact> advance();
     bool busy() const;

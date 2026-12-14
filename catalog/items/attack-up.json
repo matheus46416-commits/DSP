@@ -1,0 +1,15 @@
+{
+  "id": "attack-up",
+  "name": "Attack Up",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "attack",
+    "stages": 2
+  }
+}

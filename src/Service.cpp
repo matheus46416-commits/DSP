@@ -1133,6 +1133,7 @@ void Service::syncWindows() {
                     scale = 1.25F;
                     break;
                 }
+        if(itemScales.contains(id) && itemScales.value(id).second>simulationTime()) scale*=float(itemScales.value(id).first);
         if (w->interactionScale != scale) {
             w->setInteractionScale(scale);
         }
@@ -1465,7 +1466,7 @@ void Service::randomEncounter(qint64 now) {
         });
     if (!qualified.isEmpty() && lockedBoss) {
         if (manager.instances.size() >= DemonManager::MaxActive ||
-            !randomSchedule.takeDue(now, random))
+            !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
             return;
         // Keep eligible members first, then fill the party only from
         // already-present living demons. No normal opponent is summoned.
@@ -1475,6 +1476,7 @@ void Service::randomEncounter(qint64 now) {
             if (!party.contains(id)) party.append(id);
         }
         if (startBattle(party, {})) {
+            if(itemEncounterRequested){randomSchedule.start(now);itemEncounterRequested=false;}
             dirty = true;
             logEvent("Random: encontro prioritário com chefe " + encounterBossSpecies);
         }
@@ -1482,7 +1484,7 @@ void Service::randomEncounter(qint64 now) {
     }
     const int capacity = std::min(8, int(group.size()) +
         std::max(0, manager.effectiveLimit() - int(manager.instances.size())));
-    if (group.size() > 8 || capacity < 2 || !randomSchedule.takeDue(now, random))
+    if (group.size() > 8 || capacity < 2 || !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
         return;
 
     const int existing = group.size();
@@ -1497,6 +1499,7 @@ void Service::randomEncounter(qint64 now) {
     }
     const int split = (group.size() + 1) / 2;
     if (group.size() >= 2 && startBattle(group.mid(0, split), group.mid(split))) {
+        if(itemEncounterRequested){randomSchedule.start(now);itemEncounterRequested=false;}
         dirty = true;
         logEvent(QString("Random: batalha automática com %1 demônios").arg(group.size()));
         return;
