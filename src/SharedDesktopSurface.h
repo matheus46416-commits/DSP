@@ -71,7 +71,15 @@ protected:
         painter.setCompositionMode(QPainter::CompositionMode_Source);
         painter.fillRect(rect(),Qt::transparent);
         painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-        for (const auto& layer:layers) painter.drawImage(layer.origin,layer.image);
+        for (const auto& layer:layers) {
+            if(layer.source && layer.source->carriedBy && !layer.source->carriedBy->carryRearFrame().isNull() && !layer.source->carriedBy->carryFrontFrame().isNull()) continue;
+            if(layer.source && layer.source->endermanHolding && !layer.source->carryRearFrame().isNull() && !layer.source->carryFrontFrame().isNull()) {
+                painter.drawImage(layer.origin,layer.source->carryRearFrame());
+                for(const auto& passenger:layers)
+                    if(passenger.source && passenger.source->carriedBy.data()==layer.source.data()) painter.drawImage(passenger.origin,passenger.image);
+                painter.drawImage(layer.origin,layer.source->carryFrontFrame());
+            } else painter.drawImage(layer.origin,layer.image);
+        }
     }
     void mousePressEvent(QMouseEvent* e) override {
         int i=hitLayer(layers,e->position().toPoint());

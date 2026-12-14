@@ -1230,6 +1230,12 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
             if (vertex.weights[slot]>0.F && vertex.boneIds[slot]>=0 && vertex.boneIds[slot]<MaxBones)
                 m_skinBounds[vertex.boneIds[slot]].include(vertex.position);
     Mesh mesh;
+    if(m_modelPath=="models/Minecraft/Enderman/enderman.obj") {
+        const QString part=QString::fromUtf8(source->mName.C_Str())+" "+(owner?QString::fromUtf8(owner->mName.C_Str()):QString());
+        if(part.contains("leftArm",Qt::CaseInsensitive)) mesh.carryPart=-1;
+        else if(part.contains("rightArm",Qt::CaseInsensitive)) mesh.carryPart=1;
+        else if(part.contains("head",Qt::CaseInsensitive)||part.contains("hat",Qt::CaseInsensitive)) mesh.carryPart=2;
+    }
     if (imported) {
         // glTF defaults to single-sided materials. Thor's cape has matching
         // front/back surfaces with opposite winding; drawing both causes

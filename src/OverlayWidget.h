@@ -1,3 +1,4 @@
+#include <QPointer>
 #pragma once
 #include "PerformanceProbe.h"
 #include <QTimer>
@@ -150,6 +151,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QRect logicalAnatomicalBounds() const { return m_anatomicalBody.toAlignedRect().translated(-canvasOriginOffset()); }
     std::optional<QPointF> logicalGrip() const { return m_gripScreen ? std::optional<QPointF>(*m_gripScreen-QPointF(canvasOriginOffset())) : std::nullopt; }
     bool carryMotionOwned=false;
+    QPointer<OverlayWidget> carriedBy;
+    const QImage &carryRearFrame() const { return m_carryRearFrame; }
+    const QImage &carryFrontFrame() const { return m_carryFrontFrame; }
     QPoint sharedFrameOrigin() const { return m_sharedFrameOrigin; }
     const QImage &sharedCompletedFrame() const { return m_sharedCompletedFrame; }
     static float actionFacingYaw(float wanderingYaw, float battleYaw, bool battle) { return battle ? battleYaw : wanderingYaw; }
@@ -277,6 +281,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         bool translucentOverlay = false;
         bool cullBackFaces = false;
         int indexCount = 0;
+        int carryPart=0; // -1 left arm, 1 right arm, 2 head
     };
 
     struct RigSegment {
@@ -319,6 +324,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     bool acceptsVisualInput(QPoint point) const;
     QRegion m_visibleShape;
     QImage m_sharedCompletedFrame;
+    QImage m_carryRearFrame,m_carryFrontFrame;
+    int m_carryPass=0,m_nearArm=1;
+    std::unique_ptr<QOpenGLFramebufferObject> m_carryFbo;
     QPoint m_sharedFrameOrigin;
     QRectF m_anatomicalBody;
     QRectF m_effectDrawBounds;

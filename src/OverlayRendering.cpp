@@ -511,6 +511,8 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
 
     const auto drawMeshes = [this](bool translucentOverlay, unsigned int texture = 0) {
         for (const Mesh &mesh : m_meshes) {
+            const bool front=mesh.carryPart==m_nearArm || mesh.carryPart==2;
+            if((m_carryPass==1 && front)||(m_carryPass==2 && !front)) continue;
             if (mesh.translucentOverlay != translucentOverlay)
                 continue;
             if (m_clips.usesImportedAnimations()) {
@@ -1210,6 +1212,31 @@ void OverlayWidget::renderFrame() {
                         exorcising, intro, reveal, poseSeconds);
     }
 
+    m_carryRearFrame={}; m_carryFrontFrame={};
+    if(endermanHolding && !intro && property("_dspSharedProducer").toBool() && m_spriteFrames.isEmpty()) {
+        // Select the nearer arm from camera-space depth, not a fixed side.
+        const auto camera=view*wanderModel;
+        const auto left=camera*glm::vec4(-.3125F,1.4F,0.F,1.F);
+        const auto right=camera*glm::vec4(.3125F,1.4F,0.F,1.F);
+        m_nearArm=right.z>=left.z?1:-1;
+        if(!m_carryFbo || m_carryFbo->size()!=framePixels) {
+            QOpenGLFramebufferObjectFormat fmt; fmt.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);
+            m_carryFbo=std::make_unique<QOpenGLFramebufferObject>(framePixels,fmt);
+        }
+        if(m_carryFbo->isValid()) {
+            for(int pass=1;pass<=2;++pass) {
+                m_carryFbo->bind(); glViewport(0,0,framePixels.width(),framePixels.height());
+                glClearColor(0,0,0,0); glDepthMask(GL_TRUE); glEnable(GL_DEPTH_TEST);
+                glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+                m_carryPass=pass;
+                renderModelPass(projection,view,wanderModel,tint,minecraftDeath,exorcising,intro,reveal,poseSeconds);
+                QImage img=m_carryFbo->toImage(); img.setDevicePixelRatio(devicePixelRatioF());
+                if(pass==1) m_carryRearFrame=img; else m_carryFrontFrame=img;
+            }
+            m_carryPass=0;
+            glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
+        }
+    }
     // Sprite QPainter has finished. Sample only the same complete draw target.
     glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
     glBindBuffer(GL_PIXEL_PACK_BUFFER,0);

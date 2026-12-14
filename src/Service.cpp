@@ -1897,6 +1897,7 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         window->gripping = false;
         window->endermanHolding = false;
         window->carryMotionOwned=false;
+        window->carriedBy.clear();
         window->heldHurt = false;
         window->outsideFrozen = false;
         const bool performing = !battle.active() && interactions.isActive(unit.id) && !window->isDragging();
@@ -2023,6 +2024,7 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         target->position=actor->position+dsp::carryAttachment(grip,body,passengerBody,carrier->facesRight());
         carrier->endermanHolding = true;
         passenger->heldHurt = true;
+        passenger->carriedBy=carrier;
         if (!passenger->property("_dspSharedProducer").toBool()) passenger->raise();
         return false;
     });
