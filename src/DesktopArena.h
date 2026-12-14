@@ -28,7 +28,7 @@ class DesktopArena final : public QWidget {
     ArenaTimeline background;
     qsizetype backgroundIndex=0;
     QElapsedTimer animationClock;
-    QPixmap cachedBackdrop;
+    QImage cachedBackdrop;
     QImage stage;
     static constexpr int fadeDurationMs = 450;
     bool fadingOut = false;
@@ -85,7 +85,7 @@ public:
                     if (index!=backgroundIndex) {
                         backgroundIndex=index;
                         stage=background.frames.at(index);
-                        cachedBackdrop=QPixmap();
+                        cachedBackdrop=QImage();
                         changed=true;
                     }
                 }
@@ -124,6 +124,11 @@ public:
                 }
             }
         });
+    }
+
+    ~DesktopArena() override {
+        refresh.stop();
+        hide();
     }
 
     void fadeOut() {
@@ -203,9 +208,9 @@ protected:
     void paintEvent(QPaintEvent *) override {
         QPainter p(this);
         if (cachedBackdrop.size() != size())
-            cachedBackdrop = QPixmap::fromImage(stage.scaled(size(), Qt::IgnoreAspectRatio));
+            cachedBackdrop = stage.scaled(size(), Qt::IgnoreAspectRatio);
         p.fillRect(rect(),Qt::black);
-        p.drawPixmap(rect(), cachedBackdrop);
+        p.drawImage(rect(), cachedBackdrop);
         if (!layers.isEmpty()) {
             p.scale(double(width()) / stage.width(), double(height()) / stage.height());
             for (const auto &layer : layers)

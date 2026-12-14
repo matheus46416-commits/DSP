@@ -1,3 +1,4 @@
+#include <QPointer>
 #pragma once
 #include "PerformanceProbe.h"
 #include "Core.h"
@@ -50,6 +51,8 @@ class Service : public QObject {
     QLocalServer server;
     QLockFile lock;
     QMap<QString, OverlayWidget *> windows;
+    QList<QPointer<OverlayWidget>> retiredOverlays;
+    void retireOverlay(OverlayWidget *window);
     std::unique_ptr<SharedDesktopSurface> sharedSurface;
     PerformanceProbe performanceProbe;
     QElapsedTimer clock;

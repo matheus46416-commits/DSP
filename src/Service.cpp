@@ -203,6 +203,7 @@ Service::~Service() {
     for(auto &hud:turnHud) hud.reset();
     fallingItems.clear();
     sharedSurface.reset();
+    drawOverlay.reset();
     stopHerobrineAudio();
     qInfo("DSP_SHUTDOWN destructor begin");
 #ifdef Q_OS_WIN
@@ -215,6 +216,10 @@ Service::~Service() {
         delete w;
         qInfo("DSP_SHUTDOWN overlay deleted");
     }
+    windows.clear();
+    for (auto &window : retiredOverlays) if(window) delete window.data();
+    retiredOverlays.clear();
+    qInfo("DSP_SHUTDOWN retired overlays released");
     qInfo("DSP_SHUTDOWN destructor body complete");
 #ifdef Q_OS_WIN
     if (ready) logEvent("DSP_SHUTDOWN destructor body complete");
@@ -896,6 +901,14 @@ void Service::showPanel() {
     refreshPanel();
 }
 
+void Service::retireOverlay(OverlayWidget *window) {
+    if (!window) return;
+    retiredOverlays.removeIf([](const auto &p){return p.isNull();});
+    window->hide();
+    retiredOverlays.append(QPointer<OverlayWidget>(window));
+    window->deleteLater();
+}
+
 void Service::syncWindows() {
     const bool shared = qEnvironmentVariableIntValue("DSP_SHARED_DESKTOP") == 1;
     if (shared && !sharedSurface) sharedSurface=std::make_unique<SharedDesktopSurface>();
@@ -907,7 +920,7 @@ void Service::syncWindows() {
         if (!manager.instances.contains(it.key())) {
             assignedTeams.remove(it.key());
             crashMotion.remove(it.key());
-            it.value()->deleteLater();
+            retireOverlay(it.value());
             it = windows.erase(it);
         } else
             ++it;
@@ -946,8 +959,7 @@ void Service::syncWindows() {
             QStringLiteral("|desktopScale=")+QString::number(desktopScale);
         if (auto *old = windows.value(id); old && old->property("dspAppearance").toString() != appearanceKey &&
             !old->isDragging()) {
-            old->hide();
-            old->deleteLater();
+            retireOverlay(old);
             windows.remove(id);
         }
         if (!windows.contains(id)) {
