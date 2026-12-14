@@ -1,3 +1,4 @@
+#include "MaterialRenderPolicy.h"
 #include "ItemCatalog.h"
 #include <limits>
 #include "OverlayWidget.h"
@@ -1263,6 +1264,38 @@ static bool summonAnatomyRegression() {
     return true;
 }
 
+static bool materialPolicyRegression() {
+    QImage image(4,4,QImage::Format_RGBA8888);
+    image.fill(QColor(120,40,200,255));
+    image.setPixelColor(0,0,QColor(120,40,200,0));
+    image.setPixelColor(1,0,QColor(120,40,200,128));
+    using dsp::MaterialAlpha;
+    const auto opaque=dsp::materialRenderPolicy("OPAQUE",image,false,false,false,.5F,.4F);
+    const auto cutout=dsp::materialRenderPolicy("MASK",image,false,false,false,.5F);
+    const auto blend=dsp::materialRenderPolicy("BLEND",image,false,false,false,.5F,.4F);
+    const auto legacy=dsp::materialRenderPolicy("",image,false,true,false);
+    const auto atlas=dsp::materialRenderPolicy("OPAQUE",image,false,true,false);
+    if(opaque.alpha!=MaterialAlpha::Opaque || opaque.opacity!=1.F || !opaque.smooth ||
+       cutout.alpha!=MaterialAlpha::Cutout || cutout.smooth ||
+       blend.alpha!=MaterialAlpha::Blend || blend.opacity!=.4F ||
+       legacy.alpha!=MaterialAlpha::Cutout || legacy.smooth || atlas.smooth) return false;
+#ifdef Q_OS_WIN
+    OverlayWidget w;
+    w.setProperty("_dspSharedProducer",true);
+    w.setProperty("previewTimeMs",2400);
+    w.setProperty("previewPoseTimeMs",2400);
+    w.setModelPath("model.DAE");
+    w.setEffects(false);
+    w.show();
+    QElapsedTimer timer;timer.start();
+    while(!w.rendererReady() && timer.elapsed()<5000) {QApplication::processEvents();QThread::msleep(10);}
+    for(int i=0;i<8;++i){QApplication::processEvents();w.grabFramebuffer();}
+    if(!w.rendererReady() || w.property("_dspModelDepthBits").toInt()<16 || w.sharedCompletedFrame().isNull()) {
+        std::fprintf(stderr,"Shared renderer lacks depth-backed completed frame\n");return false;
+    }
+#endif
+    return true;
+}
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -1272,6 +1305,7 @@ int main(int argc, char **argv) {
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
+    if(app.arguments().contains("--material-policy")) return materialPolicyRegression()?0:1;
     if (app.arguments().contains("--summon-anatomy")) return summonAnatomyRegression() ? 0 : 1;
     if (app.arguments().contains("--all-characters")) {
 #ifdef Q_OS_WIN

@@ -1,5 +1,6 @@
 #include <QPointer>
 #pragma once
+#include "MaterialRenderPolicy.h"
 #include "PerformanceProbe.h"
 #include <QTimer>
 
@@ -419,6 +420,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::vector<Mesh> m_meshes;
     // One GPU texture per imported material (not per mesh using that material).
     std::unordered_map<unsigned int, std::pair<unsigned int, bool>> m_materialTextures;
+    std::unordered_map<unsigned int, dsp::MaterialRenderPolicy> m_texturePolicies;
     std::vector<Bone> m_bones;
     std::unordered_map<std::string, int> m_boneIndices;
     std::unordered_map<std::string, std::vector<int>> m_importedBoneIndices;

@@ -174,6 +174,9 @@ in vec3 vWorldPosition;
 uniform sampler2D uDiffuse;
 uniform float uSummoningWhite;
 uniform float uOpacity;
+uniform int uMaterialAlpha;
+uniform float uAlphaCutoff;
+uniform float uMaterialOpacity;
 uniform vec4 uTint;
 uniform float uLevelShade;
 uniform float uEnergyTime;
@@ -192,8 +195,14 @@ void main() {
         return;
     }
     vec4 albedo = texture(uDiffuse, vTexCoord);
-    if (albedo.a < 0.02)
-        discard;
+    if (uMaterialAlpha == 0) albedo.a = 1.0;
+    else if (uMaterialAlpha == 1) {
+        if (albedo.a * uMaterialOpacity < uAlphaCutoff) discard;
+        albedo.a = 1.0;
+    } else {
+        albedo.a *= uMaterialOpacity;
+        if (albedo.a < 0.02) discard;
+    }
 
     vec3 lightDirection = normalize(vec3(-0.35, 0.75, 0.55));
     float diffuse = max(dot(normalize(vNormal), lightDirection), 0.0);
@@ -466,7 +475,7 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
                                     const glm::mat4 &wanderModel, const QColor &tint,
                                     bool minecraftDeath, bool exorcising, bool intro,
                                     float reveal, float poseSeconds) {
-    if (m_clips.usesImportedAnimations()) {
+    if (m_clips.usesImportedAnimations() || m_linuxFrameActive) {
         // Query the actual drawing framebuffer, not the context's initial
         // surface (initializeGL runs before Qt creates its widget FBO).
         if (!m_importedDepthReported) {
@@ -474,6 +483,7 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
             glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
                                                   GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE, &depthBits);
             qInfo() << "DSP GLB draw framebuffer depth:" << depthBits << "bits" << m_modelPath;
+            setProperty("_dspModelDepthBits",depthBits);
             if (depthBits < 16) qWarning() << "DSP GLB drawing framebuffer lacks usable depth";
             m_importedDepthReported = true;
         }
@@ -515,7 +525,14 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
                 if (mesh.cullBackFaces) glEnable(GL_CULL_FACE);
                 else glDisable(GL_CULL_FACE);
             }
-            glBindTexture(GL_TEXTURE_2D, texture ? texture : (m_action == "attack" || ghastMouthOpen) && m_ghastShootingTexture ? m_ghastShootingTexture : mesh.texture);
+            const auto selected=texture ? texture : (m_action == "attack" || ghastMouthOpen) && m_ghastShootingTexture ? m_ghastShootingTexture : mesh.texture;
+            const auto policy=m_texturePolicies.find(selected);
+            // Keep the existing Linux material behavior unless explicitly
+            // classified by the loader.
+            m_program->setUniformValue("uMaterialAlpha",policy==m_texturePolicies.end()?2:int(policy->second.alpha));
+            m_program->setUniformValue("uAlphaCutoff",policy==m_texturePolicies.end()?.02F:policy->second.cutoff);
+            m_program->setUniformValue("uMaterialOpacity",policy==m_texturePolicies.end()?1.F:policy->second.opacity);
+            glBindTexture(GL_TEXTURE_2D,selected);
             glBindVertexArray(mesh.vao);
             glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr);
         }
@@ -1879,6 +1896,7 @@ void OverlayWidget::destroyGlResources() {
     for (const auto &[material, texture] : m_materialTextures)
         glDeleteTextures(1, &texture.first);
     m_materialTextures.clear();
+    m_texturePolicies.clear();
     glDeleteTextures(1, &m_chargedTexture);
     m_chargedTexture = 0;
     glDeleteTextures(1, &m_ghastShootingTexture);

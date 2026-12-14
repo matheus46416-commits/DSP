@@ -570,7 +570,7 @@ void OverlayWidget::setStraightAlphaBlend() {
         return;
     }
 #endif
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 }
 
 void OverlayWidget::renderTick() {
@@ -1437,12 +1437,33 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     };
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode(modes[0]));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode(modes[1]));
-    const bool smooth =
+    const bool explicitSmooth=nativeGlb && (m_modelPath.endsWith("/HellBiker.glb",Qt::CaseInsensitive) ||
+        m_visual.value("smoothMaterials").toObject().value(materialKey).toBool(false));
+    bool smooth=explicitSmooth;
 #ifdef Q_OS_WIN
-        qEnvironmentVariableIntValue("DSP_WINDOWS_PIXEL_TEXTURES") != 1 ||
+    aiString mode;
+    const bool gltf=m_modelPath.endsWith(".glb",Qt::CaseInsensitive)||m_modelPath.endsWith(".gltf",Qt::CaseInsensitive);
+    QString alphaMode;
+    if(gltf) {
+        if(material->Get("$mat.gltf.alphaMode",0,0,mode)==aiReturn_SUCCESS)
+            alphaMode=QString::fromUtf8(mode.C_Str()).toUpper();
+        else alphaMode="OPAQUE"; // glTF specification default
+    }
+    float cutoff=.5F, opacity=1.F;
+    material->Get("$mat.gltf.alphaCutoff",0,0,cutoff);
+    if(gltf) {
+        aiColor4D base(1,1,1,1);
+        if(material->Get(AI_MATKEY_BASE_COLOR,base)==aiReturn_SUCCESS) opacity=base.a;
+    } else material->Get(AI_MATKEY_OPACITY,opacity);
+    // OBJ/DAE atlases can pack unrelated faces into adjacent texels.
+    // Preserve legacy atlas sampling; smooth opaque non-atlas glTF.
+    const bool atlas=!gltf || m_modelPath.startsWith("models/Minecraft/") || m_modelPath.startsWith("models/Crash/");
+    auto policy=dsp::materialRenderPolicy(alphaMode,image,translucentOverlay,atlas,explicitSmooth,cutoff,opacity);
+    if(qEnvironmentVariableIntValue("DSP_WINDOWS_PIXEL_TEXTURES")==1) policy.smooth=explicitSmooth;
+    translucentOverlay=policy.alpha==dsp::MaterialAlpha::Blend;
+    m_texturePolicies[texture]=policy;
+    smooth=policy.smooth;
 #endif
-        (nativeGlb && (m_modelPath.endsWith("/HellBiker.glb",Qt::CaseInsensitive) ||
-        m_visual.value("smoothMaterials").toObject().value(materialKey).toBool(false)));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, smooth ? GL_LINEAR : GL_NEAREST);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
