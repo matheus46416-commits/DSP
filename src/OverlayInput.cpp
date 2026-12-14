@@ -20,7 +20,7 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
                      battleReport.isEmpty() && !m_reportRect.contains(event->position().toPoint());
         m_dragMoved = false;
         m_pressGlobal = event->globalPosition().toPoint();
-        m_dragOffset = event->globalPosition().toPoint() - frameGeometry().topLeft();
+        m_dragOffset = event->globalPosition().toPoint() - (property("_dspSharedProducer").toBool() ? sharedFrameOrigin() : frameGeometry().topLeft());
         if (m_dragging) {
 #ifdef Q_OS_WIN
             if (m_independentActive && m_independentSurface) SetCapture(m_independentSurface->handle());
@@ -157,7 +157,12 @@ void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
         const QScreen *target = QGuiApplication::screenAt(cursor);
         position = constrainPosition(position + canvasOriginOffset(), target, m_viewportScale) - canvasOriginOffset();
 #endif
-        move(position);
+        if(property("_dspSharedProducer").toBool()) {
+            // The compositor can translate the completed image immediately;
+            // do not move a hidden native OpenGL producer on every mouse event.
+            m_desktopPosition=position+canvasOriginOffset();
+            m_lastRequestedWindowPos.reset();
+        } else move(position);
         if (onMoved)
             onMoved(position);
         event->accept();
@@ -192,6 +197,7 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
                 onDragEnd();
         }
         m_dragging = false;
+        if(property("_dspSharedProducer").toBool() && m_desktopPosition) setDesktopPosition(*m_desktopPosition);
         setCursor(acceptsVisualInput(event->position().toPoint()) ? Qt::OpenHandCursor : Qt::ArrowCursor);
         event->accept();
         if (!m_dragMoved && !activeUnlockNotice().isEmpty()) {

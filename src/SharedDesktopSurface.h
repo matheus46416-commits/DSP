@@ -35,6 +35,9 @@ public:
             if (layers[i].hit.contains(point-layers[i].origin)) return i;
         return -1;
     }
+    static QRegion dragPresentationRegion(const QRegion &previous,const QRegion &next,bool dragging) {
+        return dragging ? previous.united(next) : next;
+    }
     static QRegion combinedRegion(const QVector<Layer>& layers) {
         QRegion result;
         for (const auto& layer:layers) result |= layer.hit.translated(layer.origin);
@@ -61,7 +64,7 @@ public:
         QRegion region=combinedRegion(layers).intersected(rect());
         if (region.isEmpty()) region=QRegion(QRect(-1,-1,1,1));
         if (!layers.isEmpty() && !isVisible()) show();
-        applyInputRegion(region);
+        commitRegion(region);
         if (layers.isEmpty()) hide();
         update();
     }
@@ -88,13 +91,23 @@ protected:
         int i=hitLayer(layers,e->position().toPoint());
         captured=i>=0?layers[i].source:QPointer<OverlayWidget>();
         forward(e,captured);
+        if(captured && captured->isDragging()) grabMouse();
     }
     void mouseMoveEvent(QMouseEvent* e) override {
         auto target=captured;
         if (!target) { int i=hitLayer(layers,e->position().toPoint()); if(i>=0)target=layers[i].source; }
         forward(e,target);
+        if(captured && captured->isDragging()) {
+            for(auto &layer:layers) if(layer.source==captured) layer.origin=captured->sharedFrameOrigin()-geometry().topLeft();
+            commitRegion(combinedRegion(layers).intersected(rect()));
+            update();
+        }
     }
-    void mouseReleaseEvent(QMouseEvent* e) override { forward(e,captured); captured.clear(); }
+    void mouseReleaseEvent(QMouseEvent* e) override {
+        forward(e,captured); captured.clear();
+        if(QWidget::mouseGrabber()==this) releaseMouse();
+        commitRegion(combinedRegion(layers).intersected(rect())); update();
+    }
     void mouseDoubleClickEvent(QMouseEvent* e) override {
         int i=hitLayer(layers,e->position().toPoint());
         captured=i>=0?layers[i].source:QPointer<OverlayWidget>();
@@ -108,6 +121,15 @@ protected:
         QApplication::sendEvent(target,&event);
     }
 private:
+    void commitRegion(QRegion region) {
+        if(region.isEmpty()) region=QRegion(QRect(-1,-1,1,1));
+#ifdef Q_OS_WIN
+        // Expanding rather than replacing the native clipping region during
+        // capture avoids clipping the previously committed backing-store frame.
+        region=dragPresentationRegion(mask(),region,captured && captured->isDragging());
+#endif
+        applyInputRegion(region);
+    }
     void applyInputRegion(const QRegion& region) {
 #ifdef Q_OS_LINUX
         if (QGuiApplication::platformName()==QStringLiteral("xcb")) {
@@ -148,7 +170,9 @@ private:
     QPointer<OverlayWidget> captured;
     void forward(QMouseEvent* e,QPointer<OverlayWidget> target) {
         if (!target) return;
-        QMouseEvent event(e->type(),QPointF(target->mapFromGlobal(e->globalPosition().toPoint())),
+        QPoint local=target->mapFromGlobal(e->globalPosition().toPoint());
+        for(const auto &layer:layers) if(layer.source==target) {local=e->globalPosition().toPoint()-geometry().topLeft()-layer.origin;break;}
+        QMouseEvent event(e->type(),QPointF(local),
                           e->globalPosition(),e->button(),e->buttons(),e->modifiers());
         QApplication::sendEvent(target,&event);
         e->accept();

@@ -22,6 +22,18 @@ int main() {
     layers[0].image=frame;
     frame.fill(Qt::transparent);
     if(layers[0].image.pixelColor(0,0)!=QColor(Qt::red))return 9;
-    std::puts("Shared desktop geometry, frame lifetime and facing passed");
+    // Moving a completed image does not require a new GL frame or a native
+    // producer move. The frame retains its original canvas offset.
+    for(int x=0;x<100;++x) {
+        QPoint logical(x*3,200);
+        auto origin=OverlayWidget::completedFrameOrigin(logical,QPoint(20,30));
+        if(origin+QPoint(20,30)!=logical) return 10;
+        const QRegion next(QRect(origin,QSize(32,32)));
+        const QRegion old(QRect(origin-QPoint(3,0),QSize(32,32)));
+        if(!Surface::dragPresentationRegion(old,next,true).contains(old.boundingRect()) ||
+           !Surface::dragPresentationRegion(old,next,true).contains(next.boundingRect()) ||
+           Surface::dragPresentationRegion(old,next,false)!=next) return 11;
+    }
+    std::puts("Shared desktop geometry, frame lifetime, drag continuity and facing passed");
     return 0;
 }

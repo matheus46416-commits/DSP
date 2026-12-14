@@ -1877,7 +1877,8 @@ void OverlayWidget::syncVisibleShape() {
         QImage raw(m_shapePixels.data(),pixels.width(),pixels.height(),pitch,QImage::Format_RGBA8888_Premultiplied);
         m_sharedCompletedFrame=raw.mirrored(false,true);
         m_sharedCompletedFrame.setDevicePixelRatio(dpr);
-        m_sharedFrameOrigin=m_desktopPosition.value_or(mapToGlobal(canvasOriginOffset()))-canvasOriginOffset();
+        m_sharedFrameCanvasOffset=canvasOriginOffset();
+        m_sharedFrameOrigin=completedFrameOrigin(m_desktopPosition.value_or(mapToGlobal(canvasOriginOffset())),m_sharedFrameCanvasOffset);
         m_shapeDirty=false;
         return;
     }
