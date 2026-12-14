@@ -682,6 +682,20 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
                 painter.translate(inverse.map(delta)-inverse.map(QPointF()));
                 body=painter.transform().mapRect(untransformedBody);
             }
+            // Grounded locomotion frames can have different transparent
+            // margins and anchor metadata. Align the painted contact point
+            // to the same baseline before the HUD/physical floor is sampled.
+            // Do not alter summon, airborne, jump or reaction poses.
+            const bool groundedLoop=!intro && !exorcising && !m_wanderFloat && !caco &&
+                (m_action=="idle" || m_action=="idle_low_hp" || m_action=="walk" || m_action=="run");
+            if (groundedLoop) {
+                const double baseline=m_visualPadding+RestingBounds.bottom()*m_viewportScale+
+                    dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500);
+                const QPointF delta(0.,baseline-body.bottom());
+                const auto inverse=painter.worldTransform().inverted();
+                painter.translate(inverse.map(delta)-inverse.map(QPointF()));
+                body=painter.worldTransform().mapRect(untransformedBody);
+            }
             m_inputBody = body;
             spriteHead = QPointF(body.center().x(), body.top());
             if (m_battleEffectClock.isValid())

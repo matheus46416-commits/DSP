@@ -1,3 +1,4 @@
+#include <limits>
 #include "OverlayWidget.h"
 #include "Core.h"
 #include "WanderPolicy.h"
@@ -994,6 +995,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
             int minRoot=widget.presentedLogicalY(),maxRoot=minRoot;
             int minPhysical=landedY,maxPhysical=landedY;
             int lastRoot=minRoot, lastDirection=0, reversals=0;
+            int minSpriteContact=std::numeric_limits<int>::max(),maxSpriteContact=std::numeric_limits<int>::min();
             const double cycle=std::max(.1,s.clipDurations.value("idle",2.));
             for (int frame=0;frame<48;++frame) {
                 const double time=cycle*(frame%24)/24.;
@@ -1021,6 +1023,11 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                     std::fprintf(stderr,"  HUD anchor %.2f expected %.2f actual %d panel %d..%d visible %d..%d\n",anchor,expected,panel.center().x(),panel.left(),panel.right(),visible.left(),visible.right());
                     fail("moving HUD horizontal drift",QString::number(frame)); ok=false;
                 }
+                if(s.model.endsWith(".png",Qt::CaseInsensitive)) {
+                    const int contact=widget.logicalVisualBounds().bottom();
+                    minSpriteContact=std::min(minSpriteContact,contact);
+                    maxSpriteContact=std::max(maxSpriteContact,contact);
+                }
                 const int root=widget.presentedLogicalY();
                 minRoot=std::min(minRoot,root);maxRoot=std::max(maxRoot,root);
                 minPhysical=std::min(minPhysical,position.y());maxPhysical=std::max(maxPhysical,position.y());
@@ -1028,6 +1035,9 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 if (direction && lastDirection && direction!=lastDirection) ++reversals;
                 if (direction) lastDirection=direction;
                 lastRoot=root;
+            }
+            if(s.model.endsWith(".png",Qt::CaseInsensitive) && maxSpriteContact-minSpriteContact>2) {
+                fail("grounded sprite contact drift",direction);ok=false;
             }
             if (minPhysical!=maxPhysical || widget.logicalVitalsFoot()!=stableFoot ||
                 reversals || maxRoot-minRoot>1) {
