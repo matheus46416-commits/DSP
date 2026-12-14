@@ -84,6 +84,8 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
     encounterBossSpecies = bossName;
     encounterFirst = party;
     encounterSecond = enemies;
+    for(auto &item:fallingItems) item->window->hide();
+    applyOpeningItems(party+enemies);
     for (int team : {0, 1})
         if (battle.hasSnowWard(team))
             logEvent(QString("Manto de Neve: time %1 recebeu resistência a Gelo.").arg(team == 0 ? "A" : "B"));

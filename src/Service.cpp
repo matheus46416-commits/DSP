@@ -240,6 +240,8 @@ bool Service::start(QString *error) {
     if (!catalog.load(catalogPath, error))
         return false;
     arenaCatalog.load(QFileInfo(catalogPath).absolutePath());
+    for(const auto &invalid:itemCatalog.load(QFileInfo(catalogPath).absolutePath()))
+        qWarning()<<"DSP invalid item definition:"<<invalid;
     qInfo() << "DSP_STARTUP external arena definitions:" << arenaCatalog.ids().size();
     qInfo() << "DSP_STARTUP catalog validated in ms:" << catalogLoadTime.elapsed();
     if (!config.load(&startupError)) {
@@ -474,6 +476,7 @@ void Service::setPaused(bool enabled) {
 
 void Service::setDemonsHidden(bool enabled) {
     demonsHidden = enabled;
+    if(enabled) for(auto &item:fallingItems) item->window->hide();
     for (auto *window : windows)
         window->setVisible(!enabled);
     syncTurnHud();
@@ -2121,6 +2124,21 @@ CommandResult Service::execute(const QStringList &a) {
          (battle.postBattlePending().contains(arg(1)) &&
           QStringList{"animate", "attack", "hurt", "victory", "idle", "exorcise"}.contains(cmd))))
         return err("Aguarde o level up terminar");
+    if(cmd=="item") {
+        if(arity(2,2) && arg(1)=="list") return ok(itemCatalog.ids().join('\n'));
+        if(arity(2,2) && arg(1)=="pending") {
+            QStringList lines;
+            for(auto it=pendingItems.cbegin();it!=pendingItems.cend();++it)
+                for(const auto &item:it.value()) lines<<it.key()+" | "+item.name;
+            return ok(lines.join('\n'));
+        }
+        if(arity(3,4) && arg(1)=="drop") {
+            std::optional<int> x;
+            if(a.size()==4){bool valid=false;int v=arg(3).toInt(&valid);if(!valid)return err("Invalid screen x");x=v;}
+            return dropItem(arg(2),x)?ok("Item dropped: "+arg(2)):err("Item unavailable or drop blocked");
+        }
+        return err("Use item list | item drop ID [x] | item pending");
+    }
     if (cmd == "wander") {
         if (arity(2, 2) && arg(1) == "status") {
             const bool global = config.values["wander"].toBool(true);

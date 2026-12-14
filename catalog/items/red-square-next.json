@@ -1,0 +1,14 @@
+{
+  "id": "red-square-next",
+  "name": "Red Square Next",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "trigger": "nextBattle",
+    "resource": "sp",
+    "percent": 20
+  }
+}

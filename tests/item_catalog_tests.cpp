@@ -1,0 +1,30 @@
+#include "ItemCatalog.h"
+#include <QCoreApplication>
+#include <QTemporaryDir>
+#include <QFile>
+#include <cstdlib>
+#include <iostream>
+using namespace dsp;
+static void check(bool ok,const char *label){if(!ok){std::cerr<<"FAIL: "<<label<<'\n';std::exit(1);}}
+int main(int argc,char **argv){
+    QCoreApplication app(argc,argv);
+    QTemporaryDir root;check(root.isValid(),"temp directory");
+    QDir dir(root.path());check(dir.mkdir("items"),"items directory");
+    QFile f(dir.filePath("items/test.json"));
+    check(f.open(QIODevice::WriteOnly),"write definition");
+    f.write(R"({"id":"red","visual":{"type":"square","color":"#ff0000","sizePx":28},"effect":{"trigger":"nextBattle","resource":"hp","percent":20}})");f.close();
+    ItemCatalog c;check(c.load(root.path()).isEmpty(),"load external definition");
+    auto *d=c.find("red");check(d && d->effect.nextBattle && !d->image.isNull(),"deferred red square");
+    check(d->effect.apply(50,100)==70 && d->effect.apply(95,100)==100,"heal clamped");
+    ItemEffect drain{"sp",-20,false};check(drain.apply(5,100)==0,"damage clamped");
+    ItemFall fall;fall.position={10,0};fall.velocity=480;
+    auto sweep=fall.advance(.25,400);
+    check(sweep.intersects(QRectF(10,60,28,5)),"swept pickup prevents tunneling");
+    for(int i=0;i<100;++i)fall.advance(.1,400);
+    check(fall.bounds().bottom()==400 && fall.landedAge>0,"land at shared floor");
+    PendingItems pending;pending["a"].append({"red",d->effect});
+    check(takeBattleItems(pending,"b").isEmpty() && pending.contains("a"),"nonparticipant retains effect");
+    check(takeBattleItems(pending,"a").size()==1 && takeBattleItems(pending,"a").isEmpty(),"one-shot consumption");
+    QFile::remove(f.fileName());check(c.load(root.path()).isEmpty()&&c.ids().isEmpty(),"removed definition stays absent");
+    return 0;
+}

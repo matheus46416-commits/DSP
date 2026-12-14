@@ -26,7 +26,7 @@ qt_add_executable(jack-frost-shimeji
     src/main.cpp
     src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp
     src/OverlayWidget.h
-    src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp
+    src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceItems.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp
     src/EffectDispatcher.cpp
     src/InteractionManager.cpp
     src/AnimationLibrary.cpp
@@ -128,7 +128,7 @@ if(DSP_BUILD_TOOLS)
     target_link_libraries(dsp-convert-model PRIVATE assimp::assimp)
 endif()
 
-add_executable(dsp-desktop-tests tests/desktop_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+add_executable(dsp-desktop-tests tests/desktop_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceItems.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
 target_include_directories(dsp-desktop-tests PRIVATE src)
 target_link_libraries(dsp-desktop-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
 if(WIN32)
@@ -179,7 +179,7 @@ target_link_libraries(dsp-rule-migration-tests PRIVATE Qt6::Core Qt6::Gui)
 target_compile_definitions(dsp-rule-migration-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME rule-migration COMMAND dsp-rule-migration-tests)
 
-add_executable(dsp-effect-dispatch-tests tests/effect_dispatch_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+add_executable(dsp-effect-dispatch-tests tests/effect_dispatch_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceItems.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
 target_link_libraries(dsp-effect-dispatch-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
 target_compile_definitions(dsp-effect-dispatch-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 if(WIN32)
@@ -192,7 +192,7 @@ target_include_directories(dsp-critical-interaction-tests PRIVATE src)
 target_link_libraries(dsp-critical-interaction-tests PRIVATE Qt6::Core Qt6::Gui)
 add_test(NAME critical-interactions COMMAND dsp-critical-interaction-tests)
 
-add_executable(dsp-module-boundary-tests tests/module_boundary_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+add_executable(dsp-module-boundary-tests tests/module_boundary_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceItems.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
 target_link_libraries(dsp-module-boundary-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
 target_compile_definitions(dsp-module-boundary-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 if(WIN32)
@@ -201,7 +201,7 @@ endif()
 add_test(NAME module-boundaries COMMAND dsp-module-boundary-tests)
 
 
-add_executable(dsp-persistence-restore-tests tests/persistence_restore_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+add_executable(dsp-persistence-restore-tests tests/persistence_restore_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceItems.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
 target_link_libraries(dsp-persistence-restore-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
 target_compile_definitions(dsp-persistence-restore-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 if(WIN32)
@@ -229,7 +229,7 @@ if(WIN32)
     set_tests_properties(windows-production-defaults PROPERTIES TIMEOUT 60)
 endif()
 
-add_executable(dsp-simulation-coordination-tests tests/simulation_coordination_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
+add_executable(dsp-simulation-coordination-tests tests/simulation_coordination_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp src/ServiceItems.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp src/InteractionManager.cpp resources.qrc)
 target_link_libraries(dsp-simulation-coordination-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
 target_compile_definitions(dsp-simulation-coordination-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 if(WIN32)
@@ -320,3 +320,8 @@ add_test(NAME shared-desktop-frame-coherence COMMAND dsp-shared-surface-tests)
 add_test(NAME shared-desktop-facing COMMAND dsp-shared-surface-tests)
 
 add_test(NAME carry-attachment-regression COMMAND dsp-simulation-policy-tests)
+
+add_executable(dsp-item-catalog-tests tests/item_catalog_tests.cpp)
+target_include_directories(dsp-item-catalog-tests PRIVATE src)
+target_link_libraries(dsp-item-catalog-tests PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME item-catalog-and-pickup COMMAND dsp-item-catalog-tests)

@@ -38,6 +38,7 @@ void Service::tick() {
     }
     tickWander(dt);
     syncWindows();
+    tickItems(dt);
     refreshPanel();
 }
 

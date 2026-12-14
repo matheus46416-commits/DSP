@@ -1,0 +1,14 @@
+{
+  "id": "red-square",
+  "name": "Red Square",
+  "visual": {
+    "type": "square",
+    "color": "#ff0000",
+    "sizePx": 28
+  },
+  "effect": {
+    "trigger": "contact",
+    "resource": "hp",
+    "percent": 20
+  }
+}

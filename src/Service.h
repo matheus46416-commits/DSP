@@ -2,6 +2,7 @@
 #include "PerformanceProbe.h"
 #include "Core.h"
 #include "ArenaCatalog.h"
+#include "ItemCatalog.h"
 #include "InteractionManager.h"
 #include "CreeperInteraction.h"
 #include "OverlayWidget.h"
@@ -26,6 +27,21 @@ class HerobrineBattleAudio;
 class Service : public QObject {
     DemonCatalog catalog;
     ArenaCatalog arenaCatalog;
+    ItemCatalog itemCatalog;
+    PendingItems pendingItems;
+    struct DesktopItem {
+        ItemDefinition definition;
+        ItemFall fall;
+        QRect area;
+        std::unique_ptr<QWidget> window;
+        OverlayWidget *model=nullptr;
+    };
+    std::vector<std::unique_ptr<DesktopItem>> fallingItems;
+    double itemCountdown=20.;
+    bool dropItem(const QString &id,std::optional<int> x={});
+    void tickItems(double dt);
+    void applyItem(const QString &id,const PendingItem &item);
+    void applyOpeningItems(const QStringList &participants);
     ConfigurationManager config;
     DemonManager manager;
     TeamBattleController battle;
