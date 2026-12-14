@@ -197,6 +197,11 @@ Service::Service(QObject *p)
     : QObject(p), config(dataPath() + "/config.json"), manager(catalog), battle(manager, catalog),
       lock(dataPath() + "/daemon.lock") {}
 Service::~Service() {
+    // Release top-level GUI resources while QApplication and its platform
+    // integration are still alive, including native Explorer-hosted arenas.
+    desktopArena.reset();
+    for(auto &hud:turnHud) hud.reset();
+    fallingItems.clear();
     sharedSurface.reset();
     stopHerobrineAudio();
     qInfo("DSP_SHUTDOWN destructor begin");

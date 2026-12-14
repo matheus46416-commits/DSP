@@ -4,6 +4,7 @@
 #include <QLabel>
 #include <QPainter>
 #include <QPixmap>
+#include <QImage>
 #include <QGuiApplication>
 #include <algorithm>
 
@@ -295,13 +296,15 @@ void Service::syncTurnHud() {
             painter.setPen(Qt::NoPen);
             painter.setBrush(QColor(17, 19, 23, 220));
             painter.drawRoundedRect(image.rect(), 9, 9);
-            static const QPixmap icons[] = {QPixmap(":/vfx/sprites/press-turn-red.png"),
-                                            QPixmap(":/vfx/sprites/press-turn-blue.png")};
+            // Keep only CPU-side images in static storage. QPixmap may use
+            // platform resources and must not outlive QApplication on Windows.
+            static const QImage icons[] = {QImage(":/vfx/sprites/press-turn-red.png"),
+                                          QImage(":/vfx/sprites/press-turn-blue.png")};
             for (int i = 0; i < 4; ++i) {
                 const int x = 10 + (team == 0 ? i : 3 - i) * 32;
                 const bool lit = i < half ? blink : i < half + full;
                 painter.setOpacity(lit ? 1. : .25);
-                painter.drawPixmap(QRect(x, 1, 17, 28), icons[team]);
+                painter.drawImage(QRect(x, 1, 17, 28), icons[team]);
             }
             painter.end();
             label->setPixmap(image);
