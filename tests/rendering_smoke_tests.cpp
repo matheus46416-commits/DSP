@@ -1010,7 +1010,15 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 const auto panel=widget.vitalsPanelBounds();
                 const auto anatomy=widget.anatomicalBoundsForTest();
                 const auto feet=widget.anatomicalFeetForTest();
-                if(panel.isEmpty() || !anatomy.isValid() || std::abs(panel.center().x()-(feet?feet->x():anatomy.center().x()))>3.) {
+                const auto visible=area.translated(-widget.hudFrameOriginForTest()).intersected(widget.rect());
+                const double anchor=feet?feet->x():anatomy.center().x();
+                // A centered panel is required wherever it physically fits.
+                // Near a canvas/monitor edge the closest fully visible center is required.
+                const double lo=visible.left()+panel.width()/2.;
+                const double hi=visible.right()+1-panel.width()/2.;
+                const double expected=lo<=hi?std::clamp(anchor,lo,hi):visible.center().x();
+                if(panel.isEmpty() || !anatomy.isValid() || !visible.contains(panel) || std::abs(panel.center().x()-expected)>3.) {
+                    std::fprintf(stderr,"  HUD anchor %.2f expected %.2f actual %d panel %d..%d visible %d..%d\n",anchor,expected,panel.center().x(),panel.left(),panel.right(),visible.left(),visible.right());
                     fail("moving HUD horizontal drift",QString::number(frame)); ok=false;
                 }
                 const int root=widget.presentedLogicalY();

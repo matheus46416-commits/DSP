@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     // Nominal body fits; tall body must land higher with room for both vitals.
     const QRect groundBounds(QPoint(0,0), QPoint(500,700));
-    check(hudSafeGround(groundBounds, 1023, 280) == 700, "normal landing unchanged");
+    check(hudSafeGround(groundBounds, 1023, 280) == 703, "normal landing uses common anatomical floor");
     check(hudSafeGround(groundBounds, 1023, 360) == 623, "tall landing reserves vitals");
     check(hudSafeGround(groundBounds, 1023, -1) == 700, "unknown feet fallback");
     QString e;

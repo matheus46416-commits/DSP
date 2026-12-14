@@ -1513,9 +1513,18 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 +QPointF(m_visualPadding,m_visualPadding);
             const double bottom=frameBody.isValid()?frameBody.bottom():feet.y()-frameLift;
             const int y=dsp::vitalsTextBelow(bottom);
-            const int feetX=qRound(m_hudFeetScreen ? m_hudFeetScreen->x() : m_anatomicalBody.isValid() ? m_anatomicalBody.center().x() : feet.x());
-            const auto hpPanel=drawPixelText(painter,m_hpText,feetX,y,2,QColor("#51f777"),true);
-            const auto spPanel=drawPixelText(painter,m_spText,feetX,y+16,2,QColor("#ca83ff"),true);
+            const int anchorX=qRound(m_hudFeetScreen ? m_hudFeetScreen->x() : m_anatomicalBody.isValid() ? m_anatomicalBody.center().x() : feet.x());
+            // Both panels share one center. Keep their complete width inside
+            // the drawable monitor area even when a long attack extends past an edge.
+            const int cells=4*int(std::max(m_hpText.size(),m_spText.size()))-1;
+            const QRect safe=visible.intersected(rect());
+            const int textScale=std::max(1,std::min({2,(width()-8)/std::max(1,cells),(safe.width()-8)/std::max(1,cells)}));
+            const int half=(cells*textScale+1)/2+4;
+            const int lo=std::max(half,safe.left()+half);
+            const int hi=std::min(width()-half,safe.right()-half+1);
+            const int feetX=lo<=hi?std::clamp(anchorX,lo,hi):safe.center().x();
+            const auto hpPanel=drawPixelText(painter,m_hpText,feetX,y,textScale,QColor("#51f777"),true);
+            const auto spPanel=drawPixelText(painter,m_spText,feetX,y+16,textScale,QColor("#ca83ff"),true);
             if (!hpPanel.isEmpty() && !spPanel.isEmpty())
                 m_vitalsPanelBounds=hpPanel.united(spPanel);
         }
