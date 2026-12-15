@@ -1871,6 +1871,15 @@ void OverlayWidget::syncVisibleShape() {
         static const bool fastAlphaScan = qEnvironmentVariable("DSP_ALPHA_SCAN_FAST") != "0";
         dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands, fastAlphaScan);
     }
+#ifdef Q_OS_WIN
+    // Keep image, hit region and canvas offset together during capture.
+    // Outside a drag, transparent intro and removal frames are intentional.
+    if (m_dragging && m_shapeBands.empty() && !m_sharedCompletedFrame.isNull()
+        && property("_dspSharedProducer").toBool()) {
+        m_shapeDirty=true;
+        return;
+    }
+#endif
     {
         static thread_local PerformanceProbe buildProbe;
         PerformanceProbe::Sample build(buildProbe, "alphaRegionBuild", true);

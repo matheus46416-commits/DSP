@@ -78,10 +78,8 @@ public:
         });
         const QRegion dirty=changedLayerRegion(layers,next);
         layers=std::move(next);
-        QRegion region=combinedRegion(layers).intersected(rect());
-        if (region.isEmpty()) region=QRegion(QRect(-1,-1,1,1));
         if (!layers.isEmpty() && !isVisible()) show();
-        commitRegion(region);
+        refreshInput();
         if (layers.isEmpty()) hide();
         if(!dirty.isEmpty()) update(dirty);
     }
@@ -121,14 +119,17 @@ protected:
                 layer.origin=captured->sharedFrameOrigin()-geometry().topLeft();
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
             }
-            commitRegion(combinedRegion(layers).intersected(rect()));
+            refreshInput();
             if(!dirty.isEmpty()) update(dirty);
         }
     }
     void mouseReleaseEvent(QMouseEvent* e) override {
         forward(e,captured); captured.clear();
         if(QWidget::mouseGrabber()==this) releaseMouse();
-        commitRegion(combinedRegion(layers).intersected(rect())); update();
+        refreshInput();
+#ifndef Q_OS_WIN
+        update();
+#endif
     }
     void mouseDoubleClickEvent(QMouseEvent* e) override {
         int i=hitLayer(layers,e->position().toPoint());
@@ -143,17 +144,12 @@ protected:
         QApplication::sendEvent(target,&event);
     }
 private:
-    void commitRegion(QRegion region) {
+    void refreshInput() {
+#ifndef Q_OS_WIN
+        QRegion region=combinedRegion(layers).intersected(rect());
         if(region.isEmpty()) region=QRegion(QRect(-1,-1,1,1));
-#ifdef Q_OS_WIN
-        // Expanding rather than replacing the native clipping region during
-        // capture avoids clipping the previously committed backing-store frame.
-        // Windows layered windows already pass through zero-alpha pixels.
-        // Do not change the native clipping region during presentation.
-        nativeInput=region;
-        return;
-#endif
         applyInputRegion(region);
+#endif
     }
     void applyInputRegion(const QRegion& region) {
 #ifdef Q_OS_LINUX

@@ -807,6 +807,16 @@ void OverlayWidget::renderIsolatedLinuxFrame() {
     m_linuxShapeSamplePending=false;
     renderFrame();
     m_linuxFrameActive=false;
+#ifdef Q_OS_WIN
+    // The shared presenter consumes the CPU snapshot from syncVisibleShape.
+    // Its transparent producer never displays the Qt color attachment.
+    if (property("_dspSharedProducer").toBool()) {
+        glBindFramebuffer(GL_FRAMEBUFFER,destination);
+        glViewport(0,0,pixels.width(),pixels.height());
+        setProperty("_dspIsolatedFrameReady",!m_sharedCompletedFrame.isNull());
+        return;
+    }
+#endif
     // Copy the completed color image as-is, preserving premultiplied alpha.
     glBindFramebuffer(GL_READ_FRAMEBUFFER,m_linuxFrameFbo->handle());
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER,destination);
