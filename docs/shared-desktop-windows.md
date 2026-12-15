@@ -135,3 +135,51 @@ confirmou uma aprovação por identificador, sem ausências ou duplicatas.
 
 O SHA-256 de staging/bin/DSP.exe coincidiu com o de build-windows/DSP.exe
 e foi `84B1C0013D0BD61B2351679A618D1839A8AE77E7933E36862C622425933C6DC1`.
+
+## Oito personagens e batalha 4 contra 4 no Windows
+
+Em `b79cb30`, a composição de painéis opacos reutiliza os pixels do modelo
+já lidos para colisão. Isso evita enviar o painel à GPU e ler o quadro
+novamente. A transferência recortada inclui as áreas de equipe, turno,
+movimento, dano e efeitos. Efeitos translúcidos mantêm a composição na GPU.
+Quando a escala ou a projeção impede um recorte seguro, o caminho completo
+continua disponível.
+
+Medição com o portátil Release, i7-4770, Intel HD Graphics 4600, escala de
+100% e oito instâncias de Thor em janelas nativas independentes. Com
+`DSP_BENCHMARK_CONTROLLED=1` e `DSP_BENCHMARK_ALLOW_OVERLAP=1`, a caminhada
+automática ficou desligada e houve sobreposição em repouso. O aquecimento
+foi de cinco segundos após a invocação e quatro após iniciar a batalha.
+
+Cada faixa mostra a menor e a maior média por personagem de apresentações
+nativas bem-sucedidas por segundo. A média divide o total de amostras
+pela duração acumulada dos blocos de `independentPresent`. Blocos de 16
+amostras podem cruzar os limites do intervalo. A medição não distingue
+quadros únicos exibidos pelo compositor do Windows.
+
+| Versão e duração por cenário | Repouso | Batalha 4 contra 4 |
+| --- | ---: | ---: |
+| `5d2b75c`, 20 s | 20,86–20,87 | ≈ 7,00 |
+| `b79cb30`, 20 s | 38,35–38,71 | 37,05–37,38 |
+| `b79cb30`, 60 s | 34,95–35,28 | 31,75–32,15 |
+
+A primeira tentativa longa expirou na consulta inicial `list-active`.
+Na repetição, a segunda consulta funcionou antes da coleta. Os oito
+personagens continuaram ativos até o fim, com a batalha na ação 14.
+
+Na referência, o caminho de `DSP_PERF_FILE` já foi fornecido com barras
+normalizadas para evitar penalizar a versão antiga. O ajuste `9d0682d`
+normaliza o caminho internamente e evita reabrir o arquivo de diagnóstico
+em cada registro. Ele só afeta execuções com esse diagnóstico habilitado.
+
+O teste de transferência nativa ampliado compara os pixels RGBA com o
+framebuffer completo em etapas de batalha. Passaram 57 testes mais
+`roster-rendering` em 14 lotes, com 266 identificadores únicos conferidos
+contra o catálogo. No arraste de um Thor, as 150 capturas de 120 × 120
+ao redor do cursor em 4,15 s continham a silhueta esperada. Essa amostragem
+não cobre todos os intervalos entre capturas nem todos os modelos em arraste.
+A verificação auxiliar pelo canto da janela registrou uma falha, sem perda
+da silhueta ou do alvo sob o cursor.
+
+SHA-256 do portátil e do binário compilado em `b79cb30` —
+`5EDB688FA687EF32957D7956F661FBA689FC1462C8BE79C35B8AF4867F6CB80A`.
