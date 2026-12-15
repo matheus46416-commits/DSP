@@ -599,19 +599,21 @@ void OverlayWidget::resetIndependentReadback() {
         glDeleteBuffers(1, &m_independentPbo);
         m_independentPbo = 0;
     }
-    m_independentPboSize = {};
+    m_independentPboRect = {};
     m_independentPboReset = false;
 }
 
 bool OverlayWidget::readIndependentPixels(QSize pixels) {
+    const int x=m_independentReadRect.x();
+    const int y=m_independentFbo->height()-m_independentReadRect.bottom()-1;
     const auto byteCount = GLsizeiptr(std::size_t(pixels.width()) * pixels.height() * 4);
     const auto syncRead = [&] {
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
         if (m_independentPboEnabled) {
             PerformanceProbe::Sample sync(independentPboSyncProbe, "independentPboSync", true);
-            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
+            glReadPixels(x, y, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
         } else {
-            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
+            glReadPixels(x, y, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, m_shapePixels.data());
         }
     };
     // Only stable idle can be a frame behind. State changes, hover, battles,
@@ -622,7 +624,7 @@ bool OverlayWidget::readIndependentPixels(QSize pixels) {
         !m_moveClock.isValid() && !m_impactClock.isValid() &&
         !m_battleEffectClock.isValid() && battleReport.isEmpty() &&
         !independentPointerOver();
-    if (m_independentPboReset || (m_independentPbo && (!eligible || m_independentPboSize != pixels)))
+    if (m_independentPboReset || (m_independentPbo && (!eligible || m_independentPboRect != m_independentReadRect)))
         resetIndependentReadback();
     if (!eligible) {
         syncRead();
@@ -655,10 +657,10 @@ bool OverlayWidget::readIndependentPixels(QSize pixels) {
         if (!m_independentPbo) return false;
         glBindBuffer(GL_PIXEL_PACK_BUFFER, m_independentPbo);
         glBufferData(GL_PIXEL_PACK_BUFFER, byteCount, nullptr, GL_STREAM_READ);
-        m_independentPboSize = pixels;
+        m_independentPboRect = m_independentReadRect;
     }
     glBindBuffer(GL_PIXEL_PACK_BUFFER, m_independentPbo);
-    glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glReadPixels(x, y, pixels.width(), pixels.height(), GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     m_independentFence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     glFlush();
@@ -703,11 +705,19 @@ void OverlayWidget::disableIndependentPresentation(const char *reason) {
 
 QImage OverlayWidget::grabFramebuffer() {
     if (!m_independentActive || !m_independentFbo) return QOpenGLWidget::grabFramebuffer();
-    const QSize pixels = m_independentFbo->size();
+    const QSize pixels = m_independentPresentedRect.size();
     if (m_shapePixels.size() != std::size_t(pixels.width()) * pixels.height() * 4) return {};
     QImage raw(m_shapePixels.data(), pixels.width(), pixels.height(), pixels.width()*4,
                QImage::Format_RGBA8888_Premultiplied);
     auto image = raw.mirrored(false, true);
+    if (pixels!=m_independentFbo->size()) {
+        QImage canvas(m_independentFbo->size(),image.format());
+        canvas.fill(Qt::transparent);
+        QPainter painter(&canvas);
+        painter.drawImage(m_independentPresentedRect.topLeft(),image);
+        painter.end();
+        image=std::move(canvas);
+    }
     image.setDevicePixelRatio(devicePixelRatioF());
     return image;
 }
@@ -782,6 +792,7 @@ bool OverlayWidget::renderIndependentFrame() {
     glClearColor(0.F, 0.F, 0.F, 0.F);
     resizeGL(width(), height());
     }
+    m_independentReadRect=QRect(QPoint(),pixels);
     paintGL();
     m_independentPaintDevice = nullptr;
     if (!m_independentFbo->bind()) {
@@ -790,12 +801,20 @@ bool OverlayWidget::renderIndependentFrame() {
         disableIndependentPresentation("offscreen framebuffer lost");
         return false;
     }
-    m_shapePixels.resize(std::size_t(pixels.width())*pixels.height()*4);
+    const auto transfer=m_independentReadRect.size();
+    m_shapePixels.resize(std::size_t(transfer.width())*transfer.height()*4);
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
+#ifdef DSP_TEST_NATIVE_TRANSFER
+    if (property("captureFullTransfer").toBool()) {
+        QImage reference(pixels,QImage::Format_RGBA8888_Premultiplied);
+        glReadPixels(0,0,pixels.width(),pixels.height(),GL_RGBA,GL_UNSIGNED_BYTE,reference.bits());
+        setProperty("fullTransfer",reference.mirrored(false,true));
+    }
+#endif
     {
         PerformanceProbe::Sample read(independentReadProbe, "independentRead", true);
-        if (!readIndependentPixels(pixels)) {
+        if (!readIndependentPixels(transfer)) {
             read.cancel();
             total.cancel();
             m_independentFbo->release();
@@ -837,7 +856,8 @@ bool OverlayWidget::renderIndependentFrame() {
                 msg != WM_LBUTTONDBLCLK && msg != WM_RBUTTONUP) return std::nullopt;
             const QPoint global = QCursor::pos();
             const qreal scale = devicePixelRatioF();
-            const QPointF local(GET_X_LPARAM(lp)/scale, GET_Y_LPARAM(lp)/scale);
+            const QPointF local((GET_X_LPARAM(lp)+m_independentPresentedRect.x())/scale,
+                                (GET_Y_LPARAM(lp)+m_independentPresentedRect.y())/scale);
             const auto modifiers = QGuiApplication::queryKeyboardModifiers();
             if (msg == WM_RBUTTONUP) {
                 QContextMenuEvent event(QContextMenuEvent::Mouse, local.toPoint(), global, modifiers);
@@ -864,8 +884,8 @@ bool OverlayWidget::renderIndependentFrame() {
     bool ok;
     {
         PerformanceProbe::Sample present(independentPresentProbe, "independentPresent", true);
-        ok = m_independentSurface->present(m_shapePixels.data(), pixels.width(), pixels.height(),
-                                           POINT{nativeRect.left, nativeRect.top});
+        ok = m_independentSurface->present(m_shapePixels.data(), transfer.width(), transfer.height(),
+            POINT{nativeRect.left+m_independentReadRect.x(),nativeRect.top+m_independentReadRect.y()});
         if (!ok) present.cancel();
     }
     if (!ok) {
@@ -873,11 +893,13 @@ bool OverlayWidget::renderIndependentFrame() {
         disableIndependentPresentation("UpdateLayeredWindow failed");
         return false;
     }
+    m_independentPresentedRect=m_independentReadRect;
     // Preserve existing Service/effect geometry without applying an HWND mask.
     {
         PerformanceProbe::Sample shape(independentShapeProbe, "independentShape");
         static const bool fastAlphaScan = qEnvironmentVariable("DSP_ALPHA_SCAN_FAST") != "0";
-        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands, fastAlphaScan);
+        dsp::alphaMaskBands(m_shapePixels.data(), transfer, dpr==1 ? transfer : size(), dpr, m_shapeBands, fastAlphaScan);
+        for(auto &band:m_shapeBands) band.translate(m_independentPresentedRect.topLeft());
         dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     }
     m_hasMaskSample = true;

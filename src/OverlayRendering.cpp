@@ -460,7 +460,8 @@ void OverlayWidget::projectHudAnchors(const glm::mat4 &camera) {
     if(count) m_hudFeetScreen=QPointF(sumX/count,bottom);
 }
 
-QRectF OverlayWidget::projectedSkinBounds(const glm::mat4 &camera) const {
+QRectF OverlayWidget::projectedSkinBounds(const glm::mat4 &camera, bool *complete) const {
+    if (complete) *complete=true;
     double minX=std::numeric_limits<double>::max(),minY=minX,maxX=-minX,maxY=-minX;
     for(int slot=0;slot<MaxBones;++slot) if(m_skinBounds[slot].valid) {
         const auto transform=camera*m_boneMatrices[slot];
@@ -468,7 +469,7 @@ QRectF OverlayWidget::projectedSkinBounds(const glm::mat4 &camera) const {
             if(const auto p=dsp::projectedAnchor(transform,point,size())) {
                 minX=std::min(minX,p->x());minY=std::min(minY,p->y());
                 maxX=std::max(maxX,p->x());maxY=std::max(maxY,p->y());
-            }
+            } else if (complete) *complete=false;
         });
     }
     return maxX>minX && maxY>minY ? QRectF(QPointF(minX,minY),QPointF(maxX,maxY)) : QRectF{};
@@ -1226,7 +1227,19 @@ void OverlayWidget::renderFrame() {
     projectInteraction(projection * view, model, yaw);
     projectHudAnchors(projection*view*wanderModel);
     if(m_spriteFrames.isEmpty() && !intro) {
-        const auto bodyBounds = projectedSkinBounds(projection*view*wanderModel);
+        bool complete=false;
+        const auto bodyBounds = projectedSkinBounds(projection*view*wanderModel,&complete);
+#ifdef Q_OS_WIN
+        // Positive homogeneous depth and normalized skin weights bound every
+        // triangle by the projected bone boxes. Leave the actual FBO untouched.
+        if (m_independentPaintDevice && devicePixelRatioF()==1 && complete &&
+            m_clips.usesImportedAnimations() && m_targetHeightPx>0 && !chargedCreeper &&
+            m_action=="idle" && !m_inBattle && !exorcising && bodyBounds.isValid()) {
+            const auto visible=bodyBounds.intersected(QRectF(rect()));
+            if (visible.isValid())
+                m_independentReadRect=visible.toAlignedRect().adjusted(-4,-4,4,4).intersected(rect());
+        }
+#endif
         if(bodyBounds.isValid()) m_inputBody = bodyBounds;
         if(m_visualPadding<768) expandCanvasIfNeeded(bodyBounds);
     }
@@ -1301,6 +1314,10 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     const int w=qRound(width()*ratio), h=qRound(height()*ratio);
     bool bodyPixelsCurrent=false;
     QRect bodyPixelBounds;
+    QRect readArea(0,0,w,h);
+#ifdef Q_OS_WIN
+    if (m_independentPaintDevice) readArea=m_independentReadRect;
+#endif
     if (!intro && w>0 && h>0) {
         if (!m_spriteFrames.isEmpty() && m_inputBody.isValid() && !exorcising) {
             frameBody=m_inputBody.intersected(QRectF(rect()));
@@ -1308,12 +1325,24 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             auto &pixels=auxiliaryReadPixels();
             pixels.resize(qsizetype(w)*h*4);
             { PerformanceProbe::Sample read(headReadProbe,"frameBodyRead",true);
-              glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data()); }
+              if (readArea.size()==QSize(w,h)) {
+                  glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
+              } else {
+                  // Leave the rows in canvas coordinates for the collision pass.
+                  const int firstRow=h-1-readArea.bottom();
+                  glPixelStorei(GL_PACK_ROW_LENGTH,w);
+                  glReadPixels(readArea.left(),firstRow,readArea.width(),readArea.height(),
+                               GL_RGBA,GL_UNSIGNED_BYTE,
+                               pixels.data()+(qsizetype(firstRow)*w+readArea.left())*4);
+                  glPixelStorei(GL_PACK_ROW_LENGTH,0);
+              }
+            }
             bodyPixelsCurrent=true;
             int left=w,right=-1,top=h,bottom=-1;
-            for (int y=0;y<h;++y) {
+            const int end=readArea.right()+1;
+            for (int y=h-1-readArea.bottom();y<h-readArea.top();++y) {
                 const auto *row=reinterpret_cast<const unsigned char*>(pixels.constData())+qsizetype(y)*w*4;
-                int first=0;
+                int first=readArea.left();
 #if defined(Q_OS_WIN) && defined(__SSE2__)
                 // Four RGBA pixels per load. Only the high byte of each lane
                 // participates, exactly matching the scalar alpha threshold.
@@ -1322,11 +1351,11 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                     const auto alpha=_mm_srli_epi32(rgba,24);
                     return !_mm_movemask_epi8(_mm_cmpgt_epi32(alpha,_mm_set1_epi32(48)));
                 };
-                while(first+4<=w && emptyBlock(first)) first+=4;
+                while(first+4<=end && emptyBlock(first)) first+=4;
 #endif
-                while(first<w && row[4*first+3]<=48) ++first;
-                if(first==w) continue;
-                int last=w-1;
+                while(first<end && row[4*first+3]<=48) ++first;
+                if(first==end) continue;
+                int last=end-1;
 #if defined(Q_OS_WIN) && defined(__SSE2__)
                 while(last-first>=4 && emptyBlock(last-3)) last-=4;
 #endif
@@ -1571,6 +1600,14 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         if (m_ghastMouth) m_ghastMouth->ry()-=frameLift;
     }
     const QString unlockNotice = activeUnlockNotice();
+#ifdef Q_OS_WIN
+    // Additional effects and labels may extend anywhere on the canvas.
+    // Use the full transfer unless the only possible overlay is the vitals.
+    const bool compact=m_independentPaintDevice && readArea!=rect() && frameBody.isValid()
+        && !m_effectDrawBounds.isValid() && unlockNotice.isEmpty() && !m_impactClock.isValid()
+        && !m_moveClock.isValid() && !m_team && !firing && !showName && !m_levelText
+        && battleReport.isEmpty() && m_combatStatus!="sleep";
+#endif
     if (!intro && (!unlockNotice.isEmpty() || !m_hpText.isEmpty() || m_impactClock.isValid() ||
                    m_moveClock.isValid() || m_team || firing || showName || m_levelText || !battleReport.isEmpty())) {
         PerformanceProbe::Sample hud(hudPainterProbe, "hudPainter", true);
@@ -1876,6 +1913,23 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         glEnable(GL_BLEND);
         setStraightAlphaBlend();
     }
+#ifdef Q_OS_WIN
+    if (m_independentPaintDevice) {
+        m_independentReadRect=QRect(0,0,w,h);
+        if (compact && (m_hpText.isEmpty() || m_vitalsPanelBounds.isValid())) {
+            const auto content=readArea.translated(0,-frameLift).united(m_vitalsPanelBounds)
+                                 .intersected(rect());
+            if (content.isValid()) {
+                // Snap outwards to avoid reallocating the DIB and PBO for
+                // every small motion of an animated extremity.
+                constexpr int tile=64;
+                m_independentReadRect=QRect(QPoint(content.left()/tile*tile,content.top()/tile*tile),
+                    QPoint((content.right()/tile+1)*tile-1,(content.bottom()/tile+1)*tile-1))
+                    .intersected(rect());
+            }
+        }
+    }
+#endif
     glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
     if (property("_dspSharedProducer").toBool()) syncVisibleShape();
     else if (m_shapeDirty || !m_staticModel || intro || m_impactClock.isValid() || previousLabel != m_hoverLabel ||

@@ -1375,6 +1375,10 @@ int main(int argc, char **argv) {
     format.setDepthBufferSize(24);
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
+#ifdef DSP_TEST_NATIVE_TRANSFER
+    int windowsNativeTransfer();
+    if (app.arguments().contains("--native-transfer")) return windowsNativeTransfer();
+#endif
     if(app.arguments().contains("--shared-frames")) return sharedFrames();
     app.setQuitOnLastWindowClosed(false);
     if(app.arguments().contains("--material-policy")) return materialPolicyRegression()?0:1;

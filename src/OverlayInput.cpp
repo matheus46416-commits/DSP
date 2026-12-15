@@ -170,7 +170,8 @@ void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
             if (m_independentActive && m_independentSurface) {
                 RECT r{};
                 if (GetWindowRect(reinterpret_cast<HWND>(winId()),&r))
-                    SetWindowPos(m_independentSurface->handle(),nullptr,r.left,r.top,0,0,
+                    SetWindowPos(m_independentSurface->handle(),nullptr,
+                                 r.left+m_independentPresentedRect.x(),r.top+m_independentPresentedRect.y(),0,0,
                                  SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);
             }
 #endif

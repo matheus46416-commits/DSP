@@ -352,7 +352,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void expandCanvasIfNeeded(const QRectF &projected);
     bool m_canvasResizeQueued = false;
     void projectHudAnchors(const glm::mat4 &camera);
-    QRectF projectedSkinBounds(const glm::mat4 &camera) const;
+    QRectF projectedSkinBounds(const glm::mat4 &camera, bool *complete=nullptr) const;
     std::array<dsp::SkinBounds, MaxBones> m_skinBounds;
     QString m_hudHeadJoint;
     QStringList m_hudFootJoints;
@@ -399,7 +399,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     bool m_independentPboEnabled = false, m_independentPboReset = false;
     GLuint m_independentPbo = 0;
     GLsync m_independentFence = nullptr;
-    QSize m_independentPboSize;
+    // Physical pixels, top-left origin in the unchanged Qt canvas.
+    QRect m_independentReadRect, m_independentPboRect, m_independentPresentedRect;
     QRectF m_independentPendingBody;
     quint64 m_independentPboConsumed = 0;
     PerformanceProbe independentPboConsumeProbe, independentPboSyncProbe;
