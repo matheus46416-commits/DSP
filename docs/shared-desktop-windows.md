@@ -80,3 +80,58 @@ um Thor em arraste no Windows, sem garantia sobre intervalos não amostrados.
 A suíte Release do Windows passou em 57 de 57 testes (3.726,99 segundos).
 O teste roster-rendering registrou 266 de 266 personagens. Não houve
 execução em Linux nesta rodada.
+
+## Transferência parcial no caminho nativo do Windows
+
+O framebuffer do produtor conserva a resolução, a profundidade e a margem
+definida pelo catálogo. Para modelos com animação importada, altura calibrada
+e escala de tela de 100%, o caminho independente pode ler apenas a projeção
+do corpo em repouso. A janela visível recebe a união dessa área com os
+painéis de HP e SP, arredondada para fora em blocos de 64 pixels. Projeções
+incompletas, outras escalas de tela, combate e sobreposições adicionais
+mantêm a transferência final integral. Uma mudança de origem ou tamanho
+invalida a leitura assíncrona anterior.
+
+Na Intel HD 4600, com quatro instâncias de Thor em repouso e tela de
+1440 × 900, cada produtor manteve 1028 × 1227 pixels. A janela visível
+observada media 256 × 320, reduzindo em 93,5% os pixels transferidos
+na etapa final. Os testes usaram o daemon padrão com DSP_PERF=1, dados
+temporários, início controlado e movimento autônomo desativado.
+
+| Mediana dos blocos em 10 segundos | 07ab9ae | Transferência parcial |
+|---|---:|---:|
+| independentPresent por segundo por instância | 10,24 | 27,69 |
+| independentPresent, p50 | 4,807 ms | 0,349 ms |
+| frameBodyRead, p50 | 4,815 ms | 1,093 ms |
+| independentShape, p50 | 1,223 ms | 0,104 ms |
+
+Na repetição final de 30 segundos, cada instância completou 752 apresentações
+nos blocos registrados. As taxas individuais foram 25,102, 25,095, 25,105
+e 25,111 por segundo, calculadas dividindo a contagem pela soma dos
+intervalos de cada instância. A margem sobre 25 é pequena. A sonda conta
+chamadas bem-sucedidas de apresentação nativa. A taxa de imagens distintas
+exibidas no monitor e a taxa em combate podem diferir.
+
+No arraste de um Thor, 150 capturas de 120 × 120 centradas no cursor após
+DwmFlush contiveram entre 8.965 e 10.291 pixels diferentes do fundo.
+WindowFromPoint identificou o personagem no cursor em todas as amostras.
+A medição baseada apenas no canto da janela registrou uma perda de silhueta
+quando o nome provocou a transição entre a janela integral e a reduzida.
+O canto muda de posição nessa transição mesmo com o corpo parado.
+
+O teste windows-native-transfer compara a imagem RGBA reconstruída com uma
+leitura integral do mesmo framebuffer antes, durante e após um impacto.
+Essa leitura de referência só existe no binário de testes. O teste desativa
+o PBO para comparar a mesma pose. Os benchmarks usam o PBO padrão.
+
+### Validação da versão 1e4fe3f
+
+Os 58 testes passaram no Windows. Uma reinicialização interrompeu o CTest
+durante roster-rendering, após os testes 1 a 19. Os testes 21 a 58 foram
+executados separadamente. Para o teste 20, 14 execuções com DSP_ROSTER_FILTER
+cobriram os 266 identificadores do catálogo, em 13 lotes de 20 e um de 6.
+A comparação dos registros PASS com os arquivos de catalog/characters
+confirmou uma aprovação por identificador, sem ausências ou duplicatas.
+
+O SHA-256 de staging/bin/DSP.exe coincidiu com o de build-windows/DSP.exe
+e foi `84B1C0013D0BD61B2351679A618D1839A8AE77E7933E36862C622425933C6DC1`.
