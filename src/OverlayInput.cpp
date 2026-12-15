@@ -162,7 +162,19 @@ void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
             // do not move a hidden native OpenGL producer on every mouse event.
             m_desktopPosition=position+canvasOriginOffset();
             m_lastRequestedWindowPos.reset();
-        } else move(position);
+        } else {
+            move(position);
+#ifdef Q_OS_WIN
+            // The visible layered HWND owns the last complete bitmap. Match
+            // Qt's physical coordinates even between two animation ticks.
+            if (m_independentActive && m_independentSurface) {
+                RECT r{};
+                if (GetWindowRect(reinterpret_cast<HWND>(winId()),&r))
+                    SetWindowPos(m_independentSurface->handle(),nullptr,r.left,r.top,0,0,
+                                 SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);
+            }
+#endif
+        }
         if (onMoved)
             onMoved(position);
         event->accept();
