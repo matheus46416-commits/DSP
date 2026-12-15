@@ -793,6 +793,7 @@ bool OverlayWidget::renderIndependentFrame() {
     resizeGL(width(), height());
     }
     m_independentReadRect=QRect(QPoint(),pixels);
+    m_independentPixelsReady=false;
     paintGL();
     m_independentPaintDevice = nullptr;
     if (!m_independentFbo->bind()) {
@@ -812,7 +813,10 @@ bool OverlayWidget::renderIndependentFrame() {
         setProperty("fullTransfer",reference.mirrored(false,true));
     }
 #endif
-    {
+    if (m_independentPixelsReady) {
+        // A pending GPU snapshot must not outlive the transition to CPU composition.
+        if (m_independentPbo || m_independentPboReset) resetIndependentReadback();
+    } else {
         PerformanceProbe::Sample read(independentReadProbe, "independentRead", true);
         if (!readIndependentPixels(transfer)) {
             read.cancel();

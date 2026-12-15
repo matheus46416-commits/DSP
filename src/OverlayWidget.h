@@ -401,6 +401,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     GLsync m_independentFence = nullptr;
     // Physical pixels, top-left origin in the unchanged Qt canvas.
     QRect m_independentReadRect, m_independentPboRect, m_independentPresentedRect;
+    bool m_independentPixelsReady = false;
     QRectF m_independentPendingBody;
     quint64 m_independentPboConsumed = 0;
     PerformanceProbe independentPboConsumeProbe, independentPboSyncProbe;

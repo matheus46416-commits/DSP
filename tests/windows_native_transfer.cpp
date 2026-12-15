@@ -35,7 +35,7 @@ int windowsNativeTransfer() {
     QElapsedTimer timer;
     timer.start();
     quint64 last=0;
-    int idle=0,full=0,restored=0;
+    int idle=0,full=0,restored=0,battle=0;
     while (timer.elapsed()<20000) {
         QApplication::processEvents();
         QThread::msleep(2);
@@ -58,9 +58,28 @@ int windowsNativeTransfer() {
             if (++idle==12) widget.showImpact(12,false);
         } else if (!cropped && full<3) {
             ++full;
+        } else if (restored==12) {
+            if (cropped!=expectCrop) continue;
+            if (++battle==6) {
+                widget.setBattleFacing(true,true);
+                widget.currentTurn=true;
+                widget.showMoveName("physical");
+                widget.setAnimation("attack",.35);
+            }
+            if (battle==12) {
+                std::fprintf(stderr,"Battle HUD and attack match the full RGBA reference\n");
+                widget.showImpact(21,false,"WEAK");
+                widget.showBattleEffect("impact");
+            }
+            if (battle>12 && !widget.battleEffectBoundsForTest().isValid()) return 6;
+            if (battle==15) {
+                std::fprintf(stderr,"Battle effect and damage match the full RGBA reference\n");
+                return 0;
+            }
         } else if (full==3 && cropped==expectCrop && ++restored==12) {
             std::fprintf(stderr,"Native transfer matches full RGBA before, during and after impact\n");
-            return 0;
+            widget.setBattleFacing(false,true);
+            widget.setTeam(1);
         }
     }
     std::fprintf(stderr,"Transfer timeout idle=%d full=%d restored=%d\n",idle,full,restored);

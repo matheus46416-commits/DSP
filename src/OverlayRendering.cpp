@@ -34,6 +34,8 @@
 #include <QOpenGLFramebufferObject>
 #include <QOpenGLPaintDevice>
 #include <QTimer>
+#include <QVarLengthArray>
+#include <cstring>
 #include <glm/gtc/constants.hpp>
 
 #include <assimp/Importer.hpp>
@@ -130,7 +132,7 @@ QRect drawPixelText(QPainter &painter, const QString &text, int center, int y, i
     if (!panel)
         draw(true);
     draw(false);
-    return panelBounds;
+    return panel ? panelBounds : QRect(left-1,y-2*scale-1,width+2,7*scale+2);
 }
 
 constexpr char VertexShader[] = R"GLSL(
@@ -1234,7 +1236,7 @@ void OverlayWidget::renderFrame() {
         // triangle by the projected bone boxes. Leave the actual FBO untouched.
         if (m_independentPaintDevice && devicePixelRatioF()==1 && complete &&
             m_clips.usesImportedAnimations() && m_targetHeightPx>0 && !chargedCreeper &&
-            m_action=="idle" && !m_inBattle && !exorcising && bodyBounds.isValid()) {
+            !exorcising && bodyBounds.isValid()) {
             const auto visible=bodyBounds.intersected(QRectF(rect()));
             if (visible.isValid())
                 m_independentReadRect=visible.toAlignedRect().adjusted(-4,-4,4,4).intersected(rect());
@@ -1459,17 +1461,20 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     // Collision uses actual body alpha before HUD, not the anatomy rectangle.
     m_itemBodyRegion=QRegion();
+    // A one-to-one framebuffer lift only translates rows. Reuse the exact
+    // source pixels, clipping the translated bounds to the final canvas.
+    const int sourceLift=bodyPixelsCurrent && bodyPixelBounds.isValid() && ratio==1 ? frameLift : 0;
     if(!intro && frameBody.isValid() && w>0 && h>0) {
         glBindFramebuffer(GL_FRAMEBUFFER,drawTarget);
         auto &bodyPixels=auxiliaryReadPixels(); bodyPixels.resize(qsizetype(w)*h*4);
-        if(!bodyPixelsCurrent || frameLift!=0) glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,bodyPixels.data());
+        const bool reuse=bodyPixelsCurrent && frameLift==sourceLift && bodyPixelBounds.isValid();
+        if(!reuse) glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,bodyPixels.data());
         QVector<QRect> runs;
-        // Only the unchanged readback has exact physical alpha bounds.
-        const QRect scan=bodyPixelsCurrent && !frameLift && bodyPixelBounds.isValid()
-            ? bodyPixelBounds : QRect(0,0,w,h);
+        const QRect scan=reuse ? bodyPixelBounds.translated(0,-sourceLift).intersected(QRect(0,0,w,h))
+                               : QRect(0,0,w,h);
         const auto origin=canvasOriginOffset();
         for(int y=scan.top();y<=scan.bottom();++y) {
-            const auto *row=reinterpret_cast<const unsigned char*>(bodyPixels.constData())+qsizetype(h-1-y)*w*4;
+            const auto *row=reinterpret_cast<const unsigned char*>(bodyPixels.constData())+qsizetype(h-1-y-sourceLift)*w*4;
             int start=-1;
             for(int x=scan.left();x<=scan.right()+1;++x) {
                 const bool opaque=x<=scan.right() && row[x*4+3]>48;
@@ -1601,12 +1606,30 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     }
     const QString unlockNotice = activeUnlockNotice();
 #ifdef Q_OS_WIN
-    // Additional effects and labels may extend anywhere on the canvas.
-    // Use the full transfer unless the only possible overlay is the vitals.
+    // Opaque text panels have exact bounds and can be copied directly onto
+    // the same bottom-up body pixels already sampled for the collision pass.
+    const bool hasEffect=m_effectDrawBounds.isValid() || m_impactClock.isValid();
     const bool compact=m_independentPaintDevice && readArea!=rect() && frameBody.isValid()
-        && !m_effectDrawBounds.isValid() && unlockNotice.isEmpty() && !m_impactClock.isValid()
-        && !m_moveClock.isValid() && !m_team && !firing && !showName && !m_levelText
-        && battleReport.isEmpty() && m_combatStatus!="sleep";
+        && (!hasEffect || m_inBattle) && unlockNotice.isEmpty()
+        && !firing && !showName && !m_levelText
+        && battleReport.isEmpty() && m_combatStatus!="sleep" && m_action!="sleep";
+    bool reference=false;
+#ifdef DSP_TEST_NATIVE_TRANSFER
+    reference=property("captureFullTransfer").toBool();
+#endif
+    QVarLengthArray<QRect,6> panels;
+    if (compact && m_effectDrawBounds.isValid())
+        panels.append(m_effectDrawBounds.toAlignedRect().adjusted(-2,-2,2,2));
+    const auto transferBounds=[&]() {
+        QRect content=readArea.translated(0,-frameLift);
+        for (const QRect &panel:panels) content=content.united(panel);
+        content=content.intersected(rect());
+        if (!content.isValid()) return rect();
+        constexpr int tile=64;
+        return QRect(QPoint(content.left()/tile*tile,content.top()/tile*tile),
+                     QPoint((content.right()/tile+1)*tile-1,(content.bottom()/tile+1)*tile-1))
+            .intersected(rect());
+    };
 #endif
     if (!intro && (!unlockNotice.isEmpty() || !m_hpText.isEmpty() || m_impactClock.isValid() ||
                    m_moveClock.isValid() || m_team || firing || showName || m_levelText || !battleReport.isEmpty())) {
@@ -1624,7 +1647,11 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             if (m_hudImage.size() != hudSize)
                 m_hudImage = QImage(hudSize, QImage::Format_RGBA8888_Premultiplied);
             m_hudImage.setDevicePixelRatio(hudDpr);
-            m_hudImage.fill(Qt::transparent);
+#ifdef Q_OS_WIN
+            // The compact path only reads rectangles fully repainted below.
+            if (!compact || hasEffect || reference)
+#endif
+                m_hudImage.fill(Qt::transparent);
         }
         QPainter painter;
         { PerformanceProbe::Sample begin(hudBeginProbe, "hudBegin", true);
@@ -1692,6 +1719,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const int feetX=lo<=hi?std::clamp(anchorX,lo,hi):safe.center().x();
             const auto hpPanel=drawPixelText(painter,m_hpText,feetX,y,textScale,QColor("#51f777"),true);
             const auto spPanel=drawPixelText(painter,m_spText,feetX,y+16,textScale,QColor("#ca83ff"),true);
+#ifdef Q_OS_WIN
+            if (compact) { panels.append(hpPanel); panels.append(spPanel); }
+#endif
             if (!hpPanel.isEmpty() && !spPanel.isEmpty())
                 m_vitalsPanelBounds=hpPanel.united(spPanel);
         }
@@ -1722,6 +1752,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 const int x = std::clamp(headCenter - count * 9, 4, width() - count * 18 - 4);
                 const int y=dsp::hudLaneY(head,dsp::HudLane::Modifiers,top);
                 m_hoverLabel = QRect(x, y, count * 18, 16);
+#ifdef Q_OS_WIN
+                if (compact) panels.append(m_hoverLabel);
+#endif
                 painter.fillRect(m_hoverLabel, Qt::black);
                 const std::array<QColor, 3> colors{QColor("#ff5252"), QColor("#54ff77"), QColor("#559dff")};
                 int column = 0;
@@ -1740,12 +1773,18 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             }
         }
         if (m_team) {
-            drawPixelText(painter, currentTurn ? (m_manualTurn ? QStringLiteral("ESCOLHA O GOLPE") : QStringLiteral("VEZ ATUAL")) :
+            [[maybe_unused]] const auto teamPanel=drawPixelText(painter, currentTurn ? (m_manualTurn ? QStringLiteral("ESCOLHA O GOLPE") : QStringLiteral("VEZ ATUAL")) :
                           (m_team == 1 ? QStringLiteral("TEAM 1") : QStringLiteral("TEAM 2")),
                           headCenter, labelY, 2, m_team == 1 ? QColor("#ff4747") : QColor("#5da9ff"), true);
+#ifdef Q_OS_WIN
+            if (compact) panels.append(teamPanel);
+#endif
         }
         if (m_moveClock.isValid()) {
-            drawPixelText(painter,m_moveName,headCenter,dsp::hudLaneY(head,dsp::HudLane::Move,top),2,Qt::white,true);
+            [[maybe_unused]] const auto movePanel=drawPixelText(painter,m_moveName,headCenter,dsp::hudLaneY(head,dsp::HudLane::Move,top),2,Qt::white,true);
+#ifdef Q_OS_WIN
+            if (compact) panels.append(movePanel);
+#endif
         }
         if (m_impactClock.isValid()) {
             const qint64 elapsed = m_impactClock.elapsed();
@@ -1769,10 +1808,17 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                  text.setPen(bonus?QColor("#ffd36b"):QColor("#b6e7ff"));
                  text.drawText(QRect(0,0,labelWidth,labelHeight),Qt::AlignCenter,m_impactIndicator);}
                 painter.drawImage(label,panel);
+#ifdef Q_OS_WIN
+                if (compact) panels.append(label);
+#endif
             }
-            if (!m_impactText.isEmpty())
-                drawPixelText(painter, m_impactText, headCenter,
+            if (!m_impactText.isEmpty()) {
+                [[maybe_unused]] const auto damage=drawPixelText(painter, m_impactText, headCenter,
                               y + (m_impactIndicator.isEmpty() ? 0 : 16), 3, m_impactColor, false);
+#ifdef Q_OS_WIN
+                if (compact) panels.append(damage);
+#endif
+            }
         }
         if (!battleReport.isEmpty()) {
             const QRect area = rect().intersected(visible).adjusted(4, 4, -4, -4);
@@ -1866,7 +1912,33 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         { PerformanceProbe::Sample end(hudEndProbe, "hudEnd", true);
           painter.end(); }
-        if (rasterHud) {
+#ifdef Q_OS_WIN
+        if (compact && !hasEffect && rasterHud) {
+            const QRect target=transferBounds();
+            const auto stride=std::size_t(target.width())*4;
+            m_shapePixels.resize(stride*target.height());
+            std::fill(m_shapePixels.begin(),m_shapePixels.end(),0);
+            const auto copy=[&](QRect area,auto row) {
+                area=area.intersected(target);
+                for(int y=area.top();y<=area.bottom();++y) {
+                    auto *dst=m_shapePixels.data()+(target.bottom()-y)*stride+4*(area.left()-target.left());
+                    std::memcpy(dst,row(y)+4*area.left(),std::size_t(area.width())*4);
+                }
+            };
+            const auto *body=auxiliaryReadPixels().constData();
+            copy(readArea.translated(0,-frameLift),[&](int y) {
+                return body+qsizetype(h-1-y-sourceLift)*w*4;
+            });
+            for(const auto &panel:panels)
+                copy(panel,[&](int y){return m_hudImage.constScanLine(y);});
+            m_independentPixelsReady=true;
+        }
+        // In the parity test also render the original full GPU reference.
+        const bool uploadHud=rasterHud && (!compact || hasEffect || reference);
+#else
+        const bool uploadHud=rasterHud;
+#endif
+        if (uploadHud) {
             PerformanceProbe::Sample composite(hudCompositeProbe, "hudComposite", true);
             glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER,0);
@@ -1916,18 +1988,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
 #ifdef Q_OS_WIN
     if (m_independentPaintDevice) {
         m_independentReadRect=QRect(0,0,w,h);
-        if (compact && (m_hpText.isEmpty() || m_vitalsPanelBounds.isValid())) {
-            const auto content=readArea.translated(0,-frameLift).united(m_vitalsPanelBounds)
-                                 .intersected(rect());
-            if (content.isValid()) {
-                // Snap outwards to avoid reallocating the DIB and PBO for
-                // every small motion of an animated extremity.
-                constexpr int tile=64;
-                m_independentReadRect=QRect(QPoint(content.left()/tile*tile,content.top()/tile*tile),
-                    QPoint((content.right()/tile+1)*tile-1,(content.bottom()/tile+1)*tile-1))
-                    .intersected(rect());
-            }
-        }
+        if (compact) m_independentReadRect=transferBounds();
     }
 #endif
     glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
