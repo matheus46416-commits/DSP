@@ -5,6 +5,9 @@
 #include "OverlayWidget.h"
 #include "OverlayGeometry.h"
 #include "OverlayMotionTraits.h"
+#if defined(Q_OS_WIN) && defined(__SSE2__)
+#include <emmintrin.h>
+#endif
 
 #include <QApplication>
 #include <QContextMenuEvent>
@@ -1297,6 +1300,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
     const qreal ratio=devicePixelRatioF();
     const int w=qRound(width()*ratio), h=qRound(height()*ratio);
     bool bodyPixelsCurrent=false;
+    QRect bodyPixelBounds;
     if (!intro && w>0 && h>0) {
         if (!m_spriteFrames.isEmpty() && m_inputBody.isValid() && !exorcising) {
             frameBody=m_inputBody.intersected(QRectF(rect()));
@@ -1310,15 +1314,30 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             for (int y=0;y<h;++y) {
                 const auto *row=reinterpret_cast<const unsigned char*>(pixels.constData())+qsizetype(y)*w*4;
                 int first=0;
+#if defined(Q_OS_WIN) && defined(__SSE2__)
+                // Four RGBA pixels per load. Only the high byte of each lane
+                // participates, exactly matching the scalar alpha threshold.
+                const auto emptyBlock=[row](int x) {
+                    const auto rgba=_mm_loadu_si128(reinterpret_cast<const __m128i*>(row+4*x));
+                    const auto alpha=_mm_srli_epi32(rgba,24);
+                    return !_mm_movemask_epi8(_mm_cmpgt_epi32(alpha,_mm_set1_epi32(48)));
+                };
+                while(first+4<=w && emptyBlock(first)) first+=4;
+#endif
                 while(first<w && row[4*first+3]<=48) ++first;
                 if(first==w) continue;
                 int last=w-1;
+#if defined(Q_OS_WIN) && defined(__SSE2__)
+                while(last-first>=4 && emptyBlock(last-3)) last-=4;
+#endif
                 while(last>first && row[4*last+3]<=48) --last;
                 left=std::min(left,first);right=std::max(right,last);
                 top=std::min(top,h-1-y);bottom=std::max(bottom,h-1-y);
             }
-            if(right>=left && bottom>=top)
+            if(right>=left && bottom>=top) {
+                bodyPixelBounds=QRect(QPoint(left,top),QPoint(right,bottom));
                 frameBody=QRectF(left/ratio,top/ratio,(right-left+1)/ratio,(bottom-top+1)/ratio);
+            }
         }
     }
     int frameLift=0;
@@ -1416,15 +1435,19 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         auto &bodyPixels=auxiliaryReadPixels(); bodyPixels.resize(qsizetype(w)*h*4);
         if(!bodyPixelsCurrent || frameLift!=0) glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,bodyPixels.data());
         QVector<QRect> runs;
-        for(int y=0;y<h;++y) {
+        // Only the unchanged readback has exact physical alpha bounds.
+        const QRect scan=bodyPixelsCurrent && !frameLift && bodyPixelBounds.isValid()
+            ? bodyPixelBounds : QRect(0,0,w,h);
+        const auto origin=canvasOriginOffset();
+        for(int y=scan.top();y<=scan.bottom();++y) {
             const auto *row=reinterpret_cast<const unsigned char*>(bodyPixels.constData())+qsizetype(h-1-y)*w*4;
             int start=-1;
-            for(int x=0;x<=w;++x) {
-                const bool opaque=x<w && row[x*4+3]>48;
+            for(int x=scan.left();x<=scan.right()+1;++x) {
+                const bool opaque=x<=scan.right() && row[x*4+3]>48;
                 if(opaque && start<0) start=x;
                 if(!opaque && start>=0) {
                     const QRectF run(start/ratio,y/ratio,(x-start)/ratio,1./ratio);
-                    runs.append(run.toAlignedRect().translated(-canvasOriginOffset()));start=-1;
+                    runs.append(run.toAlignedRect().translated(-origin));start=-1;
                 }
             }
         }

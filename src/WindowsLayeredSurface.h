@@ -4,6 +4,9 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#ifdef __SSE2__
+#include <emmintrin.h>
+#endif
 #include <algorithm>
 #include <cstddef>
 #include <functional>
@@ -22,7 +25,20 @@ public:
         for (int y = 0; y < height; ++y) {
             const auto *src = rgba + std::size_t(height-1-y)*width*4;
             auto *dst = bgra + std::size_t(y)*width*4;
-            for (int x = 0; x < width; ++x, src += 4, dst += 4) {
+            int x=0;
+#ifdef __SSE2__
+            for (; x+4<=width; x+=4,src+=16,dst+=16) {
+                const auto p=_mm_loadu_si128(reinterpret_cast<const __m128i*>(src));
+                const auto a=_mm_srli_epi32(p,24);
+                const auto aa=_mm_or_si128(a,_mm_slli_epi32(a,8));
+                const auto limit=_mm_or_si128(aa,_mm_slli_epi32(aa,16));
+                const auto rb=_mm_and_si128(p,_mm_set1_epi32(0x00ff00ff));
+                const auto swapped=_mm_or_si128(_mm_slli_epi32(rb,16),_mm_srli_epi32(rb,16));
+                const auto bgraPixel=_mm_or_si128(swapped,_mm_andnot_si128(_mm_set1_epi32(0x00ff00ff),p));
+                _mm_storeu_si128(reinterpret_cast<__m128i*>(dst),_mm_min_epu8(bgraPixel,limit));
+            }
+#endif
+            for (; x < width; ++x, src += 4, dst += 4) {
                 dst[0] = std::min(src[2], src[3]); dst[1] = std::min(src[1], src[3]);
                 dst[2] = std::min(src[0], src[3]); dst[3] = src[3];
             }
