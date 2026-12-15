@@ -4,6 +4,9 @@
 #include <QByteArray>
 #include <QFile>
 #include <QString>
+#ifdef Q_OS_WIN
+#include <QDir>
+#endif
 #include <array>
 #include <algorithm>
 
@@ -54,14 +57,14 @@ public:
             } else {
                 const QByteArray bytes = line.trimmed().toUtf8() + '\n';
 #ifdef Q_OS_WIN
-                // Experimental: retain the append handle, but flush every block
-                // so the benchmark can read a live, complete log before quit.
-                // Thread-local ownership avoids sharing a QFile across threads.
+                // QFile returns forward slashes even for native Windows paths.
+                // Compare like for like or every sample block reopens the file.
                 if (qEnvironmentVariableIntValue("DSP_PERF_KEEP_OPEN") == 1) {
                     static thread_local QFile persistent;
-                    if (persistent.fileName() != path) {
+                    const auto normalized=QDir::fromNativeSeparators(path);
+                    if (persistent.fileName() != normalized) {
                         persistent.close();
-                        persistent.setFileName(path);
+                        persistent.setFileName(normalized);
                     }
                     if (persistent.isOpen() || persistent.open(QIODevice::WriteOnly | QIODevice::Append)) {
                         if (persistent.write(bytes) != bytes.size() || !persistent.flush()) {
