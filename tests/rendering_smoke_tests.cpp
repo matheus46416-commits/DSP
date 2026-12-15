@@ -1296,6 +1296,77 @@ static bool materialPolicyRegression() {
 #endif
     return true;
 }
+#include "SharedDesktopSurface.h"
+
+static int sharedFrames() {
+    OverlayWidget widget;
+    widget.setProperty("_dspSharedProducer",true);
+    widget.setWindowOpacity(0.);
+    widget.setModelPath("model.DAE");
+    widget.move(80,80);
+    widget.show();
+    dsp::SharedDesktopSurface surface;
+    QMap<QString,OverlayWidget*> sources{{"model",&widget}};
+    QElapsedTimer timer;
+    timer.start();
+    qint64 key=0, last=0, gap=0;
+    int frames=0, empty=0;
+    while(timer.elapsed()<7000) {
+        QApplication::processEvents();
+        const auto &image=widget.sharedCompletedFrame();
+        if(image.cacheKey()!=key) {
+            key=image.cacheKey();
+            surface.refresh(sources);
+            const auto now=timer.elapsed();
+            if(now>=2000) {
+                if(last) gap=qMax(gap,now-last);
+                last=now;
+                ++frames;
+                if(widget.visualShape().isEmpty()) ++empty;
+            }
+        }
+        QThread::msleep(1);
+    }
+    std::fprintf(stderr,"shared frames=%d fps=%.2f empty=%d maxGap=%lld ms\n",
+                 frames,frames*1000./(timer.elapsed()-2000),empty,(long long)gap);
+    if(frames<2 || empty || !widget.rendererReady() ||
+       widget.property("_dspModelDepthBits").toInt()<16) return 1;
+    const auto shape=widget.visualShape();
+    if(shape.isEmpty()) return 2;
+    const QPoint origin=widget.sharedFrameOrigin();
+    const QPoint start=origin+shape.begin()->center();
+    auto send=[&](QEvent::Type type,QPoint global) {
+        QMouseEvent event(type,QPointF(surface.mapFromGlobal(global)),QPointF(global),
+            type==QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton,
+            type==QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(&surface,&event);
+    };
+    send(QEvent::MouseButtonPress,start);
+    if(!widget.isDragging() || QWidget::mouseGrabber()!=&surface) return 3;
+    for(int i=1;i<=40;++i) {
+        if(i%10==0) widget.setBattleFacing(i%20==0,true);
+        if(i==16) widget.setFixedSize(widget.size()+QSize(32,32));
+        send(QEvent::MouseMove,start+QPoint(20+i*2,30));
+        QApplication::processEvents();
+        surface.refresh(sources);
+        const auto hit=widget.visualShape();
+        if(hit.isEmpty() || !widget.isDragging()) return 4;
+        const auto &frame=widget.sharedCompletedFrame();
+        const auto widest=std::max_element(hit.begin(),hit.end(),
+            [](const QRect &a,const QRect &b){ return a.width()<b.width(); });
+        const QPoint local=widest->center();
+        const QPoint pixel=local*frame.devicePixelRatio();
+        if(!frame.valid(pixel) || frame.pixelColor(pixel).alpha()<=2) return 5;
+        const QPoint point=surface.mapFromGlobal(widget.sharedFrameOrigin()+local);
+        const auto sample=surface.grab(QRect(point,QSize(1,1))).toImage();
+        if(sample.isNull() || sample.pixelColor(0,0).alpha()<=2) return 6;
+        QThread::msleep(8);
+    }
+    send(QEvent::MouseButtonRelease,start+QPoint(100,30));
+    return widget.isDragging() || QWidget::mouseGrabber()==&surface ||
+           widget.sharedFrameOrigin()==origin;
+}
+
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -1304,6 +1375,7 @@ int main(int argc, char **argv) {
     format.setDepthBufferSize(24);
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
+    if(app.arguments().contains("--shared-frames")) return sharedFrames();
     app.setQuitOnLastWindowClosed(false);
     if(app.arguments().contains("--material-policy")) return materialPolicyRegression()?0:1;
     if (app.arguments().contains("--summon-anatomy")) return summonAnatomyRegression() ? 0 : 1;
