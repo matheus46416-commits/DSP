@@ -268,7 +268,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     if(test=="level-center" || test=="facing") definition("TestModel",0,true);
     if (boss) {
         if (test == "boss-progression")
-            for (const auto &name : QStringList{"Michael", "Gabriel", "Raphael", "Albion", "Luvah",
+            for (const auto &name : QStringList{"Michael", "Uriel", "Gabriel", "Raphael", "Albion", "Luvah",
                                                 "Urizen", "Tharmus", "Urthona"})
                 definition(name,48,false);
         definition("Thor",48,false);
@@ -420,7 +420,9 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             for (const auto &id : s.encounterSecond) s.manager.instances.remove(id);
             for (const auto &name : zoa) s.recordBossWin(name);
             check(s.startBattle({hero},{other},&error),qPrintable(error));
-            const QStringList trio{"Michael","Gabriel","Raphael"};
+            const QStringList trio{"Uriel","Gabriel","Raphael"};
+            check(s.availableSpecies().contains("Michael"),"Michael is available without a boss win");
+            check(s.bossSpecies.count("Uriel")==1,"Uriel has no separate boss encounter");
             check(s.encounterBossTeam==trio && s.encounterSecond.size()==3,"one combined archangel battle");
             for (const auto &id : s.encounterSecond)
                 check(s.battle.displayTeam(id)==2,"each archangel fights on the opposing team");

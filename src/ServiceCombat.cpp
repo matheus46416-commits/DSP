@@ -15,7 +15,7 @@ const QList<QStringList> Service::bossEncounters{
     {"Clotho", "Lachesis", "Atropos"}, {"BlackRider"}, {"PaleRider"},
     {"Dante"}, {"RaidouKuzunohaXIV"}, {"Girimekhala"}, {"Sakahagi"}, {"MotherHarlot"},
     {"Mara"}, {"BlackFrost"}, {"Aciel"}, {"Albion", "Luvah", "Urizen", "Tharmus", "Urthona"},
-    {"Skadi"}, {"Futomimi"}, {"Michael", "Gabriel", "Raphael"}, {"Uriel"}, {"Trumpeter"},
+    {"Skadi"}, {"Futomimi"}, {"Uriel", "Gabriel", "Raphael"}, {"Trumpeter"},
     {"Bishamonten"}, {"Surt"}, {"Mada"}, {"Mot"}, {"Mitra"}, {"Beelzebub"}, {"Metatron"},
     {"Samael"}, {"Ahriman"}, {"Noah"}, {"Bishamonten", "Zouchouten", "Jikokuten", "Koumokuten"},
     {"Thor"}, {"BaalAvatar", "OseHallel", "FlaurosHallel"}, {"Kagutsuchi"},
