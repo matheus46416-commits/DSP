@@ -1758,6 +1758,8 @@ void TeamBattleController::resolve(CombatChoice choice) {
     for (auto impact : impacts) {
         if (impact.damage > 0)
             impact.missed = false;
+        if (!impact.missed && !impact.visual.isEmpty())
+            impact.skill = choice.skill;
         feedback.append(impact);
     }
     if (!repeatActor) {

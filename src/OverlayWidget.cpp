@@ -7,6 +7,8 @@
 #include <QVariant>
 #include <QJsonDocument>
 #include "OverlayWidget.h"
+#include "NocturneVfx.h"
+#include "StatusVfx.h"
 #include "OverlayGeometry.h"
 #include "OverlayMotionTraits.h"
 
@@ -295,7 +297,14 @@ void OverlayWidget::clearVitals() {
     m_vitalsPanelBounds = {};
     updateInputMask();
 }
-void OverlayWidget::showBattleEffect(const QString &effect) {
+void OverlayWidget::showBattleEffect(const QString &effect, const QString &skill) {
+    const auto key = dsp::nocturne::resolve(effect, skill);
+    m_sharedBoltStrikes = dsp::nocturne::desktopBolt(key) ?
+        (key.endsWith("dyne") ? 3 : key.endsWith("onga") ? 2 : 1) : 0;
+    m_statusBurst = dsp::status::burst(effect, key);
+    if (!QStringList{"hama", "heal", "cleanse", "revive"}.contains(m_statusBurst))
+        m_statusBurst.clear();
+    m_attackEffect = m_statusBurst.isEmpty() ? dsp::nocturne::clip(key) : dsp::AttackEffect{};
     static const auto rows = [] {
         QMap<QString, int> result;
         QFile manifest(":/vfx/smt_inspired_vfx_atlas.json");

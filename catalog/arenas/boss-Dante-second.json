@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "id": "boss-Dante-second",
+  "name": "Dante 2",
+  "boss": "Dante",
+  "image": "vfx/arena/new-dante2.png"
+}

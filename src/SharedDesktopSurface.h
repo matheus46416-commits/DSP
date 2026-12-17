@@ -16,13 +16,21 @@
 #include <vector>
 #include <algorithm>
 #include "OverlayWidget.h"
+#include "Encounter.h"
+#include "BattleStrike.h"
 
 namespace dsp {
 // Experimental compositor: existing model renderers are retained as frame
 // producers. Only this surface presents character pixels to the desktop.
 class SharedDesktopSurface final : public QWidget {
 public:
-    struct Layer { QPointer<OverlayWidget> source; QPoint origin; QImage image; QRegion hit; };
+    struct Layer {
+        QPointer<OverlayWidget> source; QPoint origin; QImage image; QRegion hit;
+        QRect effectArea;
+        QRectF ground;
+        QPointF boltTarget;
+        int summonMs=-1, boltMs=-1, boltStrikes=0;
+    };
     explicit SharedDesktopSurface() : QWidget(nullptr, Qt::Tool | Qt::FramelessWindowHint |
             Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus) {
         setAttribute(Qt::WA_TranslucentBackground);
@@ -31,6 +39,14 @@ public:
 #ifndef Q_OS_WIN
         setMask(QRegion(QRect(-1,-1,1,1)));
 #endif
+    }
+    void setExternalPainter(std::function<void(QPainter &, QPoint)> painter, QRegion area = {}) {
+        const QRegion dirty = externalArea.united(area);
+        externalPainter = std::move(painter);
+        externalArea = std::move(area);
+        if (externalPainter && !isVisible()) show();
+        if (!externalPainter && layers.isEmpty()) hide();
+        if (!dirty.isEmpty()) update(dirty);
     }
     static int hitLayer(const QVector<Layer>& layers, QPoint point) {
         for (int i=layers.size()-1;i>=0;--i)
@@ -44,13 +60,17 @@ public:
         QRegion dirty;
         for(const auto &l:old) {
             auto it=std::find_if(next.cbegin(),next.cend(),[&](const Layer &n){return n.source==l.source;});
-            if(it==next.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit)
+            if(it==next.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit || it->summonMs!=l.summonMs || it->boltMs!=l.boltMs) {
                 dirty|=l.hit.boundingRect().translated(l.origin).adjusted(-2,-2,2,2);
+                dirty|=l.effectArea;
+            }
         }
         for(const auto &l:next) {
             auto it=std::find_if(old.cbegin(),old.cend(),[&](const Layer &n){return n.source==l.source;});
-            if(it==old.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit)
+            if(it==old.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit || it->summonMs!=l.summonMs || it->boltMs!=l.boltMs) {
                 dirty|=l.hit.boundingRect().translated(l.origin).adjusted(-2,-2,2,2);
+                dirty|=l.effectArea;
+            }
         }
         return dirty;
     }
@@ -69,8 +89,22 @@ public:
             if (!source || !source->isVisible()) continue;
             QImage frame=source->sharedCompletedFrame();
             if (frame.isNull() || !source->rendererReady()) continue;
-            next.push_back({source,source->sharedFrameOrigin()-desktop.topLeft(),
-                            std::move(frame),source->visualShape()});
+            Layer layer{source,source->sharedFrameOrigin()-desktop.topLeft(),
+                        std::move(frame),source->visualShape()};
+            layer.summonMs=source->sharedSummonEffectTime();
+            layer.boltMs=source->sharedBoltEffectTime();
+            layer.boltStrikes=source->sharedBoltStrikes();
+            layer.ground=source->summonSealForTest().translated(layer.origin);
+            layer.boltTarget=source->logicalVisualBounds().translated(source->canvasOriginOffset()).center()+layer.origin;
+            if (layer.summonMs>=0 || layer.boltMs>=0) {
+                const auto global=(layer.ground.center()+desktop.topLeft()).toPoint();
+                const auto *monitor=QGuiApplication::screenAt(global);
+                const int top=monitor ? monitor->geometry().top()-desktop.top() : 0;
+                const int half=qCeil(std::max(36.,layer.ground.width()*.7));
+                layer.effectArea=QRect(qFloor(layer.ground.center().x())-half,top,2*half,
+                                       qMax(0,qCeil(layer.ground.bottom())-top+4)).intersected(rect());
+            }
+            next.push_back(std::move(layer));
         }
         // Draw the carrier last so its head and arms remain visible.
         std::stable_sort(next.begin(),next.end(),[](const Layer& a,const Layer& b){
@@ -78,9 +112,9 @@ public:
         });
         const QRegion dirty=changedLayerRegion(layers,next);
         layers=std::move(next);
-        if (!layers.isEmpty() && !isVisible()) show();
+        if ((!layers.isEmpty() || externalPainter) && !isVisible()) show();
         refreshInput();
-        if (layers.isEmpty()) hide();
+        if (layers.isEmpty() && !externalPainter) hide();
         if(!dirty.isEmpty()) update(dirty);
     }
 protected:
@@ -92,6 +126,20 @@ protected:
 #ifdef Q_OS_WIN
         painter.setRenderHint(QPainter::SmoothPixmapTransform,true);
 #endif
+        for (const auto &layer:layers) {
+            if (layer.effectArea.isEmpty()) continue;
+            painter.save();
+            painter.setClipRect(layer.effectArea);
+            if (layer.summonMs>=0)
+                Encounter::paint(painter,layer.ground,layer.summonMs/1000.f,layer.effectArea.top());
+            if (layer.boltMs>=0) {
+                const auto target=layer.boltTarget;
+                painter.translate(0,layer.effectArea.top());
+                drawBattleBolt(painter,QPointF(target.x(),target.y()-layer.effectArea.top()),
+                               layer.boltMs,layer.boltStrikes);
+            }
+            painter.restore();
+        }
         for (const auto& layer:layers) {
             if(layer.source && layer.source->carriedBy && !layer.source->carriedBy->carryRearFrame().isNull() && !layer.source->carriedBy->carryFrontFrame().isNull()) continue;
             if(layer.source && layer.source->endermanHolding && !layer.source->carryRearFrame().isNull() && !layer.source->carryFrontFrame().isNull()) {
@@ -101,6 +149,7 @@ protected:
                 painter.drawImage(layer.origin,layer.source->carryFrontFrame());
             } else painter.drawImage(layer.origin,layer.image);
         }
+        if (externalPainter) externalPainter(painter, geometry().topLeft());
     }
     void mousePressEvent(QMouseEvent* e) override {
         int i=hitLayer(layers,e->position().toPoint());
@@ -188,6 +237,8 @@ private:
     QRegion nativeInput;
     WId nativeWindow=0;
     QVector<Layer> layers;
+    std::function<void(QPainter &, QPoint)> externalPainter;
+    QRegion externalArea;
     QPointer<OverlayWidget> captured;
     void forward(QMouseEvent* e,QPointer<OverlayWidget> target) {
         if (!target) return;

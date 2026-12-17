@@ -13,7 +13,7 @@ inline ImmediateInteraction doomGuyInteraction(InteractionManager &manager) {
             for (const auto &target : ctx.demons) {
                 if (!target.available || !target.doom || target.id == actor.id)
                     continue;
-                ctx.applyEffect({InteractionEffect::Damage, target.id, 9, 15});
+                ctx.applyEffect({InteractionEffect::Damage, target.id, 9, 15, 0., {}, false, "divine shot"});
                 const QPointF delta = target.body.center() - actor.body.center();
                 for (int i = 1; i <= 6; ++i)
                     manager.spawn({InteractionParticle::Kind::Ray,

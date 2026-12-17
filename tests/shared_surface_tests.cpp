@@ -40,6 +40,14 @@ int main() {
     after[0].origin+=QPoint(50,0);
     const auto dirty=Surface::changedLayerRegion(before,after);
     if(!dirty.contains(QPoint(10,20))||!dirty.contains(QPoint(60,20))||dirty.contains(QPoint(500,500)))return 13;
+    after=before;
+    after[0].effectArea=QRect(10,0,25,20);
+    after[0].summonMs=25;
+    if(!Surface::changedLayerRegion(before,after).contains(QPoint(15,5)))return 14;
+    before=after;
+    after[0].summonMs=-1;
+    after[0].effectArea={};
+    if(!Surface::changedLayerRegion(before,after).contains(QPoint(15,5)))return 15;
     std::puts("Shared desktop geometry, frame lifetime, drag continuity and facing passed");
     return 0;
 }

@@ -82,7 +82,7 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
         if (damage && before != unit->stats.hp) {
             if (auto *window = windows.value(unit->id)) {
                 window->showImpact(before - unit->stats.hp, false);
-                window->showBattleEffect("fire");
+                window->showBattleEffect("impact", effect.variant);
             }
             interactions.publish({InteractionEventType::Damage, {}, unit->id, before - unit->stats.hp, effect.area});
             if (!unit->stats.hp) {
@@ -94,6 +94,9 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
                 interactions.publish({InteractionEventType::Death, {}, unit->id});
             }
             manager.play(unit->id, unit->stats.hp > 0 ? "hurt" : "exorcise");
+        } else if (!damage && before != unit->stats.hp) {
+            if (auto *window = windows.value(unit->id))
+                window->showBattleEffect("heal");
         }
     } else if (effect.type == InteractionEffect::Teleport ||
                effect.type == InteractionEffect::Knockback ||
@@ -111,6 +114,10 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
         if (effect.type == InteractionEffect::Infection &&
             (undead(unit->species) || infectionImmunity.value(unit->id) > now))
             return;
+        if (effect.type == InteractionEffect::Defense || effect.type == InteractionEffect::Grow) {
+            if (auto *window = windows.value(unit->id))
+                window->showBattleEffect(effect.type == InteractionEffect::Defense ? "rakukaja" : "tarukaja");
+        }
         const qint64 expiry = now + qRound64(effect.duration * 1000.);
         auto it = interactionStatuses.find(effect.target);
         while (it != interactionStatuses.end() && it.key() == effect.target &&

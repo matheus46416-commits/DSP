@@ -1,6 +1,7 @@
 #include <QPointer>
 #pragma once
 #include "MaterialRenderPolicy.h"
+#include "AttackEffect.h"
 #include "PerformanceProbe.h"
 #include <QTimer>
 
@@ -172,6 +173,16 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     }
     // Stable model-local floor reference, excluding HUD and transient effects.
     QRectF summonSealForTest() const { return sealBounds(); }
+    int sharedSummonEffectTime() const {
+        if (!m_effects || m_action == "exorcise" || !m_clock.isValid()) return -1;
+        const auto preview = property("previewTimeMs");
+        const auto ms = preview.isValid() ? preview.toInt() : int(m_clock.elapsed());
+        return ms >= 0 && ms < 1600 ? ms : -1;
+    }
+    int sharedBoltEffectTime() const {
+        return m_effects && m_sharedBoltStrikes && m_battleEffectClock.isValid() ? int(m_battleEffectClock.elapsed()) : -1;
+    }
+    int sharedBoltStrikes() const { return m_sharedBoltStrikes; }
     QRectF battleEffectBoundsForTest() const { return m_effectDrawBounds; }
     std::optional<QPointF> anatomicalFeetForTest() const { return m_hudFeetScreen; }
     int logicalVitalsFoot() const {
@@ -199,7 +210,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void setVitals(int hp, int maxHp, int sp, int maxSp);
     void clearVitals();
     QRect vitalsPanelBounds() const { return m_vitalsPanelBounds; }
-    void showBattleEffect(const QString &effect);
+    void showBattleEffect(const QString &effect, const QString &skill = {});
     void showImpact(int damage, bool missed, const QString &indicator = {});
     void showMoveName(const QString &name);
     void setTeam(int team);
@@ -498,6 +509,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QPointF m_wanderVelocity;
     bool m_wanderFloat = false, m_wanderRight = true, m_wanderEnabled = true, m_wanderIndividual = true;
     QElapsedTimer m_battleEffectClock;
+    dsp::AttackEffect m_attackEffect;
+    QString m_statusBurst;
+    int m_sharedBoltStrikes = 0;
     QElapsedTimer m_headSampleClock;
     std::optional<QPointF> m_sampledHead;
     QRectF m_battleEffectBody;

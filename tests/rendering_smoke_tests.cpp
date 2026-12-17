@@ -1306,7 +1306,13 @@ static int sharedFrames() {
     widget.move(80,80);
     widget.show();
     dsp::SharedDesktopSurface surface;
-    QMap<QString,OverlayWidget*> sources{{"model",&widget}};
+    OverlayWidget other;
+    other.setProperty("_dspSharedProducer",true);
+    other.setWindowOpacity(0.);
+    other.setModelPath("model.DAE");
+    other.move(400,80);
+    other.show();
+    QMap<QString,OverlayWidget*> sources{{"model",&widget},{"other",&other}};
     QElapsedTimer timer;
     timer.start();
     qint64 key=0, last=0, gap=0;
@@ -1331,6 +1337,30 @@ static int sharedFrames() {
                  frames,frames*1000./(timer.elapsed()-2000),empty,(long long)gap);
     if(frames<2 || empty || !widget.rendererReady() ||
        widget.property("_dspModelDepthBits").toInt()<16) return 1;
+    widget.showBattleEffect("fire", "agi");
+    other.showBattleEffect("ice", "bufu");
+    QElapsedTimer effectTimer;
+    effectTimer.start();
+    bool effectPresented=false;
+    while(effectTimer.elapsed()<1000 && !effectPresented) {
+        QApplication::processEvents();
+        surface.refresh(sources);
+        effectPresented=widget.battleEffectBoundsForTest().isValid() &&
+                        other.battleEffectBoundsForTest().isValid() &&
+                        !widget.sharedCompletedFrame().isNull() &&
+                        !other.sharedCompletedFrame().isNull();
+        QThread::msleep(5);
+    }
+    if(!effectPresented) {
+        std::fprintf(stderr,"Attack effect did not reach the shared frame\n");
+        return 7;
+    }
+    const QPoint marker=surface.mapFromGlobal(widget.sharedFrameOrigin()+widget.visualShape().boundingRect().center());
+    surface.setExternalPainter([marker](QPainter &p, QPoint) { p.fillRect(QRect(marker-QPoint(3,3),QSize(7,7)),Qt::red); },QRegion(QRect(marker-QPoint(4,4),QSize(9,9))));
+    QApplication::processEvents();
+    const auto painted=surface.grab(QRect(marker,QSize(1,1))).toImage();
+    if(painted.isNull() || painted.pixelColor(0,0).red()<200) return 8;
+    surface.setExternalPainter({});
     const auto shape=widget.visualShape();
     if(shape.isEmpty()) return 2;
     const QPoint origin=widget.sharedFrameOrigin();
@@ -1363,8 +1393,16 @@ static int sharedFrames() {
         QThread::msleep(8);
     }
     send(QEvent::MouseButtonRelease,start+QPoint(100,30));
-    return widget.isDragging() || QWidget::mouseGrabber()==&surface ||
-           widget.sharedFrameOrigin()==origin;
+    if (widget.isDragging() || QWidget::mouseGrabber()==&surface || widget.sharedFrameOrigin()==origin)
+        return 1;
+    surface.setExternalPainter([marker](QPainter &p,QPoint) {
+        p.fillRect(QRect(marker-QPoint(3,3),QSize(7,7)),Qt::red);
+    },QRegion(QRect(marker-QPoint(4,4),QSize(9,9))));
+    surface.refresh({});
+    if (!surface.isVisible()) return 9;
+    surface.setExternalPainter({});
+    if (surface.isVisible()) return 10;
+    return 0;
 }
 
 int main(int argc, char **argv) {
@@ -1418,7 +1456,7 @@ int main(int argc, char **argv) {
     const bool defaults = app.arguments().contains("--defaults");
     if (defaults || app.arguments().contains("--independent")) {
         if (defaults) {
-            const char *names[] = {"DSP_WINDOWS_LAYERED_INDEPENDENT",
+            const char *names[] = {"DSP_SHARED_DESKTOP", "DSP_WINDOWS_LAYERED_INDEPENDENT",
                 "DSP_WINDOWS_INDEPENDENT_PBO", "DSP_RASTER_HUD",
                 "DSP_CENTRAL_RENDER_TICK", "DSP_PERF_KEEP_OPEN"};
             for (const auto *name : names) qputenv(name, "0");

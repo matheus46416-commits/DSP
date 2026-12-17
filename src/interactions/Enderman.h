@@ -33,7 +33,7 @@ inline ImmediateInteraction endermanInteraction(InteractionManager &manager) {
             }
             for (const QPoint center : {d.body.center(), d.body.center() + offset}) {
                 for (int i = 0; i < 8; ++i)
-                    manager.spawn({InteractionParticle::Kind::Spark, center,
+                    manager.spawnOriginal({InteractionParticle::Kind::Spark, center,
                                    QPointF(c.randomInclusive(-65, 65), c.randomInclusive(-65, 65)),
                                    .6, 0xffa94cfa});
             }

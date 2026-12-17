@@ -163,6 +163,7 @@ struct CombatImpact {
     int damage = 0;
     bool missed = false;
     QString indicator;
+    QString skill;
 };
 struct BattleEvent {
     QString actor, target, message, skill;

@@ -1,5 +1,6 @@
 #include "Service.h"
 #include "WanderPolicy.h"
+#include "NocturneInteractions.h"
 #include "BossAudio.h"
 #include "HerobrineDesktop.h"
 #include "interactions/Sandbag.h"
@@ -1684,167 +1685,35 @@ static void paintInteractionSprite(QPainter &painter, const InteractionSprite &s
 }
 
 class InteractionOverlay final : public QWidget {
-    PerformanceProbe particleProbe;
     const InteractionManager &manager;
 public:
     explicit InteractionOverlay(const InteractionManager &manager)
         : QWidget(nullptr, Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint |
-                           Qt::WindowTransparentForInput | Qt::WindowDoesNotAcceptFocus),
-          manager(manager) {
+                           Qt::WindowTransparentForInput | Qt::WindowDoesNotAcceptFocus), manager(manager) {
         setAttribute(Qt::WA_TranslucentBackground);
         setAttribute(Qt::WA_ShowWithoutActivating);
     }
-protected:
-    void paintEvent(QPaintEvent *) override {
-        PerformanceProbe::Sample perf(particleProbe, "particles", true);
-        QPainter painter(this);
-        const QPoint overlayOrigin = pos();
-        for (const auto &shot : manager.projectiles) {
-            if (shot.remaining <= 0)
-                continue;
-            const QPoint center = shot.position.toPoint() - overlayOrigin;
-            if (!shot.sprite.id.isEmpty()) {
-                paintInteractionSprite(painter, shot.sprite, center, shot.age, shot.remaining);
-                continue;
-            }
-            const QColor tint = QColor::fromRgba(shot.color);
-            QRadialGradient glow(center, 10);
-            glow.setColorAt(0, Qt::white);
-            glow.setColorAt(.45, tint);
-            glow.setColorAt(1, Qt::transparent);
-            painter.setPen(Qt::NoPen);
-            painter.setBrush(glow);
-            painter.drawEllipse(center, 10, 10);
-            painter.fillRect(QRect(center - QPoint(1, 1), QSize(3, 3)), Qt::white);
-        }
+    void paintInto(QPainter &painter, QPoint origin) const {
+        for (const auto &shot : manager.projectiles)
+            if (shot.remaining > 0)
+                nocturne::paintProjectile(painter, shot, shot.position.toPoint() - origin);
         for (const auto &particle : manager.particles) {
-            if (particle.remaining <= 0)
-                continue;
-            const QPoint center = (particle.position + particle.visualOffset).toPoint() - overlayOrigin;
-            const QColor color = QColor::fromRgba(particle.color);
+            if (particle.remaining <= 0) continue;
+            const auto center=(particle.position + particle.visualOffset).toPoint() - origin;
             if (!particle.snapshot.isNull()) {
                 painter.save();
                 painter.setOpacity(.55 * std::clamp(particle.remaining / .25,0.,1.));
-                painter.drawImage(center - QPoint(particle.snapshot.width()/2,particle.snapshot.height()/2),
-                                  particle.snapshot);
+                painter.drawImage(center - QPoint(particle.snapshot.width()/2,particle.snapshot.height()/2),particle.snapshot);
                 painter.restore();
-                continue;
+            } else {
+                nocturne::paintParticle(painter, particle, center);
             }
-            if (particle.kind == InteractionParticle::Kind::Trail) {
-                painter.save();
-                painter.setOpacity(std::min(1.,particle.remaining*4.));
-                painter.fillRect(QRect(center-QPoint(18,3),QSize(18,2)),color);
-                painter.fillRect(QRect(center-QPoint(12,-5),QSize(10,1)),color);
-                painter.restore();
-                continue;
-            }
-            if (!particle.sprite.id.isEmpty()) {
-                paintInteractionSprite(painter, particle.sprite, center, particle.age, particle.remaining, particle.size);
-                continue;
-            }
-            if (particle.kind == InteractionParticle::Kind::Aura || particle.kind == InteractionParticle::Kind::Smoke ||
-                particle.kind == InteractionParticle::Kind::Flame) {
-                const int radius = particle.size > 0 ? particle.size : 12;
-                QRadialGradient gradient(center, radius);
-                gradient.setColorAt(0, color);
-                gradient.setColorAt(.7, particle.kind == InteractionParticle::Kind::Aura ? QColor(0,0,0,72) : color);
-                gradient.setColorAt(1, Qt::transparent);
-                painter.save();
-                painter.setOpacity(std::min(1., particle.remaining * 3.));
-                painter.setPen(Qt::NoPen);
-                painter.setBrush(gradient);
-                painter.drawEllipse(center, radius, radius);
-                painter.restore();
-                continue;
-            }
-            if (particle.kind == InteractionParticle::Kind::SlimePool) {
-                painter.save();
-                painter.setOpacity(std::min(1., particle.remaining));
-                painter.setPen(Qt::NoPen);
-                painter.setBrush(color);
-                painter.drawEllipse(center, particle.size, 4);
-                painter.fillRect(QRect(center - QPoint(9,2), QSize(14,2)), color.lighter(155));
-                painter.restore();
-                continue;
-            }
-            if (particle.kind == InteractionParticle::Kind::Shockwave) {
-                painter.save();
-                painter.setOpacity(std::min(1., particle.remaining * 3.));
-                painter.setBrush(Qt::NoBrush);
-                painter.setPen(QPen(color, 2));
-                const int radius = 5 + qRound(particle.age * 64);
-                painter.drawEllipse(center, radius, radius / 2);
-                painter.restore();
-                continue;
-            }
-            if (particle.kind == InteractionParticle::Kind::Lightning) {
-                static const QImage lightning(":/vfx/thor-lightning.png");
-                const int height = std::max(1, particle.size);
-                const int top = center.y() - height;
-                const int phase = int((.64 - particle.remaining) * 24.);
-                QPolygonF trunk;
-                trunk.reserve(17);
-                for (int i = 0; i <= 16; ++i) {
-                    const int jitter = ((i * 83 + phase * 37) % 61) - 30;
-                    trunk.append(QPointF(center.x() + (i == 0 || i == 16 ? 0 : jitter),
-                                         top + height * i / 16.));
-                }
-                painter.save();
-                painter.setOpacity(std::min(1., particle.remaining * 4.));
-                painter.setRenderHint(QPainter::Antialiasing);
-                for (int i : {4, 8, 12}) {
-                    const int side = i == 8 ? -1 : 1;
-                    const auto fork = trunk[i];
-                    const QPolygonF branch{fork, fork + QPointF(25 * side, height * .045),
-                                           fork + QPointF(15 * side, height * .10),
-                                           fork + QPointF(53 * side, height * .15)};
-                    painter.setPen(QPen(QColor(35, 161, 255, 135), 6));
-                    painter.drawPolyline(branch);
-                    painter.setPen(QPen(QColor("#b3f5ff"), 2));
-                    painter.drawPolyline(branch);
-                }
-                painter.setPen(QPen(QColor(36, 152, 255, 110), 16));
-                painter.drawPolyline(trunk);
-                painter.setPen(QPen(QColor("#64ddff"), 7));
-                painter.drawPolyline(trunk);
-                painter.setPen(QPen(QColor("#f3feff"), 3));
-                painter.drawPolyline(trunk);
-                painter.drawImage(QRect(center - QPoint(32, 40), QSize(64, 64)), lightning);
-                painter.restore();
-                continue;
-            }
-            if (particle.kind == InteractionParticle::Kind::Snow) {
-                painter.fillRect(QRect(center - QPoint(3, 1), QSize(7, 3)), color);
-                painter.fillRect(QRect(center - QPoint(1, 3), QSize(3, 7)), color);
-                continue;
-            }
-            if (particle.kind == InteractionParticle::Kind::SplitCube) {
-                const int size = particle.size;
-                const QRect body(center - QPoint(size / 2, size / 2), QSize(size, size));
-                const int eye = std::max(1, size / 6);
-                painter.fillRect(body, color);
-                painter.fillRect(QRect(body.topLeft(), QSize(size, eye)), color.lighter(145));
-                for (int offset : {size / 4, size * 5 / 8})
-                    painter.fillRect(QRect(body.topLeft() + QPoint(offset, size / 3), QSize(eye, eye)),
-                                     color.darker(260));
-                continue;
-            }
-            if (particle.kind == InteractionParticle::Kind::Crate) {
-                const QRect box(center - QPoint(25, 24), QSize(50, 48));
-                painter.fillRect(box, color);
-                painter.fillRect(QRect(center - QPoint(2, 24), QSize(4, 48)), color.lighter(145));
-                painter.setPen(color.darker(155));
-                painter.drawRect(box.adjusted(0, 0, -1, -1));
-                continue;
-            }
-            if (particle.kind == InteractionParticle::Kind::Alert) {
-                painter.fillRect(QRect(center - QPoint(2, 10), QSize(4, 12)), color);
-                painter.fillRect(QRect(center + QPoint(-2, 5), QSize(4, 4)), color);
-                continue;
-            }
-            const int size = particle.kind == InteractionParticle::Kind::Smoke ? 7 : 3;
-            painter.fillRect(QRect(center, QSize(size, size)), color);
         }
+    }
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        paintInto(painter, pos());
     }
 };
 } // namespace
@@ -1884,7 +1753,7 @@ void Service::configureInteractions() {
             const bool debris = i < 18;
             const double angle = ctx.randomInclusive(0, 6283) / 1000.;
             const double speed = ctx.randomInclusive(35, 105);
-            interactions.spawn({debris ? InteractionParticle::Kind::Fragment : InteractionParticle::Kind::Smoke,
+            interactions.spawnOriginal({debris ? InteractionParticle::Kind::Fragment : InteractionParticle::Kind::Smoke,
                                 actor.body.center(), QPointF(std::cos(angle), std::sin(angle)) * speed,
                                 .95, debris ? 0xffb9a373u : 0xffc7c3b3u});
         }
@@ -2121,14 +1990,32 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
             desktop = desktop.united(area);
         if (interactionOverlay->geometry() != desktop)
             interactionOverlay->setGeometry(desktop);
-        if (!interactionOverlay->isVisible())
-            interactionOverlay->show();
-        interactionOverlay->update();
+        if (sharedSurface) {
+            interactionOverlay->hide();
+            auto *overlay=static_cast<InteractionOverlay *>(interactionOverlay.get());
+            QRegion area;
+            for (const auto &shot : interactions.projectiles) if (shot.remaining>0) {
+                const auto center=shot.position.toPoint()-desktop.topLeft();
+                area|=QRect(center-QPoint(160,160),QSize(320,320));
+            }
+            for (const auto &particle : interactions.particles) if (particle.remaining>0) {
+                const auto center=(particle.position+particle.visualOffset).toPoint()-desktop.topLeft();
+                const int extent=std::max({160,particle.size+32,particle.snapshot.width(),particle.snapshot.height()});
+                area|=QRect(center-QPoint(extent,extent),QSize(2*extent,2*extent));
+            }
+            sharedSurface->setExternalPainter([overlay](QPainter &painter,QPoint origin) {
+                overlay->paintInto(painter,origin);
+            },area);
+        } else {
+            if (!interactionOverlay->isVisible()) interactionOverlay->show();
+            interactionOverlay->update();
+        }
         if (hasProjectiles && !projectileInput)
             projectileInput = std::make_unique<ProjectileInput>(interactions);
         if (projectileInput)
             static_cast<ProjectileInput *>(projectileInput.get())->sync(desktop);
     } else {
+        if (sharedSurface) sharedSurface->setExternalPainter({});
         if (interactionOverlay)
             interactionOverlay->hide();
         if (projectileInput)

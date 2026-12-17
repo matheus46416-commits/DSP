@@ -8,6 +8,7 @@ namespace dsp {
 inline void applyWindowsRenderDefaults() {
 #ifdef Q_OS_WIN
     for (const char *name : {
+            "DSP_SHARED_DESKTOP",
             "DSP_WINDOWS_LAYERED_INDEPENDENT", "DSP_WINDOWS_INDEPENDENT_PBO",
             "DSP_RASTER_HUD", "DSP_CENTRAL_RENDER_TICK", "DSP_PERF_KEEP_OPEN"}) {
         if (!qEnvironmentVariableIsSet(name))

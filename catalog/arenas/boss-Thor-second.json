@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "id": "boss-Thor-second",
+  "name": "Thor 2",
+  "boss": "Thor",
+  "image": "vfx/arena/new-thor2.png"
+}

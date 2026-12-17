@@ -111,6 +111,7 @@ struct InteractionParticle {
     quint64 order = 0;
     QImage snapshot;
     QPointF visualOffset;
+    bool originalVisual = false;
 };
 
 struct InteractionProjectile {
@@ -154,6 +155,10 @@ public:
     void add(DemonInteraction &definition);
     void publish(InteractionEvent event);
     bool spawn(InteractionParticle particle);
+    bool spawnOriginal(InteractionParticle particle) {
+        particle.originalVisual = true;
+        return spawn(std::move(particle));
+    }
     void suspend(double seconds) { suspendedFor = std::max(suspendedFor, seconds); }
     void cancelAll(InteractionCancel reason);
     void cancelCharacter(const QString &species);

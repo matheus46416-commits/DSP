@@ -136,7 +136,13 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             logEvent(QString("Manto de Neve: time %1 recebeu resistência a Gelo.").arg(team == 0 ? "A" : "B"));
     desktopArena.reset();
     if (!bosses.isEmpty() || config.values["desktopArena"].toBool(true)) {
-        if (const auto *definition=arenaCatalog.select(bossName,unlockedArenaBosses())) {
+        const ArenaDefinition *definition = nullptr;
+        if (QStringList{"Dante", "RaidouKuzunohaXIV", "Thor", "Bishamonten"}.contains(bossName)) {
+            const bool second = config.values["bossWins"].toObject().value(bossName).toInt() > 0;
+            definition = arenaCatalog.find("boss-" + bossName + (second ? "-second" : ""));
+        }
+        if (!definition) definition = arenaCatalog.select(bossName,unlockedArenaBosses());
+        if (definition) {
             auto arena=std::make_unique<DesktopArena>(*definition);
             if (arena->attach())
                 desktopArena=std::move(arena);
@@ -165,7 +171,7 @@ void Service::advanceBattle() {
             syncWindows();
         if (auto *window = windows.value(impact->target)) {
             if (!impact->visual.isEmpty())
-                window->showBattleEffect(impact->visual);
+                window->showBattleEffect(impact->visual, impact->skill);
             if (impact->damage || impact->missed || !impact->indicator.isEmpty())
                 window->showImpact(impact->damage, impact->missed, impact->indicator);
         }

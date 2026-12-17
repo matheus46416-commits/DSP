@@ -3,6 +3,8 @@
 #include <QCache>
 #include <QJsonDocument>
 #include "OverlayWidget.h"
+#include "NocturneVfx.h"
+#include "StatusVfx.h"
 #include "OverlayGeometry.h"
 #include "OverlayMotionTraits.h"
 #if defined(Q_OS_WIN) && defined(__SSE2__)
@@ -1533,7 +1535,53 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
     }
     m_effectDrawBounds={};
-    if (m_battleEffectClock.isValid()) {
+    const auto statusKey = outsideFrozen ? QStringLiteral("freeze") :
+                           !m_combatStatus.isEmpty() ? dsp::status::canonical(m_combatStatus) :
+                           m_action == "sleep" ? QStringLiteral("sleep") : QString();
+    const bool bareHit = m_takingDamage && !m_chargedTexture && !m_battleEffectClock.isValid() &&
+                         m_actionTime < .45 && !m_impactClock.isValid();
+    if (m_effects && !intro && !exorcising && frameBody.isValid() && (swallowed || bareHit)) {
+        const QString key = swallowed ? "life drain" : "physical";
+        const double phase = bareHit && !swallowed ? m_actionTime / .45 :
+                             .36 + .18 * std::sin(m_clock.elapsed() * .012);
+        QPainter effect(renderPaintDevice());
+        dsp::nocturne::sample(effect,key,frameBody.center(),frameBody.size(),phase);
+        m_effectDrawBounds=frameBody;
+    }
+    if (m_effects && !intro && !exorcising && !statusKey.isEmpty() && frameBody.isValid()) {
+        QPainter effect(renderPaintDevice());
+        const auto preview = property("previewTimeMs");
+        dsp::status::paint(effect, frameBody, statusKey,
+                           (preview.isValid() ? preview.toInt() : m_clock.elapsed()) / 1000.);
+        m_effectDrawBounds = rect();
+    }
+    if (m_battleEffectClock.isValid() && !m_statusBurst.isEmpty()) {
+        const auto elapsed = m_battleEffectClock.elapsed();
+        if (elapsed >= dsp::status::duration(m_statusBurst)) {
+            m_statusBurst.clear();
+            m_battleEffectClock.invalidate();
+        } else if (m_effects && !intro && frameBody.isValid()) {
+            QPainter effect(renderPaintDevice());
+            dsp::status::paint(effect, frameBody.translated(dsp::visualEffectOffset(m_visual)),
+                               m_statusBurst, elapsed / 1000., true);
+            m_effectDrawBounds = rect();
+        }
+    } else if (m_battleEffectClock.isValid() && m_attackEffect.frames) {
+        const auto elapsed = m_battleEffectClock.elapsed();
+        if (elapsed >= m_attackEffect.duration()) {
+            m_attackEffect = {};
+            m_battleEffectClock.invalidate();
+        } else if (m_effects && !intro) {
+            const auto body = m_anatomicalBody.intersected(QRectF(rect()));
+            if (!body.isEmpty()) {
+                const auto attackBounds = body.translated(dsp::visualEffectOffset(m_visual));
+                m_effectDrawBounds = m_effectDrawBounds.united(attackBounds);
+                QPainter effect(renderPaintDevice());
+                dsp::nocturne::draw(effect, m_attackEffect, attackBounds.center(),
+                                    attackBounds.size(), int(elapsed));
+            }
+        }
+    } else if (m_battleEffectClock.isValid()) {
         constexpr int frameSize = 128, frameCount = 8, fps = 12;
         const auto frame = m_battleEffectClock.elapsed() * fps / 1000;
         if (frame < frameCount) {
@@ -1674,11 +1722,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                     continue;
                 const QPointF center((1 + p.x / p.w) * width() / 2, (1 - p.y / p.w) * height() / 2);
                 const qreal radius = 10 * m_viewportScale;
-                painter.setPen(Qt::NoPen);
-                painter.setBrush(QColor(255, 156, 48, 210));
-                painter.drawEllipse(center, radius, radius * .67);
-                painter.setBrush(QColor(255, 245, 195));
-                painter.drawEllipse(center, radius * .54, radius * .38);
+                dsp::nocturne::sample(painter,"divine shot",center,QSizeF(radius*3,radius*3),.31);
             }
         }
         if (m_levelText && m_anatomicalBody.isValid()) {
@@ -1743,7 +1787,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             drawPixelText(painter, name, nameCenter, y, scale, Qt::white, true);
         }
         const int labelY=dsp::hudLaneY(head,dsp::HudLane::Team,top);
-        if (m_combatStatus == "sleep" || m_action == "sleep")
+        if (!m_effects && (m_combatStatus == "sleep" || m_action == "sleep"))
             drawPixelText(painter,"Z Z Z Z",headCenter,std::max(top,labelY-16),2,QColor("#e3c6ff"),false);
         if (m_team && !isDragging() && acceptsVisualInput(cursor) && !previousLabel.contains(cursor)) {
             const int count = int(std::count_if(combatModifiers.begin(), combatModifiers.end(),

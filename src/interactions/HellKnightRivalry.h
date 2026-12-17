@@ -48,7 +48,7 @@ public:
         if (duel->remaining > 0.)
             return InteractionPhase::Running;
         const auto &target = duel->strikes % 2 == 0 ? *rival : actor;
-        ctx.applyEffect({InteractionEffect::Damage, target.id, 4, 8});
+        ctx.applyEffect({InteractionEffect::Damage, target.id, 4, 8, 0., {}, false, "hades blast"});
         manager.spawn({InteractionParticle::Kind::Shockwave, target.body.center(),
                        QPointF(0, -22), .35, 0xffff9a81});
         duel->remaining = .5;

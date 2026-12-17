@@ -22,7 +22,7 @@ inline MotionInteraction marioInteraction(InteractionManager &manager, QString s
                 moveTowards(ctx, actor, target->body.center(), (now - before) * 220.);
                 if (before < .78 && now >= .78 &&
                     actor.body.adjusted(-18, -18, 18, 18).intersects(target->body))
-                    ctx.applyEffect({InteractionEffect::Damage, target->id, 12, 18});
+                    ctx.applyEffect({InteractionEffect::Damage, target->id, 12, 18, 0., {}, false, "lunge"});
             }
         }};
 }
