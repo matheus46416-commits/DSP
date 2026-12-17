@@ -710,7 +710,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
             }
             m_inputBody = body;
             spriteHead = QPointF(body.center().x(), body.top());
-            if (m_battleEffectClock.isValid())
+            if (m_battleEffectClock.isValid() && !m_battleEffectBody.isValid())
                 m_battleEffectBody = body;
         }
     }
@@ -1512,13 +1512,20 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             m_attackEffect = {};
             m_battleEffectClock.invalidate();
         } else if (m_effects && !intro) {
-            const auto body = m_anatomicalBody.intersected(QRectF(rect()));
+            if (!m_battleEffectBody.isValid())
+                m_battleEffectBody = m_anatomicalBody.isValid() ? m_anatomicalBody : frameBody;
+            const auto body = m_battleEffectBody.intersected(QRectF(rect()));
             if (!body.isEmpty()) {
-                const auto attackBounds = body.translated(dsp::visualEffectOffset(m_visual));
+                const auto attackCenter = body.center() + dsp::visualEffectOffset(m_visual) +
+                    QPointF(0., -body.height() * .14);
+                const double effectSide = std::min(body.width() * 1.5, body.height() * .58);
+                const QSizeF effectSize(effectSide, effectSide);
+                const QRectF attackBounds(attackCenter - QPointF(effectSide, effectSide) * .5,
+                                          effectSize);
                 m_effectDrawBounds = m_effectDrawBounds.united(attackBounds);
                 QPainter effect(renderPaintDevice());
-                dsp::nocturne::draw(effect, m_attackEffect, attackBounds.center(),
-                                    attackBounds.size(), int(elapsed));
+                dsp::nocturne::draw(effect, m_attackEffect, attackCenter,
+                                    effectSize, int(elapsed));
             }
         }
     } else if (m_battleEffectClock.isValid()) {
@@ -1528,7 +1535,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             static const QImage atlas(":/vfx/smt_inspired_vfx_spritesheet.png");
             const QRect frameRect(int(frame) * frameSize, m_battleEffectRow * frameSize,
                                   frameSize, frameSize);
-            auto body = m_anatomicalBody.intersected(QRectF(rect()));
+            if (!m_battleEffectBody.isValid())
+                m_battleEffectBody = m_anatomicalBody.isValid() ? m_anatomicalBody : frameBody;
+            auto body = m_battleEffectBody.intersected(QRectF(rect()));
             static const auto rowBounds = [](const QImage &sheet) {
                 QList<QRect> bounds;
                 for (int row = 0; row < sheet.height() / frameSize; ++row) {
@@ -1551,10 +1560,11 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             if (!crop.isEmpty() && !body.isEmpty()) {
                 QPainter effect(renderPaintDevice());
                 effect.setRenderHint(QPainter::SmoothPixmapTransform);
-                // Fill the anatomical rectangle, not a square limited by
-                // the narrowest dimension of a tall character.
-                const QSizeF size=body.size();
-                m_effectDrawBounds=QRectF(body.center()+dsp::visualEffectOffset(m_visual)-QPointF(size.width(),size.height())/2.,size);
+                const QPointF center=body.center()+dsp::visualEffectOffset(m_visual)+QPointF(0.,-body.height()*.14);
+                const QSizeF maxSize(body.width()*1.5,body.height()*.58);
+                const double scale=std::min(maxSize.width()/crop.width(),maxSize.height()/crop.height());
+                const QSizeF drawSize(crop.width()*scale,crop.height()*scale);
+                m_effectDrawBounds=QRectF(center-QPointF(drawSize.width()*.5,drawSize.height()*.5),drawSize);
                 effect.drawImage(m_effectDrawBounds,atlas,crop.translated(frameRect.topLeft()));
             }
         } else {
