@@ -7,8 +7,54 @@
 #include <algorithm>
 
 namespace dsp {
-const QStringList Service::bossSpecies{"Thor", "EnderDragon", "MasterHand", "Cyberdemon",
-    "SpiderMastermind", "Mewtwo", "Herobrine"};
+const QList<QStringList> Service::bossEncounters{
+    {"Forneus"}, {"Nekomata"}, {"Troll"}, {"Matador"}, {"Orthrus"}, {"Yaksini"},
+    {"Thor"}, {"Dante"}, {"RaidouKuzunohaXIV"}, {"Daisoujou"}, {"KoppaTengu", "Incubus"},
+    {"Eligor"}, {"Berith"}, {"Kaiwan"}, {"Ose"}, {"HellBiker"}, {"Mizuchi"},
+    {"SuiKi"}, {"KinKi"}, {"FuuKi"}, {"OngyoKi"}, {"WhiteRider"}, {"RedRider"},
+    {"Clotho", "Lachesis", "Atropos"}, {"BlackRider"}, {"PaleRider"},
+    {"Dante"}, {"RaidouKuzunohaXIV"}, {"Girimekhala"}, {"Sakahagi"}, {"MotherHarlot"},
+    {"Mara"}, {"BlackFrost"}, {"Aciel"}, {"Albion", "Luvah", "Urizen", "Tharmus", "Urthona"},
+    {"Skadi"}, {"Futomimi"}, {"Michael", "Gabriel", "Raphael"}, {"Uriel"}, {"Trumpeter"},
+    {"Bishamonten"}, {"Surt"}, {"Mada"}, {"Mot"}, {"Mitra"}, {"Beelzebub"}, {"Metatron"},
+    {"Samael"}, {"Ahriman"}, {"Noah"}, {"Bishamonten", "Zouchouten", "Jikokuten", "Koumokuten"},
+    {"Thor"}, {"BaalAvatar", "OseHallel", "FlaurosHallel"}, {"Kagutsuchi"},
+    {"EnderDragon"}, {"MasterHand"}, {"Cyberdemon"}, {"SpiderMastermind"}, {"Mewtwo"}
+};
+
+// Keep repetitions for the number of victories required by each species.
+const QStringList Service::bossSpecies = [] {
+    QStringList ids;
+    for (const auto &team : bossEncounters) ids += team;
+    ids.append("Herobrine"); // Separate encounter triggered by sightings.
+    return ids;
+}();
+
+QStringList Service::nextBossTeam() const {
+    const auto unlocked = config.values["bossUnlocks"].toArray();
+    const auto wins = config.values["bossWins"].toObject();
+    const auto available = catalog.ids();
+    QHash<QString, int> appearances;
+    for (const auto &team : bossEncounters) {
+        QStringList present;
+        bool pending = false;
+        for (const auto &id : team) {
+            if (!available.contains(id)) continue;
+            present.append(id);
+            const int number = ++appearances[id];
+            if (!unlocked.contains(id) && wins.value(id).toInt() < number)
+                pending = true;
+        }
+        if (pending) return present;
+    }
+    return {};
+}
+
+QStringList Service::temporaryBossIds() const {
+    if (encounterBossId.isEmpty()) return {};
+    return encounterSecond.isEmpty() ? QStringList{encounterBossId} : encounterSecond;
+}
+
 bool Service::startBattle(const QStringList &first, const QStringList &second, QString *error, bool herobrine) {
     if (paused || creeperInteraction.anyCharging()) {
         if (error)
@@ -24,64 +70,63 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
     const auto streaks = config.values["bossStreaks"].toObject();
     const auto qualified = [&](const QStringList &team) {
         return std::any_of(team.begin(), team.end(), [&](const QString &id) {
-            return streaks.value(id).toInt() >= 20;
+            return streaks.value(id).toInt() >= BossThreshold;
         });
     };
     QStringList party = first, enemies = second;
-    QString bossName, bossId;
-    if (!herobrine && (qualified(first) || qualified(second))) {
-        for (const auto &id : bossSpecies)
-            if (id != "Herobrine" && catalog.ids().contains(id) && !unlocked.contains(id)) {
-                bossName = id;
-                break;
-            }
-    }
+    QStringList bosses;
+    if (!herobrine && (qualified(first) || qualified(second)))
+        bosses = nextBossTeam();
     if (herobrine) {
         if (!catalog.ids().contains("Herobrine") || config.values["herobrineSightings"].toInt() < 5 || unlocked.contains("Herobrine")) {
             if (error)
                 *error = "Herobrine ainda não está disponível.";
             return false;
         }
-        bossName = "Herobrine";
+        bosses = {"Herobrine"};
     } else if (!qualified(first) && qualified(second)) {
         party = second;
     }
-    if (!bossName.isEmpty()) {
-        const auto *definition = catalog.find(bossName);
-        if (!definition)
-            return false;
-        // A temporary boss may exceed a user-selected lower cap, never the hard cap.
-        if (manager.instances.size() >= DemonManager::MaxActive) {
-            if (error) *error = "Limite de 8 personagens: libere uma vaga para o chefe.";
+    const QString bossName = bosses.value(0);
+    if (!bosses.isEmpty()) {
+        const int required = int(manager.instances.size() + bosses.size());
+        if (required > DemonManager::MaxActive) {
+            if (error) *error = QString("Libere %1 vaga(s) para enfrentar o grupo de chefes.")
+                                    .arg(required - DemonManager::MaxActive);
             return false;
         }
         const int limit = manager.limit;
         const auto placement = manager.findSpawnPosition;
-        manager.limit = std::max(limit, int(manager.instances.size()) + 1);
+        manager.limit = std::max(limit, required);
         manager.findSpawnPosition = {};
-        bossId = manager.summon(bossName, QPoint{}, error);
+        enemies.clear();
+        for (const auto &name : bosses) {
+            const auto id = manager.summon(name, QPoint{}, error);
+            if (id.isEmpty()) break;
+            enemies.append(id);
+            const auto *definition = catalog.find(name);
+            auto &boss = manager.instances[id];
+            int level = definition->stats.level;
+            for (int unlock : definition->unlockLevels)
+                level = std::max(level, unlock);
+            boss.levelsGained = level - definition->stats.level;
+            boss.stats = boss.effectiveStats(*definition);
+            boss.tactic = "attack";
+        }
         manager.limit = limit;
         manager.findSpawnPosition = placement;
-        if (bossId.isEmpty())
-            return false;
-        auto &boss = manager.instances[bossId];
-        int level = definition->stats.level;
-        for (int unlock : definition->unlockLevels)
-            level = std::max(level, unlock);
-        boss.levelsGained = level - definition->stats.level;
-        boss.stats = boss.effectiveStats(*definition);
-        boss.tactic = "attack";
-        enemies = {bossId};
     } else {
         party = first;
     }
-    if (!battle.start(party, enemies, error, !demonsHidden, !bossId.isEmpty())) {
-        if (!bossId.isEmpty())
-            manager.instances.remove(bossId);
+    if ((!bosses.isEmpty() && enemies.size() != bosses.size()) ||
+        !battle.start(party, enemies, error, !demonsHidden, !bosses.isEmpty())) {
+        if (!bosses.isEmpty())
+            for (const auto &id : enemies) manager.instances.remove(id);
         return false;
     }
-    encounterBossId = bossId;
+    encounterBossId = bosses.isEmpty() ? QString{} : enemies.first();
     encounterBossSpecies = bossName;
+    encounterBossTeam = bosses;
     encounterFirst = party;
     encounterSecond = enemies;
     for(auto &item:fallingItems) item->window->hide();
@@ -90,7 +135,7 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
         if (battle.hasSnowWard(team))
             logEvent(QString("Manto de Neve: time %1 recebeu resistência a Gelo.").arg(team == 0 ? "A" : "B"));
     desktopArena.reset();
-    if (!bossId.isEmpty() || config.values["desktopArena"].toBool(true)) {
+    if (!bosses.isEmpty() || config.values["desktopArena"].toBool(true)) {
         if (const auto *definition=arenaCatalog.select(bossName,unlockedArenaBosses())) {
             auto arena=std::make_unique<DesktopArena>(*definition);
             if (arena->attach())

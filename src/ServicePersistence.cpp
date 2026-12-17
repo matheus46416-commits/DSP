@@ -5,7 +5,7 @@ bool Service::save(QString *error) {
     QJsonArray persistent;
     const auto active = manager.json(false);
     for (const auto &entry : active) {
-        if (entry.toObject()["id"].toString() == encounterBossId)
+        if (temporaryBossIds().contains(entry.toObject()["id"].toString()))
             continue;
         auto snapshot = entry.toObject();
         snapshot.remove("level");

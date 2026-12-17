@@ -312,7 +312,7 @@ foreach(case IN ITEMS level-center facing unlock-visible unlock-layout unlock-sk
 endforeach()
 
 # Additional cross-platform battle lifecycle regressions.
-foreach(case IN ITEMS formation-line formation-crowded boss-manual boss-random boss-next-locked arena-fade arena-fade-stop report-timeout-sync report-click-sync)
+foreach(case IN ITEMS formation-line formation-crowded boss-progression boss-manual boss-random boss-next-locked arena-fade arena-fade-stop report-timeout-sync report-click-sync)
     add_test(NAME battle-${case} COMMAND dsp-desktop-tests --presentation-regression ${case})
     set_tests_properties(battle-${case} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 LABELS "desktop;presentation")
 endforeach()

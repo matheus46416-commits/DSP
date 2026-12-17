@@ -156,26 +156,39 @@ QStringList Service::unlockedArenaBosses() const {
     return bosses;
 }
 
+void Service::recordBossWin(const QString &id) {
+    auto unlocked = config.values["bossUnlocks"].toArray();
+    if (unlocked.contains(id)) return;
+    auto wins = config.values["bossWins"].toObject();
+    const int required = int(bossSpecies.count(id));
+    const int count = std::clamp(wins.value(id).toInt(), 0, required - 1) + 1;
+    wins[id] = count;
+    config.values["bossWins"] = wins;
+    if (count < required) {
+        logEvent(QString("Chefe %1 derrotado (%2/%3)").arg(id).arg(count).arg(required));
+        return;
+    }
+    unlocked.append(id);
+    config.values["bossUnlocks"] = unlocked;
+    if (auto *entries = panel ? panel->findChild<QListWidget *>("catalogEntries") : nullptr) {
+        const auto *species = catalog.find(id);
+        auto *item = new QListWidgetItem(species->name + " · " + species->race, entries);
+        item->setData(Qt::UserRole, species->id);
+    }
+    logEvent("Chefe desbloqueado: " + id);
+}
+
 void Service::finishBossProgress() {
     if (!encounterBossId.isEmpty()) {
         if (battle.result() == "Time A venceu") {
-            auto unlocked = config.values["bossUnlocks"].toArray();
-            if (!unlocked.contains(encounterBossSpecies)) {
-                unlocked.append(encounterBossSpecies);
-                config.values["bossUnlocks"] = unlocked;
-                if (auto *entries = panel ? panel->findChild<QListWidget *>("catalogEntries") : nullptr) {
-                    const auto *species = catalog.find(encounterBossSpecies);
-                    auto *item = new QListWidgetItem(species->name + " · " + species->race, entries);
-                    item->setData(Qt::UserRole, species->id);
-                }
-                logEvent("Chefe desbloqueado: " + encounterBossSpecies);
-            }
-        }
-        if (battle.result() == "Time B venceu") {
-            if (auto boss = manager.instances.find(encounterBossId); boss != manager.instances.end()) {
+            for (const auto &id : encounterBossTeam) recordBossWin(id);
+        } else {
+            for (const auto &id : temporaryBossIds()) {
+                auto boss = manager.instances.find(id);
+                if (boss == manager.instances.end()) continue;
                 boss->stats.hp = 0;
-                manager.play(encounterBossId, "exorcise");
-                battle.completeLevelUp(encounterBossId);
+                manager.play(id, "exorcise");
+                battle.completeLevelUp(id);
             }
         }
         config.values["bossStreaks"] = QJsonObject{};
@@ -188,7 +201,7 @@ void Service::finishBossProgress() {
     for (const auto &id : winners) {
         const auto unit = manager.instances.constFind(id);
         if (unit != manager.instances.cend() && unit->stats.hp > 0 && !battle.wasDefeated(id))
-            next[id] = std::min(20, old.value(id).toInt() + 1);
+            next[id] = std::min(BossThreshold, old.value(id).toInt() + 1);
     }
     config.values["bossStreaks"] = next;
 }
@@ -541,8 +554,18 @@ void Service::refreshPanel() {
             streak = std::max(streak, it.value().toInt());
     const auto unlocked = config.values["bossUnlocks"].toArray();
     manualButton->setEnabled(!paused && battle.awaitingManual());
-    if (!battle.active() && unlocked.size() < 6)
-        status += QString(" · Chefes: %1/6 · Sequência: %2/20").arg(unlocked.size()).arg(streak);
+    if (!battle.active()) {
+        int total = 0, completed = 0;
+        const auto ids = catalog.ids();
+        for (const auto &id : ids) {
+            if (!bossSpecies.contains(id)) continue;
+            ++total;
+            if (unlocked.contains(id)) ++completed;
+        }
+        if (completed < total)
+            status += QString(" · Chefes: %1/%2 · Sequência: %3/%4")
+                          .arg(completed).arg(total).arg(std::min(streak, BossThreshold)).arg(BossThreshold);
+    }
     if (panelStatus->text() != status)
         panelStatus->setText(status);
 
@@ -1473,16 +1496,12 @@ void Service::randomEncounter(qint64 now) {
     // existing party must never acquire unrelated randomly generated allies
     // or opponents, even when the boss cannot currently be placed.
     const auto streaks = config.values["bossStreaks"].toObject();
-    const auto unlocked = config.values["bossUnlocks"].toArray();
     QStringList qualified;
     for (const auto &id : group)
-        if (streaks.value(id).toInt() >= 20) qualified.append(id);
-    const bool lockedBoss = std::any_of(bossSpecies.cbegin(), bossSpecies.cend(),
-        [&](const QString &id) {
-            return id != "Herobrine" && catalog.find(id) && !unlocked.contains(id);
-        });
-    if (!qualified.isEmpty() && lockedBoss) {
-        if (manager.instances.size() >= DemonManager::MaxActive ||
+        if (streaks.value(id).toInt() >= BossThreshold) qualified.append(id);
+    const auto bosses = qualified.isEmpty() ? QStringList{} : nextBossTeam();
+    if (!bosses.isEmpty()) {
+        if (manager.instances.size() + bosses.size() > DemonManager::MaxActive ||
             !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
             return;
         // Keep eligible members first, then fill the party only from
@@ -2370,8 +2389,8 @@ CommandResult Service::execute(const QStringList &a) {
         battle.cancel();
         stopHerobrineAudio();
         config.values["bossStreaks"] = QJsonObject{};
-        if (!encounterBossId.isEmpty())
-            manager.play(encounterBossId, "exorcise");
+        for (const auto &id : temporaryBossIds())
+            manager.play(id, "exorcise");
         dirty = true;
         for (auto &unit : manager.instances) {
             unit.stats.hp = 0;
@@ -2396,8 +2415,8 @@ CommandResult Service::execute(const QStringList &a) {
         battle.cancel();
         stopHerobrineAudio();
         config.values["bossStreaks"] = QJsonObject{};
-        if (!encounterBossId.isEmpty())
-            manager.play(encounterBossId, "exorcise");
+        for (const auto &id : temporaryBossIds())
+            manager.play(id, "exorcise");
         dirty = true;
         // Window creation and GL initialization may block the GUI thread.
         // Start the fade clock only after this synchronous work completes.
@@ -2453,7 +2472,7 @@ CommandResult Service::execute(const QStringList &a) {
         auto doc = QJsonDocument::fromJson(("[" + arg(3) + "]").toUtf8(), &pe);
         if (pe.error || doc.array().size() != 1)
             return err("Valor JSON inválido; strings precisam de aspas JSON");
-        if (QStringList{"instances", "reminders", "notes", "favorites", "bossUnlocks", "bossStreaks", "herobrineSightings"}.contains(arg(2)))
+        if (QStringList{"instances", "reminders", "notes", "favorites", "bossUnlocks", "bossStreaks", "bossWins", "herobrineSightings"}.contains(arg(2)))
             return err("Use o comando específico para esses dados");
         if (arg(2) == "limit" && doc.array()[0].toInt() < manager.instances.size())
             return err("Limite menor que a quantidade ativa");

@@ -64,11 +64,16 @@ class Service : public QObject {
     std::array<std::unique_ptr<QWidget>, 2> turnHud;
     std::unique_ptr<DesktopArena> desktopArena;
     QString encounterBossId, encounterBossSpecies;
-    QStringList encounterFirst, encounterSecond;
+    QStringList encounterFirst, encounterSecond, encounterBossTeam;
     quint64 facingEncounter = 0;
     bool facingDragChanged = false;
     QMap<QString, bool> encounterFacing;
+    static constexpr int BossThreshold = 7;
+    static const QList<QStringList> bossEncounters;
     static const QStringList bossSpecies;
+    QStringList nextBossTeam() const;
+    QStringList temporaryBossIds() const;
+    void recordBossWin(const QString &id);
     QStringList availableSpecies() const;
     QStringList unlockedArenaBosses() const;
     void finishBossProgress();

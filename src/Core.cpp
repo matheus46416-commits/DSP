@@ -545,7 +545,7 @@ QJsonObject DemonInstance::json() const {
 }
 ConfigurationManager::ConfigurationManager(QString file) : file_(std::move(file)) {
     values = {{"restore", false},
-              {"herobrineSightings", 0}, {"bossUnlocks", QJsonArray{}}, {"bossStreaks", QJsonObject{}},
+              {"herobrineSightings", 0}, {"bossUnlocks", QJsonArray{}}, {"bossStreaks", QJsonObject{}}, {"bossWins", QJsonObject{}},
               {"limit", 8},
               {"wander", true}, {"automatic", false},
               {"frequency", 15},
@@ -863,7 +863,7 @@ bool TeamBattleController::busy() const {
 bool TeamBattleController::start(QStringList a, QStringList b, QString *error, bool protectFromIce, bool bossEncounter) {
     if (active_ || busy())
         return fail(error, "Já existe uma batalha ou apresentação em andamento");
-    if (a.isEmpty() || b.isEmpty() || a.size() > 4 || b.size() > 4)
+    if (a.isEmpty() || b.isEmpty() || a.size() > 4 || b.size() > (bossEncounter ? 5 : 4) || a.size() + b.size() > DemonManager::MaxActive)
         return fail(error, "Informe de um a quatro demônios por time");
     const auto snowGesture = [](const DemonInstance &unit) {
         const auto &action = unit.animation.state();

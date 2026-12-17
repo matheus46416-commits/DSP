@@ -267,6 +267,10 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     definition("TestTall",100,false);
     if(test=="level-center" || test=="facing") definition("TestModel",0,true);
     if (boss) {
+        if (test == "boss-progression")
+            for (const auto &name : QStringList{"Michael", "Gabriel", "Raphael", "Albion", "Luvah",
+                                                "Urizen", "Tharmus", "Urthona"})
+                definition(name,48,false);
         definition("Thor",48,false);
         definition("EnderDragon",48,false);
     }
@@ -396,6 +400,46 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     if (boss) {
         const QString hero=summon("TestShort",100,150);
         s.config.values["bossUnlocks"]=QJsonArray{};
+        if (test == "boss-progression") {
+            const QString other = summon("TestTall",450,150);
+            s.config.values["bossStreaks"]=QJsonObject{{hero,6}};
+            check(s.startBattle({hero},{other},&error),qPrintable(error));
+            check(s.encounterBossId.isEmpty(),"six consecutive wins do not qualify");
+            s.battle.cancel();
+            s.config.values["bossStreaks"]=QJsonObject{{hero,7}};
+            check(s.nextBossTeam()==QStringList{"Thor"},"first Thor appearance");
+            s.recordBossWin("Thor");
+            check(!s.availableSpecies().contains("Thor"),"first win keeps Thor locked");
+            const QStringList zoa{"Albion","Luvah","Urizen","Tharmus","Urthona"};
+            check(s.nextBossTeam()==zoa,"all five required together");
+            check(s.startBattle({hero},{other},&error),qPrintable(error));
+            check(s.encounterSecond.size()==5,"five bosses deployed");
+            check(s.save(&error),qPrintable(error));
+            check(s.config.values["instances"].toArray().size()==2,"temporary bosses excluded from save");
+            s.battle.cancel();
+            for (const auto &id : s.encounterSecond) s.manager.instances.remove(id);
+            for (const auto &name : zoa) s.recordBossWin(name);
+            check(s.startBattle({hero},{other},&error),qPrintable(error));
+            const QStringList trio{"Michael","Gabriel","Raphael"};
+            check(s.encounterBossTeam==trio && s.encounterSecond.size()==3,"one combined archangel battle");
+            for (const auto &id : s.encounterSecond)
+                check(s.battle.displayTeam(id)==2,"each archangel fights on the opposing team");
+            s.manager.instances[s.encounterSecond.first()].stats.hp=0;
+            s.advanceBattle();
+            check(s.battle.active(),"one defeat does not end the trio encounter");
+            for (const auto &name : trio)
+                check(!s.availableSpecies().contains(name),"no partial unlock");
+            for (const auto &id : s.encounterSecond) s.manager.instances[id].stats.hp=0;
+            s.advanceBattle();
+            for (const auto &name : trio)
+                check(s.availableSpecies().contains(name),"team victory unlocks all three");
+            check(s.config.values["bossStreaks"].toObject().isEmpty(),"boss resets streak");
+            check(s.nextBossTeam()==QStringList{"Thor"},"second Thor appearance");
+            s.recordBossWin("Thor");
+            check(s.availableSpecies().contains("Thor"),"both wins unlock Thor");
+            check(s.nextBossTeam()==QStringList{"EnderDragon"},"original bosses retained");
+            return 0;
+        }
         s.config.values["bossStreaks"]=QJsonObject{{hero,20}};
         if(test=="boss-manual") {
             const QString ordinary=summon("TestTall",450,150);
