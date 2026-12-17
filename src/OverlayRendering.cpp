@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include "OverlayWidget.h"
 #include "NocturneVfx.h"
+#include "Encounter.h"
 #include "StatusVfx.h"
 #include "OverlayGeometry.h"
 #include "OverlayMotionTraits.h"
@@ -179,7 +180,7 @@ in vec3 vNormal;
 in vec3 vWorldPosition;
 
 uniform sampler2D uDiffuse;
-uniform float uSummoningWhite;
+uniform float uSummoningBlack;
 uniform float uOpacity;
 uniform int uMaterialAlpha;
 uniform float uAlphaCutoff;
@@ -215,7 +216,7 @@ void main() {
     float diffuse = max(dot(normalize(vNormal), lightDirection), 0.0);
     float illumination = 0.52 + 0.48 * diffuse;
     vec3 color = mix(albedo.rgb * illumination, uTint.rgb, uTint.a);
-    fragColor = vec4(mix(mix(color, vec3(1.0), uSummoningWhite), vec3(0.18), uLevelShade), albedo.a * uOpacity);
+    fragColor = vec4(mix(mix(color, vec3(0.0), uSummoningBlack), vec3(0.18), uLevelShade), albedo.a * uOpacity);
 }
 )GLSL";
 
@@ -271,17 +272,6 @@ void OverlayWidget::initializeGL() {
     setStraightAlphaBlend();
     glDisable(GL_CULL_FACE);
 
-    // Decode the same 16 immutable seal images once per process, rather than
-    // loading 16 copies for every summoned character. QImage assignment here
-    // shares pixel memory until a caller explicitly modifies a frame.
-    static const auto sharedSealFrames = [] {
-        std::array<QImage, 16> images;
-        for (int i = 0; i < int(images.size()); ++i)
-            images[i].load(QStringLiteral(":/seal/frame_%1.png").arg(
-                i + 1, 2, 10, QLatin1Char('0')));
-        return images;
-    }();
-    m_sealFrames = sharedSealFrames;
     if (m_modelPath.endsWith(".png", Qt::CaseInsensitive)) {
         const QDir folder = QFileInfo(assetPath()).absoluteDir();
         int widest = 1, tallest = 1;
@@ -520,8 +510,10 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
          ? QVector4D(tint.redF(), tint.greenF(), tint.blueF(), tint.alphaF()) : QVector4D());
     m_program->setUniformValue(
         "uOpacity", minecraftDeath ? float(std::clamp((1.6 - m_actionTime) / .24, 0., 1.)) :
-            exorcising ? float(std::clamp(1. - m_actionTime / 1.6, 0., 1.)) : 1.f);
-    m_program->setUniformValue("uSummoningWhite", reveal < 1.0F ? 1.0F : 0.0F);
+            exorcising ? float(std::clamp(1. - m_actionTime / 1.6, 0., 1.)) : intro ? reveal : 1.f);
+    const auto previewSummon = property("previewTimeMs");
+    const float summonSeconds = float(previewSummon.isValid() ? previewSummon.toInt() : m_clock.elapsed()) / 1000.f;
+    m_program->setUniformValue("uSummoningBlack", intro && !exorcising ? 1.f - dsp::Encounter::color(summonSeconds) : 0.f);
 
     const auto drawMeshes = [this](bool translucentOverlay, unsigned int texture = 0) {
         for (const Mesh &mesh : m_meshes) {
@@ -615,8 +607,11 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     if (gripping && m_modelPath == "models/Roster2D/MasterHand/idle.png" &&
         !m_spriteFrames.value("exorcise").isEmpty())
         frame = m_spriteFrames.constFind("exorcise").value().first();
-    if (intro)
-        tint = QColor(255, 255, 255, qRound(255 * (1 - reveal)));
+    if (intro && !exorcising) {
+        const auto previewSummon = property("previewTimeMs");
+        const float summonSeconds = float(previewSummon.isValid() ? previewSummon.toInt() : m_clock.elapsed()) / 1000.f;
+        tint = QColor(0, 0, 0, qRound(255 * (1.f - dsp::Encounter::color(summonSeconds))));
+    }
     if (tint.isValid()) {
         frame = frame.convertToFormat(QImage::Format_ARGB32_Premultiplied);
         QPainter color(&frame);
@@ -639,6 +634,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
                          cacoIdle ? 24. + 7. * std::sin(motionSeconds * 2.8) : 0.;
     const QPointF center(width() / 2. + dsp::visualNumber(m_visual,"offsetX",0,-500,500) + dsp::visualNumber(visualAction,"offsetX",0,-500,500), m_visualPadding + (RestingBounds.bottom() - lift - hover - bob) * m_viewportScale + dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500) + dsp::visualNumber(visualAction,"offsetY",0,-500,500));
     QPainter painter(renderPaintDevice());
+    if (intro && !exorcising) painter.setOpacity(reveal);
     painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
     const qreal dpr = painter.device()->devicePixelRatioF();
     const int scale = std::max(1, int(std::floor(m_spriteScale * dpr)));
@@ -698,13 +694,6 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
                 spriteRect.topLeft() + QPointF(left * sx, top * sy),
                 QSizeF((right - left + 1) * sx, (bottom - top + 1) * sy));
             QRectF body = painter.transform().mapRect(untransformedBody);
-            if (intro && m_targetHeightPx<=0) {
-                const double sec=property("previewTimeMs").isValid()?property("previewTimeMs").toDouble()/1000.:m_clock.elapsed()/1000.;
-                const auto delta=dsp::summonShift(QPointF(body.center().x(),body.bottom()),sealBounds().center(),(1.6-sec)/.20);
-                const auto inverse=painter.worldTransform().inverted();
-                painter.translate(inverse.map(delta)-inverse.map(QPointF()));
-                body=painter.transform().mapRect(untransformedBody);
-            }
             // Grounded locomotion frames can have different transparent
             // margins and anchor metadata. Align the painted contact point
             // to the same baseline before the HUD/physical floor is sampled.
@@ -1031,10 +1020,7 @@ void OverlayWidget::renderFrame() {
     const float seconds =
         static_cast<float>(previewTime.isValid() ? previewTime.toInt() : m_clock.elapsed()) /
         1000.0F;
-    // Sixteen frames at 10 fps. Jack remains absent for the first half.
-    constexpr float RevealAt = 0.8F;
-    constexpr float StretchDuration = 0.22F;
-    constexpr float IntroDuration = 1.6F;
+    constexpr float IntroDuration = dsp::Encounter::duration;
     const bool intro = seconds < IntroDuration;
     const QVariant previewPoseTime=property("previewPoseTimeMs");
     const float poseSeconds = previewPoseTime.isValid() ? previewPoseTime.toFloat()/1000.F :
@@ -1073,44 +1059,8 @@ void OverlayWidget::renderFrame() {
         m_introFinished = true;
         updateInputMask();
     }
-    if ((intro || (exorcising && !minecraftDeath)) && m_effects) {
-        // Paint below the model. Native painting restores GL state for the mesh.
-        QPainter painter(renderPaintDevice());
-        painter.setRenderHint(QPainter::SmoothPixmapTransform);
-        painter.drawImage(
-            sealBounds(),
-            m_sealFrames[std::clamp(exorcising ? 15 - static_cast<int>(m_actionTime * 10)
-                                               : static_cast<int>(seconds * 10.0F),
-                                    0, 15)]);
-        painter.end();
-        glBindFramebuffer(GL_FRAMEBUFFER,GLuint(drawTarget));
-        glViewport(0,0,framePixels.width(),framePixels.height());
-        glDisable(GL_SCISSOR_TEST); glDisable(GL_STENCIL_TEST);
-        glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
-        glEnable(GL_DEPTH_TEST); glDepthMask(GL_TRUE);
-        glEnable(GL_BLEND);
-        setStraightAlphaBlend();
-    }
-    if (seconds < RevealAt) {
-        m_chestArea = {};
-        // Before reveal, only the seal (or a transparent framebuffer) is drawn.
-        // Repeated frames have exactly the same alpha if geometry is unchanged.
-        const int sealFrame = m_effects ? std::clamp(exorcising ? 15 - static_cast<int>(m_actionTime * 10) : static_cast<int>(seconds * 10.F), 0, 15) : -1;
-        const auto bounds = sealBounds();
-        if (m_introFinished || m_shapeDirty || m_cachedSealFrame != sealFrame || m_cachedSealSize != size() ||
-            m_cachedSealDpr != devicePixelRatioF() || m_cachedSealBounds != bounds) {
-            syncVisibleShape();
-            m_cachedSealFrame = sealFrame;
-            m_cachedSealSize = size();
-            m_cachedSealDpr = devicePixelRatioF();
-            m_cachedSealBounds = bounds;
-        }
-        return;
-    }
-    m_cachedSealFrame = -2;
-    const float reveal = std::clamp((seconds - RevealAt) / StretchDuration, 0.0F, 1.0F);
-    const float verticalScale = std::max(0.001F, 1.0F - std::pow(1.0F - reveal, 3.0F)) *
-                                (exorcising && !minecraftDeath ? std::max(.001, 1. - m_actionTime / 1.6) : 1.);
+    const float reveal = dsp::Encounter::opacity(seconds);
+    const float verticalScale = exorcising && !minecraftDeath ? std::max(.001, 1. - m_actionTime / 1.6) : 1.;
     if (!m_staticModel && m_spriteFrames.isEmpty())
         updatePose(std::max(0.0F, motionSeconds - IntroDuration));
 
@@ -1217,16 +1167,6 @@ void OverlayWidget::renderFrame() {
         if (clip.w > 0.)
             m_ghastMouth = QPoint(qRound((1.F + clip.x / clip.w) * width() / 2.F),
                                   qRound((1.F - clip.y / clip.w) * height() / 2.F));
-    }
-    if(m_spriteFrames.isEmpty() && intro && m_targetHeightPx<=0) {
-        const auto bounds=projectedSkinBounds(projection*view*wanderModel);
-        const auto ground=dsp::projectedAnchor(projection*view,glm::vec3(0.F),size());
-        const QPointF base=bounds.isValid()?QPointF(bounds.center().x(),bounds.bottom()):ground.value_or(sealBounds().center());
-        const auto delta=dsp::summonShift(base,sealBounds().center(),(IntroDuration-seconds)/.20);
-        glm::mat4 shift(1.F);
-        shift[3][0]=float(2*delta.x()/std::max(width(),1));
-        shift[3][1]=float(-2*delta.y()/std::max(height(),1));
-        projection=shift*projection;
     }
     projectInteraction(projection * view, model, yaw);
     projectHudAnchors(projection*view*wanderModel);

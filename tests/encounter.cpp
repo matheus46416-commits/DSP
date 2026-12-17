@@ -2,8 +2,9 @@
 using dsp::Encounter;
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
-    if (Encounter::opacity(.06f) != 0 || Encounter::opacity(.61f) != 1 ||
-        Encounter::color(.59f) != 0 || Encounter::color(1.27f) != 1)
+    if (Encounter::opacity(0.f) != 0 || qAbs(Encounter::opacity(.3f)-.5f) > .001f ||
+        Encounter::opacity(.6f) != 1 || Encounter::color(1.f) != 0 ||
+        qAbs(Encounter::color(1.3f)-.5f) > .001f || Encounter::color(1.6f) != 1)
         return 1;
     QImage pixel(1, 1, QImage::Format_ARGB32_Premultiplied);
     pixel.fill(QColor(160, 80, 40, 128));
@@ -12,11 +13,11 @@ int main(int argc, char **argv) {
     if (black.pixelColor(0, 0) != QColor(0, 0, 0, 128))
         return 2;
     auto mid = pixel;
-    Encounter::tintSprite(mid, .93333f);
-    if (qAbs(mid.pixelColor(0, 0).red() - 80) > 3)
+    Encounter::tintSprite(mid, 1.3f);
+    if (qAbs(mid.pixelColor(0, 0).red()-80) > 3)
         return 3;
     auto restored = pixel;
-    Encounter::tintSprite(restored, 1.4f);
+    Encounter::tintSprite(restored, 1.6f);
     if (restored != pixel)
         return 4;
     QImage sprite(QStringLiteral(JACKFROST_SOURCE_DIR "/models/Doom/Imp/idle.png"));

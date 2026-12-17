@@ -836,7 +836,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
     bool ok=true;
     if (s.targetHeightPx>0) {
         const double expected=widget.effectiveReferenceHeight();
-        int fullHeight=0, before=0;
+        int fullHeight=0;
         // The summon clock advances independently of the pose clock. The
         // latter is frozen ONLY for this shape-continuity comparison.
         widget.setProperty("previewPoseTimeMs",1600);
@@ -849,12 +849,8 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
             const auto frame=settle();
             const int height=qRound(modelAlphaBounds(frame).height()/widget.devicePixelRatioF());
             if (!scaleStable()) { fail("reference scale changed during summon",QString::number(ms)); ok=false; }
-            if (ms==790 && height!=0) { fail("body visible before reveal"); ok=false; }
-            if (ms>=820 && ms<=1020 && height+4<before) {
-                fail("summon growth reversed",QString::number(ms)); ok=false;
-            }
-            if (ms==1020) fullHeight=height;
-            if (ms>=1100 && ms<=1650 && std::abs(height-fullHeight)>std::max(5,qRound(fullHeight*.12))) {
+            if (ms==790) fullHeight=height;
+            if (std::abs(height-fullHeight)>std::max(5,qRound(fullHeight*.12))) {
                 std::fprintf(stderr,"  FAIL %s: discontinuous summon height at %dms: %d -> %d px\n",
                     qPrintable(s.id),ms,fullHeight,height); ok=false;
             }
@@ -862,7 +858,6 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 std::fprintf(stderr,"  FAIL %s: summon height %d px, reference %.1f px\n",
                     qPrintable(s.id),height,expected); ok=false;
             }
-            before=height;
         }
         if (expected<=0 || expected>s.targetHeightPx+.1) {
             fail("invalid calibrated reference height"); ok=false;
@@ -1405,6 +1400,44 @@ static int sharedFrames() {
     return 0;
 }
 
+static bool summonFadeRegression() {
+    for (const QString &path : {QStringLiteral("models/Doom/Imp/idle.png"),QStringLiteral("model.DAE")}) {
+        OverlayWidget widget;
+        widget.setEffects(false);
+        widget.setModelPath(path);
+        widget.setProperty("previewPoseTimeMs",1600);
+        widget.setProperty("previewTimeMs",300);
+        widget.show();
+        const auto capture=[&](int ms) {
+            widget.setProperty("previewTimeMs",ms);
+            QImage image;
+            for(int n=0;n<6;++n) { QApplication::processEvents(); image=widget.grabFramebuffer(); }
+            return image.convertToFormat(QImage::Format_ARGB32);
+        };
+        const auto early=capture(300), black=capture(800), middle=capture(1300), color=capture(1700);
+        if (early.isNull() || black.isNull() || middle.isNull() || color.isNull()) return false;
+        auto stats=[](const QImage &image) {
+            qint64 alpha=0, colored=0;
+            for(int y=0;y<image.height();++y) {
+                const auto *row=reinterpret_cast<const QRgb *>(image.constScanLine(y));
+                for(int x=0;x<image.width();++x) if(qAlpha(row[x])>8) {
+                    alpha+=qAlpha(row[x]);
+                    colored+=qRed(row[x])+qGreen(row[x])+qBlue(row[x]);
+                }
+            }
+            return qMakePair(alpha,colored);
+        };
+        const auto a=stats(early), b=stats(black), m=stats(middle), c=stats(color);
+        if (a.first<=0 || b.first<=a.first || a.second || b.second || m.second<=0 || m.second>=c.second) {
+            std::fprintf(stderr,"Summon fade failed for %s: %lld/%lld/%lld colored %lld/%lld/%lld\n",
+                         qPrintable(path),a.first,b.first,c.first,a.second,b.second,c.second);
+            return false;
+        }
+        widget.close();
+    }
+    return true;
+}
+
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -1413,6 +1446,7 @@ int main(int argc, char **argv) {
     format.setDepthBufferSize(24);
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
+    if (app.arguments().contains("--summon-fade")) return summonFadeRegression()?0:1;
 #ifdef DSP_TEST_NATIVE_TRANSFER
     int windowsNativeTransfer();
     if (app.arguments().contains("--native-transfer")) return windowsNativeTransfer();

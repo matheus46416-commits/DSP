@@ -471,7 +471,6 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     QMetaObject::Connection qtComposeConnection, qtSwapConnection;
     QElapsedTimer m_clock, m_unlockNoticeClock;
     QString m_unlockNotice;
-    std::array<QImage, 16> m_sealFrames;
     QMap<QString, QList<QImage>> m_spriteFrames;
     QMap<QString, QList<SpriteAction::Frame>> m_frameMetadata;
     QString activeClip() const { return m_action == "attack" && m_inBattle && m_clips.contains(m_moveSprite) ? m_moveSprite : m_action; }
@@ -534,10 +533,6 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     GLint m_projectionUniform = -1, m_viewUniform = -1, m_modelUniform = -1;
     std::vector<QRect> m_shapeBands, m_cachedShapeBands;
     bool m_shapeDirty = true;
-    int m_cachedSealFrame = -2;
-    QSize m_cachedSealSize;
-    qreal m_cachedSealDpr = 0;
-    QRectF m_cachedSealBounds;
     QElapsedTimer m_shapeRefresh;
     std::vector<unsigned char> m_shapePixels;
     // Optional two-slot PBO readback. Default is the proven synchronous path.

@@ -223,6 +223,8 @@ set_tests_properties(empty-catalog PROPERTIES TIMEOUT 90)
 add_test(NAME roster-rendering COMMAND dsp-rendering-smoke-tests --all-characters)
 set_tests_properties(roster-rendering PROPERTIES TIMEOUT 14400 RUN_SERIAL TRUE)
 add_test(NAME summon-anatomy-regression COMMAND dsp-rendering-smoke-tests --summon-anatomy)
+add_test(NAME summon-black-fade COMMAND dsp-rendering-smoke-tests --summon-fade)
+set_tests_properties(summon-black-fade PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
 set_tests_properties(summon-anatomy-regression PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE LABELS "desktop;presentation")
 if(WIN32)
     add_test(NAME windows-independent-rendering COMMAND dsp-rendering-smoke-tests --independent)
@@ -292,7 +294,7 @@ add_test(NAME nocturne-visual-assets COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRE
 add_test(NAME benchmark-report COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_benchmark_thor.py)
 set_tests_properties(catalog-audit PROPERTIES TIMEOUT 120)
 
-install(DIRECTORY vfx seal icons docs DESTINATION bin)
+install(DIRECTORY vfx icons docs DESTINATION bin)
 install(FILES README.md RELATORIO.md DESTINATION bin)
 
 install(FILES tools/benchmark_thor.py docs/benchmark-desempenho.md DESTINATION bin/docs)

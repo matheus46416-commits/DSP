@@ -13,17 +13,18 @@ struct Encounter {
     static float fadeOut(double seconds) {
         return float(std::clamp(1. - seconds / 1.6, 0., 1.));
     }
-    static constexpr float revealAt = .10f;
+    static constexpr float revealAt = 0.f;
     static constexpr int frames = 64;
     static int frame(float seconds) {
         return std::clamp(int(seconds * frames / duration), 0, frames - 1);
     }
     // The color packets use the original 15 and 20 ticks at 30 Hz.
     static float opacity(float seconds) {
-        return std::clamp((seconds - revealAt) * 30.f / 15.f, 0.f, 1.f);
+        return std::clamp(seconds / .6f, 0.f, 1.f);
     }
     static float color(float seconds) {
-        return std::clamp(((seconds - revealAt) * 30.f - 15.f) / 20.f, 0.f, 1.f);
+        const float t = std::clamp((seconds - 1.f) / (duration - 1.f), 0.f, 1.f);
+        return t * t * (3.f - 2.f * t);
     }
     static void tintSprite(QImage &sprite, float seconds) {
         if (color(seconds) >= 1.f)
