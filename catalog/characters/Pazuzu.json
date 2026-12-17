@@ -1,0 +1,151 @@
+{
+  "minLevel": 45,
+  "baseStats": {
+    "hp": 390,
+    "sp": 192,
+    "str": 16,
+    "mag": 19,
+    "vit": 20,
+    "agi": 10,
+    "luk": 8
+  },
+  "race": "Vile",
+  "affinities": {
+    "ice": "weak",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 45
+    },
+    {
+      "name": "hell gaze",
+      "unlockLevel": 45
+    },
+    {
+      "name": "mediarama",
+      "unlockLevel": 45
+    },
+    {
+      "name": "intimidate",
+      "unlockLevel": 45
+    },
+    {
+      "name": "null force",
+      "unlockLevel": 46
+    },
+    {
+      "name": "arid needle",
+      "unlockLevel": 47
+    },
+    {
+      "name": "tentarafoo",
+      "unlockLevel": 48
+    },
+    {
+      "name": "wet wind",
+      "unlockLevel": 49
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "hell gaze": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "chance": 70,
+      "cost": 10
+    },
+    "mediarama": {
+      "effect": "heal",
+      "target": "allies",
+      "heal": 0.5,
+      "cost": 20
+    },
+    "intimidate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "null force": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "arid needle": {
+      "element": "physical",
+      "power": 1.2,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "hpPercent": 12
+    },
+    "tentarafoo": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 15,
+      "status": "panic",
+      "chance": 45
+    },
+    "wet wind": {
+      "element": "force",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "stun",
+      "chance": 20,
+      "cost": 25
+    }
+  },
+  "id": "Pazuzu",
+  "version": 1,
+  "name": "Pazuzu",
+  "model": "models/Nocturne/Pazuzu.glb",
+  "lore": "Espírito mesopotâmico dos ventos, protetor contra outras entidades malignas.",
+  "description": "Espírito mesopotâmico dos ventos, protetor contra outras entidades malignas.",
+  "nocturneSource": {
+    "modelCode": "0x6b",
+    "profileType": "compendium",
+    "originalSha256": "3d5a8e9638c4fd8ce9fbc7e4dfe87b2710e8c149437aa70a144c25b6fab6481a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hell gaze": "special_attack",
+    "mediarama": "special_attack",
+    "arid needle": "special_attack",
+    "tentarafoo": "special_attack",
+    "wet wind": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

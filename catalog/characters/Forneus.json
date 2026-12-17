@@ -1,0 +1,153 @@
+{
+  "minLevel": 20,
+  "baseStats": {
+    "hp": 180,
+    "sp": 81,
+    "str": 10,
+    "mag": 7,
+    "vit": 10,
+    "agi": 5,
+    "luk": 8
+  },
+  "race": "Fallen",
+  "affinities": {
+    "ice": "drain",
+    "elec": "weak",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 20
+    },
+    {
+      "name": "stun bite",
+      "unlockLevel": 20
+    },
+    {
+      "name": "riberama",
+      "unlockLevel": 20
+    },
+    {
+      "name": "bufula",
+      "unlockLevel": 21
+    },
+    {
+      "name": "loan",
+      "unlockLevel": 22
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 23
+    },
+    {
+      "name": "anti-elec",
+      "unlockLevel": 24
+    },
+    {
+      "name": "mabufula",
+      "unlockLevel": 25
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "stun bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "riberama": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 8
+    },
+    "bufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 25
+    },
+    "loan": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    },
+    "anti-elec": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mabufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 15,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 12
+    }
+  },
+  "id": "Forneus",
+  "version": 1,
+  "name": "Forneus",
+  "model": "models/Nocturne/Forneus.glb",
+  "lore": "Espírito marinho da demonologia europeia, associado às línguas.",
+  "description": "Espírito marinho da demonologia europeia, associado às línguas.",
+  "nocturneSource": {
+    "modelCode": "0x4a",
+    "profileType": "compendium",
+    "originalSha256": "a79599e1444c72132b61a9af138791072b73e6f6943d0b8aca781b17bf7ac97d",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stun bite": "special_attack",
+    "bufula": "special_attack",
+    "fog breath": "special_attack",
+    "mabufula": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 165
+}

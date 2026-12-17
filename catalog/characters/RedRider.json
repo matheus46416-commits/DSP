@@ -1,0 +1,145 @@
+{
+  "minLevel": 55,
+  "baseStats": {
+    "hp": 438,
+    "sp": 228,
+    "str": 23,
+    "mag": 21,
+    "vit": 18,
+    "agi": 15,
+    "luk": 13
+  },
+  "race": "Fiend",
+  "affinities": {
+    "elec": "null",
+    "force": "null",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 55
+    },
+    {
+      "name": "terrorblade",
+      "unlockLevel": 55
+    },
+    {
+      "name": "wind cutter",
+      "unlockLevel": 55
+    },
+    {
+      "name": "bolt storm",
+      "unlockLevel": 56
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 57
+    },
+    {
+      "name": "avenge",
+      "unlockLevel": 58
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "terrorblade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0,
+      "target": "enemies",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 97,
+      "baseCritical": 4,
+      "status": "panic",
+      "chance": 30,
+      "cost": 10
+    },
+    "wind cutter": {
+      "element": "force",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 13
+    },
+    "bolt storm": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "avenge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "RedRider",
+  "version": 1,
+  "name": "Red Rider",
+  "model": "models/Nocturne/RedRider.glb",
+  "lore": "Cavaleiro vermelho do Apocalipse, associado à guerra.",
+  "description": "Cavaleiro vermelho do Apocalipse, associado à guerra.",
+  "nocturneSource": {
+    "modelCode": "0xc5",
+    "profileType": "compendium",
+    "originalSha256": "d82df6bc6a1b62981a42ba7cfd831db886e5e7b85ca0a56aa6cfcbecec2aa127",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "terrorblade": "special_attack",
+    "wind cutter": "special_attack",
+    "bolt storm": "special_attack",
+    "dekunda": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

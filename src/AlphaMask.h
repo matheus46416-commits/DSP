@@ -5,11 +5,30 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <bit>
 #include <vector>
 namespace dsp {
+// Test eight RGBA8 pixels at once. The threshold is exactly alpha > 2;
+// nonzero RGB in a transparent pixel must not affect the mask.
+inline bool transparentBlock8(const unsigned char *p) {
+    if constexpr (std::endian::native == std::endian::little) {
+        constexpr std::uint64_t high=0xfc000000fc000000ULL;
+        constexpr std::uint64_t low=0x0100000001000000ULL;
+        for(int i=0;i<4;++i) {
+            std::uint64_t word;std::memcpy(&word,p+8*i,sizeof word);
+            if((word&high) || ((word&(word>>1))&low)) return false;
+        }
+        return true;
+    } else {
+        for(int i=0;i<8;++i) if(p[4*i+3]>2) return false;
+        return true;
+    }
+}
 // Input is bottom-up RGBA8, as returned by OpenGL.
 inline void alphaMaskBands(const unsigned char *rgba, QSize pixels, QSize logical,
-                           qreal dpr, std::vector<QRect> &bands) {
+                           qreal dpr, std::vector<QRect> &bands, bool fast=true) {
     const int pitch = 4 * pixels.width();
     if (!rgba || pixels.isEmpty() || logical.isEmpty() || dpr <= 0) { bands.clear(); return; }
     bands.clear();
@@ -38,7 +57,11 @@ inline void alphaMaskBands(const unsigned char *rgba, QSize pixels, QSize logica
             const int width = logical.width();
             int x = 0;
             while (x < width) {
-                while (x < width && directRow[4 * x + 3] <= 2) ++x;
+                if(fast) while(x+8<=width && transparentBlock8(directRow+4*x)) x+=8;
+                while (x < width && directRow[4 * x + 3] <= 2) {
+                    ++x;
+                    if(fast) while(x+8<=width && transparentBlock8(directRow+4*x)) x+=8;
+                }
                 const int start = x;
                 while (x < width && directRow[4 * x + 3] > 2) ++x;
                 if (x > start) bands.emplace_back(start, y, x - start, 1);

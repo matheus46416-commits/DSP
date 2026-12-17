@@ -1,0 +1,158 @@
+{
+  "minLevel": 20,
+  "baseStats": {
+    "hp": 186,
+    "sp": 78,
+    "str": 10,
+    "mag": 6,
+    "vit": 11,
+    "agi": 6,
+    "luk": 7
+  },
+  "race": "Femme",
+  "affinities": {
+    "ice": "weak",
+    "nerve": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 20
+    },
+    {
+      "name": "shibaboo",
+      "unlockLevel": 20
+    },
+    {
+      "name": "taunt",
+      "unlockLevel": 20
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 20
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 21
+    },
+    {
+      "name": "beseech",
+      "unlockLevel": 22
+    },
+    {
+      "name": "kamikaze",
+      "unlockLevel": 23
+    },
+    {
+      "name": "zionga",
+      "unlockLevel": 24
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 25
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "shibaboo": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "bind",
+      "chance": 65,
+      "cost": 5
+    },
+    "taunt": {
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -2,
+      "provoke": true,
+      "cost": 20
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "beseech": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "kamikaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "zionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 6,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 25
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
+    }
+  },
+  "id": "Taraka",
+  "version": 1,
+  "name": "Taraka",
+  "model": "models/Nocturne/Taraka.glb",
+  "lore": "Figura demoníaca das narrativas épicas indianas.",
+  "description": "Figura demoníaca das narrativas épicas indianas.",
+  "nocturneSource": {
+    "modelCode": "0x66",
+    "profileType": "compendium",
+    "originalSha256": "e89072b1f44814219a8a435686a0ce68b1c18f39a0db2f422eed321ee6b7819c",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "shibaboo": "special_attack",
+    "taunt": "special_attack",
+    "rakukaja": "special_attack",
+    "zionga": "special_attack",
+    "heat wave": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

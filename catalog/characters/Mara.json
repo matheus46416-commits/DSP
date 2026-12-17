@@ -1,0 +1,176 @@
+{
+  "minLevel": 85,
+  "baseStats": {
+    "hp": 2300,
+    "sp": 3000,
+    "str": 30,
+    "mag": 40,
+    "vit": 25,
+    "agi": 14,
+    "luk": 15
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "repel",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "repel",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 85
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 85
+    },
+    {
+      "name": "marin karin",
+      "unlockLevel": 85
+    },
+    {
+      "name": "makajamon",
+      "unlockLevel": 85
+    },
+    {
+      "name": "dismal tune",
+      "unlockLevel": 85
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 85
+    },
+    {
+      "name": "hades blast",
+      "unlockLevel": 85
+    },
+    {
+      "name": "hell thrust",
+      "unlockLevel": 85
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 85
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "marin karin": {
+      "effect": "status",
+      "status": "charm",
+      "target": "enemy",
+      "chance": 60,
+      "cost": 5
+    },
+    "makajamon": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 20,
+      "cost": 11
+    },
+    "dismal tune": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 15,
+      "cost": 30
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 15,
+      "heal": 1
+    },
+    "hades blast": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 90,
+      "baseCritical": 43,
+      "cost": 0,
+      "hpPercent": 32
+    },
+    "hell thrust": {
+      "element": "physical",
+      "power": 2.15,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 12
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    }
+  },
+  "id": "Mara",
+  "version": 1,
+  "name": "Mara",
+  "model": "models/Nocturne/Mara.glb",
+  "lore": "Figura budista que simboliza os obstáculos à iluminação.",
+  "description": "Figura budista que simboliza os obstáculos à iluminação.",
+  "nocturneSource": {
+    "modelCode": "0x141",
+    "profileType": "internal_boss",
+    "originalSha256": "ade9113b26ec0f23fd88d3a8ea6d83f59bebc424574a9e0bdf1dbdb4a8d502d4",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mazanma": "special_attack",
+    "marin karin": "special_attack",
+    "makajamon": "special_attack",
+    "dismal tune": "special_attack",
+    "diarahan": "special_attack",
+    "hades blast": "special_attack",
+    "hell thrust": "special_attack",
+    "dekaja": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 195
+}

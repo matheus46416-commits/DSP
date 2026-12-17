@@ -1,0 +1,167 @@
+{
+  "minLevel": 69,
+  "baseStats": {
+    "hp": 528,
+    "sp": 279,
+    "str": 23,
+    "mag": 24,
+    "vit": 19,
+    "agi": 19,
+    "luk": 19
+  },
+  "race": "Fiend",
+  "affinities": {
+    "physical": "repel",
+    "elec": "drain",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 69
+    },
+    {
+      "name": "death lust",
+      "unlockLevel": 69
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 69
+    },
+    {
+      "name": "makajamon",
+      "unlockLevel": 69
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 70
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 71
+    },
+    {
+      "name": "bolt storm",
+      "unlockLevel": 72
+    },
+    {
+      "name": "beast roar",
+      "unlockLevel": 73
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "death lust": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "charm",
+      "chance": 20,
+      "cost": 15
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "makajamon": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 20,
+      "cost": 11
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "bolt storm": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "beast roar": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 37
+    }
+  },
+  "id": "MotherHarlot",
+  "version": 1,
+  "name": "Mother Harlot",
+  "model": "models/Nocturne/MotherHarlot.glb",
+  "lore": "Figura apocalíptica representada sobre uma criatura de várias cabeças.",
+  "description": "Figura apocalíptica representada sobre uma criatura de várias cabeças.",
+  "nocturneSource": {
+    "modelCode": "0xca",
+    "profileType": "compendium",
+    "originalSha256": "edb705c6a649c0593edacc44538ab9021f94a41115e500925b1ad78e7829af41",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00_ca",
+    "hurt": "b01_ca",
+    "idle_low_hp": "b02_ca",
+    "attack": "b03_ca",
+    "special_attack": "b04_ca"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "death lust": "special_attack",
+    "maziodyne": "special_attack",
+    "makajamon": "special_attack",
+    "dekunda": "special_attack",
+    "focus": "special_attack",
+    "bolt storm": "special_attack",
+    "beast roar": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 185
+}

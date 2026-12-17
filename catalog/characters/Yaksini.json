@@ -1,0 +1,146 @@
+{
+  "minLevel": 43,
+  "baseStats": {
+    "hp": 348,
+    "sp": 162,
+    "str": 17,
+    "mag": 11,
+    "vit": 15,
+    "agi": 11,
+    "luk": 9
+  },
+  "race": "Femme",
+  "affinities": {
+    "elec": "weak",
+    "force": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 43
+    },
+    {
+      "name": "kidnap",
+      "unlockLevel": 43
+    },
+    {
+      "name": "guillotine",
+      "unlockLevel": 43
+    },
+    {
+      "name": "riberama",
+      "unlockLevel": 43
+    },
+    {
+      "name": "binding cry",
+      "unlockLevel": 44
+    },
+    {
+      "name": "null ice",
+      "unlockLevel": 45
+    },
+    {
+      "name": "tentarafoo",
+      "unlockLevel": 46
+    },
+    {
+      "name": "retaliate",
+      "unlockLevel": 47
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "kidnap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "guillotine": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.5667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 67,
+      "baseCritical": 33,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "riberama": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 8
+    },
+    "binding cry": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "bind",
+      "chance": 20,
+      "cost": 14
+    },
+    "null ice": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tentarafoo": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 15,
+      "status": "panic",
+      "chance": 45
+    },
+    "retaliate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Yaksini",
+  "version": 1,
+  "name": "Yaksini",
+  "model": "models/Nocturne/Yaksini.glb",
+  "lore": "Espírito feminino da natureza na tradição indiana.",
+  "description": "Espírito feminino da natureza na tradição indiana.",
+  "nocturneSource": {
+    "modelCode": "0x64",
+    "profileType": "compendium",
+    "originalSha256": "6b44c65a98153043deca5842b86f7276193b0b7ed84b05081aa8c506022c0558",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00_RE",
+    "hurt": "b01_RE",
+    "idle_low_hp": "b02_RE",
+    "special_attack": "b04_RE",
+    "attack": "b04_RE"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "guillotine": "special_attack",
+    "binding cry": "special_attack",
+    "tentarafoo": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

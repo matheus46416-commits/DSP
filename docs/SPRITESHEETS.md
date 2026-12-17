@@ -21,56 +21,8 @@ Cada personagem 2D tem uma cópia integral da folha enviada em sua pasta. Os qua
 | Arachnotron | models/Doom/Arachnotron/spritesheet.gif | DoomArachnotron.gif | d3eaf8590f955d041c8f3082981115cb7ac3b7a73738af662f90eef82b0c3bc3 |
 | Mancubus | models/Doom/Mancubus/spritesheet.gif | DoomMancubus.gif | 432312a15305e686bf32ae28ab6f753c56d81ff861c27fa8b8fa5fa184c12b30 |
 | Spectre | models/Doom/Spectre/spritesheet.png | Doom-Demon.png | 6a7335258d145fcf11cc1792b48da440310bd2cd9505038e574f96e7353864ed |
-| Jack O'Lantern | models/SMT2/JackOLantern/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Mazoku(1).png | 4047a774c1ef0a63e3bcbd1f7e4ef5d9449afb60bd0645ec1a090a4d6eedb744 |
-| Jack Frost 2D | models/SMT2/JackFrost2D/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Mazoku(1).png | 4047a774c1ef0a63e3bcbd1f7e4ef5d9449afb60bd0645ec1a090a4d6eedb744 |
-| High Pixie | models/SMT2/HighPixie/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Mazoku(1).png | 4047a774c1ef0a63e3bcbd1f7e4ef5d9449afb60bd0645ec1a090a4d6eedb744 |
-| Corpse | models/SMT2/Corpse/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Zombie Priest | models/SMT2/ZombiePriest/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Workaholic | models/SMT2/Workaholic/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Bodyconian | models/SMT2/Bodyconian/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Zombie | models/SMT2/Zombie/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Zombie Dog | models/SMT2/ZombieDog/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Vetala | models/SMT2/Vetala/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Yaka | models/SMT2/Yaka/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Man-Eater | models/SMT2/ManEater/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Ghouleh | models/SMT2/Ghouleh/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Ghoul | models/SMT2/Ghoul/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Gaki | models/SMT2/Gaki/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Legion | models/SMT2/Legion/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Inferno | models/SMT2/Inferno/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Depth | models/SMT2/Depth/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Hanged Man | models/SMT2/HangedMan/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Poltergeist 2D | models/SMT2/Poltergeist2D/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Jarei(1).png | 92b914daa68c3e6a000ff52dde0964d819ab7a0da968c2dcf5e6ec250b75371c |
-| Flaemis | models/SMT2/Flaemis/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Seirei(1).png | 25429fb4918bbb4094c8275a3d2b07639cd0b350f6d096336e51a7fc9ac350a3 |
-| Aquans | models/SMT2/Aquans/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Seirei(1).png | 25429fb4918bbb4094c8275a3d2b07639cd0b350f6d096336e51a7fc9ac350a3 |
-| Aeros | models/SMT2/Aeros/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Seirei(1).png | 25429fb4918bbb4094c8275a3d2b07639cd0b350f6d096336e51a7fc9ac350a3 |
-| Erthys | models/SMT2/Erthys/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Seirei(1).png | 25429fb4918bbb4094c8275a3d2b07639cd0b350f6d096336e51a7fc9ac350a3 |
-| Metatron | models/SMT2/Tenshizoku/Metatron/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Camael | models/SMT2/Tenshizoku/Camael/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Sariel | models/SMT2/Tenshizoku/Sariel/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Haniel | models/SMT2/Tenshizoku/Haniel/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Kushiel | models/SMT2/Tenshizoku/Kushiel/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Ofanim | models/SMT2/Tenshizoku/Ofanim/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Raguel | models/SMT2/Tenshizoku/Raguel/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Ramiel | models/SMT2/Tenshizoku/Ramiel/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Zakifiel | models/SMT2/Tenshizoku/Zakifiel/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Dominion | models/SMT2/Tenshizoku/Dominion/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Principality | models/SMT2/Tenshizoku/Principality/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Virtue | models/SMT2/Tenshizoku/Virtue/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Angel | models/SMT2/Tenshizoku/Angel/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Power | models/SMT2/Tenshizoku/Power/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Archangel | models/SMT2/Tenshizoku/Archangel/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Agares | models/SMT2/Tenshizoku/Agares/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Garp | models/SMT2/Tenshizoku/Garp/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Gagison | models/SMT2/Tenshizoku/Gagison/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Bellis | models/SMT2/Tenshizoku/Bellis/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Eligor | models/SMT2/Tenshizoku/Eligor/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Baphomet | models/SMT2/Tenshizoku/Baphomet/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Betelgeuse | models/SMT2/Tenshizoku/Betelgeuse/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
-| Ukobac | models/SMT2/Tenshizoku/Ukobac/spritesheet.png | SNES - Shin Megami Tensei II (JPN) - Enemies - Tenshizoku(1).png | d922a05afbe448addbd18ba4de28b27b3c9af990fa63cfa4f5f66c5d495ea7a7 |
 | Bowser | models/Roster2D/Bowser/spritesheet.png | bowser.png | dcbfa762e5d2bff4fc517dcaa8391ed2639967a85fd56ccf1c342885c910861e |
 | Charizard | models/Roster2D/Charizard/spritesheet.png | charizard.png | 9c4f1ace4e225e1c415be768ec9d49e2fb83ac110495aa5e7e5730986a74fa48 |
-| Chernobog | models/Roster2D/Chernobog/spritesheet.png | chernobog.png | 80a73b8cbaea3684ee77eab5d1317f4aed9990bc228ef28a37b44badaeb6716b |
 | Alice | models/Roster2D/Alice/spritesheet.png | DS _ DSi - Shin Megami Tensei_ Devil Survivor 2 - Demons (Unit) - Alice.png | 80572554b7465f55f6d77e5d6131651db7a18cc3df435df52e617e8639d538a2 |
 | Mr. Game & Watch | models/Roster2D/MrGameAndWatch/spritesheet.png | gamewatch.png | 0d9a1e764f5ab896a51716de174da8a737bae6737238a8e408d588808391f2ba |
 | Ganondorf | models/Roster2D/Ganondorf/spritesheet.png | ganondorf.png | 26429adfb57c902a6b77c6b844f86dc59e9f950ec4e0f4fde147c35cfde6e994 |
@@ -93,8 +45,6 @@ Cada personagem 2D tem uma cópia integral da folha enviada em sua pasta. Os qua
 | Rouge the Bat | models/Roster2D/RougeTheBat/spritesheet.png | rougeTheBat.png | 45917123850f98b90ce36ed37263f1cacbf9c10ebcd951ebf74e5d41e3371fa2 |
 | Samus | models/Roster2D/Samus/spritesheet.gif | samus.gif | 49f41211e20301097ae820a114928ddd3715b6366c443bb6c3920037bf30414d |
 | Sandbag | models/Roster2D/Sandbag/spritesheet.png | Sandbag.png | a5b77cc47294829f36803868de18147d027c29a972054e16db6dea7f906cae01 |
-| Sandman | models/Roster2D/Sandman/spritesheet.png | sandman.png | 7da16c102268951fc75146305ad3a85ff5b3387546674d5d89847db4df523b66 |
-| Shadow | models/Roster2D/Shadow/spritesheet.png | shadow.png | 5617f4a7d08f4a6c4f36b4987b6fe90f7a8b1206d42ddcf8dbde13a31db30d87 |
 | Sheik | models/Roster2D/Sheik/spritesheet.png | sheik.png | 717d9565bcb6187b723cbcd9bd027167095b83c8076d3edabf16c6cd5b016526 |
 | Solid Snake | models/Roster2D/SolidSnake/spritesheet.png | solidSnake.png | 84c7576a01ae79beab129c9f123e0e210ecd0de098a9d961b159fa9a736a33be |
 | Sonic | models/Roster2D/Sonic/spritesheet.png | sonic.png | 3cbb1a6c70c1307ac53545b6e0d01723afe63c90459345941162babb98e0384d |

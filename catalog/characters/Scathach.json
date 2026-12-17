@@ -1,0 +1,142 @@
+{
+  "minLevel": 64,
+  "baseStats": {
+    "hp": 486,
+    "sp": 270,
+    "str": 21,
+    "mag": 26,
+    "vit": 17,
+    "agi": 18,
+    "luk": 15
+  },
+  "race": "Megami",
+  "affinities": {
+    "elec": "weak",
+    "force": "null",
+    "expel": "null",
+    "mind": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 64
+    },
+    {
+      "name": "might",
+      "unlockLevel": 64
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 64
+    },
+    {
+      "name": "force repel",
+      "unlockLevel": 65
+    },
+    {
+      "name": "dark pledge",
+      "unlockLevel": 66
+    },
+    {
+      "name": "thunderclap",
+      "unlockLevel": 67
+    },
+    {
+      "name": "mana aid",
+      "unlockLevel": 68
+    },
+    {
+      "name": "wind cutter",
+      "unlockLevel": 69
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "might": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "force repel": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "dark pledge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "thunderclap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "mana aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "wind cutter": {
+      "element": "force",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 13
+    }
+  },
+  "id": "Scathach",
+  "version": 1,
+  "name": "Scathach",
+  "model": "models/Nocturne/Scathach.glb",
+  "lore": "Guerreira lendária da tradição irlandesa, mestra de Cu Chulainn.",
+  "description": "Guerreira lendária da tradição irlandesa, mestra de Cu Chulainn.",
+  "nocturneSource": {
+    "modelCode": "0x08",
+    "profileType": "compendium",
+    "originalSha256": "f979210d664910861b6e1736bf64f98bd73f2f9008d0f082551b7250470e6401",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00b",
+    "hurt": "b01b",
+    "idle_low_hp": "b02b",
+    "attack": "b03b",
+    "special_attack": "b04b",
+    "victory": "b0fb"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mazandyne": "special_attack",
+    "wind cutter": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -9,6 +9,7 @@
 #include <optional>
 #include <span>
 #include <vector>
+#include <utility>
 
 namespace dsp {
 enum class InteractionPhase { Idle, Armed, Running, Finishing, Cooldown };
@@ -38,6 +39,8 @@ struct InteractionDemon {
     bool dragging = false, available = true, doom = false, weak = false, infected = false, charged = false, held = false, facesRight = true;
     std::optional<QPoint> mouth;
     QPointF effectOffset;
+    QString animation = QStringLiteral("idle");
+    quint64 animationRevision = 0;
 };
 struct InteractionFallen { QString id, species; QPoint position; };
 struct InteractionContext {
@@ -109,6 +112,7 @@ struct InteractionParticle {
     quint64 order = 0;
     QImage snapshot;
     QPointF visualOffset;
+    bool originalVisual = false;
 };
 
 struct InteractionProjectile {
@@ -152,6 +156,10 @@ public:
     void add(DemonInteraction &definition);
     void publish(InteractionEvent event);
     bool spawn(InteractionParticle particle);
+    bool spawnOriginal(InteractionParticle particle) {
+        particle.originalVisual = true;
+        return spawn(std::move(particle));
+    }
     void suspend(double seconds) { suspendedFor = std::max(suspendedFor, seconds); }
     void cancelAll(InteractionCancel reason);
     void cancelCharacter(const QString &species);

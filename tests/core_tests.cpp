@@ -17,10 +17,15 @@ static void check(bool v, const char *m) {
 }
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    // Nominal body fits; tall body must land higher with room for both vitals.
+    const QRect groundBounds(QPoint(0,0), QPoint(500,700));
+    check(hudSafeGround(groundBounds, 1023, 280) == 700, "normal landing unchanged");
+    check(hudSafeGround(groundBounds, 1023, 360) == 623, "tall landing reserves vitals");
+    check(hudSafeGround(groundBounds, 1023, -1) == 700, "unknown feet fallback");
     QString e;
     DemonCatalog c;
     check(c.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/legacy-test-fixture.json", &e), "catalog");
-    check(c.find("jackfrost") && c.json().size() == 126 && c.find("Snowman") && c.find("BlackFrost") && c.find("HollowKnight"), "lookup");
+    check(c.find("jackfrost") && !c.find("JackFrost2D") && !c.find("Shadow") && c.json().size() == 124 && c.find("Snowman") && c.find("BlackFrost") && c.find("HollowKnight"), "lookup");
     for (const auto &id : QStringList{"Arsene", "Yakshini", "Nekomata",
                                       "Baal", "Ippon-Datara", "Dante", "Thanatos", "Loki",
                                       "Izanagi", "Demi-Fiend", "Kirby", "Ness", "Lucas",
@@ -163,6 +168,22 @@ int main(int argc, char **argv) {
     check(!ac.play("hurt", {"hurt"}, false), "controlled interruption");
     ac.advance(-1);
     check(ac.time() == 0, "negative time");
+    AnimationController lowHpIdle;
+    check(lowHpIdle.play("idle_low_hp", {"idle_low_hp"}, true, 1., false, .5),
+          "low-HP idle action accepted");
+    lowHpIdle.advance(1.25);
+    check(lowHpIdle.state() == "idle_low_hp" && lowHpIdle.time() < .5,
+          "low-HP idle loops");
+    AnimationController specialAttack;
+    check(specialAttack.play("special_attack", {"special_attack"}),
+          "special attack action accepted");
+    AnimationController criticalHurt;
+    check(criticalHurt.play("critical_hurt", {"critical_hurt"}),
+          "critical hurt action accepted");
+    DemonSpecies skillMapped;
+    skillMapped.skillAnimations.insert("freikugel", "special_attack");
+    check(skillMapped.json()["skillAnimations"].toObject()["freikugel"] == "special_attack",
+          "per-skill animation mapping serialized");
     DemonManager restored(c);
     restored.limit = 2;
     check(restored.restore(m.json()), "restore");
@@ -306,8 +327,10 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 30 && electricIndicator.isEmpty(); ++i) {
         lightningBattle.advance(.1);
         const auto event = lightning.advance();
-        if (event && event->target == targetCreeper)
+        if (event && event->target == targetCreeper) {
+            check(event->skill == "zionga", "Zionga reaches the target presentation");
             electricIndicator = event->indicator;
+        }
     }
     check(electricIndicator == "GOLPE ABSORVIDO", "absorption shows its label on the target");
     check(receiverCreeper.chargedCreeper && receiverCreeper.stats.hp == 20 + expectedHealing &&

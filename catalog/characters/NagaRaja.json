@@ -1,0 +1,151 @@
+{
+  "minLevel": 37,
+  "baseStats": {
+    "hp": 348,
+    "sp": 138,
+    "str": 15,
+    "mag": 9,
+    "vit": 21,
+    "agi": 8,
+    "luk": 9
+  },
+  "race": "Snake",
+  "affinities": {
+    "physical": "resist",
+    "fire": "weak",
+    "elec": "drain"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 37
+    },
+    {
+      "name": "drain attack",
+      "unlockLevel": 37
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 37
+    },
+    {
+      "name": "counter",
+      "unlockLevel": 38
+    },
+    {
+      "name": "shock",
+      "unlockLevel": 39
+    },
+    {
+      "name": "wooing",
+      "unlockLevel": 40
+    },
+    {
+      "name": "tempest",
+      "unlockLevel": 41
+    },
+    {
+      "name": "null fire",
+      "unlockLevel": 42
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "drain attack": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "counter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "shock": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 0.8333,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 17,
+      "cost": 9
+    },
+    "wooing": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tempest": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "cost": 0,
+      "hpPercent": 25
+    },
+    "null fire": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "NagaRaja",
+  "version": 1,
+  "name": "Naga Raja",
+  "model": "models/Nocturne/NagaRaja.glb",
+  "lore": "Soberano dos nagas, seres serpentinos da tradição indiana.",
+  "description": "Soberano dos nagas, seres serpentinos da tradição indiana.",
+  "nocturneSource": {
+    "modelCode": "0x4d",
+    "profileType": "compendium",
+    "originalSha256": "6eab29e2d0c9465e3610141c6d9eaa6f6aa82afb6a6d716c7e9963d8bec3bab5",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tarukaja": "special_attack",
+    "shock": "special_attack",
+    "tempest": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

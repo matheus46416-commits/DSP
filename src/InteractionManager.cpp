@@ -312,15 +312,18 @@ void InteractionManager::tick(InteractionContext context, double dt, bool enable
                         break;
                     }
             if (target && target->body.contains(shot.position.toPoint())) {
+                const QString visual = shot.sprite.id == "caco-fireball" ? "agilao" :
+                    shot.element == InteractionProjectile::Element::Fire ? "agi" :
+                    shot.element == InteractionProjectile::Element::Water ? "wet wind" : "divine shot";
                 if (context.applyEffect)
-                    context.applyEffect({InteractionEffect::Damage, target->id, shot.damage, shot.damage, 0., {}, shot.radius > 0});
+                    context.applyEffect({InteractionEffect::Damage, target->id, shot.damage, shot.damage, 0., {}, shot.radius > 0, visual});
                 if (shot.radius > 0) {
                     const QRect impact(shot.position.toPoint() - QPoint(shot.radius, shot.radius),
                                        QSize(shot.radius * 2 + 1, shot.radius * 2 + 1));
                     for (const auto &nearby : context.demons)
                         if (context.applyEffect && nearby.available && nearby.id != shot.actor &&
                             nearby.id != shot.target && impact.intersects(nearby.body))
-                            context.applyEffect({InteractionEffect::Damage, nearby.id, shot.damage / 2, shot.damage / 2, 0., {}, true});
+                            context.applyEffect({InteractionEffect::Damage, nearby.id, shot.damage / 2, shot.damage / 2, 0., {}, true, visual});
                 }
                 spawn({InteractionParticle::Kind::Spark, shot.position, {}, .22, shot.color});
                 shot.remaining = 0;

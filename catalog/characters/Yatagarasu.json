@@ -1,0 +1,130 @@
+{
+  "minLevel": 46,
+  "baseStats": {
+    "hp": 348,
+    "sp": 195,
+    "str": 13,
+    "mag": 19,
+    "vit": 12,
+    "agi": 16,
+    "luk": 10
+  },
+  "race": "Avatar",
+  "affinities": {
+    "force": "repel",
+    "expel": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 46
+    },
+    {
+      "name": "mana aid",
+      "unlockLevel": 46
+    },
+    {
+      "name": "violet flash",
+      "unlockLevel": 46
+    },
+    {
+      "name": "wind cutter",
+      "unlockLevel": 47
+    },
+    {
+      "name": "mana gain",
+      "unlockLevel": 48
+    },
+    {
+      "name": "force boost",
+      "unlockLevel": 49
+    },
+    {
+      "name": "recarmdra",
+      "unlockLevel": 50
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mana aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "violet flash": {
+      "element": "bless",
+      "power": 1.5,
+      "cost": 10,
+      "target": "enemies"
+    },
+    "wind cutter": {
+      "element": "force",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 13
+    },
+    "mana gain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "force boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "recarmdra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Yatagarasu",
+  "version": 1,
+  "name": "Yatagarasu",
+  "model": "models/Nocturne/Yatagarasu.glb",
+  "lore": "Corvo celestial de três patas da mitologia japonesa.",
+  "description": "Corvo celestial de três patas da mitologia japonesa.",
+  "nocturneSource": {
+    "modelCode": "0x99",
+    "profileType": "compendium",
+    "originalSha256": "71e0062858429e4ccab3ea6245a0406b3f44fe56b95248493152660df3436595",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "violet flash": "special_attack",
+    "wind cutter": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 126
+}

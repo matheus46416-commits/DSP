@@ -1,12 +1,12 @@
 {
   "id": "Angel",
-  "lore": "O nono e mais baixo coro da hierarquia celestial. Servos diretos da vontade divina que atuam como mensageiros e guardiões dos humanos, embora sua devoção cega à Ordem os torne implacáveis contra qualquer desvio espiritual.",
+  "lore": "Mensageiro celestial associado à proteção e à comunicação divina.",
   "name": "Angel",
   "race": "Divine",
-  "minLevel": 10,
+  "minLevel": 11,
   "baseStats": {
-    "hp": 100,
-    "sp": 50,
+    "hp": 108,
+    "sp": 54,
     "str": 4,
     "mag": 7,
     "vit": 7,
@@ -15,36 +15,50 @@
   },
   "affinities": {
     "force": "weak",
+    "expel": "null",
     "death": "weak",
-    "bless": "repel"
+    "curse": "weak",
+    "bless": "null"
   },
-  "description": "Anjo básico.",
+  "description": "Mensageiro celestial associado à proteção e à comunicação divina.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 10
+      "unlockLevel": 11
     },
     {
       "name": "dia",
-      "unlockLevel": 10
+      "unlockLevel": 11
     },
     {
       "name": "hama",
+      "unlockLevel": 11
+    },
+    {
+      "name": "detain",
       "unlockLevel": 12
     },
     {
       "name": "patra",
-      "unlockLevel": 14
+      "unlockLevel": 13
     },
     {
       "name": "petradi",
+      "unlockLevel": 14
+    },
+    {
+      "name": "stun needle",
+      "unlockLevel": 15
+    },
+    {
+      "name": "life aid",
       "unlockLevel": 16
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
@@ -62,9 +76,14 @@
       "element": "bless",
       "chance": 30
     },
+    "detain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
     "patra": {
       "effect": "cleanse",
-      "cost": 4,
+      "cost": 5,
       "target": "ally",
       "statuses": [
         "panic",
@@ -76,23 +95,61 @@
     },
     "petradi": {
       "effect": "cleanse",
-      "cost": 6,
+      "cost": 5,
       "target": "ally",
       "statuses": [
         "stone"
       ]
+    },
+    "stun needle": {
+      "effect": "status",
+      "cost": 0,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 40,
+      "hpPercent": 7
+    },
+    "life aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     }
   },
-  "model": "models/SMT2/Tenshizoku/Angel/idle.png",
+  "model": "models/Nocturne/Angel.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 0.869,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x44",
+    "profileType": "compendium",
+    "originalSha256": "f16e7939aa31de95dd89ec1823fef5a9745872d7de75f297e65d54c2dcb85284",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "dia": "special_attack",
+    "hama": "special_attack",
+    "patra": "special_attack",
+    "petradi": "special_attack",
+    "stun needle": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 118
 }

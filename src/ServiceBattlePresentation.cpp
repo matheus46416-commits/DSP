@@ -10,17 +10,24 @@
 namespace dsp {
 void Service::syncBattleEffects(qint64 now) {
     constexpr qint64 fade = 400, hold = 1400;
-    for (auto it = reportUntil.begin(); it != reportUntil.end();) {
-        if (now < it.value()) {
-            ++it;
-            continue;
+    // The first expired report ends the entire presentation, including
+    // survivors whose victory or unlock presentation started later.
+    const bool expired = std::any_of(reportUntil.cbegin(), reportUntil.cend(),
+        [now](qint64 deadline) { return now >= deadline; });
+    if (expired) {
+        auto pending = battle.postBattlePending();
+        for (auto it = reportUntil.cbegin(); it != reportUntil.cend(); ++it)
+            pending.insert(it.key());
+        for (const auto &id : pending) {
+            if (auto *window = windows.value(id)) {
+                window->battleReport.clear();
+                window->setUnlockNotice({});
+                window->setLevelEffect(0, false, false);
+            }
+            battle.completeLevelUp(id);
         }
-        if (auto *window = windows.value(it.key())) {
-            window->battleReport.clear();
-            window->setLevelEffect(0, false, false);
-        }
-        battle.completeLevelUp(it.key());
-        it = reportUntil.erase(it);
+        reportUntil.clear();
+        levelEffectStarts.clear();
     }
     for (const auto &id : QStringList(battle.postBattlePending().values())) {
         auto *window = windows.value(id);
@@ -34,17 +41,15 @@ void Service::syncBattleEffects(qint64 now) {
             levelEffectStarts[id] = now;
         const auto elapsed = now - levelEffectStarts.value(id);
         const bool promoted = battle.levelUpPending().contains(id);
-        constexpr qint64 noticeDuration = 1600, noticeFade = 280;
         const auto learned = battle.learnedSkills.value(id);
         const qint64 noticeElapsed = elapsed - fade - (promoted ? hold : 0);
-        window->unlockNotice.clear();
-        window->unlockOpacity = 0.;
-        if (noticeElapsed >= 0 && noticeElapsed < learned.size() * noticeDuration) {
-            const auto inNotice = noticeElapsed % noticeDuration;
-            window->unlockNotice = QString("Desbloqueou %1").arg(learned.at(noticeElapsed / noticeDuration));
-            window->unlockOpacity = std::min(1., std::min(inNotice, noticeDuration - inNotice) / double(noticeFade));
+        const qint64 noticeDuration = learned.isEmpty() ? 0 : UnlockNoticeDurationMs;
+        if (noticeElapsed >= 0 && noticeElapsed < noticeDuration) {
+            // One notice contains every newly learned skill and stays visible for 5s.
+            window->setUnlockNotice(QString("Desbloqueou: %1").arg(learned.join(", ")));
             window->setLevelEffect(.73F, false, true);
-        } else if (noticeElapsed >= learned.size() * noticeDuration) {
+        } else if (noticeElapsed >= noticeDuration) {
+            window->setUnlockNotice({});
             const auto report = battle.reports.value(id);
             window->battleReport = QString("Dano causado: %1\nDano recebido: %2\nHP curado: %3\nRessurreições: %4\nÍcones convertidos: %5\nÍcones gastos: %6")
                 .arg(report.damage).arg(report.received).arg(report.healing)
@@ -52,14 +57,16 @@ void Service::syncBattleEffects(qint64 now) {
             window->setLevelEffect(.73F, false, true);
             reportUntil[id] = now + 20000;
         } else {
+            window->setUnlockNotice({});
             const auto opacity = std::clamp(elapsed / double(fade), 0., 1.);
             window->setLevelEffect(float(.73 * opacity), promoted && elapsed >= fade, true);
         }
     }
     for (auto it = levelEffectStarts.begin(); it != levelEffectStarts.end();) {
-        if (!battle.postBattlePending().contains(it.key()))
+        if (!battle.postBattlePending().contains(it.key())) {
+            if (auto *window = windows.value(it.key())) window->setUnlockNotice({});
             it = levelEffectStarts.erase(it);
-        else
+        } else
             ++it;
     }
     const auto center = battle.drawReady();
@@ -105,7 +112,7 @@ void Service::syncBattleEffects(qint64 now) {
 }
 
 bool Service::interactionPresentationActive() const {
-    return battle.active() || !battle.postBattlePending().isEmpty() ||
+    return !herobrineIntroParty.isEmpty() || battle.active() || !battle.postBattlePending().isEmpty() ||
            !reportUntil.isEmpty() || battle.drawPresentationPending();
 }
 
@@ -119,25 +126,130 @@ void Service::arrangeTeams(const QStringList &first, const QStringList &second) 
         original[id] = manager.instances[id].position;
         manager.instances[id].position = {-100000, -100000};
     }
-    bool fits = true;
-    for (int team = 0; team < 2 && fits; ++team) {
-        const int left = team == 0 ? area.left() : area.center().x() + 1;
-        const int right = team == 0 ? area.center().x() : area.right();
-        spawnZone = QRect(QPoint(left, area.top() + 36), QPoint(right, area.bottom()));
-        const auto &members = team == 0 ? first : second;
-        for (qsizetype i = 0; i < members.size(); ++i) {
-            auto &unit = manager.instances[members[i]];
-            const auto *definition = catalog.find(unit.species);
-            const auto footprint = OverlayWidget::spawnBounds(definition->viewportScale);
-            const QPoint preferred(left + spawnZone->width() * (1 + 2 * (i % 2)) / 4 - footprint.center().x(),
-                                   area.bottom() - 16 - footprint.bottom() - int(i / 2) * footprint.height());
-            const auto free = manager.findSpawnPosition(*definition, preferred);
-            if (!free) {
-                fits = false;
-                break;
+    // First try a shared baseline. Pack the two teams consecutively across
+    // the available width, preserving team order. Use the same conservative
+    // footprints as ordinary spawning, not the transparent window canvases.
+    const QRect usable = area.adjusted(0, 36, 0, -16);
+    const QStringList members = first + second;
+    QList<QRect> footprints;
+    int totalWidth = 0, maxHeight = 0;
+    for (const auto &id : members) {
+        const auto *definition = catalog.find(manager.instances[id].species);
+        const auto box = OverlayWidget::spawnBounds(definition->viewportScale);
+        footprints.append(box);
+        totalWidth += box.width();
+        maxHeight = std::max(maxHeight, box.height());
+    }
+    QList<QRect> obstacles;
+    for (const auto &unit : manager.instances) {
+        if (original.contains(unit.id)) continue;
+        if (const auto *definition = catalog.find(unit.species))
+            obstacles.append(OverlayWidget::spawnBounds(definition->viewportScale).translated(unit.position));
+    }
+    const auto clear = [&](const QRect &box, const QList<QRect> &occupied) {
+        return usable.contains(box) && std::none_of(occupied.cbegin(), occupied.cend(),
+            [&](const QRect &other) { return other.intersects(box); });
+    };
+    bool fits = false;
+    if (totalWidth <= usable.width() && maxHeight <= usable.height()) {
+        QList<int> baselines{usable.bottom()};
+        for (const auto &obstacle : obstacles)
+            baselines.append(obstacle.top() - 1);
+        std::sort(baselines.begin(), baselines.end(), std::greater<int>());
+        for (int baseline : baselines) {
+            if (baseline - maxHeight + 1 < usable.top() || baseline > usable.bottom()) continue;
+            // Greedy left-to-right placement is complete for a fixed baseline:
+            // every occupied interval is skipped before placing the next box.
+            QList<QPoint> positions;
+            int x = usable.left();
+            for (const auto &box : footprints) {
+                QRect candidate(QPoint(x, baseline - box.height() + 1), box.size());
+                bool moved;
+                do {
+                    moved = false;
+                    for (const auto &obstacle : obstacles) {
+                        if (candidate.intersects(obstacle)) {
+                            candidate.moveLeft(obstacle.right() + 1);
+                            moved = true;
+                        }
+                    }
+                } while (moved);
+                if (!clear(candidate, obstacles)) break;
+                positions.append(candidate.topLeft() - box.topLeft());
+                x = candidate.right() + 1;
             }
-            unit.position = *free;
+            if (positions.size() != members.size()) continue;
+            // Spread the line evenly when the whole horizontal band is free.
+            if (obstacles.isEmpty()) {
+                const int spare = usable.width() - totalWidth;
+                for (qsizetype i = 0; i < positions.size(); ++i)
+                    positions[i].rx() += int((i + 1) * qint64(spare) / (positions.size() + 1));
+            }
+            for (qsizetype i = 0; i < members.size(); ++i)
+                manager.instances[members[i]].position = positions[i];
+            fits = true;
+            break;
         }
+    }
+    // If a line cannot fit, search for a non-overlapping packing on the
+    // whole screen. Try larger rectangles first and backtrack over edge
+    // candidates instead of restoring the initial overlapping positions
+    // merely because a fixed two-column layout failed.
+    if (!fits && maxHeight <= usable.height()) {
+        QList<int> order;
+        for (int i = 0; i < footprints.size(); ++i) order.append(i);
+        std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+            return qint64(footprints[a].width()) * footprints[a].height() >
+                   qint64(footprints[b].width()) * footprints[b].height();
+        });
+        QList<QRect> occupied = obstacles;
+        QMap<int, QPoint> positions;
+        // At most eight combatants. Bound the search to keep the UI responsive.
+        int budget = 100000;
+        const auto pack = [&](auto &&self, int depth) -> bool {
+            if (depth == order.size()) return true;
+            if (--budget < 0) return false;
+            const int i = order[depth];
+            const QRect box = footprints[i];
+            QList<int> xs{usable.left(), usable.right() - box.width() + 1};
+            QList<int> ys{usable.bottom() - box.height() + 1, usable.top()};
+            for (const auto &other : occupied) {
+                xs << other.right() + 1 << other.left() - box.width();
+                ys << other.top() - box.height() << other.bottom() + 1;
+            }
+            std::sort(xs.begin(), xs.end());
+            xs.erase(std::unique(xs.begin(), xs.end()), xs.end());
+            std::sort(ys.begin(), ys.end(), std::greater<int>());
+            ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
+            if (i >= first.size()) std::reverse(xs.begin(), xs.end());
+            for (int y : ys) for (int x : xs) {
+                const QRect candidate(QPoint(x,y), box.size());
+                if (!clear(candidate, occupied)) continue;
+                occupied.append(candidate);
+                positions[i] = candidate.topLeft() - box.topLeft();
+                if (self(self, depth + 1)) return true;
+                occupied.removeLast();
+                positions.remove(i);
+                if (budget < 0) return false;
+            }
+            return false;
+        };
+        fits = pack(pack, 0);
+        if (fits)
+            for (int i = 0; i < members.size(); ++i)
+                manager.instances[members[i]].position = positions.value(i);
+    }
+    // Insufficient room: retain an on-screen best-effort arrangement rather
+    // than returning all fighters to their original stacked coordinates.
+    if (!fits) {
+        for (qsizetype i = 0; i < members.size(); ++i) {
+            const auto box = footprints[i];
+            const int x = usable.left() + (members.size() > 1 ?
+                int(i * qint64(std::max(0, usable.width() - box.width())) / (members.size() - 1)) : 0);
+            const int y = std::max(usable.top(), usable.bottom() - box.height() + 1);
+            manager.instances[members[i]].position = QPoint(x,y) - box.topLeft();
+        }
+        fits = true;
     }
     spawnZone.reset();
     if (!fits)

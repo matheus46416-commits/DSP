@@ -1,0 +1,156 @@
+{
+  "minLevel": 60,
+  "baseStats": {
+    "hp": 456,
+    "sp": 246,
+    "str": 22,
+    "mag": 22,
+    "vit": 16,
+    "agi": 16,
+    "luk": 14
+  },
+  "race": "Avatar",
+  "affinities": {
+    "elec": "drain",
+    "expel": "repel",
+    "death": "weak",
+    "curse": "weak",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 60
+    },
+    {
+      "name": "bolt storm",
+      "unlockLevel": 60
+    },
+    {
+      "name": "binding cry",
+      "unlockLevel": 60
+    },
+    {
+      "name": "iron claw",
+      "unlockLevel": 61
+    },
+    {
+      "name": "mediarahan",
+      "unlockLevel": 62
+    },
+    {
+      "name": "glacial blast",
+      "unlockLevel": 63
+    },
+    {
+      "name": "null dark",
+      "unlockLevel": 64
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bolt storm": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "binding cry": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "bind",
+      "chance": 20,
+      "cost": 14
+    },
+    "iron claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.8667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 55,
+      "baseCritical": 45,
+      "cost": 0,
+      "hpPercent": 15
+    },
+    "mediarahan": {
+      "effect": "heal",
+      "target": "allies",
+      "cost": 35,
+      "heal": 1
+    },
+    "glacial blast": {
+      "element": "ice",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "freeze",
+      "chance": 15,
+      "cost": 25
+    },
+    "null dark": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Barong",
+  "version": 1,
+  "name": "Barong",
+  "model": "models/Nocturne/Barong.glb",
+  "lore": "Figura ritual protetora balinesa contraposta a Rangda.",
+  "description": "Figura ritual protetora balinesa contraposta a Rangda.",
+  "nocturneSource": {
+    "modelCode": "0x96",
+    "profileType": "compendium",
+    "originalSha256": "f77772b83a002890fbc513f6455c0e12ec286795010dee5934e81dd732d81dac",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "bolt storm": "special_attack",
+    "binding cry": "special_attack",
+    "iron claw": "special_attack",
+    "mediarahan": "special_attack",
+    "glacial blast": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

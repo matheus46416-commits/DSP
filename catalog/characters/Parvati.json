@@ -1,0 +1,115 @@
+{
+  "minLevel": 57,
+  "baseStats": {
+    "hp": 432,
+    "sp": 240,
+    "str": 15,
+    "mag": 23,
+    "vit": 15,
+    "agi": 16,
+    "luk": 20
+  },
+  "race": "Lady",
+  "affinities": {
+    "fire": "drain",
+    "ice": "weak",
+    "expel": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 57
+    },
+    {
+      "name": "mediarama",
+      "unlockLevel": 58
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 59
+    },
+    {
+      "name": "thunderclap",
+      "unlockLevel": 60
+    },
+    {
+      "name": "radiance",
+      "unlockLevel": 61
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mediarama": {
+      "effect": "heal",
+      "target": "allies",
+      "heal": 0.5,
+      "cost": 20
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "thunderclap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "radiance": {
+      "element": "expel",
+      "effect": "damage",
+      "power": 2.5,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    }
+  },
+  "id": "Parvati",
+  "version": 1,
+  "name": "Parvati",
+  "model": "models/Nocturne/Parvati.glb",
+  "lore": "Deusa hindu da família e do poder divino, consorte de Shiva.",
+  "description": "Deusa hindu da família e do poder divino, consorte de Shiva.",
+  "nocturneSource": {
+    "modelCode": "0x12",
+    "profileType": "compendium",
+    "originalSha256": "37957c0b4ca8e66580b6e7f331dcbd771b8c61410581d30e2cf877d8627b4224",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mediarama": "special_attack",
+    "tetrakarn": "special_attack",
+    "radiance": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

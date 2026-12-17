@@ -1,0 +1,125 @@
+{
+  "minLevel": 52,
+  "baseStats": {
+    "hp": 414,
+    "sp": 201,
+    "str": 21,
+    "mag": 15,
+    "vit": 17,
+    "agi": 14,
+    "luk": 15
+  },
+  "race": "Genma",
+  "affinities": {
+    "force": "repel",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 52
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 53
+    },
+    {
+      "name": "thunderclap",
+      "unlockLevel": 54
+    },
+    {
+      "name": "charisma",
+      "unlockLevel": 55
+    },
+    {
+      "name": "blight",
+      "unlockLevel": 56
+    },
+    {
+      "name": "attack all",
+      "unlockLevel": 57
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "thunderclap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "charisma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "blight": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 91,
+      "baseCritical": 36,
+      "status": "poison",
+      "chance": 20,
+      "cost": 0,
+      "hpPercent": 36
+    },
+    "attack all": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "CuChulainn",
+  "version": 1,
+  "name": "Cu Chulainn",
+  "model": "models/Nocturne/CuChulainn.glb",
+  "lore": "Herói irlandês do Ciclo do Ulster, também chamado Setanta.",
+  "description": "Herói irlandês do Ciclo do Ulster, também chamado Setanta.",
+  "nocturneSource": {
+    "modelCode": "0x93",
+    "profileType": "compendium",
+    "originalSha256": "66f47a3ae07f17cd07f489cc247bacd41824411ba6e66d4d6e21b25bbfdf77c9",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zandyne": "special_attack",
+    "blight": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

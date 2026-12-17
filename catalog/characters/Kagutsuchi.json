@@ -1,0 +1,71 @@
+{
+  "minLevel": 90,
+  "baseStats": {
+    "hp": 40000,
+    "sp": 10000,
+    "str": 30,
+    "mag": 30,
+    "vit": 30,
+    "agi": 1,
+    "luk": 1
+  },
+  "race": "Vast Light",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 90
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "Kagutsuchi",
+  "version": 1,
+  "name": "Kagutsuchi",
+  "model": "models/Nocturne/Kagutsuchi.glb",
+  "lore": "Entidade luminosa que governa o ciclo de criação do Mundo Vórtice.",
+  "description": "Entidade luminosa que governa o ciclo de criação do Mundo Vórtice.",
+  "nocturneSource": {
+    "modelCode": "0x108",
+    "profileType": "internal_boss",
+    "originalSha256": "ac57310524f1cbc09fe169d922cd6f1c92d793a21b076e12cb731448b86e356c",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 240
+}

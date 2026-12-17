@@ -62,5 +62,6 @@
   "affinities": {},
   "version": 1,
   "portrait": "catalog/portraits/Crash.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 116
 }

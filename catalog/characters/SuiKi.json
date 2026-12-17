@@ -1,0 +1,122 @@
+{
+  "minLevel": 50,
+  "baseStats": {
+    "hp": 3500,
+    "sp": 1500,
+    "str": 30,
+    "mag": 32,
+    "vit": 20,
+    "agi": 18,
+    "luk": 7
+  },
+  "race": "Brute",
+  "affinities": {
+    "physical": "resist",
+    "fire": "weak",
+    "ice": "drain",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 50
+    },
+    {
+      "name": "mabufula",
+      "unlockLevel": 50
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 50
+    },
+    {
+      "name": "glacial blast",
+      "unlockLevel": 50
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mabufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 15,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 12
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "glacial blast": {
+      "element": "ice",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "freeze",
+      "chance": 15,
+      "cost": 25
+    }
+  },
+  "id": "SuiKi",
+  "version": 1,
+  "name": "Sui-Ki",
+  "model": "models/Nocturne/SuiKi.glb",
+  "lore": "Oni da lenda de Fujiwara no Chikata, associado às águas.",
+  "description": "Oni da lenda de Fujiwara no Chikata, associado às águas.",
+  "nocturneSource": {
+    "modelCode": "0x10b",
+    "profileType": "internal_boss",
+    "originalSha256": "a24a64cead2ed631fb424196d7717d7bdf08ba1857ee09473f49d6bbd3b38179",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mabufula": "special_attack",
+    "mabufudyne": "special_attack",
+    "glacial blast": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

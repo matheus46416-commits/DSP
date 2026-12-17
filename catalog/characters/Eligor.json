@@ -1,82 +1,156 @@
 {
   "id": "Eligor",
-  "lore": "Um grande duque do Inferno na Goetia, que aparece como um cavaleiro imponente empunhando uma lança, um estandarte e uma serpente. Ele prevê o desfecho das guerras e incita a sede de sangue entre os soldados.",
+  "lore": "Espírito goético associado a um guerreiro montado.",
   "name": "Eligor",
   "race": "Fallen",
-  "minLevel": 26,
+  "minLevel": 29,
   "baseStats": {
-    "hp": 240,
-    "sp": 100,
-    "str": 13,
-    "mag": 8,
-    "vit": 13,
+    "hp": 258,
+    "sp": 114,
+    "str": 14,
+    "mag": 9,
+    "vit": 14,
     "agi": 6,
     "luk": 6
   },
   "affinities": {
-    "elec": "weak",
     "physical": "resist",
+    "elec": "weak",
+    "death": "null",
     "curse": "null"
   },
-  "description": "Grande Duque.",
+  "description": "Espírito goético associado a um guerreiro montado.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 26
+      "unlockLevel": 29
     },
     {
-      "name": "fog breath",
-      "unlockLevel": 26
+      "name": "hell thrust",
+      "unlockLevel": 29
     },
     {
-      "name": "war cry",
+      "name": "rakukaja",
+      "unlockLevel": 29
+    },
+    {
+      "name": "dark might",
+      "unlockLevel": 29
+    },
+    {
+      "name": "mudo",
       "unlockLevel": 30
     },
     {
-      "name": "rakunda",
+      "name": "berserk",
+      "unlockLevel": 31
+    },
+    {
+      "name": "riberama",
       "unlockLevel": 32
+    },
+    {
+      "name": "intimidate",
+      "unlockLevel": 33
+    },
+    {
+      "name": "stone gaze",
+      "unlockLevel": 34
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "fog breath": {
-      "effect": "stage",
-      "cost": 15,
-      "target": "enemies",
-      "stage": "accuracy",
-      "delta": -2
+    "hell thrust": {
+      "element": "physical",
+      "power": 2.15,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 12
     },
-    "war cry": {
+    "rakukaja": {
       "effect": "stage",
-      "target": "enemies",
-      "cost": 12,
-      "stage": "attack",
-      "delta": -2
-    },
-    "rakunda": {
-      "effect": "stage",
-      "target": "enemies",
+      "target": "allies",
       "cost": 12,
       "stage": "defense",
-      "delta": -1
+      "delta": 1
+    },
+    "dark might": {
+      "effect": "passive",
+      "cost": 0
+    },
+    "mudo": {
+      "effect": "status",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 6,
+      "status": "mute",
+      "chance": 50
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "riberama": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 8
+    },
+    "intimidate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stone gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 6
     }
   },
-  "model": "models/SMT2/Tenshizoku/Eligor/idle.png",
+  "model": "models/Nocturne/Eligor.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 1.104,
+  "viewportScale": 1.0,
   "airborne": false,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x49",
+    "profileType": "compendium",
+    "originalSha256": "3bec260d0e783b3f3893178db13927788128c4877e308845d2fb20ae2768b0f1",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hell thrust": "special_attack",
+    "rakukaja": "special_attack",
+    "mudo": "special_attack",
+    "berserk": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 132
 }

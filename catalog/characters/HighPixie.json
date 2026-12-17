@@ -1,80 +1,93 @@
 {
   "id": "HighPixie",
-  "lore": "Uma fada de escalão superior que acumulou poder mágico suficiente para comandar suas semelhantes. Embora mais madura, mantém uma natureza caprichosa e perigosa para os humanos que invadem seus domínios naturais.",
+  "lore": "Forma evoluída de Pixie, uma fada de maior poder mágico.",
   "name": "High Pixie",
   "race": "Fairy",
-  "minLevel": 9,
+  "minLevel": 10,
   "baseStats": {
-    "hp": 80,
-    "sp": 50,
+    "hp": 84,
+    "sp": 48,
     "str": 4,
-    "mag": 7,
-    "vit": 5,
-    "agi": 8,
+    "mag": 6,
+    "vit": 4,
+    "agi": 6,
     "luk": 10
   },
-  "affinities": {},
-  "description": "Fada superior.",
+  "affinities": {
+    "elec": "resist"
+  },
+  "description": "Forma evoluída de Pixie, uma fada de maior poder mágico.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 9
+      "unlockLevel": 10
     },
     {
-      "name": "dia",
-      "unlockLevel": 9
-    },
-    {
-      "name": "zio",
+      "name": "paraladi",
       "unlockLevel": 11
     },
     {
-      "name": "patra",
+      "name": "me patra",
+      "unlockLevel": 12
+    },
+    {
+      "name": "plead",
+      "unlockLevel": 13
+    },
+    {
+      "name": "lucky find",
       "unlockLevel": 14
+    },
+    {
+      "name": "trafuri",
+      "unlockLevel": 15
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "dia": {
-      "effect": "heal",
-      "cost": 3,
-      "target": "ally",
-      "heal": 0.22
+    "paraladi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
     },
-    "zio": {
-      "element": "elec",
-      "power": 1.05,
-      "cost": 3,
-      "target": "enemy"
+    "me patra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
     },
-    "patra": {
-      "effect": "cleanse",
-      "cost": 4,
-      "target": "ally",
-      "statuses": [
-        "panic",
-        "fear",
-        "sleep",
-        "charm",
-        "mute"
-      ]
+    "plead": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "lucky find": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "trafuri": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 25
     }
   },
-  "model": "models/SMT2/HighPixie/idle.png",
+  "model": "models/Nocturne/HighPixie.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 0.75,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
   "externalInteraction": {
@@ -98,5 +111,23 @@
       }
     ]
   },
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x3b",
+    "profileType": "compendium",
+    "originalSha256": "4f02c907485295a86675fffb7751b7cb853a3f2d8c26a6dba1d9ea3a514f0151",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 1.25,
+  "targetHeightPx": 78
 }

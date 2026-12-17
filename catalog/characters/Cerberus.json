@@ -1,93 +1,128 @@
 {
   "id": "Cerberus",
-  "lore": "O cão monstruoso de três cabeças que guarda os portões do submundo grego. Filho de Tifão e Equidna, ele permite que as almas dos mortos entrem no Hades, mas devora qualquer espírito que tente fugir ou qualquer vivo que ouse invadir o reino dos mortos.",
+  "lore": "Cão mitológico de várias cabeças, guardião do mundo dos mortos grego.",
   "name": "Cerberus",
   "race": "Beast",
-  "minLevel": 45,
+  "minLevel": 61,
   "baseStats": {
-    "hp": 520,
-    "sp": 210,
-    "str": 34,
-    "mag": 18,
-    "vit": 28,
-    "agi": 26,
-    "luk": 16
+    "hp": 456,
+    "sp": 225,
+    "str": 23,
+    "mag": 14,
+    "vit": 15,
+    "agi": 17,
+    "luk": 12
   },
   "affinities": {
-    "fire": "drain",
-    "expel": "repel",
-    "curse": "null",
+    "physical": "resist",
+    "fire": "repel",
     "ice": "weak"
   },
-  "description": "Cão de três cabeças guardião do submundo.",
+  "description": "Cão mitológico de várias cabeças, guardião do mundo dos mortos grego.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 45
+      "unlockLevel": 61
     },
     {
-      "name": "agidyne",
-      "unlockLevel": 45
+      "name": "iron claw",
+      "unlockLevel": 61
     },
     {
-      "name": "hell claw",
-      "unlockLevel": 48
+      "name": "binding cry",
+      "unlockLevel": 61
     },
     {
-      "name": "war cry",
-      "unlockLevel": 52
+      "name": "fog breath",
+      "unlockLevel": 61
     },
     {
-      "name": "focus",
-      "unlockLevel": 55
+      "name": "retaliate",
+      "unlockLevel": 62
+    },
+    {
+      "name": "detain",
+      "unlockLevel": 63
+    },
+    {
+      "name": "hellfire",
+      "unlockLevel": 64
+    },
+    {
+      "name": "attack all",
+      "unlockLevel": 65
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "agidyne": {
-      "element": "fire",
-      "power": 2.1,
-      "cost": 10,
-      "target": "enemy"
-    },
-    "hell claw": {
+    "iron claw": {
       "element": "physical",
-      "power": 2,
-      "cost": 0,
+      "effect": "damage",
+      "power": 1.8667,
       "target": "enemy",
-      "hpPercent": 14,
-      "critical": 24,
-      "physical": true
+      "physical": true,
+      "baseAccuracy": 55,
+      "baseCritical": 45,
+      "cost": 0,
+      "hpPercent": 15
     },
-    "war cry": {
-      "effect": "stage",
+    "binding cry": {
+      "effect": "status",
       "target": "enemies",
-      "cost": 12,
-      "stage": "attack",
+      "status": "bind",
+      "chance": 20,
+      "cost": 14
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
       "delta": -2
     },
-    "focus": {
-      "effect": "focus",
-      "target": "self",
-      "cost": 5
+    "retaliate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "detain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "hellfire": {
+      "element": "fire",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "cost": 18
+    },
+    "attack all": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     }
   },
-  "model": "models/Cerberus/model.dae",
+  "model": "models/Nocturne/Cerberus.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
-    "victory"
+    "victory",
+    "exorcise",
+    "idle_low_hp"
   ],
-  "clipPath": "animations/cerberus.json",
-  "yaw": 90,
-  "viewportScale": 0.879,
+  "viewportScale": 1.0,
   "airborne": false,
   "interaction": {
     "right": [
@@ -109,5 +144,27 @@
   },
   "version": 1,
   "portrait": "catalog/portraits/Cerberus.png",
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x51",
+    "profileType": "compendium",
+    "originalSha256": "30810351f40953094d1267a5d1d73ae6a5e75c59c0d3c830b440a6d7ce96f9dd",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "iron claw": "attack",
+    "binding cry": "attack",
+    "fog breath": "attack",
+    "hellfire": "attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 100
 }

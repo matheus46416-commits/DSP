@@ -1,0 +1,114 @@
+{
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 1300,
+    "sp": 300,
+    "str": 20,
+    "mag": 10,
+    "vit": 20,
+    "agi": 8,
+    "luk": 1
+  },
+  "race": "Zoa",
+  "affinities": {
+    "elec": "repel",
+    "force": "weak",
+    "expel": "null",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 30
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 30
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 30
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    }
+  },
+  "id": "Urthona",
+  "version": 1,
+  "name": "Urthona",
+  "model": "models/Nocturne/Urthona.glb",
+  "lore": "Uma das quatro entidades de Albion, nomeada a partir da mitologia literária de William Blake.",
+  "description": "Uma das quatro entidades de Albion, nomeada a partir da mitologia literária de William Blake.",
+  "nocturneSource": {
+    "modelCode": "0x117",
+    "profileType": "internal_boss",
+    "originalSha256": "e219e88931d5674b0e54465061c1abc0f2e3ab38fe6424da6995b6c4a3ab36a5",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "ziodyne": "special_attack",
+    "maziodyne": "special_attack",
+    "samarecarm": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 215
+}

@@ -1,0 +1,143 @@
+{
+  "minLevel": 34,
+  "baseStats": {
+    "hp": 282,
+    "sp": 126,
+    "str": 16,
+    "mag": 8,
+    "vit": 13,
+    "agi": 11,
+    "luk": 6
+  },
+  "race": "Beast",
+  "affinities": {
+    "fire": "drain",
+    "ice": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 34
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 34
+    },
+    {
+      "name": "stun claw",
+      "unlockLevel": 34
+    },
+    {
+      "name": "fire boost",
+      "unlockLevel": 35
+    },
+    {
+      "name": "scout",
+      "unlockLevel": 36
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 37
+    },
+    {
+      "name": "hell fang",
+      "unlockLevel": 38
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    },
+    "stun claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "fire boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "scout": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "hell fang": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.8667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 55,
+      "baseCritical": 45,
+      "cost": 0,
+      "hpPercent": 15
+    }
+  },
+  "id": "Orthrus",
+  "version": 1,
+  "name": "Orthrus",
+  "model": "models/Nocturne/Orthrus.glb",
+  "lore": "Cão de duas cabeças da mitologia grega, guardião dos rebanhos de Gerião.",
+  "description": "Cão de duas cabeças da mitologia grega, guardião dos rebanhos de Gerião.",
+  "nocturneSource": {
+    "modelCode": "0x52",
+    "profileType": "compendium",
+    "originalSha256": "bde2b7ad2329c83191d86153f19f5e0c1a5a9ca3f14ce906922e45689160c3ba",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "fire breath": "attack",
+    "stun claw": "attack",
+    "war cry": "attack",
+    "hell fang": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 140
+}

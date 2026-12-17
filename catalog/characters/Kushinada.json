@@ -1,0 +1,146 @@
+{
+  "minLevel": 41,
+  "baseStats": {
+    "hp": 330,
+    "sp": 180,
+    "str": 12,
+    "mag": 19,
+    "vit": 14,
+    "agi": 10,
+    "luk": 18
+  },
+  "race": "Lady",
+  "affinities": {
+    "expel": "repel",
+    "death": "weak",
+    "curse": "weak",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 41
+    },
+    {
+      "name": "mediarama",
+      "unlockLevel": 41
+    },
+    {
+      "name": "nag",
+      "unlockLevel": 41
+    },
+    {
+      "name": "toxic sting",
+      "unlockLevel": 41
+    },
+    {
+      "name": "maragion",
+      "unlockLevel": 42
+    },
+    {
+      "name": "paraladi",
+      "unlockLevel": 43
+    },
+    {
+      "name": "lucky find",
+      "unlockLevel": 44
+    },
+    {
+      "name": "beseech",
+      "unlockLevel": 45
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mediarama": {
+      "effect": "heal",
+      "target": "allies",
+      "heal": 0.5,
+      "cost": 20
+    },
+    "nag": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "toxic sting": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 7
+    },
+    "maragion": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "paraladi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "lucky find": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "beseech": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Kushinada",
+  "version": 1,
+  "name": "Kushinada",
+  "model": "models/Nocturne/Kushinada.glb",
+  "lore": "Jovem da mitologia japonesa salva por Susanoo de Yamata no Orochi.",
+  "description": "Jovem da mitologia japonesa salva por Susanoo de Yamata no Orochi.",
+  "nocturneSource": {
+    "modelCode": "0x13",
+    "profileType": "compendium",
+    "originalSha256": "49598cc03c6b510cf53db21c9e053a096a326e2cae5513340b2bbb5913f3b010",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mediarama": "special_attack",
+    "toxic sting": "special_attack",
+    "maragion": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

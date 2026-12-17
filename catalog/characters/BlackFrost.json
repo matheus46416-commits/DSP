@@ -1,68 +1,69 @@
 {
   "id": "BlackFrost",
-  "lore": "Um Jack Frost que caiu na escuridão e sucumbiu à própria malícia, esquecendo sua natureza inocente. Consumido pelo desejo de causar dor, ele utiliza magia de gelo negro e chamas infernais enquanto ri cruelmente do sofrimento alheio.",
+  "lore": "Forma sombria de Jack Frost, ligada à transformação e à ambição.",
   "name": "Black Frost",
   "race": "Night",
-  "minLevel": 42,
+  "minLevel": 66,
   "baseStats": {
-    "hp": 480,
-    "sp": 320,
-    "str": 22,
-    "mag": 38,
-    "vit": 20,
-    "agi": 24,
-    "luk": 28
+    "hp": 474,
+    "sp": 270,
+    "str": 24,
+    "mag": 24,
+    "vit": 13,
+    "agi": 16,
+    "luk": 24
   },
   "affinities": {
+    "physical": "resist",
     "fire": "repel",
-    "curse": "repel",
-    "ailments": "repel",
     "ice": "drain",
-    "bless": "null",
-    "physical": "resist"
+    "expel": "null",
+    "death": "repel",
+    "curse": "repel",
+    "bless": "null"
   },
-  "description": "Demônio de gelo de chapéu preto.",
+  "description": "Forma sombria de Jack Frost, ligada à transformação e à ambição.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 42
-    },
-    {
-      "name": "bufudyne",
-      "unlockLevel": 42
+      "unlockLevel": 66
     },
     {
       "name": "mabufudyne",
-      "unlockLevel": 48
+      "unlockLevel": 66
     },
     {
       "name": "mamudoon",
-      "unlockLevel": 55
+      "unlockLevel": 66
     },
     {
       "name": "berserk",
-      "unlockLevel": 60
+      "unlockLevel": 66
     },
     {
       "name": "diarama",
-      "unlockLevel": 65
+      "unlockLevel": 67
+    },
+    {
+      "name": "null curse",
+      "unlockLevel": 68
+    },
+    {
+      "name": "null nerve",
+      "unlockLevel": 69
+    },
+    {
+      "name": "null mind",
+      "unlockLevel": 70
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
-    },
-    "bufudyne": {
-      "element": "ice",
-      "power": 2.1,
-      "cost": 10,
-      "target": "enemy",
-      "status": "freeze",
-      "chance": 30
     },
     "mabufudyne": {
       "element": "ice",
@@ -84,26 +85,45 @@
       "power": 0.75,
       "target": "random",
       "physical": true,
-      "baseCritical": 13
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
     },
     "diarama": {
       "effect": "heal",
       "target": "ally",
       "cost": 7,
       "heal": 0.5
+    },
+    "null curse": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "null nerve": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "null mind": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     }
   },
-  "model": "models/Black-Frost/dvl_mdl_blackfrost.dae",
+  "model": "models/Nocturne/BlackFrost.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack",
+    "critical_hurt"
   ],
-  "clipPath": "animations/black-frost.json",
-  "renderSize": 2.36,
-  "viewportScale": 0.75,
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/BlackFrost.png",
@@ -134,5 +154,27 @@
     "nearest": 100,
     "exclude_dragging": true
   },
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0xce",
+    "profileType": "compendium",
+    "originalSha256": "a64a123a01cfc793b9a6c53ba495dceb1823dc0d410479219d2a225e334644df",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "critical_hurt": "b201"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mabufudyne": "special_attack",
+    "mamudoon": "special_attack",
+    "berserk": "special_attack",
+    "diarama": "special_attack"
+  },
+  "targetHeightPx": 96
 }

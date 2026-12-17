@@ -1,0 +1,158 @@
+{
+  "minLevel": 37,
+  "baseStats": {
+    "hp": 288,
+    "sp": 138,
+    "str": 14,
+    "mag": 9,
+    "vit": 11,
+    "agi": 15,
+    "luk": 12
+  },
+  "race": "Yoma",
+  "affinities": {
+    "physical": "resist",
+    "nerve": "weak",
+    "mind": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 37
+    },
+    {
+      "name": "might",
+      "unlockLevel": 37
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 37
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 37
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 38
+    },
+    {
+      "name": "brutal slash",
+      "unlockLevel": 39
+    },
+    {
+      "name": "stone hunt",
+      "unlockLevel": 40
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 41
+    },
+    {
+      "name": "sacrifice",
+      "unlockLevel": 42
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "might": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "brutal slash": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 74,
+      "baseCritical": 26,
+      "cost": 0,
+      "hpPercent": 13
+    },
+    "stone hunt": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "sacrifice": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Ongkhot",
+  "version": 1,
+  "name": "Ongkhot",
+  "model": "models/Nocturne/Ongkhot.glb",
+  "lore": "Macaco guerreiro do Ramayana, associado a Rama.",
+  "description": "Macaco guerreiro do Ramayana, associado a Rama.",
+  "nocturneSource": {
+    "modelCode": "0x2e",
+    "profileType": "compendium",
+    "originalSha256": "deccdf93652021c616c155002dd8b9d0889e014c31dac68434c089432c369e82",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "berserk": "attack",
+    "tarukaja": "attack",
+    "tetrakarn": "attack",
+    "brutal slash": "attack",
+    "sukukaja": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

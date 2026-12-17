@@ -8,6 +8,11 @@
 
 namespace dsp {
 void Service::tick() {
+    if (advanceHerobrineIntro()) {
+        previous=simulationTime();
+        return;
+    }
+    if (herobrineAudio && !battle.active()) stopHerobrineAudio();
     if (paused)
         return;
     PerformanceProbe::Sample sample(performanceProbe, "simulation");
@@ -20,16 +25,16 @@ void Service::tick() {
     scheduleBattleTurn(dt);
     processReminders();
     tickDesktopInteractions(now, dt);
-    if (!creeperInteraction.anyCharging()) {
-#ifdef Q_OS_WIN
-        // Controlled benchmark: no unrelated random spawns or encounters.
-        if (qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1) {
-#endif
-            tickHerobrine(now);
-            randomEncounter(now);
-#ifdef Q_OS_WIN
+    // Controlled benchmark on every platform: no unrelated random spawns
+    // or encounters. Normal desktop sessions retain their existing behavior.
+    if (!creeperInteraction.anyCharging() &&
+        qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1) {
+        tickHerobrine(now);
+        if (!herobrineIntroParty.isEmpty()) {
+            previous=simulationTime();
+            return;
         }
-#endif
+        randomEncounter(now);
     }
     tickWander(dt);
     syncWindows();

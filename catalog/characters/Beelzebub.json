@@ -1,0 +1,122 @@
+{
+  "minLevel": 84,
+  "baseStats": {
+    "hp": 666,
+    "sp": 333,
+    "str": 32,
+    "mag": 27,
+    "vit": 27,
+    "agi": 19,
+    "luk": 19
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "physical": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "repel",
+    "death": "repel",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 84
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 84
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 84
+    },
+    {
+      "name": "watchful",
+      "unlockLevel": 85
+    },
+    {
+      "name": "elec boost",
+      "unlockLevel": 86
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    },
+    "watchful": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "elec boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Beelzebub",
+  "version": 1,
+  "name": "Beelzebub",
+  "model": "models/Nocturne/Beelzebub.glb",
+  "lore": "Forma humanoide de Beelzebub, associado ao título de senhor das moscas.",
+  "description": "Forma humanoide de Beelzebub, associado ao título de senhor das moscas.",
+  "nocturneSource": {
+    "modelCode": "0xcf",
+    "profileType": "compendium",
+    "originalSha256": "3d14a933d24ca5497550495125bc0af63fed4534663358b8a96786ae1873ab9a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "maziodyne": "special_attack",
+    "megidolaon": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 195
+}

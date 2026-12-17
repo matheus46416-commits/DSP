@@ -1,0 +1,105 @@
+{
+  "minLevel": 46,
+  "baseStats": {
+    "hp": 366,
+    "sp": 174,
+    "str": 17,
+    "mag": 12,
+    "vit": 15,
+    "agi": 19,
+    "luk": 13
+  },
+  "race": "Genma",
+  "affinities": {
+    "physical": "resist",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 46
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 47
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 48
+    },
+    {
+      "name": "kidnap",
+      "unlockLevel": 49
+    },
+    {
+      "name": "life surge",
+      "unlockLevel": 50
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "kidnap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "life surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Hanuman",
+  "version": 1,
+  "name": "Hanuman",
+  "model": "models/Nocturne/Hanuman.glb",
+  "lore": "Herói divino do Ramayana, devoto de Rama.",
+  "description": "Herói divino do Ramayana, devoto de Rama.",
+  "nocturneSource": {
+    "modelCode": "0x92",
+    "profileType": "compendium",
+    "originalSha256": "9370b496d37afd93f697db007440c9e55b7bc7d5955f7b5e42e93a41ad82f19a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "rakukaja": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

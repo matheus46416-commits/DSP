@@ -1,0 +1,137 @@
+{
+  "minLevel": 56,
+  "baseStats": {
+    "hp": 438,
+    "sp": 237,
+    "str": 19,
+    "mag": 23,
+    "vit": 17,
+    "agi": 16,
+    "luk": 16
+  },
+  "race": "Deity",
+  "affinities": {
+    "fire": "null",
+    "expel": "null",
+    "death": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 56
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 56
+    },
+    {
+      "name": "prominence",
+      "unlockLevel": 56
+    },
+    {
+      "name": "godly light",
+      "unlockLevel": 57
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 58
+    },
+    {
+      "name": "fire repel",
+      "unlockLevel": 59
+    },
+    {
+      "name": "prayer",
+      "unlockLevel": 60
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "prominence": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 30,
+      "target": "random",
+      "hits": 3
+    },
+    "godly light": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    },
+    "fire repel": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "prayer": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 50
+    }
+  },
+  "id": "Amaterasu",
+  "version": 1,
+  "name": "Amaterasu",
+  "model": "models/Nocturne/Amaterasu.glb",
+  "lore": "Deusa solar japonesa, soberana do plano celestial na tradição xintoísta.",
+  "description": "Deusa solar japonesa, soberana do plano celestial na tradição xintoísta.",
+  "nocturneSource": {
+    "modelCode": "0x03",
+    "profileType": "compendium",
+    "originalSha256": "44e2cf39c59398305993bca3acb333f3cfd62bccf64b7e78efc49a4420157ebd",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tetrakarn": "special_attack",
+    "prominence": "special_attack",
+    "debilitate": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

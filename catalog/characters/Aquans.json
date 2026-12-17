@@ -1,12 +1,12 @@
 {
   "id": "Aquans",
-  "lore": "Um elemental formado pela essência primordial da água. Flui silenciosamente sem mente ou desejo próprio, servindo como um recipiente puro de energia mágica utilizado para despertar formas superiores de vida demoníaca.",
+  "lore": "Espírito elemental da água de Nocturne.",
   "name": "Aquans",
   "race": "Element",
-  "minLevel": 13,
+  "minLevel": 15,
   "baseStats": {
-    "hp": 115,
-    "sp": 70,
+    "hp": 126,
+    "sp": 75,
     "str": 6,
     "mag": 10,
     "vit": 6,
@@ -15,44 +15,62 @@
   },
   "affinities": {
     "fire": "weak",
-    "bless": "null",
+    "ice": "repel",
+    "expel": "null",
+    "death": "null",
     "curse": "null",
-    "ice": "drain"
+    "bless": "null"
   },
-  "description": "Elemental de água.",
+  "description": "Espírito elemental da água de Nocturne.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 13
+      "unlockLevel": 15
     },
     {
-      "name": "bufu",
-      "unlockLevel": 13
+      "name": "sukukaja",
+      "unlockLevel": 15
+    },
+    {
+      "name": "anti-light",
+      "unlockLevel": 15
     },
     {
       "name": "mabufu",
+      "unlockLevel": 16
+    },
+    {
+      "name": "anti-nerve",
       "unlockLevel": 17
     },
     {
-      "name": "dia",
-      "unlockLevel": 15
+      "name": "life bonus",
+      "unlockLevel": 18
+    },
+    {
+      "name": "bufula",
+      "unlockLevel": 19
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "bufu": {
-      "element": "ice",
-      "power": 1,
-      "cost": 3,
-      "target": "enemy",
-      "status": "freeze",
-      "chance": 20
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "anti-light": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     },
     "mabufu": {
       "element": "ice",
@@ -62,23 +80,56 @@
       "status": "freeze",
       "chance": 10
     },
-    "dia": {
-      "effect": "heal",
-      "cost": 3,
-      "target": "ally",
-      "heal": 0.22
+    "anti-nerve": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "life bonus": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "bufula": {
+      "element": "ice",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 25
     }
   },
-  "model": "models/SMT2/Aquans/idle.png",
+  "model": "models/Nocturne/Aquans.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "special_attack"
   ],
-  "viewportScale": 0.75,
-  "airborne": false,
+  "viewportScale": 1.0,
+  "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x25",
+    "profileType": "compendium",
+    "originalSha256": "9334c3479b69816dd0e5f09fcb84a7b26403ff2839a6beb948eacc27e683e18a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "sukukaja": "special_attack",
+    "mabufu": "special_attack",
+    "bufula": "special_attack"
+  },
+  "renderSize": 1.45,
+  "targetHeightPx": 78
 }

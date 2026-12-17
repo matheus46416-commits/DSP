@@ -32,6 +32,15 @@ def validate_character(data: object, expected_id: str) -> list[str]:
             errors.append(f"{key} must be {kind.__name__}.")
     if data.get("id") != expected_id:
         errors.append(f"id must remain {expected_id!r}; use a separate file to add a character.")
+    if "targetHeightPx" in data and (type(data["targetHeightPx"]) is not int or not 48 <= data["targetHeightPx"] <= 260):
+        errors.append("targetHeightPx must be an integer between 48 and 260.")
+    size = data.get("size", 1)
+    if type(size) not in (int, float) or not .25 <= size <= 3:
+        errors.append("size must be a number between 0.25 and 3.")
+    if type(data.get("airborne", False)) is not bool:
+        errors.append("airborne must be true or false.")
+    if data.get("sex", "object") not in ("male", "female", "object"):
+        errors.append("sex must be male, female or object.")
     stats = data.get("baseStats")
     if isinstance(stats, dict):
         for key, value in stats.items():
@@ -76,6 +85,7 @@ class CharacterEditor(tk.Tk):
 
         toolbar = ttk.Frame(right)
         toolbar.pack(fill=tk.X, pady=(0, 6))
+        ttk.Button(toolbar, text="Altura / voo / sexo", command=self.edit_properties).pack(side=tk.LEFT, padx=(0,6))
         ttk.Button(toolbar, text="Validar JSON", command=self.validate).pack(side=tk.LEFT)
         ttk.Button(toolbar, text="Salvar ficha", command=self.save).pack(side=tk.LEFT, padx=6)
         self.status = ttk.Label(toolbar, text="Selecione uma ficha.")
@@ -141,10 +151,74 @@ class CharacterEditor(tk.Tk):
             data = json.loads(raw)
         except json.JSONDecodeError as exc:
             raise ValueError(f"JSON inválido na linha {exc.lineno}, coluna {exc.colno}: {exc.msg}") from exc
+        # Normalize retired values on save; do not guess male or female.
+        if isinstance(data, dict) and data.get("sex", "object") in ("sexless", "unspecified"):
+            data["sex"] = "object"
         errors = validate_character(data, self.current_id)
         if errors:
             raise ValueError("\n".join(errors))
         return data
+
+    def edit_properties(self) -> None:
+        # Read the current text rather than the file, so uncommitted changes
+        # to skills, animations and arbitrary additional JSON fields survive.
+        if self.current_path is None:
+            messagebox.showerror("Propriedades", "Selecione uma ficha primeiro.")
+            return
+        try:
+            data = json.loads(self.editor.get("1.0", "end-1c"))
+            if not isinstance(data, dict):
+                raise ValueError("A ficha precisa ser um objeto JSON.")
+        except (ValueError, json.JSONDecodeError) as exc:
+            messagebox.showerror("JSON inválido", str(exc))
+            return
+
+        dialog = tk.Toplevel(self)
+        dialog.title("Propriedades do personagem")
+        dialog.transient(self)
+        dialog.resizable(False, False)
+        panel = ttk.Frame(dialog, padding=16)
+        panel.pack(fill=tk.BOTH, expand=True)
+        size_var = tk.StringVar(value=str(data.get("targetHeightPx", 140)))
+        flight_var = tk.BooleanVar(value=data.get("airborne", False) is True)
+        choices = {"Macho": "male", "Fêmea": "female", "Objeto": "object"}
+        sex_var = tk.StringVar(value=next(
+            (label for label, value in choices.items() if value == data.get("sex")),
+            "Objeto"))
+        ttk.Label(panel, text="Altura (48–260 px):").grid(row=0, column=0, sticky="w", pady=6)
+        size_input = ttk.Spinbox(panel, from_=48, to=260, increment=1,
+                                 textvariable=size_var, width=12)
+        size_input.grid(row=0, column=1, sticky="ew")
+        ttk.Checkbutton(panel, text="Voa / flutua (sem queda normal)",
+                        variable=flight_var).grid(row=1, column=0, columnspan=2, sticky="w", pady=6)
+        ttk.Label(panel, text="Sexo:").grid(row=2, column=0, sticky="w", pady=6)
+        ttk.Combobox(panel, textvariable=sex_var, values=list(choices),
+                     state="readonly", width=20).grid(row=2, column=1, sticky="ew")
+        ttk.Label(panel, text="Aplicar modifica o JSON; Salvar ficha grava o arquivo.",
+                  wraplength=330).grid(row=3, column=0, columnspan=2, sticky="w", pady=(8,12))
+
+        def apply():
+            try:
+                size = int(size_var.get())
+                if not 48 <= size <= 260:
+                    raise ValueError("A altura precisa ser um inteiro entre 48 e 260 pixels.")
+            except ValueError as exc:
+                messagebox.showerror("Tamanho inválido", str(exc), parent=dialog)
+                return
+            data.pop("size", None)
+            data.update(targetHeightPx=size, airborne=flight_var.get(), sex=choices[sex_var.get()])
+            self.editor.delete("1.0", tk.END)
+            self.editor.insert("1.0", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+            self.dirty = True
+            self.status.configure(text="Alterações não salvas")
+            dialog.destroy()
+
+        buttons = ttk.Frame(panel)
+        buttons.grid(row=4, column=0, columnspan=2, sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=dialog.destroy).pack(side=tk.LEFT, padx=6)
+        ttk.Button(buttons, text="Aplicar ao JSON", command=apply).pack(side=tk.LEFT)
+        dialog.grab_set()
+        size_input.focus_set()
 
     def validate(self) -> bool:
         try:

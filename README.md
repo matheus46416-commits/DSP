@@ -180,7 +180,7 @@ Harsh29, Claudcom e Grim / Sprite Database (extração dos sprites).
 ## Sprites 2D de Shin Megami Tensei II
 
 Foram incluídos 24 personagens das folhas Mazoku, Jarei e Seirei.
-Use `summon JackFrost2D` e `summon Poltergeist2D` para as variantes 2D.
+Jack Frost está disponível apenas em 3D (`summon JackFrost`). A variante 2D foi retirada. Use `summon Poltergeist2D` para a variante 2D de Poltergeist, quando presente no catálogo.
 O catálogo inclui atributos, afinidades e habilidades específicas para os 47 sprites de SMT II.
 Créditos das folhas: Atlus (personagens e arte), Martin Mayonnaise (extração).
 
@@ -220,7 +220,7 @@ Segunda leva de personagens 2D, com as mesmas fichas iniciais:
 
 `Marth`, `MasterHand`, `MegaMan`, `MetaKnight`, `Mewtwo`, `Morgana`,
 `Pikachu`, `ROB`, `RougeTheBat`, `Samus`, `Sandbag`,
-`Sandman`, `Shadow`.
+`Sandman`.
 
 Créditos das folhas fornecidas:
 
@@ -234,7 +234,7 @@ Créditos das folhas fornecidas:
 | Morgana e Sandman | KoharuSprite |
 | Pikachu | SemiJuggalo |
 | R.O.B. | Nemu (extração) e Tapika (edição) |
-| Rouge e Shadow | SEGA e Sonic Team. Extração por QuadFactor |
+| Rouge | SEGA e Sonic Team. Extração por QuadFactor |
 | Samus | Nintendo e ZinDinTimeYUM |
 | Sandbag | BlueFireLion15 |
 

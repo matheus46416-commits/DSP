@@ -1,0 +1,107 @@
+{
+  "minLevel": 30,
+  "baseStats": {
+    "hp": 1300,
+    "sp": 300,
+    "str": 20,
+    "mag": 10,
+    "vit": 20,
+    "agi": 8,
+    "luk": 1
+  },
+  "race": "Zoa",
+  "affinities": {
+    "fire": "repel",
+    "ice": "weak",
+    "expel": "null",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 30
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 30
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 30
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 30
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    }
+  },
+  "id": "Urizen",
+  "version": 1,
+  "name": "Urizen",
+  "model": "models/Nocturne/Urizen.glb",
+  "lore": "Uma das quatro entidades de Albion, nomeada a partir da mitologia literária de William Blake.",
+  "description": "Uma das quatro entidades de Albion, nomeada a partir da mitologia literária de William Blake.",
+  "nocturneSource": {
+    "modelCode": "0x118",
+    "profileType": "internal_boss",
+    "originalSha256": "402e184168e6380ea873b124398c7855980b68a0d736e3bba95e36276906df3d",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "agidyne": "special_attack",
+    "maragidyne": "special_attack",
+    "samarecarm": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 215
+}

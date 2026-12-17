@@ -1,0 +1,162 @@
+{
+  "minLevel": 70,
+  "baseStats": {
+    "hp": 522,
+    "sp": 291,
+    "str": 15,
+    "mag": 27,
+    "vit": 17,
+    "agi": 16,
+    "luk": 15
+  },
+  "race": "Night",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 70
+    },
+    {
+      "name": "dormina",
+      "unlockLevel": 70
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 70
+    },
+    {
+      "name": "eternal rest",
+      "unlockLevel": 70
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 71
+    },
+    {
+      "name": "mana drain",
+      "unlockLevel": 72
+    },
+    {
+      "name": "glacial blast",
+      "unlockLevel": 73
+    },
+    {
+      "name": "fire drain",
+      "unlockLevel": 74
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "dormina": {
+      "effect": "status",
+      "target": "enemies",
+      "cost": 9,
+      "status": "sleep",
+      "chance": 45
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "target": "allies",
+      "cost": 45,
+      "barrier": "magic"
+    },
+    "eternal rest": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "sleep",
+      "chance": 100,
+      "cost": 16
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    },
+    "mana drain": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 0.5,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 2
+    },
+    "glacial blast": {
+      "element": "ice",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "freeze",
+      "chance": 15,
+      "cost": 25
+    },
+    "fire drain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Nyx",
+  "version": 1,
+  "name": "Nyx",
+  "model": "models/Nocturne/Nyx.glb",
+  "lore": "Personificação grega da noite primordial.",
+  "description": "Personificação grega da noite primordial.",
+  "nocturneSource": {
+    "modelCode": "0x73",
+    "profileType": "compendium",
+    "originalSha256": "0b459700e5afa11bd80c9307eef3e2f68b21da28ef4deee6baafdff1347d8402",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "dormina": "special_attack",
+    "makarakarn": "special_attack",
+    "eternal rest": "special_attack",
+    "debilitate": "special_attack",
+    "mana drain": "special_attack",
+    "glacial blast": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

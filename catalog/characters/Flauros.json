@@ -1,0 +1,169 @@
+{
+  "minLevel": 68,
+  "baseStats": {
+    "hp": 540,
+    "sp": 246,
+    "str": 27,
+    "mag": 14,
+    "vit": 22,
+    "agi": 13,
+    "luk": 12
+  },
+  "race": "Fallen",
+  "affinities": {
+    "death": "repel",
+    "nerve": "weak",
+    "curse": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 68
+    },
+    {
+      "name": "iron claw",
+      "unlockLevel": 68
+    },
+    {
+      "name": "threaten",
+      "unlockLevel": 68
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 68
+    },
+    {
+      "name": "deathbound",
+      "unlockLevel": 69
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 70
+    },
+    {
+      "name": "hades blast",
+      "unlockLevel": 71
+    },
+    {
+      "name": "life surge",
+      "unlockLevel": 72
+    },
+    {
+      "name": "hassohappa",
+      "unlockLevel": 73
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "iron claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.8667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 55,
+      "baseCritical": 45,
+      "cost": 0,
+      "hpPercent": 15
+    },
+    "threaten": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "deathbound": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "random",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 2,
+      "hpPercent": 25
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "hades blast": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 90,
+      "baseCritical": 43,
+      "cost": 0,
+      "hpPercent": 32
+    },
+    "life surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "hassohappa": {
+      "element": "physical",
+      "power": 1.75,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 35
+    }
+  },
+  "id": "Flauros",
+  "version": 1,
+  "name": "Flauros",
+  "model": "models/Nocturne/Flauros.glb",
+  "lore": "Espírito da demonologia europeia associado à figura de um leopardo.",
+  "description": "Espírito da demonologia europeia associado à figura de um leopardo.",
+  "nocturneSource": {
+    "modelCode": "0x45",
+    "profileType": "compendium",
+    "originalSha256": "6c256c5cd1bfe30abee4b27dce9c84ddf5c469a84df35543ae4b680f12e943a5",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "iron claw": "special_attack",
+    "war cry": "special_attack",
+    "deathbound": "special_attack",
+    "hades blast": "special_attack",
+    "hassohappa": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

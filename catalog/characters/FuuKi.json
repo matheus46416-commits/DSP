@@ -1,0 +1,128 @@
+{
+  "minLevel": 45,
+  "baseStats": {
+    "hp": 3500,
+    "sp": 1000,
+    "str": 20,
+    "mag": 28,
+    "vit": 20,
+    "agi": 8,
+    "luk": 10
+  },
+  "race": "Brute",
+  "affinities": {
+    "physical": "resist",
+    "elec": "weak",
+    "force": "drain",
+    "expel": "null",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 45
+    },
+    {
+      "name": "mazanma",
+      "unlockLevel": 45
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 45
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 45
+    },
+    {
+      "name": "tornado",
+      "unlockLevel": 45
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mazanma": {
+      "element": "force",
+      "effect": "damage",
+      "power": 1.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 15
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "tornado": {
+      "element": "force",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "cost": 25
+    }
+  },
+  "id": "FuuKi",
+  "version": 1,
+  "name": "Fuu-Ki",
+  "model": "models/Nocturne/FuuKi.glb",
+  "lore": "Oni da lenda de Fujiwara no Chikata, associado aos ventos.",
+  "description": "Oni da lenda de Fujiwara no Chikata, associado aos ventos.",
+  "nocturneSource": {
+    "modelCode": "0x10c",
+    "profileType": "internal_boss",
+    "originalSha256": "4a8adbe8980cd4421c424e3a0b0bf1dbe4766d1d341b3a4d4bdcabfeea7498b6",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mazanma": "special_attack",
+    "zandyne": "special_attack",
+    "mazandyne": "special_attack",
+    "tornado": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

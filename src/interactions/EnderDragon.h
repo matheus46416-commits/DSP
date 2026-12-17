@@ -14,7 +14,7 @@ inline MotionInteraction enderDragonInteraction(InteractionManager &manager) {
             const QRect cloud(center - QPoint(90, 42), QSize(181, 85));
             for (const auto &victim : ctx.demons)
                 if (victim.available && victim.id != actor.id && cloud.intersects(victim.body))
-                    ctx.applyEffect({InteractionEffect::Damage, victim.id, 4, 7, 0., {}, true});
+                    ctx.applyEffect({InteractionEffect::Damage, victim.id, 4, 7, 0., {}, true, "hellfire"});
             for (int i = 0; i < 12; ++i)
                 manager.spawn({InteractionParticle::Kind::Smoke, center + QPoint((i - 6) * 13, 0),
                                QPointF(0, -25), .65, 0xffaa47ba});

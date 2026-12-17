@@ -1,0 +1,143 @@
+{
+  "minLevel": 47,
+  "baseStats": {
+    "hp": 402,
+    "sp": 183,
+    "str": 24,
+    "mag": 14,
+    "vit": 20,
+    "agi": 10,
+    "luk": 14
+  },
+  "race": "Deity",
+  "affinities": {
+    "expel": "repel",
+    "death": "repel",
+    "curse_status": "weak",
+    "nerve": "weak",
+    "curse": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 47
+    },
+    {
+      "name": "might",
+      "unlockLevel": 47
+    },
+    {
+      "name": "mighty gust",
+      "unlockLevel": 47
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 48
+    },
+    {
+      "name": "binding cry",
+      "unlockLevel": 49
+    },
+    {
+      "name": "retaliate",
+      "unlockLevel": 50
+    },
+    {
+      "name": "chaos blade",
+      "unlockLevel": 51
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "might": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mighty gust": {
+      "element": "force",
+      "power": 1.7,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 14
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "binding cry": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "bind",
+      "chance": 20,
+      "cost": 14
+    },
+    "retaliate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "chaos blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 95,
+      "baseCritical": 20,
+      "status": "panic",
+      "chance": 30,
+      "cost": 0,
+      "hpPercent": 32
+    }
+  },
+  "id": "Atavaka",
+  "version": 1,
+  "name": "Atavaka",
+  "model": "models/Nocturne/Atavaka.glb",
+  "lore": "Guardião budista de origem yaksha, protetor da doutrina.",
+  "description": "Guardião budista de origem yaksha, protetor da doutrina.",
+  "nocturneSource": {
+    "modelCode": "0x05",
+    "profileType": "compendium",
+    "originalSha256": "058226c58e44f8045c62d94f0cedb517cdbb7b0fedb887295c464ed79e2cb176",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01b",
+    "idle_low_hp": "b02b",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mighty gust": "special_attack",
+    "binding cry": "special_attack",
+    "chaos blade": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

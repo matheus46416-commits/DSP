@@ -1,0 +1,164 @@
+{
+  "minLevel": 43,
+  "baseStats": {
+    "hp": 378,
+    "sp": 165,
+    "str": 17,
+    "mag": 12,
+    "vit": 20,
+    "agi": 12,
+    "luk": 6
+  },
+  "race": "Fairy",
+  "affinities": {
+    "force": "repel",
+    "nerve": "weak",
+    "mind": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 43
+    },
+    {
+      "name": "estoma",
+      "unlockLevel": 43
+    },
+    {
+      "name": "guillotine",
+      "unlockLevel": 43
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 43
+    },
+    {
+      "name": "retaliate",
+      "unlockLevel": 44
+    },
+    {
+      "name": "taunt",
+      "unlockLevel": 45
+    },
+    {
+      "name": "null curse",
+      "unlockLevel": 46
+    },
+    {
+      "name": "wooing",
+      "unlockLevel": 47
+    },
+    {
+      "name": "tempest",
+      "unlockLevel": 48
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "estoma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "guillotine": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.5667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 67,
+      "baseCritical": 33,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "retaliate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "taunt": {
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -2,
+      "provoke": true,
+      "cost": 20
+    },
+    "null curse": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "wooing": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tempest": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "cost": 0,
+      "hpPercent": 25
+    }
+  },
+  "id": "Setanta",
+  "version": 1,
+  "name": "Setanta",
+  "model": "models/Nocturne/Setanta.glb",
+  "lore": "Nome de juventude do herói irlandês Cu Chulainn.",
+  "description": "Nome de juventude do herói irlandês Cu Chulainn.",
+  "nocturneSource": {
+    "modelCode": "0x38",
+    "profileType": "compendium",
+    "originalSha256": "5374379c26e3eb71339241aa8ab1ae4ab8ac72b13e3c2856e00a5d64e038ad30",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "guillotine": "special_attack",
+    "sukukaja": "special_attack",
+    "taunt": "special_attack",
+    "tempest": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -580,6 +580,33 @@ int main() {
     alice.start(song,aliceActors.front());
     alice.update(song,aliceActors.front(),InteractionPhase::Running,4.6);
     check(faints == 1);
+    bool note=false, soul=false, bear=false, aura=false;
+    for (const auto &particle : aliceManager.particles) {
+        if (particle.remaining <= 0) continue;
+        check(particle.originalVisual);
+        note |= particle.sprite.id == "note";
+        soul |= particle.sprite.id == "soul";
+        bear |= particle.sprite.id.startsWith("bear-");
+        aura |= particle.kind == InteractionParticle::Kind::Aura;
+    }
+    check(note && soul && bear && aura);
+    {
+        auto manager = std::make_unique<InteractionManager>();
+        auto teleport = endermanInteraction(*manager);
+        std::array actors{InteractionDemon{"teleport","Enderman",QRect(10,10,20,35)}};
+        std::array areas{QRect(0,0,800,600)};
+        InteractionContext ctx{actors,areas,areas,{}};
+        ctx.randomInclusive = [](int,int hi){return hi;};
+        ctx.applyEffect=[](const auto &){};
+        teleport.update(ctx,actors.front(),InteractionPhase::Running,.01);
+        int sparks=0;
+        for (const auto &particle : manager->particles) {
+            if (particle.remaining<=0) continue;
+            check(particle.originalVisual && particle.color==0xffa94cfa);
+            ++sparks;
+        }
+        check(sparks==16);
+    }
 
     std::fprintf(stderr, "interactions: shooting\n");
     std::fflush(stderr);

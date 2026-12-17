@@ -1,0 +1,140 @@
+{
+  "minLevel": 72,
+  "baseStats": {
+    "hp": 582,
+    "sp": 267,
+    "str": 25,
+    "mag": 17,
+    "vit": 25,
+    "agi": 17,
+    "luk": 15
+  },
+  "race": "Kishin",
+  "affinities": {
+    "fire": "repel",
+    "ice": "weak",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 72
+    },
+    {
+      "name": "thunderclap",
+      "unlockLevel": 72
+    },
+    {
+      "name": "attack all",
+      "unlockLevel": 72
+    },
+    {
+      "name": "prominence",
+      "unlockLevel": 73
+    },
+    {
+      "name": "fire boost",
+      "unlockLevel": 74
+    },
+    {
+      "name": "detain",
+      "unlockLevel": 75
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 76
+    },
+    {
+      "name": "hassohappa",
+      "unlockLevel": 77
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "thunderclap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "attack all": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "prominence": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 30,
+      "target": "random",
+      "hits": 3
+    },
+    "fire boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "detain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "hassohappa": {
+      "element": "physical",
+      "power": 1.75,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 35
+    }
+  },
+  "id": "Bishamonten",
+  "version": 1,
+  "name": "Bishamonten",
+  "model": "models/Nocturne/Bishamonten.glb",
+  "lore": "Guardião budista do norte, também conhecido como Vaishravana.",
+  "description": "Guardião budista do norte, também conhecido como Vaishravana.",
+  "nocturneSource": {
+    "modelCode": "0x15",
+    "profileType": "compendium",
+    "originalSha256": "125ffa53a2ebf1897dd125041bc3183d9581d13afdacbce0c410d187f9cd94ca",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "prominence": "special_attack",
+    "hassohappa": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

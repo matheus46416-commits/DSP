@@ -1,0 +1,73 @@
+{
+  "minLevel": 70,
+  "baseStats": {
+    "hp": 6700,
+    "sp": 3000,
+    "str": 35,
+    "mag": 15,
+    "vit": 30,
+    "agi": 18,
+    "luk": 14
+  },
+  "race": "Hallel",
+  "affinities": {
+    "expel": "repel",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 70
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "FlaurosHallel",
+  "version": 1,
+  "name": "Flauros Hallel",
+  "model": "models/Nocturne/FlaurosHallel.glb",
+  "lore": "Forma celestial de Flauros, aliada de Baal Avatar.",
+  "description": "Forma celestial de Flauros, aliada de Baal Avatar.",
+  "nocturneSource": {
+    "modelCode": "0x122",
+    "profileType": "internal_boss",
+    "originalSha256": "0fa8df16f31cf7616939caa413c57d081dcf7d5b39007adde203893b2079e274",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

@@ -91,5 +91,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/Creeper.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 122
 }

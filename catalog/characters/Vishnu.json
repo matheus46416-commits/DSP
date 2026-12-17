@@ -1,0 +1,159 @@
+{
+  "minLevel": 93,
+  "baseStats": {
+    "hp": 708,
+    "sp": 384,
+    "str": 27,
+    "mag": 35,
+    "vit": 25,
+    "agi": 20,
+    "luk": 26
+  },
+  "race": "Deity",
+  "affinities": {
+    "physical": "resist",
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "repel",
+    "death": "null",
+    "curse_status": "resist",
+    "nerve": "resist",
+    "mind": "resist",
+    "curse": "null",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 93
+    },
+    {
+      "name": "prayer",
+      "unlockLevel": 93
+    },
+    {
+      "name": "holy wrath",
+      "unlockLevel": 93
+    },
+    {
+      "name": "hell gaze",
+      "unlockLevel": 93
+    },
+    {
+      "name": "prominence",
+      "unlockLevel": 94
+    },
+    {
+      "name": "hades blast",
+      "unlockLevel": 95
+    },
+    {
+      "name": "radiance",
+      "unlockLevel": 96
+    },
+    {
+      "name": "phys repel",
+      "unlockLevel": 97
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "prayer": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 50
+    },
+    "holy wrath": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 36
+    },
+    "hell gaze": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "chance": 70,
+      "cost": 10
+    },
+    "prominence": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 30,
+      "target": "random",
+      "hits": 3
+    },
+    "hades blast": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 90,
+      "baseCritical": 43,
+      "cost": 0,
+      "hpPercent": 32
+    },
+    "radiance": {
+      "element": "expel",
+      "effect": "damage",
+      "power": 2.5,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    },
+    "phys repel": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Vishnu",
+  "version": 1,
+  "name": "Vishnu",
+  "model": "models/Nocturne/Vishnu.glb",
+  "lore": "Divindade hindu associada à conservação do cosmos e aos avatares que restauram sua ordem.",
+  "description": "Divindade hindu associada à conservação do cosmos e aos avatares que restauram sua ordem.",
+  "nocturneSource": {
+    "modelCode": "0x01",
+    "profileType": "compendium",
+    "originalSha256": "cf408e4ff06bfb54cc423e4d2aa9386b8de60ffd85b584786b46280ce2cb72a1",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hell gaze": "special_attack",
+    "prominence": "special_attack",
+    "hades blast": "special_attack",
+    "radiance": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

@@ -15,7 +15,7 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             *error = paused ? "Retome a simulação antes de batalhar." : "Aguarde a explosão do Creeper.";
         return false;
     }
-    if (battle.active() || battle.busy()) {
+    if (!herobrineIntroParty.isEmpty() || battle.active() || battle.busy()) {
         if (error)
             *error = "Já existe uma batalha ou apresentação em andamento.";
         return false;
@@ -31,13 +31,13 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
     QString bossName, bossId;
     if (!herobrine && (qualified(first) || qualified(second))) {
         for (const auto &id : bossSpecies)
-            if (id != "Herobrine" && !unlocked.contains(id)) {
+            if (id != "Herobrine" && catalog.ids().contains(id) && !unlocked.contains(id)) {
                 bossName = id;
                 break;
             }
     }
     if (herobrine) {
-        if (config.values["herobrineSightings"].toInt() < 5 || unlocked.contains("Herobrine")) {
+        if (!catalog.ids().contains("Herobrine") || config.values["herobrineSightings"].toInt() < 5 || unlocked.contains("Herobrine")) {
             if (error)
                 *error = "Herobrine ainda não está disponível.";
             return false;
@@ -89,11 +89,15 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             logEvent(QString("Manto de Neve: time %1 recebeu resistência a Gelo.").arg(team == 0 ? "A" : "B"));
     desktopArena.reset();
     if (!bossId.isEmpty() || config.values["desktopArena"].toBool(true)) {
-        auto arena = std::make_unique<DesktopArena>(bossName.isEmpty() ? QString() : "boss-" + bossName, unlockedBossArenas());
-        if (arena->attach())
-            desktopArena = std::move(arena);
-        else
-            logEvent("Arena indisponível nesta sessão do desktop.");
+        if (const auto *definition=arenaCatalog.select(bossName,unlockedArenaBosses())) {
+            auto arena=std::make_unique<DesktopArena>(*definition);
+            if (arena->attach())
+                desktopArena=std::move(arena);
+            else
+                logEvent("Arena indisponível nesta sessão do desktop.");
+        } else {
+            logEvent("Nenhum cenário elegível no catálogo; batalha sem fundo.");
+        }
     }
     arrangeTeams(party, enemies);
     double youngest = 1.6;
@@ -114,7 +118,7 @@ void Service::advanceBattle() {
             syncWindows();
         if (auto *window = windows.value(impact->target)) {
             if (!impact->visual.isEmpty())
-                window->showBattleEffect(impact->visual);
+                window->showBattleEffect(impact->visual, impact->skill);
             if (impact->damage || impact->missed || !impact->indicator.isEmpty())
                 window->showImpact(impact->damage, impact->missed, impact->indicator);
         }
@@ -122,6 +126,7 @@ void Service::advanceBattle() {
     }
     dirty = dirty || battle.turn() != previousTurn;
     if (wasActive && !battle.active() && !battle.result().isEmpty()) {
+        stopHerobrineAudio();
         finishBossProgress();
         logEvent(battle.result());
         lastBattleReport = battleReportText();

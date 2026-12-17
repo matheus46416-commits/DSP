@@ -1,0 +1,140 @@
+{
+  "minLevel": 44,
+  "baseStats": {
+    "hp": 354,
+    "sp": 192,
+    "str": 16,
+    "mag": 20,
+    "vit": 15,
+    "agi": 13,
+    "luk": 15
+  },
+  "race": "Fury",
+  "affinities": {
+    "fire": "null",
+    "ice": "weak",
+    "expel": "null",
+    "death": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 44
+    },
+    {
+      "name": "maragion",
+      "unlockLevel": 44
+    },
+    {
+      "name": "null fire",
+      "unlockLevel": 44
+    },
+    {
+      "name": "wine party",
+      "unlockLevel": 45
+    },
+    {
+      "name": "dismal tune",
+      "unlockLevel": 46
+    },
+    {
+      "name": "tempest",
+      "unlockLevel": 47
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 48
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "maragion": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies"
+    },
+    "null fire": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "wine party": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "dismal tune": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 15,
+      "cost": 30
+    },
+    "tempest": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "cost": 0,
+      "hpPercent": 25
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    }
+  },
+  "id": "Dionysus",
+  "version": 1,
+  "name": "Dionysus",
+  "model": "models/Nocturne/Dionysus.glb",
+  "lore": "Deus grego do vinho, do êxtase e do teatro.",
+  "description": "Deus grego do vinho, do êxtase e do teatro.",
+  "nocturneSource": {
+    "modelCode": "0x0f",
+    "profileType": "compendium",
+    "originalSha256": "4cb03c40c3b8b307431f2227497a02624ebf025df974ef78f6073ca6c419e597",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00max",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "maragion": "special_attack",
+    "dismal tune": "special_attack",
+    "tempest": "special_attack",
+    "maragidyne": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 126
+}

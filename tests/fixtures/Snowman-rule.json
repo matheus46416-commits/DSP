@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "species": "Snowman",
+  "cooldown_ms": 12000,
+  "nearby": 0,
+  "padding": 0,
+  "cursor_near": 95,
+  "behaviors": [],
+  "after_targets": [
+    {
+      "type": "work_area_snow"
+    }
+  ],
+  "cursor_idle": 2
+}

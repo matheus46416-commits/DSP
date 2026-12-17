@@ -24,3 +24,5 @@ Windows: staging sem scanner genérico de DLLs, seguido de windeployqt e DLLs do
 
 ## Correção 8.10.2
 Configurações parciais não devem inserir interactionLimit nulo durante a leitura. Usa-se QJsonObject::value para consulta sem mutação; valores explicitamente inválidos continuam rejeitados. O teste core cobre o JSON exato do smoke portátil. O diagnóstico de tipo inclui a chave. Empacotamento e smoke permanecem obrigatórios.
+
+Atualização posterior: JackFrost2D foi retirado do catálogo e dos recursos de produção. O teste de persistência portátil passou a usar Imp, mantendo a cobertura de um personagem 2D.

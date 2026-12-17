@@ -1,0 +1,114 @@
+{
+  "minLevel": 22,
+  "baseStats": {
+    "hp": 186,
+    "sp": 108,
+    "str": 11,
+    "mag": 14,
+    "vit": 9,
+    "agi": 7,
+    "luk": 11
+  },
+  "race": "Avatar",
+  "affinities": {
+    "fire": "null",
+    "expel": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 22
+    },
+    {
+      "name": "null mind",
+      "unlockLevel": 23
+    },
+    {
+      "name": "petradi",
+      "unlockLevel": 24
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 25
+    },
+    {
+      "name": "recarm",
+      "unlockLevel": 26
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "null mind": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "petradi": {
+      "effect": "cleanse",
+      "cost": 5,
+      "target": "ally",
+      "statuses": [
+        "stone"
+      ]
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    },
+    "recarm": {
+      "effect": "revive",
+      "cost": 20,
+      "target": "ally",
+      "reviveRate": 0.5,
+      "priorityRevive": true
+    }
+  },
+  "id": "Makami",
+  "version": 1,
+  "name": "Makami",
+  "model": "models/Nocturne/Makami.glb",
+  "lore": "Lobo divinizado da tradição japonesa.",
+  "description": "Lobo divinizado da tradição japonesa.",
+  "nocturneSource": {
+    "modelCode": "0x97",
+    "profileType": "compendium",
+    "originalSha256": "cabad791bbfc210fa783f64d4cf49510f47cdf7faf2e59747bce3b2abc608c9b",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "petradi": "special_attack",
+    "diarama": "special_attack",
+    "recarm": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -12,7 +12,7 @@ inline MotionInteraction cerberusInteraction(InteractionManager &manager) {
                                    QPointF(i * 45, -20), .48, 0xfff4c495});
             }
             if (before < .7 && now >= .7 && actor.body.adjusted(-35, -24, 35, 24).intersects(target.body))
-                ctx.applyEffect({InteractionEffect::Damage, target.id, 17, 25});
+                ctx.applyEffect({InteractionEffect::Damage, target.id, 17, 25, 0., {}, false, "hell fang"});
         }};
 }
 }

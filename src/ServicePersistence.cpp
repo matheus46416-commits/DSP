@@ -20,12 +20,25 @@ bool Service::save(QString *error) {
 bool Service::restoreSnapshots(QString *error) {
     if (config.values["restore"].toBool()) {
         QJsonArray available;
-        for (const auto &instance : config.values["instances"].toArray())
-            if (availableSpecies().contains(instance.toObject()["species"].toString()) ||
-                (instance.toObject()["species"] == "Zombie" && catalog.find("ZombieSMT")))
-                available.append(instance);
+        const auto activeIds = availableSpecies();
+        for (const auto &instance : config.values["instances"].toArray()) {
+            auto snapshot = instance.toObject();
+            const auto id = snapshot["species"].toString();
+            // An obsolete snapshot must not resurrect a missing character.
+            // Preserve the legacy alias only while its target actually exists.
+            const auto canonical = id == "Zombie" && activeIds.contains("ZombieSMT")
+                ? QStringLiteral("ZombieSMT") : id;
+            if (!activeIds.contains(canonical)) continue;
+            snapshot["species"] = canonical;
+            available.append(snapshot);
+        }
         if (!manager.restore(available, error))
             return false;
+        // Persist the filtered active instances at the next normal save.
+        // Do not rewrite the input snapshot during restore: locked bosses may
+        // become available before that save, and failed restores stay atomic.
+        if (available.size() != config.values["instances"].toArray().size())
+            dirty = true;
     }
     return true;
 }

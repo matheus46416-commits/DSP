@@ -1,0 +1,151 @@
+{
+  "minLevel": 61,
+  "baseStats": {
+    "hp": 504,
+    "sp": 255,
+    "str": 23,
+    "mag": 24,
+    "vit": 23,
+    "agi": 14,
+    "luk": 12
+  },
+  "race": "Fury",
+  "affinities": {
+    "physical": "resist",
+    "fire": "weak",
+    "expel": "null",
+    "death": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 61
+    },
+    {
+      "name": "mana aid",
+      "unlockLevel": 61
+    },
+    {
+      "name": "stasis blade",
+      "unlockLevel": 61
+    },
+    {
+      "name": "thunderclap",
+      "unlockLevel": 61
+    },
+    {
+      "name": "hell gaze",
+      "unlockLevel": 62
+    },
+    {
+      "name": "wooing",
+      "unlockLevel": 63
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 64
+    },
+    {
+      "name": "holy wrath",
+      "unlockLevel": 65
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mana aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stasis blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.7667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 60,
+      "baseCritical": 40,
+      "status": "bind",
+      "chance": 65,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "thunderclap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "hell gaze": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "chance": 70,
+      "cost": 10
+    },
+    "wooing": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "holy wrath": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 36
+    }
+  },
+  "id": "BeidouXingjun",
+  "version": 1,
+  "name": "Beidou Xingjun",
+  "model": "models/Nocturne/BeidouXingjun.glb",
+  "lore": "Divindade taoista da Ursa Maior, ligada ao destino.",
+  "description": "Divindade taoista da Ursa Maior, ligada ao destino.",
+  "nocturneSource": {
+    "modelCode": "0x0d",
+    "profileType": "compendium",
+    "originalSha256": "5ba2184abeb012623c2c155afc4d483a62b98a0bd8bb46076373559322ca6126",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00b",
+    "hurt": "b01b",
+    "idle_low_hp": "b02b",
+    "special_attack": "b04b",
+    "victory": "b0fb",
+    "attack": "b04b"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stasis blade": "special_attack",
+    "hell gaze": "special_attack",
+    "mamudoon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

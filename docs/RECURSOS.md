@@ -29,56 +29,8 @@ As famílias abaixo identificam o conjunto de recursos no projeto. A origem exat
 | Arachnotron | Doom | `models/Doom/Arachnotron/idle.png` |
 | Mancubus | Doom | `models/Doom/Mancubus/idle.png` |
 | Spectre | Doom | `models/Doom/Spectre/idle.png` |
-| Jack O'Lantern | SMT2 | `models/SMT2/JackOLantern/idle.png` |
-| Jack Frost 2D | SMT2 | `models/SMT2/JackFrost2D/idle.png` |
-| High Pixie | SMT2 | `models/SMT2/HighPixie/idle.png` |
-| Corpse | SMT2 | `models/SMT2/Corpse/idle.png` |
-| Zombie Priest | SMT2 | `models/SMT2/ZombiePriest/idle.png` |
-| Workaholic | SMT2 | `models/SMT2/Workaholic/idle.png` |
-| Bodyconian | SMT2 | `models/SMT2/Bodyconian/idle.png` |
-| Zombie | SMT2 | `models/SMT2/Zombie/idle.png` |
-| Zombie Dog | SMT2 | `models/SMT2/ZombieDog/idle.png` |
-| Vetala | SMT2 | `models/SMT2/Vetala/idle.png` |
-| Yaka | SMT2 | `models/SMT2/Yaka/idle.png` |
-| Man-Eater | SMT2 | `models/SMT2/ManEater/idle.png` |
-| Ghouleh | SMT2 | `models/SMT2/Ghouleh/idle.png` |
-| Ghoul | SMT2 | `models/SMT2/Ghoul/idle.png` |
-| Gaki | SMT2 | `models/SMT2/Gaki/idle.png` |
-| Legion | SMT2 | `models/SMT2/Legion/idle.png` |
-| Inferno | SMT2 | `models/SMT2/Inferno/idle.png` |
-| Depth | SMT2 | `models/SMT2/Depth/idle.png` |
-| Hanged Man | SMT2 | `models/SMT2/HangedMan/idle.png` |
-| Poltergeist 2D | SMT2 | `models/SMT2/Poltergeist2D/idle.png` |
-| Flaemis | SMT2 | `models/SMT2/Flaemis/idle.png` |
-| Aquans | SMT2 | `models/SMT2/Aquans/idle.png` |
-| Aeros | SMT2 | `models/SMT2/Aeros/idle.png` |
-| Erthys | SMT2 | `models/SMT2/Erthys/idle.png` |
-| Metatron | SMT2 | `models/SMT2/Tenshizoku/Metatron/idle.png` |
-| Camael | SMT2 | `models/SMT2/Tenshizoku/Camael/idle.png` |
-| Sariel | SMT2 | `models/SMT2/Tenshizoku/Sariel/idle.png` |
-| Haniel | SMT2 | `models/SMT2/Tenshizoku/Haniel/idle.png` |
-| Kushiel | SMT2 | `models/SMT2/Tenshizoku/Kushiel/idle.png` |
-| Ofanim | SMT2 | `models/SMT2/Tenshizoku/Ofanim/idle.png` |
-| Raguel | SMT2 | `models/SMT2/Tenshizoku/Raguel/idle.png` |
-| Ramiel | SMT2 | `models/SMT2/Tenshizoku/Ramiel/idle.png` |
-| Zakifiel | SMT2 | `models/SMT2/Tenshizoku/Zakifiel/idle.png` |
-| Dominion | SMT2 | `models/SMT2/Tenshizoku/Dominion/idle.png` |
-| Principality | SMT2 | `models/SMT2/Tenshizoku/Principality/idle.png` |
-| Virtue | SMT2 | `models/SMT2/Tenshizoku/Virtue/idle.png` |
-| Angel | SMT2 | `models/SMT2/Tenshizoku/Angel/idle.png` |
-| Power | SMT2 | `models/SMT2/Tenshizoku/Power/idle.png` |
-| Archangel | SMT2 | `models/SMT2/Tenshizoku/Archangel/idle.png` |
-| Agares | SMT2 | `models/SMT2/Tenshizoku/Agares/idle.png` |
-| Garp | SMT2 | `models/SMT2/Tenshizoku/Garp/idle.png` |
-| Gagison | SMT2 | `models/SMT2/Tenshizoku/Gagison/idle.png` |
-| Bellis | SMT2 | `models/SMT2/Tenshizoku/Bellis/idle.png` |
-| Eligor | SMT2 | `models/SMT2/Tenshizoku/Eligor/idle.png` |
-| Baphomet | SMT2 | `models/SMT2/Tenshizoku/Baphomet/idle.png` |
-| Betelgeuse | SMT2 | `models/SMT2/Tenshizoku/Betelgeuse/idle.png` |
-| Ukobac | SMT2 | `models/SMT2/Tenshizoku/Ukobac/idle.png` |
 | Bowser | Roster2D | `models/Roster2D/Bowser/idle.png` |
 | Charizard | Roster2D | `models/Roster2D/Charizard/idle.png` |
-| Chernobog | Roster2D | `models/Roster2D/Chernobog/idle.png` |
 | Alice | Roster2D | `models/Roster2D/Alice/idle.png` |
 | Mr. Game & Watch | Roster2D | `models/Roster2D/MrGameAndWatch/idle.png` |
 | Ganondorf | Roster2D | `models/Roster2D/Ganondorf/idle.png` |
@@ -101,8 +53,6 @@ As famílias abaixo identificam o conjunto de recursos no projeto. A origem exat
 | Rouge the Bat | Roster2D | `models/Roster2D/RougeTheBat/idle.png` |
 | Samus | Roster2D | `models/Roster2D/Samus/idle.png` |
 | Sandbag | Roster2D | `models/Roster2D/Sandbag/idle.png` |
-| Sandman | Roster2D | `models/Roster2D/Sandman/idle.png` |
-| Shadow | Roster2D | `models/Roster2D/Shadow/idle.png` |
 | Sheik | Roster2D | `models/Roster2D/Sheik/idle.png` |
 | Solid Snake | Roster2D | `models/Roster2D/SolidSnake/idle.png` |
 | Sonic | Roster2D | `models/Roster2D/Sonic/idle.png` |

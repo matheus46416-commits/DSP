@@ -1,0 +1,149 @@
+{
+  "minLevel": 16,
+  "baseStats": {
+    "hp": 156,
+    "sp": 66,
+    "str": 8,
+    "mag": 6,
+    "vit": 10,
+    "agi": 5,
+    "luk": 7
+  },
+  "race": "Foul",
+  "affinities": {
+    "physical": "resist",
+    "ice": "weak",
+    "expel": "weak",
+    "death": "null",
+    "curse": "null",
+    "bless": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 16
+    },
+    {
+      "name": "tarunda",
+      "unlockLevel": 16
+    },
+    {
+      "name": "last resort",
+      "unlockLevel": 16
+    },
+    {
+      "name": "toxic sting",
+      "unlockLevel": 17
+    },
+    {
+      "name": "marin karin",
+      "unlockLevel": 18
+    },
+    {
+      "name": "mana drain",
+      "unlockLevel": 19
+    },
+    {
+      "name": "zanma",
+      "unlockLevel": 20
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "tarunda": {
+      "effect": "stage",
+      "cost": 20,
+      "target": "enemies",
+      "stage": "attack",
+      "delta": -1
+    },
+    "last resort": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "toxic sting": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 7
+    },
+    "marin karin": {
+      "effect": "status",
+      "status": "charm",
+      "target": "enemy",
+      "chance": 60,
+      "cost": 5
+    },
+    "mana drain": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 0.5,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 2
+    },
+    "zanma": {
+      "element": "force",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    }
+  },
+  "id": "Blob",
+  "version": 1,
+  "name": "Blob",
+  "model": "models/Nocturne/Blob.glb",
+  "lore": "Criatura gelatinosa que se desloca pelo ambiente.",
+  "description": "Criatura gelatinosa que se desloca pelo ambiente.",
+  "nocturneSource": {
+    "modelCode": "0x86",
+    "profileType": "compendium",
+    "originalSha256": "888629b458f03973ef6c484d1a3c4d1b5a267e17ca81a0904ded677b3df9b9ea",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tarunda": "special_attack",
+    "toxic sting": "special_attack",
+    "marin karin": "special_attack",
+    "mana drain": "special_attack",
+    "zanma": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 84
+}

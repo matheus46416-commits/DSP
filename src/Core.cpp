@@ -1,5 +1,9 @@
 #include "Core.h"
+#include "VisualSettings.h"
 #include "MoveTiming.h"
+#include <assimp/Importer.hpp>
+#include <assimp/postprocess.h>
+#include <assimp/scene.h>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -28,13 +32,21 @@ QJsonObject DemonSpecies::json() const {
             {"portrait", portrait},
             {"spriteActions", spriteActions},
             {"visual", visual},
+            {"size", size},
+            {"targetHeightPx", targetHeightPx},
+            {"renderSize", renderSize},
+            {"viewportScale", viewportScale},
             {"moveAnimations", moveAnimations},
             {"model", model},
             {"race", race},
+            {"sex", sex},
+            {"airborne", airborne},
             {"alignment", alignment},
             {"pitch", pitch},
             {"yaw", yaw},
             {"animations", QJsonArray::fromStringList(animations)},
+            {"animationClips", animationClips},
+            {"skillAnimations", skillAnimations},
             {"skills", QJsonArray::fromStringList(skills)},
             {"skillDetails", skillDetails},
             {"minLevel", stats.level},
@@ -78,19 +90,27 @@ QJsonObject DemonSpecies::gearVisual(int level) const {
     return visual;
 }
 bool DemonCatalog::load(const QString &file, QString *error) {
-    QFile f(file);
-    if (!f.open(QIODevice::ReadOnly))
-        return fail(error, f.errorString());
-    QJsonParseError e;
-    auto doc = QJsonDocument::fromJson(f.readAll(), &e);
-    const bool modern = doc.isObject();
-    const auto root = doc.object();
-    if (e.error || (!doc.isArray() && (!modern || !root["demons"].isArray() || root["maxLevel"].toInt() != 99)))
-        return fail(error, "Catálogo JSON inválido");
-    QJsonArray definitions = modern ? root["demons"].toArray() : doc.array();
+    // Production roster: the individual character files are authoritative.
+    // demons.json is a historical import manifest, not a fallback roster.
+    const bool individual = QFileInfo(file).fileName() == "demons.json";
+    bool modern = true;
+    QJsonArray definitions;
+    if (!individual) {
+        QFile f(file);
+        if (!f.open(QIODevice::ReadOnly))
+            return fail(error, f.errorString());
+        QJsonParseError e;
+        const auto doc = QJsonDocument::fromJson(f.readAll(), &e);
+        modern = doc.isObject();
+        const auto root = doc.object();
+        if (e.error || (!doc.isArray() && (!modern || !root["demons"].isArray() || root["maxLevel"].toInt() != 99)))
+            return fail(error, "Catálogo JSON inválido");
+        definitions = modern ? root["demons"].toArray() : doc.array();
+    }
     const QDir characterDir(QFileInfo(file).dir().filePath("characters"));
-    if (modern && QFileInfo(file).fileName() == "demons.json" && characterDir.exists()) {
-        definitions = QJsonArray{};
+    if (individual) {
+        if (characterDir.exists() && !QFileInfo(characterDir.absolutePath()).isReadable())
+            return fail(error, "Diretório de personagens ilegível");
         for (const auto &name : characterDir.entryList({"*.json"}, QDir::Files, QDir::Name)) {
             QFile character(characterDir.filePath(name));
             if (!character.open(QIODevice::ReadOnly) || character.size() > 1048576)
@@ -105,6 +125,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         }
     }
     QMap<QString, DemonSpecies> loaded;
+    QSet<QString> loadedIds;
     for (auto v : definitions) {
         auto j = v.toObject();
         DemonSpecies s;
@@ -119,10 +140,36 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.moveAnimations = j["moveAnimations"].toObject();
         s.externalInteraction = j["externalInteraction"].toObject();
         s.model = j["model"].toString();
-        s.airborne = j["airborne"].toBool();
+        const auto flight=j.value("airborne");
+        if (!flight.isUndefined() && !flight.isBool())
+            return fail(error, "airborne inválido em " + s.id + " (esperado true ou false)");
+        s.airborne=flight.toBool(false);
+        const auto sexValue=j.value("sex");
+        if (!sexValue.isUndefined()) {
+            auto value=sexValue.toString();
+            // Read old files without exposing retired values in the catalog.
+            if (value=="sexless" || value=="unspecified") value="object";
+            if (!sexValue.isString() ||
+                (value!="male" && value!="female" && value!="object"))
+                return fail(error, "sex inválido em " + s.id + " (male, female, object)");
+            s.sex=value;
+        }
         s.race = j["race"].toString();
         s.alignment = j["alignment"].toString();
+        s.progressionModel = j["progressionModel"].toString();
         s.clipPath = j["clipPath"].toString();
+        s.animationClips = j["animationClips"].toObject();
+        s.skillAnimations = j["skillAnimations"].toObject();
+        const auto heightValue=j.value("targetHeightPx");
+        if (!heightValue.isUndefined() && (!heightValue.isDouble() ||
+            heightValue.toDouble()!=heightValue.toInt() || heightValue.toInt()<48 || heightValue.toInt()>260))
+            return fail(error, "targetHeightPx inválido em " + s.id + " (inteiro de 48 a 260)");
+        s.targetHeightPx=heightValue.toInt(0);
+        const auto sizeValue=j.value("size");
+        if (!sizeValue.isUndefined() && (!sizeValue.isDouble() ||
+            !std::isfinite(sizeValue.toDouble()) || sizeValue.toDouble()<.25 || sizeValue.toDouble()>3.))
+            return fail(error, "size inválido em " + s.id + " (esperado 0.25 a 3)");
+        s.size=float(sizeValue.toDouble(1.));
         s.renderSize = float(j["renderSize"].toDouble());
         s.viewportScale = std::clamp(float(j["viewportScale"].toDouble(1)), .75F, 4.F);
         s.interaction = j["interaction"].toObject();
@@ -166,10 +213,38 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         for (auto it = s.spriteActions.begin(); it != s.spriteActions.end(); ++it)
             if (it.value().isArray() && !it.value().toArray().isEmpty() && !s.animations.contains(it.key()))
                 s.animations.append(it.key());
+        // A declared locomotion animation is sufficient to enable flight,
+        // even for a wingless model. Opaque clip names (b00 etc.) require
+        // an explicit airborne declaration in the character's JSON.
+        if (s.animations.contains("fly") || s.animations.contains("float") ||
+            s.animationClips.contains("fly") || s.animationClips.contains("float"))
+            s.airborne = true;
         for (const auto &name : s.animations) {
             const double duration = clips.value(name).toObject().value("duration").toDouble();
             if (name != "idle" && std::isfinite(duration) && duration > 0.)
                 s.clipDurations.insert(name, duration);
+        }
+        if (!s.animationClips.isEmpty()) {
+            Assimp::Importer animationImporter;
+            const auto modelPath = assets.filePath(s.model).toUtf8();
+            const aiScene *animationScene = animationImporter.ReadFile(modelPath.constData(), aiProcess_ValidateDataStructure);
+            if (!animationScene || !animationScene->mRootNode)
+                return fail(error, "Modelo GLB não pôde ser lido para validar animações: " + s.id);
+            for (auto it = s.animationClips.begin(); it != s.animationClips.end(); ++it) {
+                const QByteArray clipName = it.value().toString().toUtf8();
+                const aiAnimation *selected = nullptr;
+                for (unsigned int index = 0; index < animationScene->mNumAnimations; ++index)
+                    if (animationScene->mAnimations[index] && animationScene->mAnimations[index]->mName == aiString(clipName.constData())) {
+                        selected = animationScene->mAnimations[index];
+                        break;
+                    }
+                if (!selected)
+                    return fail(error, "Clipe GLB não encontrado em " + s.id + ": " + it.value().toString());
+                const double rate = selected->mTicksPerSecond > 0. ? selected->mTicksPerSecond : 25.;
+                const double duration = selected->mDuration / rate;
+                if (it.key() != "idle" && std::isfinite(duration) && duration > 0.)
+                    s.clipDurations.insert(it.key(), importedReactionDuration(s.visual,it.key(),duration));
+            }
         }
         auto a = j["affinities"].toObject();
         for (auto it = a.begin(); it != a.end(); ++it)
@@ -192,7 +267,18 @@ bool DemonCatalog::load(const QString &file, QString *error) {
                        base["vit"].toInt(), base["agi"].toInt(), j["minLevel"].toInt(),
                        base["mag"].toInt(), base["luk"].toInt()};
         }
-        if (s.id.isEmpty() || s.model.isEmpty() || loaded.contains(s.id) ||
+        if (!s.animationClips.isEmpty()) {
+            for (auto it = s.animationClips.begin(); it != s.animationClips.end(); ++it)
+                if (!s.animations.contains(it.key()) || !it.value().isString() || it.value().toString().isEmpty())
+                    return fail(error, "Mapeamento de animação GLB inválido em " + s.id);
+            if (!s.animationClips.contains("idle"))
+                return fail(error, "Mapeamento GLB precisa definir idle em " + s.id);
+        }
+        for (auto it = s.skillAnimations.begin(); it != s.skillAnimations.end(); ++it)
+            if (!s.skills.contains(it.key()) || !it.value().isString() ||
+                !s.animations.contains(it.value().toString()))
+                return fail(error, "Mapeamento de animação de habilidade inválido em " + s.id);
+        if (s.id.isEmpty() || s.model.isEmpty() || loadedIds.contains(s.id.toCaseFolded()) ||
             !s.animations.contains("idle") || s.stats.hp <= 0 || s.stats.mp < 0 ||
             s.stats.attack < 1 || s.stats.defense < 0 || s.stats.speed < 1 ||
             s.stats.level < 1 || s.stats.level > 99 || s.stats.magic < 0 || s.stats.luck < 0 ||
@@ -200,17 +286,21 @@ bool DemonCatalog::load(const QString &file, QString *error) {
                 s.stats.defense > 99 || s.stats.speed > 99 || s.stats.magic < 1 ||
                 s.stats.magic > 99 || s.stats.luck < 1 || s.stats.luck > 99)))
             return fail(error, "Espécie inválida/duplicada");
+        loadedIds.insert(s.id.toCaseFolded());
         loaded[s.id] = s;
     }
-    if (loaded.isEmpty())
-        return fail(error, "Catálogo vazio");
+    if (!individual && loaded.isEmpty())
+        return fail(error, "Catálogo de teste/importação vazio");
     entries = loaded;
     return true;
 }
 const DemonSpecies *DemonCatalog::find(const QString &id) const {
-    for (auto i = entries.begin(); i != entries.end(); ++i)
-        if (i.key().compare(id, Qt::CaseInsensitive) == 0 ||
-            i->name.compare(id, Qt::CaseInsensitive) == 0)
+    // Explicit IDs take precedence over display names.
+    for (auto i = entries.cbegin(); i != entries.cend(); ++i)
+        if (i.key().compare(id, Qt::CaseInsensitive) == 0)
+            return &i.value();
+    for (auto i = entries.cbegin(); i != entries.cend(); ++i)
+        if (i->name.compare(id, Qt::CaseInsensitive) == 0)
             return &i.value();
     return nullptr;
 }
@@ -229,11 +319,11 @@ bool AnimationController::play(const QString &name, const QStringList &available
     state_ = name;
     time_ = 0;
     speed_ = speed;
-    loop_ = name == "idle" || loop;
+    loop_ = name == "idle" || name == "idle_low_hp" || loop;
     duration_ = name == "dance" ? 6. : name == "wave" ? 3. : name == "sit" ? 10. :
                 name == "jump" || name == "thumbs" ? 2.5 : name == "victory"    ? 2.4
-                : name == "attack"   ? 1.2
-                : name == "hurt"     ? .65
+                : name == "attack" || name == "special_attack" ? 1.2
+                : name == "hurt" || name == "critical_hurt" ? .65
                 : name == "exorcise" ? 1.6
                                      : 2;
     if (std::isfinite(clipDuration) && clipDuration > 0.)
@@ -286,6 +376,7 @@ void WanderState::advance(QPoint &current, const QRect &bounds, bool airborne, b
                        std::clamp(p.y(), double(bounds.top()), double(bounds.bottom())));
     };
     position = clamped(position);
+    if (!airborne) destination.setY(bounds.bottom());
     cooldown = std::max(0., cooldown - dt);
     if (!airborne && position.y() < bounds.bottom()) {
         phase = Falling;
@@ -342,6 +433,14 @@ Stats DemonInstance::effectiveStats(const DemonSpecies &definition) const {
         return std::min(99, value + std::max(g / 3, (value * 3 * g + 50) / 100));
     };
     base.level += g;
+    if(definition.id=="DemiFiend" && definition.progressionModel=="nocturne_protagonist" && definition.stats.level==1) {
+        // Fixed balanced allocation: one stat point per gained level, as the
+        // DSP has no interactive Magatama/stat allocation screen.
+        int *stats[]={&base.attack,&base.defense,&base.magic,&base.speed,&base.luck};
+        for(int n=0;n<g;++n) *stats[n%5]=std::min(40,*stats[n%5]+1);
+        base.hp=6*(base.level+base.defense);base.mp=3*(base.level+base.magic);
+        return base;
+    }
     base.hp += (base.hp * 4LL * g + 50) / 100;
     base.mp += (base.mp * 3LL * g + 50) / 100;
     base.attack = boost(base.attack);
@@ -445,7 +544,7 @@ ConfigurationManager::ConfigurationManager(QString file) : file_(std::move(file)
               {"limit", 8},
               {"wander", true}, {"automatic", false},
               {"frequency", 15},
-              {"effects", true},
+              {"effects", true}, {"desktopScale", 1.0},
               {"allowDesktopActions", true},
               {"interactionLimit", 3},
               {"interactionIntensity", "medium"},
@@ -514,6 +613,8 @@ bool ConfigurationManager::set(const QString &k, const QJsonValue &v, QString *e
         return fail(e, "limit: inteiro de 1 a 8");
     if (k == "frequency" && (!v.isDouble() || v.toDouble() < 3 || v.toDouble() > 3600))
         return fail(e, "frequency: 3 a 3600 segundos");
+    if (k == "desktopScale" && (!v.isDouble() || !std::isfinite(v.toDouble()) || v.toDouble()<.8 || v.toDouble()>1.2))
+        return fail(e, "desktopScale: 0.8 a 1.2");
     if (k == "volume" && (!v.isDouble() || v.toDouble() < 0 || v.toDouble() > 100))
         return fail(e, "volume: 0 a 100");
     if (values[k].type() != v.type())
@@ -840,6 +941,7 @@ bool TeamBattleController::start(QStringList a, QStringList b, QString *error, b
     result_.clear();
     turn_ = phase_ = 0;
     active_ = true;
+    ++encounterSerial_;
     icons.begin(int(teams[side].members.size()));
     prepareNext();
     return true;
@@ -1183,15 +1285,22 @@ BattleEvent TeamBattleController::step(std::optional<CombatChoice> manual) {
             choice.target = living(1 - side).value(0);
     }
     target = choice.target;
-    if (choice.skill != "pass" && choice.skill != "lost" && manager.play(actor, "attack"))
+    const auto &definition = species(actor);
+    const auto selectedSkill = skillFor(actor, choice.skill);
+    const bool physicalAttack = selectedSkill["physical"].toBool() ||
+                                selectedSkill["element"].toString() == "physical";
+    const QString configuredAction = definition.skillAnimations.value(choice.skill).toString();
+    const QString attackAction = !configuredAction.isEmpty() ? configuredAction :
+        !physicalAttack && definition.animationClips.contains("special_attack")
+            ? QStringLiteral("special_attack") : QStringLiteral("attack");
+    if (choice.skill != "pass" && choice.skill != "lost" && manager.play(actor, attackAction))
         playing = actor;
     pendingEffectTime.reset();
     timedAttacker.clear();
     if (playing == actor && choice.skill != "pass" && choice.skill != "lost") {
-        const auto &definition = species(actor);
         if (const auto timing = moveTiming(definition.moveAnimations.value(choice.skill), definition.spriteActions)) {
             auto &animation = manager.instances[actor].animation;
-            if (animation.play("attack", definition.animations, true, 1., false, timing->duration)) {
+            if (animation.play(attackAction, definition.animations, true, 1., false, timing->duration)) {
                 pendingEffectTime = timing->effect;
                 timedAttacker = actor;
                 timedRevision = animation.revision();
@@ -1225,6 +1334,7 @@ void TeamBattleController::resolve(CombatChoice choice) {
                      .value(skill["status"].toString(), skill["status"].toString());
     else if (effect != "damage" && effect != "death")
         visual = effect == "stage" ? choice.skill : effect;
+    if (choice.skill == "agi" && visual == "fire") visual = "agi";
     const auto opponents = living(1 - side);
     const bool ambushed = phase_ == 0 && std::any_of(opponents.cbegin(), opponents.cend(), [&](const QString &foe) {
         return skillFor(foe, "silent stalk")["ambushBonus"].toInt() > 0;
@@ -1236,7 +1346,7 @@ void TeamBattleController::resolve(CombatChoice choice) {
         impact.visual = key;
     };
     QStringList poisonedByDefeat;
-    const auto hitPoints = [&](const QString &id, int damage) {
+    const auto hitPoints = [&](const QString &id, int damage, bool critical = false) {
         auto &unit = manager.instances[id];
         const int dealt = std::min(unit.stats.hp, damage);
         if (dealt <= 0)
@@ -1258,7 +1368,8 @@ void TeamBattleController::resolve(CombatChoice choice) {
         if (impact.visual.isEmpty())
             impact.visual = visual;
         impact.damage += dealt;
-        impact.animation = unit.stats.hp == 0 ? "exorcise" : "hurt";
+        impact.animation = unit.stats.hp == 0 ? "exorcise" :
+            (critical || impact.animation == "critical_hurt") && species(id).animations.contains("critical_hurt") ? "critical_hurt" : "hurt";
     };
     const auto applyStatus = [&](const QString &id, const QString &source, const QString &status, int chance) {
         if (status.isEmpty() || manager.instances[id].stats.hp == 0)
@@ -1590,7 +1701,7 @@ void TeamBattleController::resolve(CombatChoice choice) {
                                              (skill.contains("deathBelowRatio") || affinity(receiver, "curse") != "null") &&
                                              roll(deathChance + luck / 2);
                         const int dealt = std::min(receiving.hp, shatter || instant ? receiving.hp : damage);
-                        hitPoints(receiver, dealt);
+                        hitPoints(receiver, dealt, critical);
                         if (!receiving.hp && teamOf(receiver) != side && attacker.stats.hp > 0) {
                             const auto &definition = species(actor);
                             const double heal = skillFor(actor, "rip and tear")["healOnDefeat"].toDouble();
@@ -1643,6 +1754,8 @@ void TeamBattleController::resolve(CombatChoice choice) {
     for (auto impact : impacts) {
         if (impact.damage > 0)
             impact.missed = false;
+        if (!impact.missed && !impact.visual.isEmpty())
+            impact.skill = choice.skill;
         feedback.append(impact);
     }
     if (!repeatActor) {

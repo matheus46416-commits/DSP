@@ -1,0 +1,65 @@
+{
+  "minLevel": 99,
+  "baseStats": {
+    "hp": 390,
+    "sp": 168,
+    "str": 15,
+    "mag": 19,
+    "vit": 14,
+    "agi": 11,
+    "luk": 12
+  },
+  "race": "Race",
+  "affinities": {},
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 99
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "ProtagonistMosca",
+  "version": 1,
+  "name": "Protagonist (mosca)",
+  "model": "models/Nocturne/ProtagonistMosca.glb",
+  "lore": "Modelo auxiliar relacionado à transformação do protagonista em mosca.",
+  "description": "Modelo auxiliar relacionado à transformação do protagonista em mosca.",
+  "nocturneSource": {
+    "modelCode": "0xff",
+    "profileType": "internal_auxiliary",
+    "originalSha256": "fb7d71afa434c58c0bd4ee064e22d27b2fa952557a142069fdfe1bc85d06c7ed",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

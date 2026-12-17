@@ -11,7 +11,19 @@ inline double visualNumber(const QJsonObject &o, const QString &key, double fall
     const double n = v.toDouble(fallback);
     return v.isDouble() && std::isfinite(n) && n >= low && n <= high ? n : fallback;
 }
-inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QString &action) {
+// One uniform scale: fit the reference silhouette to the requested height,
+ // monitor height, width and occupied-area budgets. Smaller monitors can
+ // reduce the nominal 48px minimum. Limits are in logical pixels.
+inline double desktopHeightScale(QSizeF natural, double requested, double global, QSizeF screen) {
+    if (natural.width()<=0 || natural.height()<=0 || requested<=0) return 1.;
+    if (screen.width()<=0 || screen.height()<=0) screen=QSizeF(1920,1080);
+    const double height=std::min({requested*std::clamp(global,.8,1.2),260.,screen.height()*.28});
+    const double width=screen.width()*.45;
+    const double area=screen.width()*screen.height()*.10;
+    return std::min({height/natural.height(),width/natural.width(),
+                     std::sqrt(area/(natural.width()*natural.height()))});
+}
+inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QString &action, double characterSize=1.) {
     const auto overrides = visual.value("animationOverrides").toObject().value(action).toObject();
     const double w = visualNumber(visual,"width",0,1,2000), h = visualNumber(visual,"height",0,1,2000);
     if (w > 0 || h > 0) {
@@ -22,7 +34,7 @@ inline QSizeF visualSpriteSize(QSizeF base, const QJsonObject &visual, const QSt
             base = QSizeF(w > 0 ? w : base.width(), h > 0 ? h : base.height());
         }
     }
-    return base * visualNumber(visual,"scale",1,.1,4) * visualNumber(overrides,"scale",1,.1,4);
+    return base * visualNumber(visual,"scale",1,.1,4) * visualNumber(overrides,"scale",1,.1,4) * characterSize;
 }
 inline QJsonObject visualAction(const QJsonObject &v, const QString &action) {
     return v.value("animationOverrides").toObject().value(action).toObject();
@@ -40,6 +52,24 @@ inline int visualRenderFps(const QJsonObject &v, const QString &action, int glob
 }
 inline double visualPlaybackRate(const QJsonObject &v, const QString &action) {
     return visualNumber(v,"animationSpeed",1,.25,4) * visualNumber(visualAction(v,action),"animationSpeed",1,.25,4);
+}
+// Optional short reaction derived from the beginning of a longer embedded clip.
+// Return to its first pose rather than abruptly cutting away mid-reaction.
+inline double importedReactionHalf(const QJsonObject &v, const QString &action, double clipDuration) {
+    return visualNumber(visualAction(v,action),"reactionHalfSeconds",0.,.05,clipDuration/2.);
+}
+inline double importedReactionDuration(const QJsonObject &v, const QString &action, double clipDuration) {
+    const double half = importedReactionHalf(v,action,clipDuration);
+    return half > 0. ? 2.*half : visualNumber(visualAction(v,action),"clipEndSeconds",clipDuration,.05,clipDuration);
+}
+inline double importedReactionTime(const QJsonObject &v, const QString &action, double seconds, double clipDuration) {
+    const double half = importedReactionHalf(v,action,clipDuration);
+    if (half <= 0.) return std::min(seconds,importedReactionDuration(v,action,clipDuration));
+    const double t = std::clamp(seconds,0.,2.*half);
+    return t <= half ? t : 2.*half-t;
+}
+inline int animationCanvasPadding(const QJsonObject &v) {
+    return int(std::ceil(visualNumber(v,"canvasPadding",0.,0.,512.)));
 }
 inline double visualMotionTime(const QJsonObject &v, const QString &action, double seconds) {
     return seconds * visualPlaybackRate(v, action);

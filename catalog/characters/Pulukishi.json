@@ -1,0 +1,170 @@
+{
+  "minLevel": 48,
+  "baseStats": {
+    "hp": 390,
+    "sp": 189,
+    "str": 19,
+    "mag": 15,
+    "vit": 17,
+    "agi": 9,
+    "luk": 12
+  },
+  "race": "Yoma",
+  "affinities": {
+    "elec": "weak",
+    "force": "null",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 48
+    },
+    {
+      "name": "binding cry",
+      "unlockLevel": 48
+    },
+    {
+      "name": "watchful",
+      "unlockLevel": 48
+    },
+    {
+      "name": "scout",
+      "unlockLevel": 48
+    },
+    {
+      "name": "stasis blade",
+      "unlockLevel": 49
+    },
+    {
+      "name": "panic voice",
+      "unlockLevel": 50
+    },
+    {
+      "name": "force boost",
+      "unlockLevel": 51
+    },
+    {
+      "name": "chaos blade",
+      "unlockLevel": 52
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 53
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "binding cry": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "bind",
+      "chance": 20,
+      "cost": 14
+    },
+    "watchful": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "scout": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stasis blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.7667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 60,
+      "baseCritical": 40,
+      "status": "bind",
+      "chance": 65,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "panic voice": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 30,
+      "cost": 8
+    },
+    "force boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "chaos blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 95,
+      "baseCritical": 20,
+      "status": "panic",
+      "chance": 30,
+      "cost": 0,
+      "hpPercent": 32
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    }
+  },
+  "id": "Pulukishi",
+  "version": 1,
+  "name": "Pulukishi",
+  "model": "models/Nocturne/Pulukishi.glb",
+  "lore": "Figura demoníaca da tradição coreana.",
+  "description": "Figura demoníaca da tradição coreana.",
+  "nocturneSource": {
+    "modelCode": "0x2d",
+    "profileType": "compendium",
+    "originalSha256": "4ba9c75619e5ede6bac7114b40c5f53886ba483b30b7c671ae2f87a678719816",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "binding cry": "special_attack",
+    "stasis blade": "special_attack",
+    "panic voice": "special_attack",
+    "chaos blade": "special_attack",
+    "mazandyne": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

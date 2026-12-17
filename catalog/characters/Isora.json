@@ -1,0 +1,141 @@
+{
+  "minLevel": 14,
+  "baseStats": {
+    "hp": 132,
+    "sp": 66,
+    "str": 9,
+    "mag": 8,
+    "vit": 8,
+    "agi": 6,
+    "luk": 3
+  },
+  "race": "Yoma",
+  "affinities": {
+    "fire": "weak",
+    "ice": "resist"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 14
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 14
+    },
+    {
+      "name": "venom bite",
+      "unlockLevel": 14
+    },
+    {
+      "name": "kidnap",
+      "unlockLevel": 15
+    },
+    {
+      "name": "lullaby",
+      "unlockLevel": 16
+    },
+    {
+      "name": "ice breath",
+      "unlockLevel": 17
+    },
+    {
+      "name": "media",
+      "unlockLevel": 18
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "venom bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 18
+    },
+    "kidnap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "lullaby": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "sleep",
+      "chance": 70,
+      "cost": 6
+    },
+    "ice breath": {
+      "element": "ice",
+      "power": 0.72,
+      "cost": 9,
+      "target": "random",
+      "hits": 3,
+      "status": "freeze",
+      "chance": 17
+    },
+    "media": {
+      "effect": "heal",
+      "cost": 12,
+      "target": "allies",
+      "heal": 0.22
+    }
+  },
+  "id": "Isora",
+  "version": 1,
+  "name": "Isora",
+  "model": "models/Nocturne/Isora.glb",
+  "lore": "Divindade japonesa do mar e da navegação.",
+  "description": "Divindade japonesa do mar e da navegação.",
+  "nocturneSource": {
+    "modelCode": "0x32",
+    "profileType": "compendium",
+    "originalSha256": "374b41eb1ade8df00e40eadb2d8d4dabe0c495714110ea74603a5f963e3249b1",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "venom bite": "special_attack",
+    "lullaby": "special_attack",
+    "ice breath": "special_attack",
+    "media": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

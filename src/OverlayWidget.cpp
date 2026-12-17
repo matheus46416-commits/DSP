@@ -1,6 +1,10 @@
+#include "NocturneVfx.h"
+#include "StatusVfx.h"
+#include "DesktopBolt.h"
 #include "AlphaMask.h"
 #include "MoveTiming.h"
 #include <QCursor>
+#include <QEvent>
 #include <QGuiApplication>
 #include <QLibrary>
 #include <QVariant>
@@ -23,6 +27,9 @@
 #include <QMenu>
 #include <QMouseEvent>
 #include <QOpenGLShaderProgram>
+#include <QOpenGLFramebufferObject>
+#include <QOpenGLPaintDevice>
+#include <QPointer>
 #include <QPainter>
 #include <QPolygon>
 #include <QRegion>
@@ -204,6 +211,9 @@ OverlayWidget::OverlayWidget(QWidget *parent)
     QSurfaceFormat surfaceFormat = QSurfaceFormat::defaultFormat();
     surfaceFormat.setDepthBufferSize(std::max(surfaceFormat.depthBufferSize(), 24));
     surfaceFormat.setStencilBufferSize(std::max(surfaceFormat.stencilBufferSize(), 8));
+#ifdef Q_OS_LINUX
+    surfaceFormat.setSamples(0);
+#endif
     setFormat(surfaceFormat);
 
     m_asyncMaskPbo = qEnvironmentVariableIntValue("DSP_ASYNC_MASK_PBO") == 1;
@@ -222,7 +232,11 @@ OverlayWidget::OverlayWidget(QWidget *parent)
     setAttribute(Qt::WA_NoSystemBackground);
     setAutoFillBackground(false);
     setFocusPolicy(Qt::NoFocus);
+#ifdef Q_OS_LINUX
+    setUpdateBehavior(QOpenGLWidget::PartialUpdate);
+#else
     setUpdateBehavior(QOpenGLWidget::NoPartialUpdate);
+#endif
     // A compact initial size keeps the demon unobtrusive while preserving a
     // readable silhouette on ordinary desktop resolutions.
     setFixedSize(OverlaySize);
@@ -233,9 +247,24 @@ OverlayWidget::OverlayWidget(QWidget *parent)
     m_renderTimer->setTimerType(Qt::PreciseTimer);
     m_renderTimer->setInterval(1000 / 30);
     connect(m_renderTimer, &QTimer::timeout, this, &OverlayWidget::renderTick);
+    // Observe Qt composition, without introducing a wait or changing cadence.
+    if (qEnvironmentVariableIntValue("DSP_PERF") == 1) {
+        qtComposeConnection = connect(this, &QOpenGLWidget::aboutToCompose, this, [this] {
+            if (qtComposeSample) qtComposeSample->cancel();
+            qtComposeSample.emplace(qtComposeProbe, "qtComposeToSwap", true);
+        });
+        qtSwapConnection = connect(this, &QOpenGLWidget::frameSwapped, this, [this] {
+            qtComposeSample.reset();
+            PerformanceProbe::Sample pulse(qtSwapProbe, "qtFrameSwapped", true);
+        });
+    }
 }
 
 OverlayWidget::~OverlayWidget() {
+    QObject::disconnect(qtComposeConnection);
+    QObject::disconnect(qtSwapConnection);
+    if (qtComposeSample) qtComposeSample->cancel();
+    qtComposeSample.reset();
 #ifdef Q_OS_WIN
     m_independentSurface.reset();
 #endif
@@ -243,6 +272,10 @@ OverlayWidget::~OverlayWidget() {
         makeCurrent();
 #ifdef Q_OS_WIN
         releaseIndependentGl();
+#endif
+#ifdef Q_OS_LINUX
+        m_linuxFrameDevice.reset();
+        m_linuxFrameFbo.reset();
 #endif
         resetAsyncMaskReadback();
         destroyGlResources();
@@ -260,21 +293,50 @@ void OverlayWidget::setVitals(int hp, int maxHp, int sp, int maxSp) {
     }
 }
 
-void OverlayWidget::showBattleEffect(const QString &effect) {
-    static const auto rows = [] {
-        QMap<QString, int> result;
-        QFile manifest(":/vfx/smt_inspired_vfx_atlas.json");
-        if (manifest.open(QIODevice::ReadOnly))
-            for (const auto &value : QJsonDocument::fromJson(manifest.readAll()).object()["rows"].toArray()) {
-                const auto row = value.toObject();
-                result.insert(row["id"].toString(), row["row"].toInt());
-            }
-        return result;
-    }();
-    m_battleEffectRow = rows.value(effect, rows.value("impact", 11));
-    m_battleEffectBody = m_modelPath.endsWith(".png", Qt::CaseInsensitive) ? QRectF() :
-        QRectF(visualShape().boundingRect().intersected(rect()));
+void OverlayWidget::clearVitals() {
+    if (m_hpText.isEmpty() && m_spText.isEmpty()) return;
+    m_hpText.clear();
+    m_spText.clear();
+    m_vitalsPanelBounds = {};
+    updateInputMask();
+}
+void OverlayWidget::showBattleEffect(const QString &effect, const QString &skill) {
+    const auto key = dsp::nocturne::resolve(effect, skill);
+    const QString visualStatus = dsp::status::canonical(dsp::status::burst(effect, key));
+    if (visualStatus == "revive") {
+        m_statusBurst = "revive";
+        m_attack = {};
+        m_battleEffectClock.restart();
+        updateInputMask();
+        update();
+        return;
+    }
+    // Keep the video-based recovery and Hama sequences. Ailment icons are
+    // driven independently by the condition actually applied to the recipient.
+    m_statusBurst = dsp::status::burst(effect, key);
+    if (m_statusBurst != "hama" && m_statusBurst != "heal" &&
+        m_statusBurst != "cleanse" && m_statusBurst != "revive")
+        m_statusBurst.clear();
+    m_attack = {};
+    if (dsp::nocturne::desktopBolt(key)) {
+        m_battleEffectClock.invalidate();
+        m_shapeDirty = true;
+        update();
+        if (!m_effects) return;
+        const int strikes = key.endsWith("dyne") ? 3 : key.endsWith("onga") ? 2 : 1;
+        new dsp::DesktopBolt(this, strikes, [this] {
+            const QRect body = logicalVisualBounds().translated(canvasOriginOffset());
+            return mapToGlobal(body.isValid() ? body.center() : rect().center());
+        });
+        return;
+    }
+    if (m_statusBurst.isEmpty()) {
+        m_attack = dsp::nocturne::clip(key);
+        if (!m_attack.frames)
+            m_attack = dsp::nocturne::clip("physical");
+    }
     m_battleEffectClock.restart();
+    m_shapeDirty = true;
     update();
 }
 
@@ -330,7 +392,11 @@ void OverlayWidget::setCombatStatus(const QString &status) {
     else if (!pause && m_posePaused)
         m_pausedTime += now - m_pauseStarted;
     m_posePaused = pause;
-    m_combatStatus = status;
+    if (m_combatStatus != status) {
+        m_combatStatus = status;
+        m_shapeDirty = true;
+        update();
+    }
 }
 
 void OverlayWidget::contextMenuEvent(QContextMenuEvent *event) {
@@ -433,8 +499,31 @@ void OverlayWidget::contextMenuEvent(QContextMenuEvent *event) {
     }
 }
 
+bool OverlayWidget::event(QEvent *event) {
+#ifdef Q_OS_LINUX
+    if (event->type()==QEvent::WinIdChange)
+        setProperty("_dspInputCanvas",QVariant());
+#endif
+    if (event->type() == QEvent::UpdateRequest) {
+        PerformanceProbe::Sample sample(qtUpdateProbe, "qtUpdateRequest", true);
+        return QOpenGLWidget::event(event);
+    }
+    return QOpenGLWidget::event(event);
+}
+
+void OverlayWidget::paintEvent(QPaintEvent *event) {
+    PerformanceProbe::Sample sample(qtPaintProbe, "qtPaintEvent", true);
+    QOpenGLWidget::paintEvent(event);
+}
+
 void OverlayWidget::resizeEvent(QResizeEvent *event) {
+#ifdef Q_OS_LINUX
+    // Qt can recreate the native surface even with unchanged alpha runs.
+    setProperty("_dspInputCanvas",QVariant());
+#endif
     QOpenGLWidget::resizeEvent(event);
+    if (qEnvironmentVariableIntValue("DSP_PERF") == 1)
+        qInfo() << "DSP_PERF_CANVAS" << m_modelPath << size() << "dpr" << devicePixelRatioF();
     updateInputMask();
 }
 
@@ -449,6 +538,9 @@ void OverlayWidget::refreshRenderInterval() {
 }
 
 void OverlayWidget::showEvent(QShowEvent *event) {
+#ifdef Q_OS_LINUX
+    setProperty("_dspInputCanvas",QVariant());
+#endif
     QOpenGLWidget::showEvent(event);
     m_renderFrameClock.invalidate();
     refreshRenderInterval();
@@ -477,6 +569,8 @@ void OverlayWidget::showEvent(QShowEvent *event) {
 }
 
 void OverlayWidget::hideEvent(QHideEvent *event) {
+    if (qtComposeSample) qtComposeSample->cancel();
+    qtComposeSample.reset();
     QObject::disconnect(m_centralRenderConnection);
     m_renderTimer->stop();
 #ifdef Q_OS_WIN
@@ -487,6 +581,9 @@ void OverlayWidget::hideEvent(QHideEvent *event) {
 }
 
 QPaintDevice *OverlayWidget::renderPaintDevice() {
+#ifdef Q_OS_LINUX
+    if (m_linuxFrameActive && m_linuxFrameDevice) return m_linuxFrameDevice.get();
+#endif
 #ifdef Q_OS_WIN
     if (m_independentPaintDevice) return m_independentPaintDevice;
 #endif
@@ -494,6 +591,12 @@ QPaintDevice *OverlayWidget::renderPaintDevice() {
 }
 
 void OverlayWidget::setStraightAlphaBlend() {
+#ifdef Q_OS_LINUX
+    if (m_linuxFrameActive) {
+        glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+        return;
+    }
+#endif
 #ifdef Q_OS_WIN
     if (m_independentPaintDevice) {
         // Straight shader output over premultiplied pixels; avoid squaring alpha.
@@ -505,6 +608,7 @@ void OverlayWidget::setStraightAlphaBlend() {
 }
 
 void OverlayWidget::renderTick() {
+    PerformanceProbe::Sample tick(renderTickProbe, "renderTick", true);
 #ifdef Q_OS_WIN
     if (m_independentRequested && isWindow() && !property("previewTimeMs").isValid()
         && isVisible() && context() && m_ready) {
@@ -802,7 +906,8 @@ bool OverlayWidget::renderIndependentFrame() {
     // Preserve existing Service/effect geometry without applying an HWND mask.
     {
         PerformanceProbe::Sample shape(independentShapeProbe, "independentShape");
-        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
+        static const bool fastAlphaScan = qEnvironmentVariable("DSP_ALPHA_SCAN_FAST") != "0";
+        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands, fastAlphaScan);
         dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     }
     m_hasMaskSample = true;
@@ -855,12 +960,24 @@ bool OverlayWidget::loadModel() {
     // up-axis conversion. Bone offsets are expressed before that conversion,
     // so it must stay in the final skinning matrices. Cancelling it would
     // render this model about 39 times too large and entirely outside camera.
+    if (!m_animationClips.isEmpty() && !m_clips.loadAssimp(m_scene, m_animationClips, model)) {
+        qCritical() << "GLB animation mapping does not match embedded animation names in" << model;
+        return false;
+    }
     m_globalInverse = glm::mat4(1.0F);
     std::fill(m_boneMatrices.begin(), m_boneMatrices.end(), glm::mat4(1.0F));
 
     Assimp::Importer fittingImporter;
     const aiScene *fittingScene = m_scene;
-    if (m_staticModel || !m_clipPath.isEmpty()) {
+    if (m_clips.usesImportedAnimations()) {
+        const auto yaw = glm::rotate(glm::mat4(1.F), glm::radians(m_modelYaw), glm::vec3(0, 1, 0));
+        const auto orientation = glm::rotate(yaw, glm::radians(m_modelPitch), glm::vec3(1, 0, 0));
+        if (!AnimationLibrary::fitAssimp(m_scene, m_renderSize > 0.F ? m_renderSize : 2.55F,
+                                         orientation, m_modelFit)) {
+            qCritical() << "Invalid embedded-model bounds:" << model;
+            return false;
+        }
+    } else if (m_staticModel || !m_clipPath.isEmpty()) {
         auto &importer = m_staticModel || !m_clips.rig().isEmpty() ? *m_importer : fittingImporter;
         const auto rig = m_clips.rig();
         if (!rig.isEmpty()) {
@@ -943,9 +1060,69 @@ bool OverlayWidget::loadModel() {
             return false;
     }
 
+    if (m_clips.usesImportedAnimations()) prepareImportedCanvas();
     qInfo() << "Loaded" << m_scene->mNumMeshes << "meshes and" << m_bones.size()
             << "weighted joints from" << model;
     return true;
+}
+
+void OverlayWidget::prepareImportedCanvas() {
+    // Use actual native clips and the same skin offsets as the renderer.
+    // Sample once at load, with a conservative geometric envelope and guard
+    // space for HUD and interpolation between sampled poses.
+    int headRank=-1;
+    const auto findAnchors=[&](auto &&self,const aiNode *node)->void {
+        const QString name=QString::fromUtf8(node->mName.C_Str());
+        QString normalized=name.toLower(); normalized.remove(' '); normalized.remove('_');
+        int rank=-1;
+        if(normalized=="hhead") rank=100;
+        else if(normalized.endsWith("headnub")) rank=80;
+        else if(normalized.endsWith("head")) rank=60;
+        else if(normalized.contains("head")&&!normalized.contains("cover")) rank=20;
+        if(rank>headRank) {headRank=rank;m_hudHeadJoint=name;}
+        if((normalized.contains("foot")||normalized.contains("toe")) &&
+           !normalized.contains("print")&&!normalized.contains("step"))
+            m_hudFootJoints.append(name);
+        for(unsigned j=0;j<node->mNumChildren;++j) self(self,node->mChildren[j]);
+    };
+    findAnchors(findAnchors,m_scene->mRootNode);
+    const QSize base=OverlaySize*m_viewportScale;
+    double needed=dsp::animationCanvasPadding(m_visual);
+    for(auto action=m_animationClips.cbegin();action!=m_animationClips.cend();++action) {
+        const QString clip=action.key();
+        const double duration=m_clips.duration(clip,0.);
+        if(!std::isfinite(duration)||duration<=0.) continue;
+        const int steps=std::max(1,int(std::min(720.,std::ceil(duration*60.))));
+        const float scale=m_characterSize*float(dsp::visualNumber(m_visual,"scale",1,.1,4)*
+            dsp::visualNumber(dsp::visualAction(m_visual,clip),"scale",1,.1,4));
+        const auto offset=dsp::visualModelOffset(m_visual,clip);
+        const double extra=std::max(std::abs(offset.x()),std::abs(offset.y()));
+        for(int frame=0;frame<=steps && needed<768.;++frame) {
+            const double time=duration*frame/steps;
+            const auto visit=[&](auto &&self,const aiNode *node,const glm::mat4 &parent)->void {
+                const std::string key=node->mName.C_Str();
+                const QString name=QString::fromStdString(key);
+                const auto local=m_clips.hasImportedNodeChannel(clip,name)
+                    ?m_clips.sampleImportedNode(clip,name,time,false):toGlm(node->mTransformation);
+                const auto global=parent*local;
+                if(const auto found=m_importedBoneIndices.find(key);found!=m_importedBoneIndices.end())
+                    for(int slot:found->second) {
+                        const auto transform=m_modelFit*global*m_bones[slot].offset;
+                        m_skinBounds[slot].corners([&](glm::vec3 point){
+                            const glm::vec3 p(transform*glm::vec4(point,1.F));
+                            needed=std::max(needed,dsp::animationExtentPadding(p,base,scale)+extra);
+                        });
+                    }
+                for(unsigned j=0;j<node->mNumChildren;++j) self(self,node->mChildren[j],global);
+            };
+            visit(visit,m_scene->mRootNode,glm::mat4(1.F));
+        }
+    }
+    m_animationPadding=dsp::boundedCanvasPadding(needed);
+    qInfo()<<"DSP animation canvas padding:"<<m_animationPadding<<m_modelPath;
+    if(needed>=768.) qWarning()<<"DSP animation envelope reached canvas limit:"<<m_modelPath;
+    // Qt may be initializing its FBO here. Resize outside initializeGL.
+    QTimer::singleShot(0,this,[this]{setViewportScale(m_viewportScale);});
 }
 
 void OverlayWidget::weightRigVertex(Vertex &vertex, int rigidJoint) const {
@@ -985,7 +1162,14 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
     std::vector<unsigned int> indices;
     indices.reserve(source->mNumFaces * 3U);
     int rigidJoint = -1;
-    if (!m_rig.empty()) {
+    const bool imported = m_clips.usesImportedAnimations();
+    if (imported) {
+        if (!owner) return false;
+        if (!source->HasBones()) {
+            rigidJoint = importedBoneIndex(owner->mName.C_Str(), glm::mat4(1.F));
+            if (rigidJoint < 0) return false;
+        }
+    } else if (!m_rig.empty()) {
         const auto binding = m_clips.rigidRigMeshes().value(source->mName.C_Str()).toString();
         if (!binding.isEmpty()) {
             const auto joint = m_boneIndices.find(binding.toStdString());
@@ -1023,12 +1207,16 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
 
     for (unsigned int boneNumber = 0; boneNumber < source->mNumBones; ++boneNumber) {
         const aiBone *sourceBone = source->mBones[boneNumber];
-        const int index = boneIndex(sourceBone->mName.C_Str());
-        m_bones[index].offset = toGlm(sourceBone->mOffsetMatrix);
+        const auto offset = toGlm(sourceBone->mOffsetMatrix);
+        const int index = imported ? importedBoneIndex(sourceBone->mName.C_Str(), offset)
+                                   : boneIndex(sourceBone->mName.C_Str());
+        if (index < 0) return false;
+        m_bones[index].offset = offset;
 
         for (unsigned int weightNumber = 0; weightNumber < sourceBone->mNumWeights;
              ++weightNumber) {
             const aiVertexWeight &weight = sourceBone->mWeights[weightNumber];
+            if (weight.mVertexId >= vertices.size()) return false;
             Vertex &vertex = vertices[weight.mVertexId];
             for (int slot = 0; slot < 4; ++slot) {
                 if (vertex.weights[slot] == 0.0F) {
@@ -1048,6 +1236,18 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
 
     // A mesh with no bones is valid in Assimp. Give it an identity influence.
     for (Vertex &vertex : vertices) {
+        if (m_clips.usesImportedAnimations()) {
+            const float total = vertex.weights.x + vertex.weights.y + vertex.weights.z + vertex.weights.w;
+            if (!std::isfinite(total) || total < 0.F) return false;
+            if (total > 0.F) vertex.weights /= total;
+            else {
+                if (rigidJoint < 0)
+                    rigidJoint = importedBoneIndex(owner->mName.C_Str(), glm::mat4(1.F));
+                if (rigidJoint < 0) return false;
+                vertex.boneIds[0] = rigidJoint;
+                vertex.weights.x = 1.F;
+            }
+        }
         if (vertex.weights.x == 0.0F && vertex.weights.y == 0.0F && vertex.weights.z == 0.0F &&
             vertex.weights.w == 0.0F) {
             vertex.boneIds[0] = MaxBones - 1;
@@ -1055,7 +1255,19 @@ bool OverlayWidget::createMesh(unsigned int meshIndex, const aiNode *owner) {
         }
     }
 
+    for (const auto &vertex : vertices)
+        for (int slot=0;slot<4;++slot)
+            if (vertex.weights[slot]>0.F && vertex.boneIds[slot]>=0 && vertex.boneIds[slot]<MaxBones)
+                m_skinBounds[vertex.boneIds[slot]].include(vertex.position);
     Mesh mesh;
+    if (imported) {
+        // glTF defaults to single-sided materials. Thor's cape has matching
+        // front/back surfaces with opposite winding; drawing both causes
+        // coplanar depth contention.
+        int doubleSided = 0;
+        m_scene->mMaterials[source->mMaterialIndex]->Get(AI_MATKEY_TWOSIDED, doubleSided);
+        mesh.cullBackFaces = !doubleSided;
+    }
     if (const auto cached = m_materialTextures.find(source->mMaterialIndex);
         cached != m_materialTextures.end()) {
         mesh.texture = cached->second.first;
@@ -1185,7 +1397,12 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     if (image.isNull()) {
         image = QImage(1, 1, QImage::Format_RGBA8888);
         aiColor3D diffuse(1, 1, 1);
-        if (importedMaterials)
+        if (m_clips.usesImportedAnimations()) {
+            aiColor4D baseColor(1.F,1.F,1.F,1.F);
+            if (material->Get(AI_MATKEY_BASE_COLOR,baseColor)==aiReturn_SUCCESS)
+                diffuse=aiColor3D(baseColor.r,baseColor.g,baseColor.b);
+            else material->Get(AI_MATKEY_COLOR_DIFFUSE,diffuse);
+        } else if (importedMaterials)
             material->Get(AI_MATKEY_COLOR_DIFFUSE, diffuse);
         image.fill(QColor::fromRgbF(std::clamp(diffuse.r, 0.f, 1.f),
                                     std::clamp(diffuse.g, 0.f, 1.f),
@@ -1213,6 +1430,23 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
             return 0;
     }
     image = image.convertToFormat(QImage::Format_RGBA8888);
+    aiString materialName;
+    material->Get(AI_MATKEY_NAME,materialName);
+    const QString materialKey = QString::fromUtf8(materialName.C_Str());
+    const bool nativeGlb = m_clips.usesImportedAnimations();
+    if (nativeGlb) {
+        const double lighten = dsp::visualNumber(m_visual.value("materialLighten").toObject(),materialKey,0.,0.,1.);
+        if (lighten > 0.) {
+            for (int y=0;y<image.height();++y) {
+                auto *row=image.scanLine(y);
+                for (int x=0;x<image.width();++x)
+                    for (int channel=0;channel<3;++channel) {
+                        auto &v=row[4*x+channel];
+                        v=uchar(qRound(v+(255-v)*lighten));
+                    }
+            }
+        }
+    }
     // The Crash GLBs carry atlas UVs in the image's top-left convention.
     if (!m_modelPath.startsWith("models/Crash/"))
         image = image.mirrored(false, true);
@@ -1231,11 +1465,14 @@ unsigned int OverlayWidget::loadTextureForMaterial(unsigned int materialIndex,
     };
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode(modes[0]));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode(modes[1]));
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    const bool smooth = nativeGlb && (m_modelPath.endsWith("/HellBiker.glb",Qt::CaseInsensitive) ||
+        m_visual.value("smoothMaterials").toObject().value(materialKey).toBool(false));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, smooth ? GL_LINEAR : GL_NEAREST);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width(), image.height(), 0, GL_RGBA,
                  GL_UNSIGNED_BYTE, image.constBits());
+    if (smooth) glGenerateMipmap(GL_TEXTURE_2D);
     return texture;
 }
 
@@ -1276,6 +1513,21 @@ int OverlayWidget::boneIndex(const std::string &name) {
     return newIndex;
 }
 
+int OverlayWidget::importedBoneIndex(const std::string &name, const glm::mat4 &offset) {
+    // A joint may use a different inverse-bind transform in another mesh.
+    auto &indices = m_importedBoneIndices[name];
+    for (const int index : indices)
+        if (m_bones[index].offset == offset) return index;
+    if (m_bones.size() >= MaxBones - 1) {
+        qCritical() << "Embedded model exceeds the skinning palette capacity:" << m_modelPath;
+        return -1;
+    }
+    const int index = int(m_bones.size());
+    m_bones.push_back({offset});
+    indices.push_back(index);
+    return index;
+}
+
 void OverlayWidget::updatePose(float seconds) {
     PerformanceProbe::Sample perf(poseProbe, "pose");
     // Two-second dance cycle.  sin(phase) is positive during the toe-rise
@@ -1294,6 +1546,7 @@ void OverlayWidget::updatePose(float seconds) {
         m_phase *= float(1.0 - blend);
     }
     m_mobPoseSeconds = seconds;
+    m_hudHeadWorld.reset(); m_hudFeetWorld.clear();
     std::fill(m_boneMatrices.begin(), m_boneMatrices.end(), glm::mat4(1.0F));
     if (m_rig.empty()) {
         evaluateNode(m_scene->mRootNode, glm::mat4(1.0F));
@@ -1309,10 +1562,14 @@ void OverlayWidget::updatePose(float seconds) {
 void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTransform) {
     const std::string name = node->mName.C_Str();
     const QString boneName = QString::fromStdString(name);
-    glm::mat4 offset = m_clipPath.isEmpty() ? proceduralOffset(name) : glm::mat4(1.0F);
-    if (m_clips.contains(activeClip()))
-        offset *= m_clips.sample(activeClip(), boneName, m_inBattle && m_action == "idle" && !m_clips.continuousIdle() ? 0 : visualClipTime());
-    else if (!m_clipPath.isEmpty())
+    const bool importedAnimation = m_clips.usesImportedAnimations();
+    const double animationTime = m_inBattle && m_action == "idle" && !m_clips.continuousIdle()
+        ? 0. : visualClipTime();
+    glm::mat4 offset = importedAnimation || !m_clipPath.isEmpty()
+        ? glm::mat4(1.0F) : proceduralOffset(name);
+    if (!importedAnimation && m_clips.contains(activeClip()))
+        offset *= m_clips.sample(activeClip(), boneName, animationTime);
+    else if (!importedAnimation && !m_clipPath.isEmpty())
         offset *= m_clips.sample("idle", boneName, 0);
     if (m_modelPath.startsWith("models/Crash/") && boneName == "head" &&
         !m_inBattle && (m_action == "idle" || m_action == "walk" || m_action == "run" || m_action == "sit")) {
@@ -1406,8 +1663,22 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
                 std::sin(m_mobPoseSeconds * 4.5F), glm::vec3(0, 0, 1)) *
             glm::translate(glm::mat4(1.F), -pivot) * offset;
     }
-    const glm::mat4 nodeTransform = toGlm(node->mTransformation) * offset;
+    const QString poseClip = importedAnimation && !m_clips.contains(activeClip())
+        ? QStringLiteral("idle") : activeClip();
+    const bool importedLoop = poseClip == "idle" || poseClip == "idle_low_hp" ||
+                              poseClip == "walk" || poseClip == "run";
+    const double importedTime = importedLoop ? m_mobPoseSeconds :
+        dsp::importedReactionTime(m_visual,poseClip,animationTime,m_clips.duration(poseClip,0.));
+    const glm::mat4 nodeTransform = importedAnimation
+        ? (m_clips.hasImportedNodeChannel(poseClip, boneName)
+            ? m_clips.sampleImportedNode(poseClip, boneName, importedTime, importedLoop)
+            : toGlm(node->mTransformation))
+        : toGlm(node->mTransformation) * offset;
     const glm::mat4 globalTransform = parentTransform * nodeTransform;
+    if(importedAnimation) {
+        if(boneName==m_hudHeadJoint) m_hudHeadWorld=glm::vec3(globalTransform[3]);
+        if(m_hudFootJoints.contains(boneName)) m_hudFeetWorld.push_back(glm::vec3(globalTransform[3]));
+    }
     if (boneName == m_chestJoint) {
         m_chestPose = glm::vec3(globalTransform[3]);
         m_hasChestPose = true;
@@ -1417,6 +1688,10 @@ void OverlayWidget::evaluateNode(const aiNode *node, const glm::mat4 &parentTran
         m_boneMatrices[found->second] =
             m_globalInverse * globalTransform * m_bones[found->second].offset;
     }
+
+    if (const auto found = m_importedBoneIndices.find(name); found != m_importedBoneIndices.end())
+        for (const int index : found->second)
+            m_boneMatrices[index] = globalTransform * m_bones[index].offset;
 
     for (unsigned int index = 0; index < node->mNumChildren; ++index) {
         evaluateNode(node->mChildren[index], globalTransform);
@@ -1467,6 +1742,11 @@ glm::mat4 OverlayWidget::proceduralOffset(const std::string &nodeName) const {
 }
 
 QRectF OverlayWidget::sealBounds() const {
+    if (m_targetHeightPx > 0 && m_referenceBodyWidth > 0.) {
+        const QPointF center = m_summonAnchor ? *m_summonAnchor + QPointF(canvasOriginOffset()) : QPointF(width()/2., m_visualPadding+RestingBounds.bottom()*m_viewportScale);
+        const qreal diameter = std::max(24., m_referenceBodyWidth*1.12);
+        return QRectF(center-QPointF(diameter/2.,diameter*.19), QSizeF(diameter,diameter*.38));
+    }
     const qreal inset = m_action == "exorcise" ? 8.0 : 0.0;
     return QRectF(m_visualPadding + inset, m_visualPadding + (height()-2*m_visualPadding) * 0.66, width() - 2*m_visualPadding - 2 * inset, (height()-2*m_visualPadding) * 0.29);
 }
@@ -1505,8 +1785,15 @@ void OverlayWidget::syncVisibleShape() {
     const int pitch = 4 * pixels.width();
     const size_t byteCount = size_t(pitch) * size_t(pixels.height());
     m_shapePixels.resize(byteCount);
+    // Qt and QPainter share the context. Do not inherit pixel-pack strides
+    // or a buffer binding from another pass.
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
+    glPixelStorei(GL_PACK_ALIGNMENT,4);
+    glPixelStorei(GL_PACK_ROW_LENGTH,0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS,0);
+    glPixelStorei(GL_PACK_SKIP_ROWS,0);
 
-    if (m_asyncMaskPbo && pixels.width() > 0 && pixels.height() > 0) {
+    if (m_asyncMaskPbo && !dsp::synchronousAlpha(!m_spriteFrames.isEmpty(),m_clips.usesImportedAnimations(),!m_introFinished || m_action == "exorcise",!m_staticModel || m_action != "idle") && pixels.width() > 0 && pixels.height() > 0) {
         if (m_maskPboSize != pixels) {
             resetAsyncMaskReadback();
             m_maskPboSize = pixels;
@@ -1574,7 +1861,8 @@ void OverlayWidget::syncVisibleShape() {
     {
         static thread_local PerformanceProbe scanProbe;
         PerformanceProbe::Sample scan(scanProbe, "alphaScan", true);
-        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands);
+        static const bool fastAlphaScan = qEnvironmentVariable("DSP_ALPHA_SCAN_FAST") != "0";
+        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands, fastAlphaScan);
     }
     {
         static thread_local PerformanceProbe buildProbe;
@@ -1582,49 +1870,15 @@ void OverlayWidget::syncVisibleShape() {
         dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
     }
     QRegion visible = m_visibleShape;
-#if defined(Q_OS_LINUX) && defined(QT_FEATURE_xcb) && QT_FEATURE_xcb == 1
-    // X11 distinguishes the input shape from the bounding (visual) shape.
-    // Keep this opt-in until compositor and interaction tests are complete.
-    if (qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE") == 1 && isWindow()
-        && QGuiApplication::platformName() == QStringLiteral("xcb")) {
-        struct NativeRect { short x, y; unsigned short width, height; };
-        using Combine = void (*)(void *, unsigned long, int, int, int, NativeRect *, int, int, int);
-        using Query = int (*)(void *, int *, int *);
-        using Flush = int (*)(void *);
-        static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
-        static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
-        static const auto combine = reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
-        static const auto query = reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
-        static const auto flush = reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
-        auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
-        int eventBase = 0, errorBase = 0;
-        if (native && combine && query && flush && native->display()
-            && query(native->display(), &eventBase, &errorBase)) {
-            const auto id = winId();
-            const bool reset = !mask().isEmpty();
-            if (reset) clearMask();
-            if (reset || property("_dspInputWindow").toULongLong() != qulonglong(id)
-                || property("_dspInputRegion").value<QRegion>() != visible) {
-                std::vector<NativeRect> rectangles;
-                rectangles.reserve(visible.rectCount());
-                for (const QRect &r : visible) {
-                    const QRect p = QRectF(r.x()*dpr, r.y()*dpr,
-                                           r.width()*dpr, r.height()*dpr).toAlignedRect();
-                    rectangles.push_back({short(p.x()), short(p.y()),
-                                          static_cast<unsigned short>(p.width()),
-                                          static_cast<unsigned short>(p.height())});
-                }
-                // ShapeInput=2, ShapeSet=0, Unsorted=0.
-                combine(native->display(), id, 2, 0, 0, rectangles.data(),
-                        int(rectangles.size()), 0, 0);
-                flush(native->display());
-                setProperty("_dspInputWindow", QVariant::fromValue(qulonglong(id)));
-                setProperty("_dspInputRegion", QVariant::fromValue(visible));
-            }
-            m_shapeDirty = false;
-            return;
-        }
-    }
+#ifdef Q_OS_LINUX
+    // Coalesce input changes after the full GL callback returns. Window
+    // geometry and native shapes must never mutate a framebuffer in use.
+    m_nativeShapeSamplePixels=pixels;
+    m_nativeShapeSampleDpr=dpr;
+    if(m_linuxFrameActive)m_linuxShapeSamplePending=true;
+    else queueLinuxShapeCommit();
+    m_shapeDirty=false;
+    return;
 #endif
 #ifdef Q_OS_WIN
     if (qEnvironmentVariableIntValue("DSP_WINDOWS_LAYERED") == 1 && !m_asyncMaskPbo) {
@@ -1650,6 +1904,16 @@ void OverlayWidget::syncVisibleShape() {
         return;
     }
 #endif
+    visible=qtPresentationMask(visible);
+    if (visible != mask()) {
+        PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
+        setMask(visible);
+    }
+    m_shapeDirty = false;
+}
+
+
+QRegion OverlayWidget::qtPresentationMask(QRegion visible) const {
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
     if (m_introFinished && m_action != "exorcise" && hit.isValid())
         visible += QRegion(hit.toAlignedRect().intersected(rect()));
@@ -1663,10 +1927,120 @@ void OverlayWidget::syncVisibleShape() {
         else
             visible |= mask();
     }
-    if (visible != mask()) {
-        PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
-        setMask(visible);
-    }
-    m_shapeDirty = false;
+    return visible;
 }
 
+#ifdef Q_OS_LINUX
+void OverlayWidget::queueLinuxShapeCommit() {
+    if(m_nativeShapeCommitQueued)return;
+    m_nativeShapeCommitQueued=true;
+    QTimer::singleShot(0,this,&OverlayWidget::commitLinuxShape);
+}
+void OverlayWidget::commitLinuxShape() {
+    if (!isVisible()) {m_nativeShapeCommitQueued=false;return;}
+    auto pixels=size()*devicePixelRatioF();
+    auto dpr=devicePixelRatioF();
+    if (m_nativeShapeSamplePixels!=pixels || m_nativeShapeSampleDpr!=dpr) {
+        m_nativeShapeCommitQueued=false;
+        updateInputMask();update();return;
+    }
+    const bool explicitInputShape=qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE")==1;
+    const bool autoInputShape=!qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
+    if ((explicitInputShape || autoInputShape) && isWindow() &&
+        QGuiApplication::platformName()==QStringLiteral("xcb")) {
+        struct NativeRect {short x,y;unsigned short width,height;};
+        using Combine=void(*)(void*,unsigned long,int,int,int,NativeRect*,int,int,int);
+        using CombineMask=void(*)(void*,unsigned long,int,int,int,unsigned long,int);
+        using Query=int(*)(void*,int*,int*);
+        using Flush=int(*)(void*);
+        using Sync=int(*)(void*,int);
+        using OpenDisplay=void*(*)(const char*);
+        using CloseDisplay=int(*)(void*);
+        using DefaultScreen=int(*)(void*);
+        using InternAtom=unsigned long(*)(void*,const char*,int);
+        using SelectionOwner=unsigned long(*)(void*,unsigned long);
+        static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
+        static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
+        static const auto combine=reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
+        static const auto combineMask=reinterpret_cast<CombineMask>(shapeLibrary.resolve("XShapeCombineMask"));
+        static const auto query=reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
+        static const auto flush=reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
+        static const auto sync=reinterpret_cast<Sync>(xLibrary.resolve("XSync"));
+        static const auto openDisplay=reinterpret_cast<OpenDisplay>(xLibrary.resolve("XOpenDisplay"));
+        static const auto closeDisplay=reinterpret_cast<CloseDisplay>(xLibrary.resolve("XCloseDisplay"));
+        static const auto defaultScreen=reinterpret_cast<DefaultScreen>(xLibrary.resolve("XDefaultScreen"));
+        static const auto internAtom=reinterpret_cast<InternAtom>(xLibrary.resolve("XInternAtom"));
+        static const auto selectionOwner=reinterpret_cast<SelectionOwner>(xLibrary.resolve("XGetSelectionOwner"));
+        static std::unique_ptr<void,void(*)(void*)> connection(openDisplay?openDisplay(nullptr):nullptr,
+            [](void *p){if(p&&closeDisplay)closeDisplay(p);});
+        auto *display=connection.get();
+        if(autoInputShape && !property("_dspCompositorAvailable").isValid()) {
+            bool composited=false;
+            if(display&&defaultScreen&&internAtom&&selectionOwner) {
+                const auto name=QByteArray("_NET_WM_CM_S")+QByteArray::number(defaultScreen(display));
+                const auto atom=internAtom(display,name.constData(),1);
+                composited=atom&&selectionOwner(display,atom);
+            }
+            setProperty("_dspCompositorAvailable",composited);
+            qInfo()<<"DSP X11 compositor:"<<composited<<m_modelPath;
+        }
+        static const bool shapeAvailable=[&] {
+            int eventBase=0,errorBase=0;
+            return display&&query&&query(display,&eventBase,&errorBase);
+        }();
+        if((explicitInputShape || property("_dspCompositorAvailable").toBool()) &&
+            shapeAvailable && combine && combineMask && flush && sync) {
+            auto window=winId();
+            const bool reset=!mask().isEmpty() ||
+                property("_dspInputWindow").toULongLong()!=qulonglong(window) ||
+                property("_dspInputCanvas").toSize()!=pixels;
+            if(reset) {
+                QPointer<OverlayWidget> guard(this);
+                if(!mask().isEmpty())clearMask();
+                QGuiApplication::sync();
+                if(!guard)return;
+                if(!isVisible()) {m_nativeShapeCommitQueued=false;return;}
+                window=winId();
+                pixels=size()*devicePixelRatioF();
+                dpr=devicePixelRatioF();
+                if(m_nativeShapeSamplePixels!=pixels || m_nativeShapeSampleDpr!=dpr) {
+                    m_nativeShapeCommitQueued=false;
+                    updateInputMask();update();return;
+                }
+                // Visual and clip shapes are rectangular; only the input
+                // region follows the alpha of the completed RGBA frame.
+                combineMask(display,window,0,0,0,0,0);
+                combineMask(display,window,1,0,0,0,0);
+            }
+            const QRegion visible=m_visibleShape;
+            if(reset || property("_dspInputRegion").value<QRegion>()!=visible) {
+                std::vector<NativeRect> rectangles;
+                rectangles.reserve(visible.rectCount());
+                for(const QRect &r:visible) {
+                    const auto p=QRectF(r.x()*dpr,r.y()*dpr,r.width()*dpr,r.height()*dpr).toAlignedRect();
+                    rectangles.push_back({short(p.x()),short(p.y()),
+                        static_cast<unsigned short>(p.width()),static_cast<unsigned short>(p.height())});
+                }
+                combine(display,window,2,0,0,rectangles.data(),int(rectangles.size()),0,0);
+                if(reset || property("previewTimeMs").isValid())sync(display,0);
+                else flush(display);
+                setProperty("_dspInputWindow",QVariant::fromValue(qulonglong(window)));
+                setProperty("_dspInputCanvas",pixels);
+                setProperty("_dspInputRegion",QVariant::fromValue(visible));
+            }
+            m_nativeShapeCommitQueued=false;
+            return;
+        }
+    }
+    // Non-composited desktops retain the legacy silhouette presentation.
+    setProperty("_dspInputRegion",QVariant());
+    setProperty("_dspInputCanvas",QVariant());
+    setProperty("_dspInputWindow",QVariant());
+    const auto visible=qtPresentationMask(m_visibleShape);
+    if(visible!=mask()) {
+        PerformanceProbe::Sample apply(applyMaskProbe,"applyMask",true);
+        setMask(visible);
+    }
+    m_nativeShapeCommitQueued=false;
+}
+#endif

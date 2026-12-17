@@ -1,0 +1,131 @@
+{
+  "minLevel": 23,
+  "baseStats": {
+    "hp": 186,
+    "sp": 87,
+    "str": 11,
+    "mag": 6,
+    "vit": 8,
+    "agi": 12,
+    "luk": 6
+  },
+  "race": "Beast",
+  "affinities": {
+    "physical": "resist",
+    "elec": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 23
+    },
+    {
+      "name": "liftoma",
+      "unlockLevel": 23
+    },
+    {
+      "name": "needle rush",
+      "unlockLevel": 23
+    },
+    {
+      "name": "detain",
+      "unlockLevel": 24
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 25
+    },
+    {
+      "name": "anti-force",
+      "unlockLevel": 26
+    },
+    {
+      "name": "mana aid",
+      "unlockLevel": 27
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "liftoma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "needle rush": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "cost": 0,
+      "hpPercent": 10
+    },
+    "detain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "anti-force": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mana aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "BadbCatha",
+  "version": 1,
+  "name": "Badb Catha",
+  "model": "models/Nocturne/BadbCatha.glb",
+  "lore": "Figura irlandesa associada a corvos e presságios.",
+  "description": "Figura irlandesa associada a corvos e presságios.",
+  "nocturneSource": {
+    "modelCode": "0x54",
+    "profileType": "compendium",
+    "originalSha256": "486b76e6becc82c0dce75a9591814a8d57216cbe3262a81c12dc92a6fc6b34fe",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "needle rush": "special_attack",
+    "wing buffet": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 124
+}

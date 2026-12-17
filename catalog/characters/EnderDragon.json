@@ -103,5 +103,6 @@
   "airborne": true,
   "version": 1,
   "portrait": "catalog/portraits/EnderDragon.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 235
 }

@@ -1,0 +1,145 @@
+{
+  "minLevel": 52,
+  "baseStats": {
+    "hp": 402,
+    "sp": 225,
+    "str": 15,
+    "mag": 23,
+    "vit": 15,
+    "agi": 14,
+    "luk": 9
+  },
+  "race": "Yoma",
+  "affinities": {
+    "fire": "drain",
+    "ice": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 52
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 52
+    },
+    {
+      "name": "taunt",
+      "unlockLevel": 52
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 53
+    },
+    {
+      "name": "mana refill",
+      "unlockLevel": 54
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 55
+    },
+    {
+      "name": "beckon call",
+      "unlockLevel": 56
+    },
+    {
+      "name": "prominence",
+      "unlockLevel": 57
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "taunt": {
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -2,
+      "provoke": true,
+      "cost": 20
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "mana refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "beckon call": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 15
+    },
+    "prominence": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 30,
+      "target": "random",
+      "hits": 3
+    }
+  },
+  "id": "Efreet",
+  "version": 1,
+  "name": "Efreet",
+  "model": "models/Nocturne/Efreet.glb",
+  "lore": "Jinn da tradição árabe associado ao fogo.",
+  "description": "Jinn da tradição árabe associado ao fogo.",
+  "nocturneSource": {
+    "modelCode": "0x2c",
+    "profileType": "compendium",
+    "originalSha256": "4c3f1251e78b2007cbd1a3a11131fe4e2e3142da52906c0ea3de51140fcdc05a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "agidyne": "special_attack",
+    "taunt": "special_attack",
+    "makakaja": "special_attack",
+    "maragidyne": "special_attack",
+    "prominence": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 126
+}

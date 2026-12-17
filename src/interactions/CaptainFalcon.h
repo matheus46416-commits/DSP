@@ -9,7 +9,7 @@ inline MotionInteraction captainFalconInteraction(InteractionManager &manager) {
             if (before >= .62 || now < .62)
                 return;
             const int side = target.body.center().x() < actor.body.center().x() ? -1 : 1;
-            ctx.applyEffect({InteractionEffect::Damage, target.id, 60, 80});
+            ctx.applyEffect({InteractionEffect::Damage, target.id, 60, 80, 0., {}, false, "spiral viper"});
             ctx.applyEffect({InteractionEffect::Teleport, target.id, 0, 0, 0., QPoint(side * 95, -35)});
             for (int i = 0; i < 12; ++i)
                 manager.spawn({InteractionParticle::Kind::Flame, target.body.center(),

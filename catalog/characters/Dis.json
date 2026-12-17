@@ -1,0 +1,138 @@
+{
+  "minLevel": 23,
+  "baseStats": {
+    "hp": 198,
+    "sp": 111,
+    "str": 10,
+    "mag": 14,
+    "vit": 10,
+    "agi": 7,
+    "luk": 6
+  },
+  "race": "Yoma",
+  "affinities": {
+    "fire": "drain"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 23
+    },
+    {
+      "name": "tetraja",
+      "unlockLevel": 23
+    },
+    {
+      "name": "agilao",
+      "unlockLevel": 23
+    },
+    {
+      "name": "makajam",
+      "unlockLevel": 23
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 24
+    },
+    {
+      "name": "stone gaze",
+      "unlockLevel": 25
+    },
+    {
+      "name": "makatora",
+      "unlockLevel": 26
+    },
+    {
+      "name": "me patra",
+      "unlockLevel": 27
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "tetraja": {
+      "effect": "tetraja",
+      "target": "allies",
+      "cost": 15
+    },
+    "agilao": {
+      "element": "fire",
+      "power": 1.55,
+      "cost": 6,
+      "target": "enemy"
+    },
+    "makajam": {
+      "effect": "status",
+      "cost": 4,
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    },
+    "stone gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 6
+    },
+    "makatora": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "me patra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    }
+  },
+  "id": "Dis",
+  "version": 1,
+  "name": "Dís",
+  "model": "models/Nocturne/Dis.glb",
+  "lore": "Espírito feminino germânico, associado à proteção e ao destino.",
+  "description": "Espírito feminino germânico, associado à proteção e ao destino.",
+  "nocturneSource": {
+    "modelCode": "0x31",
+    "profileType": "compendium",
+    "originalSha256": "b42934abfd6e79d3946d9a471f8dcb6046bb9147baf40ffa71438b0a400574c1",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tetraja": "special_attack",
+    "agilao": "special_attack",
+    "makajam": "special_attack",
+    "diarama": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

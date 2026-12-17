@@ -1,0 +1,167 @@
+{
+  "minLevel": 47,
+  "baseStats": {
+    "hp": 372,
+    "sp": 198,
+    "str": 14,
+    "mag": 19,
+    "vit": 15,
+    "agi": 11,
+    "luk": 8
+  },
+  "race": "Night",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "weak",
+    "death": "null",
+    "curse": "null",
+    "bless": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 47
+    },
+    {
+      "name": "mudoon",
+      "unlockLevel": 47
+    },
+    {
+      "name": "charm bite",
+      "unlockLevel": 47
+    },
+    {
+      "name": "sonic wave",
+      "unlockLevel": 47
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 48
+    },
+    {
+      "name": "trade",
+      "unlockLevel": 49
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 50
+    },
+    {
+      "name": "evil gaze",
+      "unlockLevel": 51
+    },
+    {
+      "name": "null light",
+      "unlockLevel": 52
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mudoon": {
+      "effect": "death",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 10,
+      "chance": 65
+    },
+    "charm bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "charm",
+      "chance": 55,
+      "cost": 0,
+      "hpPercent": 18
+    },
+    "sonic wave": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 20,
+      "cost": 9
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "trade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "evil gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 8
+    },
+    "null light": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Kaiwan",
+  "version": 1,
+  "name": "Kaiwan",
+  "model": "models/Nocturne/Kaiwan.glb",
+  "lore": "Divindade mesopotâmica associada ao planeta Saturno.",
+  "description": "Divindade mesopotâmica associada ao planeta Saturno.",
+  "nocturneSource": {
+    "modelCode": "0xa8",
+    "profileType": "compendium",
+    "originalSha256": "e459d636887c860ddc99cc640f6c738116739ea65cf7df2a31e9dbc12f2ca9e3",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mudoon": "special_attack",
+    "charm bite": "special_attack",
+    "sonic wave": "special_attack",
+    "sukukaja": "special_attack",
+    "rakukaja": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 126
+}

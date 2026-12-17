@@ -246,5 +246,6 @@
   "alignment": "Neutral-Chaos",
   "version": 1,
   "portrait": "catalog/portraits/MinecraftZombie.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 128
 }

@@ -1,0 +1,149 @@
+{
+  "minLevel": 63,
+  "baseStats": {
+    "hp": 498,
+    "sp": 267,
+    "str": 20,
+    "mag": 26,
+    "vit": 20,
+    "agi": 15,
+    "luk": 12
+  },
+  "race": "Kishin",
+  "affinities": {
+    "physical": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 63
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 63
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 63
+    },
+    {
+      "name": "mute gaze",
+      "unlockLevel": 63
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 63
+    },
+    {
+      "name": "might",
+      "unlockLevel": 64
+    },
+    {
+      "name": "life surge",
+      "unlockLevel": 65
+    },
+    {
+      "name": "mana surge",
+      "unlockLevel": 66
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "focus": {
+      "effect": "focus",
+      "target": "self",
+      "cost": 5
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "mute gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40,
+      "cost": 5
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    },
+    "might": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "life surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mana surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Futomimi",
+  "version": 1,
+  "name": "Futomimi",
+  "model": "models/Nocturne/Futomimi.glb",
+  "lore": "Manikin que exerce liderança entre seu povo e busca um futuro coletivo.",
+  "description": "Manikin que exerce liderança entre seu povo e busca um futuro coletivo.",
+  "nocturneSource": {
+    "modelCode": "0xcc",
+    "profileType": "compendium",
+    "originalSha256": "aeb961ced20f7becf76d19d4258da55423097fdb995d8f744e6e4ed973e9437d",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "focus": "special_attack",
+    "war cry": "special_attack",
+    "mute gaze": "special_attack",
+    "lunge": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

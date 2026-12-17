@@ -1,0 +1,147 @@
+{
+  "minLevel": 52,
+  "baseStats": {
+    "hp": 432,
+    "sp": 216,
+    "str": 16,
+    "mag": 20,
+    "vit": 20,
+    "agi": 12,
+    "luk": 16
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "physical": "resist",
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "curse_status": "resist",
+    "nerve": "resist",
+    "mind": "resist"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 52
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 52
+    },
+    {
+      "name": "makajamon",
+      "unlockLevel": 52
+    },
+    {
+      "name": "mischief",
+      "unlockLevel": 53
+    },
+    {
+      "name": "charisma",
+      "unlockLevel": 54
+    },
+    {
+      "name": "trafuri",
+      "unlockLevel": 55
+    },
+    {
+      "name": "mudoon",
+      "unlockLevel": 56
+    },
+    {
+      "name": "mana gain",
+      "unlockLevel": 57
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "makajamon": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 20,
+      "cost": 11
+    },
+    "mischief": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "charisma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "trafuri": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 25
+    },
+    "mudoon": {
+      "effect": "death",
+      "element": "dark",
+      "target": "enemy",
+      "cost": 10,
+      "chance": 65
+    },
+    "mana gain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Loki",
+  "version": 1,
+  "name": "Loki",
+  "model": "models/Nocturne/Loki.glb",
+  "lore": "Divindade nórdica trapaceira, conhecida pela metamorfose.",
+  "description": "Divindade nórdica trapaceira, conhecida pela metamorfose.",
+  "nocturneSource": {
+    "modelCode": "0x71",
+    "profileType": "compendium",
+    "originalSha256": "28a3069d060d5ca088bec32743ae38c08b068070d53e4483e1133bc374a48e46",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mabufudyne": "special_attack",
+    "makajamon": "special_attack",
+    "mudoon": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

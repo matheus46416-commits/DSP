@@ -94,5 +94,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/Enderman.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 166
 }

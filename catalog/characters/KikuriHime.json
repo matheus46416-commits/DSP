@@ -1,0 +1,133 @@
+{
+  "minLevel": 24,
+  "baseStats": {
+    "hp": 210,
+    "sp": 120,
+    "str": 10,
+    "mag": 16,
+    "vit": 11,
+    "agi": 8,
+    "luk": 11
+  },
+  "race": "Lady",
+  "affinities": {
+    "fire": "weak",
+    "expel": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 24
+    },
+    {
+      "name": "diarama",
+      "unlockLevel": 24
+    },
+    {
+      "name": "sexy gaze",
+      "unlockLevel": 24
+    },
+    {
+      "name": "maiden's plea",
+      "unlockLevel": 25
+    },
+    {
+      "name": "posumudi",
+      "unlockLevel": 26
+    },
+    {
+      "name": "me patra",
+      "unlockLevel": 27
+    },
+    {
+      "name": "recarm",
+      "unlockLevel": 28
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "diarama": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 7,
+      "heal": 0.5
+    },
+    "sexy gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "charm",
+      "chance": 55,
+      "cost": 5
+    },
+    "maiden's plea": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "posumudi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "me patra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "recarm": {
+      "effect": "revive",
+      "cost": 20,
+      "target": "ally",
+      "reviveRate": 0.5,
+      "priorityRevive": true
+    }
+  },
+  "id": "KikuriHime",
+  "version": 1,
+  "name": "Kikuri-Hime",
+  "model": "models/Nocturne/KikuriHime.glb",
+  "lore": "Deusa japonesa associada à reconciliação e à tradição de Hakusan.",
+  "description": "Deusa japonesa associada à reconciliação e à tradição de Hakusan.",
+  "nocturneSource": {
+    "modelCode": "0x14",
+    "profileType": "compendium",
+    "originalSha256": "e5837cac37b7bfbd8843cdaec4a95330ab02fb8f4ba8056148e232e95b0388f0",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "diarama": "special_attack",
+    "sexy gaze": "special_attack",
+    "recarm": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

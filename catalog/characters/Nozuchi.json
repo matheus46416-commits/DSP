@@ -1,0 +1,133 @@
+{
+  "minLevel": 14,
+  "baseStats": {
+    "hp": 144,
+    "sp": 60,
+    "str": 11,
+    "mag": 6,
+    "vit": 10,
+    "agi": 4,
+    "luk": 7
+  },
+  "race": "Snake",
+  "affinities": {
+    "elec": "weak",
+    "force": "drain"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 14
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 14
+    },
+    {
+      "name": "toxic cloud",
+      "unlockLevel": 14
+    },
+    {
+      "name": "counter",
+      "unlockLevel": 15
+    },
+    {
+      "name": "flatter",
+      "unlockLevel": 16
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 17
+    },
+    {
+      "name": "sacrifice",
+      "unlockLevel": 18
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    },
+    "toxic cloud": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "poison",
+      "chance": 20,
+      "cost": 8
+    },
+    "counter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "flatter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "sacrifice": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Nozuchi",
+  "version": 1,
+  "name": "Nozuchi",
+  "model": "models/Nocturne/Nozuchi.glb",
+  "lore": "Criatura serpentina de corpo volumoso do folclore japonês.",
+  "description": "Criatura serpentina de corpo volumoso do folclore japonês.",
+  "nocturneSource": {
+    "modelCode": "0x50",
+    "profileType": "compendium",
+    "originalSha256": "b245ab25159588d7481343b10baf99f742125cc45fa02238d9aa794e061d6ade",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "lunge": "special_attack",
+    "toxic cloud": "special_attack",
+    "rakukaja": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

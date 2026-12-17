@@ -1,0 +1,144 @@
+{
+  "minLevel": 18,
+  "baseStats": {
+    "hp": 156,
+    "sp": 90,
+    "str": 6,
+    "mag": 12,
+    "vit": 8,
+    "agi": 8,
+    "luk": 12
+  },
+  "race": "Megami",
+  "affinities": {
+    "elec": "weak",
+    "force": "null",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 18
+    },
+    {
+      "name": "media",
+      "unlockLevel": 18
+    },
+    {
+      "name": "mazan",
+      "unlockLevel": 18
+    },
+    {
+      "name": "hama",
+      "unlockLevel": 19
+    },
+    {
+      "name": "seduce",
+      "unlockLevel": 20
+    },
+    {
+      "name": "petradi",
+      "unlockLevel": 21
+    },
+    {
+      "name": "life bonus",
+      "unlockLevel": 22
+    },
+    {
+      "name": "mana refill",
+      "unlockLevel": 23
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "media": {
+      "effect": "heal",
+      "cost": 12,
+      "target": "allies",
+      "heal": 0.22
+    },
+    "mazan": {
+      "element": "force",
+      "power": 1.2,
+      "cost": 8,
+      "target": "enemies"
+    },
+    "hama": {
+      "effect": "death",
+      "cost": 6,
+      "target": "enemy",
+      "element": "bless",
+      "chance": 30
+    },
+    "seduce": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "petradi": {
+      "effect": "cleanse",
+      "cost": 5,
+      "target": "ally",
+      "statuses": [
+        "stone"
+      ]
+    },
+    "life bonus": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mana refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "AmeNoUzume",
+  "version": 1,
+  "name": "Ame-no-Uzume",
+  "model": "models/Nocturne/AmeNoUzume.glb",
+  "lore": "Deusa japonesa da dança, ligada ao episódio da caverna de Amaterasu.",
+  "description": "Deusa japonesa da dança, ligada ao episódio da caverna de Amaterasu.",
+  "nocturneSource": {
+    "modelCode": "0x0b",
+    "profileType": "compendium",
+    "originalSha256": "e8229286a11e389ad67ded4917198467542e52ee59732795c1f418c7ee2e98ce",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "media": "special_attack",
+    "mazan": "special_attack",
+    "hama": "special_attack",
+    "petradi": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

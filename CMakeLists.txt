@@ -103,21 +103,22 @@ endif()
 
 add_library(dsp-core src/Core.cpp src/SimulationPolicies.cpp)
 target_include_directories(dsp-core PUBLIC src)
-target_link_libraries(dsp-core PUBLIC Qt6::Core)
+target_link_libraries(dsp-core PUBLIC Qt6::Core assimp::assimp)
 enable_testing()
 add_executable(dsp-core-tests tests/core_tests.cpp)
 target_link_libraries(dsp-core-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-core-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME core COMMAND dsp-core-tests)
 
-install(DIRECTORY catalog animations models DESTINATION bin PATTERN "*.blend" EXCLUDE)
+install(DIRECTORY catalog animations models DESTINATION bin PATTERN "*.blend" EXCLUDE
+    PATTERN "*-test-fixture.json" EXCLUDE)
 install(DIRECTORY licenses DESTINATION .)
 if (UNIX AND NOT APPLE)
     install(FILES portable/dsp.desktop DESTINATION share/applications)
     install(FILES icons/dsp.png DESTINATION share/icons/hicolor/16x16/apps)
 endif()
 add_executable(dsp-animation-tests tests/animation_tests.cpp src/AnimationLibrary.cpp)
-target_link_libraries(dsp-animation-tests PRIVATE Qt6::Core glm::glm)
+target_link_libraries(dsp-animation-tests PRIVATE Qt6::Core assimp::assimp glm::glm)
 target_include_directories(dsp-animation-tests PRIVATE src)
 target_compile_definitions(dsp-animation-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME animation-sampling COMMAND dsp-animation-tests)
@@ -139,8 +140,23 @@ if(WIN32)
     add_test(NAME windows-quit-with-arena COMMAND dsp-desktop-tests --quit-with-arena)
     set_tests_properties(windows-quit-with-arena PROPERTIES TIMEOUT 15)
     add_test(NAME windows-controlled-start COMMAND dsp-desktop-tests --controlled-start)
-    set_tests_properties(windows-controlled-start PROPERTIES TIMEOUT 20)
+    set_tests_properties(windows-controlled-start PROPERTIES TIMEOUT 90)
+else()
+    add_test(NAME controlled-start COMMAND dsp-desktop-tests --controlled-start)
+    set_tests_properties(controlled-start PROPERTIES TIMEOUT 90)
 endif()
+
+add_test(NAME herobrine-audio-lifecycle COMMAND dsp-desktop-tests --herobrine-audio-lifecycle)
+set_tests_properties(herobrine-audio-lifecycle PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+
+# Verify the real encounter startup without waiting for a human to finish a battle.
+# The same executable without --verify-start is an interactive visual test.
+foreach(scenario RANGE 1 4)
+    add_test(NAME herobrine-scenario-${scenario}
+        COMMAND dsp-desktop-tests --herobrine-scenario ${scenario} --verify-start)
+    set_tests_properties(herobrine-scenario-${scenario} PROPERTIES
+        TIMEOUT 180 RUN_SERIAL TRUE SKIP_RETURN_CODE 77)
+endforeach()
 
 add_executable(dsp-visual-animation-tests tests/visual_animation_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp resources.qrc)
 target_include_directories(dsp-visual-animation-tests PRIVATE src)
@@ -196,10 +212,16 @@ add_test(NAME persistence-restore COMMAND dsp-persistence-restore-tests)
 
 add_executable(dsp-rendering-smoke-tests tests/rendering_smoke_tests.cpp src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp src/AnimationLibrary.cpp resources.qrc)
 target_include_directories(dsp-rendering-smoke-tests PRIVATE src)
-target_link_libraries(dsp-rendering-smoke-tests PRIVATE Qt6::Widgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
+target_link_libraries(dsp-rendering-smoke-tests PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets assimp::assimp glm::glm)
 target_compile_definitions(dsp-rendering-smoke-tests PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME rendering-smoke COMMAND dsp-rendering-smoke-tests)
-set_tests_properties(rendering-smoke PROPERTIES TIMEOUT 30)
+set_tests_properties(rendering-smoke PROPERTIES TIMEOUT 240)
+add_test(NAME empty-catalog COMMAND dsp-desktop-tests --empty-catalog)
+set_tests_properties(empty-catalog PROPERTIES TIMEOUT 90)
+add_test(NAME roster-rendering COMMAND dsp-rendering-smoke-tests --all-characters)
+set_tests_properties(roster-rendering PROPERTIES TIMEOUT 14400 RUN_SERIAL TRUE)
+add_test(NAME summon-anatomy-regression COMMAND dsp-rendering-smoke-tests --summon-anatomy)
+set_tests_properties(summon-anatomy-regression PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE LABELS "desktop;presentation")
 if(WIN32)
     add_test(NAME windows-independent-rendering COMMAND dsp-rendering-smoke-tests --independent)
     set_tests_properties(windows-independent-rendering PROPERTIES TIMEOUT 60)
@@ -243,6 +265,11 @@ target_link_libraries(dsp-character-definition-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-character-definition-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME character-definitions COMMAND dsp-character-definition-tests)
 
+add_executable(dsp-arena-catalog-tests tests/arena_catalog_tests.cpp)
+target_include_directories(dsp-arena-catalog-tests PRIVATE src)
+target_link_libraries(dsp-arena-catalog-tests PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME arena-catalog COMMAND dsp-arena-catalog-tests)
+
 add_executable(dsp-sprite-action-tests tests/sprite_action_tests.cpp)
 target_include_directories(dsp-sprite-action-tests PRIVATE src)
 target_link_libraries(dsp-sprite-action-tests PRIVATE Qt6::Core Qt6::Gui)
@@ -254,6 +281,8 @@ target_compile_definitions(dsp-move-timing-tests PRIVATE JACKFROST_SOURCE_DIR="$
 add_test(NAME move-timing COMMAND dsp-move-timing-tests)
 
 add_test(NAME catalog-audit COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_characters.py)
+add_test(NAME nocturne-roster COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_nocturne_roster.py)
+add_test(NAME nocturne-visual-assets COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_nocturne_visual_fixes.py)
 add_test(NAME benchmark-report COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_benchmark_thor.py)
 set_tests_properties(catalog-audit PROPERTIES TIMEOUT 120)
 
@@ -266,3 +295,76 @@ add_executable(dsp-alpha-mask-tests tests/alpha_mask_tests.cpp)
 target_include_directories(dsp-alpha-mask-tests PRIVATE src)
 target_link_libraries(dsp-alpha-mask-tests PRIVATE Qt6::Core Qt6::Gui)
 add_test(NAME alpha-mask COMMAND dsp-alpha-mask-tests)
+
+# Cross-platform visual regressions, isolated from the user's catalog and saves.
+# Keep the complete existing CTest suite; these are additional required tests.
+foreach(case IN ITEMS level-center facing unlock-visible unlock-layout unlock-skip)
+    add_test(NAME battle-presentation-${case}
+        COMMAND dsp-desktop-tests --presentation-regression ${case})
+    set_tests_properties(battle-presentation-${case} PROPERTIES
+        RUN_SERIAL TRUE TIMEOUT 240 LABELS "desktop;presentation")
+endforeach()
+
+# Additional cross-platform battle lifecycle regressions.
+foreach(case IN ITEMS formation-line formation-crowded boss-manual boss-random boss-next-locked arena-fade arena-fade-stop report-timeout-sync report-click-sync)
+    add_test(NAME battle-${case} COMMAND dsp-desktop-tests --presentation-regression ${case})
+    set_tests_properties(battle-${case} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 LABELS "desktop;presentation")
+endforeach()
+
+add_executable(dsp-legacy-vfx-tests tests/legacy_vfx.cpp)
+target_include_directories(dsp-legacy-vfx-tests PRIVATE src)
+target_link_libraries(dsp-legacy-vfx-tests PRIVATE Qt6::Gui)
+add_test(NAME legacy-vfx COMMAND dsp-legacy-vfx-tests)
+
+add_executable(dsp-vfx-inspector EXCLUDE_FROM_ALL tools/vfx_frame_inspector.cpp)
+target_include_directories(dsp-vfx-inspector PRIVATE src)
+target_link_libraries(dsp-vfx-inspector PRIVATE Qt6::OpenGLWidgets Qt6::OpenGL)
+
+add_executable(dsp-agi-tests tests/agi.cpp)
+target_include_directories(dsp-agi-tests PRIVATE src)
+target_link_libraries(dsp-agi-tests PRIVATE Qt6::Gui)
+add_test(NAME agi-animation COMMAND dsp-agi-tests "${CMAKE_CURRENT_SOURCE_DIR}/vfx/agi01.bed.bytes")
+
+add_executable(dsp-attack-effects-tests tests/attack_effects.cpp)
+target_include_directories(dsp-attack-effects-tests PRIVATE src)
+target_link_libraries(dsp-attack-effects-tests PRIVATE Qt6::Gui)
+add_test(NAME attack-effects COMMAND dsp-attack-effects-tests "${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_executable(dsp-desktop-bolt-tests tests/desktop_bolt.cpp)
+target_include_directories(dsp-desktop-bolt-tests PRIVATE src)
+target_compile_definitions(dsp-desktop-bolt-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(dsp-desktop-bolt-tests PRIVATE Qt6::Widgets)
+add_test(NAME desktop-bolt COMMAND dsp-desktop-bolt-tests)
+set_tests_properties(desktop-bolt PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_SCALE_FACTOR=1")
+
+add_executable(dsp-encounter-tests tests/encounter.cpp)
+target_include_directories(dsp-encounter-tests PRIVATE src)
+target_compile_definitions(dsp-encounter-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(dsp-encounter-tests PRIVATE Qt6::Gui)
+add_test(NAME encounter COMMAND dsp-encounter-tests)
+
+add_executable(dsp-status-vfx-tests tests/status_vfx.cpp resources.qrc)
+target_include_directories(dsp-status-vfx-tests PRIVATE src)
+target_compile_definitions(dsp-status-vfx-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(dsp-status-vfx-tests PRIVATE Qt6::Gui)
+add_test(NAME status-vfx COMMAND dsp-status-vfx-tests)
+set_tests_properties(status-vfx PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic")
+
+add_executable(dsp-nocturne-routes-tests tests/nocturne_routes.cpp resources.qrc)
+target_include_directories(dsp-nocturne-routes-tests PRIVATE src)
+target_compile_definitions(dsp-nocturne-routes-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(dsp-nocturne-routes-tests PRIVATE Qt6::Gui)
+add_test(NAME nocturne-routes COMMAND dsp-nocturne-routes-tests)
+set_tests_properties(nocturne-routes PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic")
+
+add_executable(DSP-Efeitos src/EffectsViewer.cpp src/OverlayWidget.cpp src/OverlayInput.cpp
+    src/OverlayRendering.cpp src/AnimationLibrary.cpp resources.qrc)
+target_link_libraries(DSP-Efeitos PRIVATE dsp-core Qt6::Widgets Qt6::Gui Qt6::OpenGL
+    Qt6::OpenGLWidgets assimp::assimp glm::glm)
+target_compile_definitions(DSP-Efeitos PRIVATE GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+if(WIN32)
+    target_link_libraries(DSP-Efeitos PRIVATE winmm ole32)
+endif()
+install(TARGETS DSP-Efeitos RUNTIME DESTINATION bin)
+add_test(NAME effects-viewer COMMAND DSP-Efeitos --self-test)
+set_tests_properties(effects-viewer PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic")

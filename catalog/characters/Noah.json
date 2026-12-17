@@ -1,0 +1,71 @@
+{
+  "minLevel": 80,
+  "baseStats": {
+    "hp": 15000,
+    "sp": 5000,
+    "str": 30,
+    "mag": 25,
+    "vit": 30,
+    "agi": 5,
+    "luk": 4
+  },
+  "race": "Vile",
+  "affinities": {
+    "expel": "null",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse_status": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 80
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    }
+  },
+  "id": "Noah",
+  "version": 1,
+  "name": "Noah",
+  "model": "models/Nocturne/Noah.glb",
+  "lore": "Entidade ligada à Razão Musubi, centrada na autonomia individual.",
+  "description": "Entidade ligada à Razão Musubi, centrada na autonomia individual.",
+  "nocturneSource": {
+    "modelCode": "0x103",
+    "profileType": "internal_boss",
+    "originalSha256": "6be4605047308507ab496e4d431c12d4225859a002b5d475927cca8a95a8440b",
+    "notes": "Dados de chefe/auxiliar não equivalem a progressão de demônio recrutável."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 225
+}

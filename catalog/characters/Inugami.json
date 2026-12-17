@@ -1,0 +1,142 @@
+{
+  "minLevel": 13,
+  "baseStats": {
+    "hp": 132,
+    "sp": 60,
+    "str": 10,
+    "mag": 7,
+    "vit": 9,
+    "agi": 6,
+    "luk": 5
+  },
+  "race": "Beast",
+  "affinities": {
+    "fire": "null",
+    "force": "weak",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 13
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 13
+    },
+    {
+      "name": "feral bite",
+      "unlockLevel": 13
+    },
+    {
+      "name": "media",
+      "unlockLevel": 14
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 15
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 16
+    },
+    {
+      "name": "panic voice",
+      "unlockLevel": 17
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    },
+    "feral bite": {
+      "element": "physical",
+      "power": 1.4,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 12
+    },
+    "media": {
+      "effect": "heal",
+      "cost": 12,
+      "target": "allies",
+      "heal": 0.22
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    },
+    "panic voice": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 30,
+      "cost": 8
+    }
+  },
+  "id": "Inugami",
+  "version": 1,
+  "name": "Inugami",
+  "model": "models/Nocturne/Inugami.glb",
+  "lore": "Espírito canino japonês, associado à proteção familiar.",
+  "description": "Espírito canino japonês, associado à proteção familiar.",
+  "nocturneSource": {
+    "modelCode": "0x55",
+    "profileType": "compendium",
+    "originalSha256": "92617f8a23560b83cc39f25c26b5321005a73d738dc37f1652671d4830912d5d",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "fire breath": "special_attack",
+    "feral bite": "special_attack",
+    "media": "special_attack",
+    "rakunda": "special_attack",
+    "fog breath": "special_attack",
+    "panic voice": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

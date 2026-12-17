@@ -2,7 +2,7 @@
 
 Referência de exibição para desktop. Para Doom, 56 unidades correspondem à referência de um humano de 1,8 m no DSP. Blocos de Minecraft servem como unidade relativa. As hitboxes não são medidas anatômicas.
 
-Sprites mantêm proporção e escala inteira. O tamanho atual da imagem e o limite da janela podem arredondar a altura exibida. As alturas marcadas como estimativa são referências visuais para o DSP. Ender Dragon usa o porte visual do modelo, com escala comprimida para caber no desktop.
+O modo targetHeightPx define a altura lógica desejada e usa uma escala uniforme, inclusive fracionária para sprites. A tabela abaixo preserva as referências históricas de escala da janela; não é uma tabela de alturas obrigatórias. Para fichas com targetHeightPx, aplicam-se os limites de desktop descritos em character-catalog.md. O tamanho atual da imagem e o limite da janela podem arredondar a altura exibida. As alturas marcadas como estimativa são referências visuais para o DSP. Ender Dragon usa o porte visual do modelo, com escala comprimida para caber no desktop.
 
 | ID | Referência | Origem | Escala da janela |
 |---|---:|---|---:|
@@ -32,7 +32,6 @@ Sprites mantêm proporção e escala inteira. O tamanho atual da imagem e o limi
 | Mancubus | 64 u. | [Doom](https://doombuilder.com/files/doombuilder1guide.pdf) | 1.015 |
 | Spectre | 56 u. | [Doom](https://doombuilder.com/files/doombuilder1guide.pdf) | 0.75 |
 | JackOLantern | 0.65 m | Estimativa DSP | 0.75 |
-| JackFrost2D | 0.55 m | Estimativa DSP | 0.75 |
 | HighPixie | 0.55 m | Estimativa DSP | 0.75 |
 | Corpse | 1.75 m | Estimativa DSP | 0.883 |
 | ZombiePriest | 1.75 m | Estimativa DSP | 0.856 |

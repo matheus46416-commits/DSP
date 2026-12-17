@@ -1,0 +1,140 @@
+{
+  "minLevel": 77,
+  "baseStats": {
+    "hp": 624,
+    "sp": 306,
+    "str": 29,
+    "mag": 25,
+    "vit": 27,
+    "agi": 14,
+    "luk": 16
+  },
+  "race": "Tyrant",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "repel",
+    "curse": "repel",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 77
+    },
+    {
+      "name": "attack all",
+      "unlockLevel": 77
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 77
+    },
+    {
+      "name": "life surge",
+      "unlockLevel": 78
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 79
+    },
+    {
+      "name": "hell fang",
+      "unlockLevel": 80
+    },
+    {
+      "name": "victory cry",
+      "unlockLevel": 81
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "attack all": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "life surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "hell fang": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.8667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 55,
+      "baseCritical": 45,
+      "cost": 0,
+      "hpPercent": 15
+    },
+    "victory cry": {
+      "effect": "passive",
+      "cost": 0
+    }
+  },
+  "id": "Aciel",
+  "version": 1,
+  "name": "Aciel",
+  "model": "models/Nocturne/Aciel.glb",
+  "lore": "Espírito demonológico representado como um tirano de Nocturne.",
+  "description": "Espírito demonológico representado como um tirano de Nocturne.",
+  "nocturneSource": {
+    "modelCode": "0x6e",
+    "profileType": "compendium",
+    "originalSha256": "05cc2118e3ad74596c284f04aff558c86d6a307cc1cb9e71be84d4f2b6c39787",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mabufudyne": "special_attack",
+    "tetrakarn": "special_attack",
+    "hell fang": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 215
+}

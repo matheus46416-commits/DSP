@@ -1,0 +1,135 @@
+{
+  "minLevel": 8,
+  "baseStats": {
+    "hp": 78,
+    "sp": 48,
+    "str": 4,
+    "mag": 8,
+    "vit": 5,
+    "agi": 7,
+    "luk": 4
+  },
+  "race": "Night",
+  "affinities": {
+    "ice": "weak",
+    "elec": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 8
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 8
+    },
+    {
+      "name": "sexy gaze",
+      "unlockLevel": 8
+    },
+    {
+      "name": "analyze",
+      "unlockLevel": 9
+    },
+    {
+      "name": "dark pledge",
+      "unlockLevel": 10
+    },
+    {
+      "name": "tarunda",
+      "unlockLevel": 11
+    },
+    {
+      "name": "mazio",
+      "unlockLevel": 12
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    },
+    "sexy gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "charm",
+      "chance": 55,
+      "cost": 5
+    },
+    "analyze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 2
+    },
+    "dark pledge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tarunda": {
+      "effect": "stage",
+      "cost": 20,
+      "target": "enemies",
+      "stage": "attack",
+      "delta": -1
+    },
+    "mazio": {
+      "element": "elec",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 10
+    }
+  },
+  "id": "Lilim",
+  "version": 1,
+  "name": "Lilim",
+  "model": "models/Nocturne/Lilim.glb",
+  "lore": "Entidade noturna ligada às tradições sobre Lilith.",
+  "description": "Entidade noturna ligada às tradições sobre Lilith.",
+  "nocturneSource": {
+    "modelCode": "0x78",
+    "profileType": "compendium",
+    "originalSha256": "41e80aa2e0280b13a275ab3bbfb9607cd701c0aad96770621430e9e294eb8bc5",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "rakunda": "special_attack",
+    "sexy gaze": "special_attack",
+    "tarunda": "special_attack",
+    "mazio": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 118
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "temple",
+  "name": "Templo",
+  "boss": null,
+  "image": "vfx/arena/temple.png",
+  "animation": {
+    "rect": [
+      381,
+      84,
+      39,
+      75
+    ],
+    "intervalMs": 100,
+    "frames": [
+      "vfx/arena/flame-00.png",
+      "vfx/arena/flame-01.png",
+      "vfx/arena/flame-02.png",
+      "vfx/arena/flame-03.png",
+      "vfx/arena/flame-04.png",
+      "vfx/arena/flame-05.png",
+      "vfx/arena/flame-06.png",
+      "vfx/arena/flame-07.png",
+      "vfx/arena/flame-08.png",
+      "vfx/arena/flame-09.png",
+      "vfx/arena/flame-10.png",
+      "vfx/arena/flame-11.png"
+    ]
+  }
+}

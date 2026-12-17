@@ -3,6 +3,8 @@
 #include <QTemporaryDir>
 #include <QFile>
 #include <QJsonDocument>
+#include <QDialog>
+#include <QListWidget>
 #include <cstdio>
 #include <cstdlib>
 namespace dsp {
@@ -15,7 +17,7 @@ struct ModuleBoundaryTestAccess {
         check(dir.isValid(), "temporary directory");
         qputenv("DSP_DATA_DIR", dir.path().toUtf8());
         Service s;
-        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "catalog");
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/logic-test-fixture.json"), "catalog");
         const auto first = s.manager.summon("JackFrost", {10,20});
         const auto boss = s.manager.summon("JackFrost", {30,40});
         check(!first.isEmpty() && !boss.isEmpty(), "summon");
@@ -41,6 +43,15 @@ struct ModuleBoundaryTestAccess {
         check(s.reportUntil.contains(first), "report retained before deadline");
         s.syncBattleEffects(100);
         check(!s.reportUntil.contains(first) && !s.wanderBlocked(), "report expires at deadline");
+        check(UnlockNoticeDurationMs == 5000 && !unlockNoticeVisible(-1) &&
+              unlockNoticeVisible(0) && unlockNoticeVisible(4999) && !unlockNoticeVisible(5000) &&
+              !unlockNoticeVisible(10000), "unlock notice deadline");
+        s.showPanel();
+        const auto *catalogEntries=s.panel->findChild<QListWidget*>("catalogEntries");
+        check(catalogEntries && catalogEntries->count()>0,"catalog panel contains entries");
+        for(int n=0;n<catalogEntries->count();++n)
+            check(catalogEntries->item(n)->toolTip().isEmpty(),"no catalog description tooltip");
+        s.panel->hide();
         check(OverlayWidget::spawnBounds(1.F) == QRect(55,39,170,285), "original footprint");
         check(OverlayWidget::spawnBounds(2.F) == QRect(115,114,330,504), "scaled footprint");
     }

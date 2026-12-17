@@ -1,0 +1,226 @@
+{
+  "minLevel": 80,
+  "baseStats": {
+    "hp": 612,
+    "sp": 306,
+    "str": 25,
+    "mag": 22,
+    "vit": 22,
+    "agi": 25,
+    "luk": 16
+  },
+  "race": "D-Fiend",
+  "affinities": {
+    "physical": "resist",
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 80
+    },
+    {
+      "name": "e & i",
+      "unlockLevel": 80
+    },
+    {
+      "name": "rebellion",
+      "unlockLevel": 80
+    },
+    {
+      "name": "roundtrip",
+      "unlockLevel": 80
+    },
+    {
+      "name": "whirlwind",
+      "unlockLevel": 80
+    },
+    {
+      "name": "holy star",
+      "unlockLevel": 80
+    },
+    {
+      "name": "provoke",
+      "unlockLevel": 80
+    },
+    {
+      "name": "never yield",
+      "unlockLevel": 80
+    },
+    {
+      "name": "intimidate",
+      "unlockLevel": 80
+    },
+    {
+      "name": "twosome time",
+      "unlockLevel": 81
+    },
+    {
+      "name": "stinger",
+      "unlockLevel": 82
+    },
+    {
+      "name": "son's oath",
+      "unlockLevel": 83
+    },
+    {
+      "name": "showtime",
+      "unlockLevel": 84
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "e & i": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0667,
+      "target": "enemy",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 97,
+      "baseCritical": 13,
+      "cost": 3
+    },
+    "rebellion": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.2,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 100,
+      "baseCritical": 50,
+      "cost": 0,
+      "hpPercent": 9
+    },
+    "roundtrip": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "whirlwind": {
+      "element": "force",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 25
+    },
+    "holy star": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "provoke": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "never yield": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "intimidate": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "twosome time": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.8333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 100,
+      "baseCritical": 4,
+      "status": "panic",
+      "chance": 30,
+      "cost": 10
+    },
+    "stinger": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "son's oath": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "showtime": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 40
+    }
+  },
+  "id": "Dante",
+  "version": 1,
+  "name": "Dante",
+  "model": "models/Nocturne/Dante.glb",
+  "lore": "Caçador de demônios de Devil May Cry que participa de Nocturne Maniax.",
+  "description": "Caçador de demônios de Devil May Cry que participa de Nocturne Maniax.",
+  "nocturneSource": {
+    "modelCode": "0xc0d",
+    "profileType": "compendium",
+    "originalSha256": "0178b3b781cae2c7f4db8cd9326d46d07a79239a732c938b5e78f0f9115119ea",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "e & i": "special_attack",
+    "rebellion": "special_attack",
+    "roundtrip": "special_attack",
+    "whirlwind": "special_attack",
+    "twosome time": "special_attack",
+    "showtime": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

@@ -1,20 +1,22 @@
 {
   "id": "Pixie",
-  "lore": "Pequenas fadas travessas do folclore britânico que habitam florestas e campos antigos. Adoram pregar peças em viajantes desavisados, fazendo-os perder o rumo até a exaustão, embora possam ser amigáveis se tratadas com respeito.",
+  "lore": "Pequena fada do folclore britânico, conhecida por travessuras.",
   "name": "Pixie",
   "race": "Fairy",
   "minLevel": 2,
   "baseStats": {
-    "hp": 55,
-    "sp": 30,
+    "hp": 36,
+    "sp": 24,
     "str": 3,
-    "mag": 5,
-    "vit": 3,
-    "agi": 7,
-    "luk": 6
+    "mag": 6,
+    "vit": 4,
+    "agi": 2,
+    "luk": 7
   },
-  "affinities": {},
-  "description": "Pequena fada.",
+  "affinities": {
+    "elec": "resist"
+  },
+  "description": "Pequena fada do folclore britânico, conhecida por travessuras.",
   "skills": [
     {
       "name": "physical",
@@ -22,17 +24,33 @@
     },
     {
       "name": "dia",
-      "unlockLevel": 3
+      "unlockLevel": 2
     },
     {
       "name": "zio",
+      "unlockLevel": 2
+    },
+    {
+      "name": "seduce",
+      "unlockLevel": 3
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 4
+    },
+    {
+      "name": "posumudi",
       "unlockLevel": 5
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 6
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
@@ -48,20 +66,43 @@
       "power": 1.05,
       "cost": 3,
       "target": "enemy"
+    },
+    "seduce": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    },
+    "posumudi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
     }
   },
-  "model": "models/Pixie/ps02E.dae",
+  "model": "models/Nocturne/Pixie.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "clipPath": "animations/pixie.json",
-  "yaw": 180,
-  "renderSize": 1.2,
-  "viewportScale": 0.75,
+  "renderSize": 1.25,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
   "portrait": "catalog/portraits/Pixie.png",
@@ -86,5 +127,26 @@
       }
     ]
   },
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x3d",
+    "profileType": "compendium",
+    "originalSha256": "97967466a79d8d52de5558ea010d406b062518940351be11b6f8ad5c5cf7ff8a",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "dia": "special_attack",
+    "zio": "special_attack",
+    "rakunda": "special_attack",
+    "wing buffet": "special_attack"
+  },
+  "targetHeightPx": 72
 }

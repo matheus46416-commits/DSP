@@ -1,0 +1,154 @@
+{
+  "minLevel": 54,
+  "baseStats": {
+    "hp": 408,
+    "sp": 219,
+    "str": 13,
+    "mag": 19,
+    "vit": 14,
+    "agi": 22,
+    "luk": 11
+  },
+  "race": "Beast",
+  "affinities": {
+    "force": "repel",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 54
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 54
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 54
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 54
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 55
+    },
+    {
+      "name": "venom claw",
+      "unlockLevel": 56
+    },
+    {
+      "name": "stone hunt",
+      "unlockLevel": 57
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 58
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "venom claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 18
+    },
+    "stone hunt": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 15,
+      "heal": 1
+    }
+  },
+  "id": "Suparna",
+  "version": 1,
+  "name": "Suparna",
+  "model": "models/Nocturne/Suparna.glb",
+  "lore": "Ave sobrenatural da tradição indiana.",
+  "description": "Ave sobrenatural da tradição indiana.",
+  "nocturneSource": {
+    "modelCode": "0x53",
+    "profileType": "compendium",
+    "originalSha256": "290d884ca19ba33f868e1fc4e7f37eee646c6c4d4cd6811902d0cf49766140e6",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zandyne": "special_attack",
+    "fog breath": "special_attack",
+    "sukukaja": "special_attack",
+    "mazandyne": "special_attack",
+    "venom claw": "special_attack",
+    "diarahan": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 152
+}

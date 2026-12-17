@@ -1,0 +1,2081 @@
+{
+ "attack": {
+  "code": "so000",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Attack",
+  "cut": 1
+ },
+ "agi": {
+  "code": "so001",
+  "frames": 49,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Agi",
+  "cut": 1
+ },
+ "agilao": {
+  "code": "so002",
+  "frames": 59,
+  "models": 1,
+  "layers": 2,
+  "maps": 0,
+  "name": "Agilao",
+  "cut": 1
+ },
+ "agidyne": {
+  "code": "so003",
+  "frames": 70,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Agidyne",
+  "cut": 1
+ },
+ "maragi": {
+  "code": "so004",
+  "frames": 49,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Maragi",
+  "cut": 1
+ },
+ "maragion": {
+  "code": "so005",
+  "frames": 51,
+  "models": 1,
+  "layers": 2,
+  "maps": 0,
+  "name": "Maragion",
+  "cut": 1
+ },
+ "maragidyne": {
+  "code": "so006",
+  "frames": 65,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Maragidyne",
+  "cut": 1
+ },
+ "bufu": {
+  "code": "so007",
+  "frames": 35,
+  "models": 1,
+  "layers": 2,
+  "maps": 0,
+  "name": "Bufu",
+  "cut": 1
+ },
+ "bufula": {
+  "code": "so008",
+  "frames": 52,
+  "models": 2,
+  "layers": 2,
+  "maps": 0,
+  "name": "Bufula",
+  "cut": 1
+ },
+ "bufudyne": {
+  "code": "so009",
+  "frames": 78,
+  "models": 3,
+  "layers": 2,
+  "maps": 0,
+  "name": "Bufudyne",
+  "cut": 1
+ },
+ "mabufu": {
+  "code": "so00a",
+  "frames": 35,
+  "models": 1,
+  "layers": 2,
+  "maps": 0,
+  "name": "Mabufu",
+  "cut": 1
+ },
+ "mabufula": {
+  "code": "so00b",
+  "frames": 52,
+  "models": 2,
+  "layers": 2,
+  "maps": 0,
+  "name": "Mabufula",
+  "cut": 1
+ },
+ "mabufudyne": {
+  "code": "so00c",
+  "frames": 78,
+  "models": 3,
+  "layers": 2,
+  "maps": 0,
+  "name": "Mabufudyne",
+  "cut": 1
+ },
+ "zio": {
+  "code": "so00d",
+  "frames": 26,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Zio",
+  "cut": 1
+ },
+ "zionga": {
+  "code": "so00e",
+  "frames": 36,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Zionga",
+  "cut": 1
+ },
+ "ziodyne": {
+  "code": "so00f",
+  "frames": 35,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Ziodyne",
+  "cut": 1
+ },
+ "mazio": {
+  "code": "so010",
+  "frames": 26,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Mazio",
+  "cut": 1
+ },
+ "mazionga": {
+  "code": "so011",
+  "frames": 35,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Mazionga",
+  "cut": 1
+ },
+ "maziodyne": {
+  "code": "so012",
+  "frames": 35,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Maziodyne",
+  "cut": 1
+ },
+ "zan": {
+  "code": "so013",
+  "frames": 48,
+  "models": 0,
+  "layers": 0,
+  "maps": 4,
+  "name": "Zan",
+  "cut": 1
+ },
+ "zanma": {
+  "code": "so014",
+  "frames": 57,
+  "models": 0,
+  "layers": 0,
+  "maps": 10,
+  "name": "Zanma",
+  "cut": 1
+ },
+ "zandyne": {
+  "code": "so015",
+  "frames": 61,
+  "models": 0,
+  "layers": 0,
+  "maps": 6,
+  "name": "Zandyne",
+  "cut": 1
+ },
+ "mazan": {
+  "code": "so016",
+  "frames": 50,
+  "models": 0,
+  "layers": 0,
+  "maps": 2,
+  "name": "Mazan",
+  "cut": 1
+ },
+ "mazanma": {
+  "code": "so017",
+  "frames": 81,
+  "models": 0,
+  "layers": 0,
+  "maps": 4,
+  "name": "Mazanma",
+  "cut": 0
+ },
+ "mazandyne": {
+  "code": "so018",
+  "frames": 87,
+  "models": 0,
+  "layers": 0,
+  "maps": 7,
+  "name": "Mazandyne",
+  "cut": 0
+ },
+ "megido": {
+  "code": "so019",
+  "frames": 90,
+  "models": 1,
+  "layers": 2,
+  "maps": 0,
+  "name": "Megido",
+  "cut": 0
+ },
+ "megidola": {
+  "code": "so01a",
+  "frames": 90,
+  "models": 2,
+  "layers": 2,
+  "maps": 0,
+  "name": "Megidola",
+  "cut": 0
+ },
+ "megidolaon": {
+  "code": "so01b",
+  "frames": 90,
+  "models": 2,
+  "layers": 2,
+  "maps": 0,
+  "name": "Megidolaon",
+  "cut": 0
+ },
+ "hama": {
+  "code": "so01c",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Hama",
+  "cut": 1
+ },
+ "hamaon": {
+  "code": "so01d",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Hamaon",
+  "cut": 1
+ },
+ "mahama": {
+  "code": "so01e",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Mahama",
+  "cut": 1
+ },
+ "mahamaon": {
+  "code": "so01f",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Mahamaon",
+  "cut": 1
+ },
+ "mudo": {
+  "code": "so020",
+  "frames": 78,
+  "models": 0,
+  "layers": 4,
+  "maps": 0,
+  "name": "Mudo",
+  "cut": 1
+ },
+ "mudoon": {
+  "code": "so021",
+  "frames": 90,
+  "models": 0,
+  "layers": 4,
+  "maps": 0,
+  "name": "Mudoon",
+  "cut": 1
+ },
+ "mamudo": {
+  "code": "so022",
+  "frames": 78,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Mamudo",
+  "cut": 1
+ },
+ "mamudoon": {
+  "code": "so023",
+  "frames": 43,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Mamudoon",
+  "cut": 1
+ },
+ "dia": {
+  "code": "so024",
+  "frames": 25,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Dia",
+  "cut": 1
+ },
+ "diarama": {
+  "code": "so025",
+  "frames": 25,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Diarama",
+  "cut": 1
+ },
+ "diarahan": {
+  "code": "so026",
+  "frames": 25,
+  "models": 0,
+  "layers": 4,
+  "maps": 0,
+  "name": "Diarahan",
+  "cut": 1
+ },
+ "media": {
+  "code": "so027",
+  "frames": 25,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Media",
+  "cut": 1
+ },
+ "mediarama": {
+  "code": "so028",
+  "frames": 25,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Mediarama",
+  "cut": 1
+ },
+ "mediarahan": {
+  "code": "so029",
+  "frames": 25,
+  "models": 0,
+  "layers": 4,
+  "maps": 0,
+  "name": "Mediarahan",
+  "cut": 1
+ },
+ "makatora": {
+  "code": "so02a",
+  "frames": 68,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Makatora",
+  "cut": 1
+ },
+ "patra": {
+  "code": "so02b",
+  "frames": 63,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Patra",
+  "cut": 1
+ },
+ "me patra": {
+  "code": "so02c",
+  "frames": 63,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Me Patra",
+  "cut": 1
+ },
+ "mutudi": {
+  "code": "so02d",
+  "frames": 31,
+  "models": 0,
+  "layers": 0,
+  "maps": 5,
+  "name": "Mutudi",
+  "cut": 1
+ },
+ "posumudi": {
+  "code": "so02e",
+  "frames": 31,
+  "models": 0,
+  "layers": 0,
+  "maps": 5,
+  "name": "Posumudi",
+  "cut": 1
+ },
+ "paraladi": {
+  "code": "so02f",
+  "frames": 31,
+  "models": 0,
+  "layers": 0,
+  "maps": 5,
+  "name": "Paraladi",
+  "cut": 1
+ },
+ "petradi": {
+  "code": "so030",
+  "frames": 31,
+  "models": 0,
+  "layers": 0,
+  "maps": 5,
+  "name": "Petradi",
+  "cut": 1
+ },
+ "recarm": {
+  "code": "so031",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Recarm",
+  "cut": 0
+ },
+ "samarecarm": {
+  "code": "so032",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Samarecarm",
+  "cut": 0
+ },
+ "recarmdra": {
+  "code": "so033",
+  "frames": 63,
+  "models": 0,
+  "layers": 2,
+  "maps": 2,
+  "name": "Recarmdra",
+  "cut": 1
+ },
+ "tarunda": {
+  "code": "so034",
+  "frames": 45,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Tarunda",
+  "cut": 1
+ },
+ "sukunda": {
+  "code": "so035",
+  "frames": 45,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Sukunda",
+  "cut": 1
+ },
+ "rakunda": {
+  "code": "so036",
+  "frames": 45,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Rakunda",
+  "cut": 1
+ },
+ "makajam": {
+  "code": "so037",
+  "frames": 54,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Makajam",
+  "cut": 1
+ },
+ "makajamon": {
+  "code": "so038",
+  "frames": 54,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Makajamon",
+  "cut": 1
+ },
+ "dekaja": {
+  "code": "so039",
+  "frames": 33,
+  "models": 2,
+  "layers": 1,
+  "maps": 0,
+  "name": "Dekaja",
+  "cut": 1
+ },
+ "shibaboo": {
+  "code": "so03b",
+  "frames": 68,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Shibaboo",
+  "cut": 1
+ },
+ "dormina": {
+  "code": "so03c",
+  "frames": 25,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Dormina",
+  "cut": 1
+ },
+ "pulinpa": {
+  "code": "so03d",
+  "frames": 48,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Pulinpa",
+  "cut": 1
+ },
+ "marin karin": {
+  "code": "so03e",
+  "frames": 58,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Marin Karin",
+  "cut": 1
+ },
+ "tentarafoo": {
+  "code": "so03f",
+  "frames": 50,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Tentarafoo",
+  "cut": 1
+ },
+ "tarukaja": {
+  "code": "so040",
+  "frames": 25,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Tarukaja",
+  "cut": 1
+ },
+ "sukukaja": {
+  "code": "so041",
+  "frames": 25,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Sukukaja",
+  "cut": 1
+ },
+ "rakukaja": {
+  "code": "so042",
+  "frames": 25,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Rakukaja",
+  "cut": 1
+ },
+ "makakaja": {
+  "code": "so043",
+  "frames": 25,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Makakaja",
+  "cut": 1
+ },
+ "tetraja": {
+  "code": "so044",
+  "frames": 34,
+  "models": 3,
+  "layers": 0,
+  "maps": 0,
+  "name": "Tetraja",
+  "cut": 1
+ },
+ "makarakarn": {
+  "code": "so045",
+  "frames": 32,
+  "models": 1,
+  "layers": 2,
+  "maps": 0,
+  "name": "Makarakarn",
+  "cut": 1
+ },
+ "tetrakarn": {
+  "code": "so046",
+  "frames": 34,
+  "models": 1,
+  "layers": 3,
+  "maps": 0,
+  "name": "Tetrakarn",
+  "cut": 1
+ },
+ "analyze": {
+  "code": "so047",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Analyze",
+  "cut": 1
+ },
+ "trafuri": {
+  "code": "so048",
+  "frames": 50,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Trafuri",
+  "cut": 1
+ },
+ "estoma": {
+  "code": "so049",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Estoma",
+  "cut": 1
+ },
+ "riberama": {
+  "code": "so04a",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Riberama",
+  "cut": 1
+ },
+ "liftoma": {
+  "code": "so04b",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Liftoma",
+  "cut": 1
+ },
+ "lightoma": {
+  "code": "so04c",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Lightoma",
+  "cut": 1
+ },
+ "dekunda": {
+  "code": "so04d",
+  "frames": 38,
+  "models": 2,
+  "layers": 1,
+  "maps": 1,
+  "name": "Dekunda",
+  "cut": 1
+ },
+ "pestilence": {
+  "code": "so04f",
+  "frames": 25,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Pestilence",
+  "cut": 1
+ },
+ "lunge": {
+  "code": "so060",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Lunge",
+  "cut": 1
+ },
+ "hell thrust": {
+  "code": "so061",
+  "frames": 50,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Hell Thrust",
+  "cut": 1
+ },
+ "berserk": {
+  "code": "so062",
+  "frames": 54,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Berserk",
+  "cut": 1
+ },
+ "tempest": {
+  "code": "so063",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Tempest",
+  "cut": 1
+ },
+ "hades blast": {
+  "code": "so064",
+  "frames": 43,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Hades Blast",
+  "cut": 1
+ },
+ "heat wave": {
+  "code": "so065",
+  "frames": 43,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Heat Wave",
+  "cut": 1
+ },
+ "blight": {
+  "code": "so066",
+  "frames": 42,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Blight",
+  "cut": 1
+ },
+ "brutal slash": {
+  "code": "so067",
+  "frames": 48,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Brutal Slash",
+  "cut": 1
+ },
+ "hassohappa": {
+  "code": "so068",
+  "frames": 43,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Hassohappa",
+  "cut": 1
+ },
+ "dark sword": {
+  "code": "so069",
+  "frames": 48,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Dark Sword",
+  "cut": 1
+ },
+ "stasis blade": {
+  "code": "so06a",
+  "frames": 68,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Stasis Blade",
+  "cut": 1
+ },
+ "mighty gust": {
+  "code": "so06b",
+  "frames": 58,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Mighty Gust",
+  "cut": 1
+ },
+ "deathbound": {
+  "code": "so06c",
+  "frames": 25,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Deathbound",
+  "cut": 1
+ },
+ "guillotine": {
+  "code": "so06d",
+  "frames": 53,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Guillotine",
+  "cut": 1
+ },
+ "chaos blade": {
+  "code": "so06e",
+  "frames": 55,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Chaos Blade",
+  "cut": 1
+ },
+ "needle rush": {
+  "code": "so06f",
+  "frames": 64,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Needle Rush",
+  "cut": 1
+ },
+ "stun needle": {
+  "code": "so070",
+  "frames": 68,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Stun Needle",
+  "cut": 1
+ },
+ "toxic sting": {
+  "code": "so071",
+  "frames": 73,
+  "models": 2,
+  "layers": 2,
+  "maps": 0,
+  "name": "Toxic Sting",
+  "cut": 1
+ },
+ "arid needle": {
+  "code": "so072",
+  "frames": 58,
+  "models": 1,
+  "layers": 2,
+  "maps": 0,
+  "name": "Arid Needle",
+  "cut": 1
+ },
+ "sacrifice": {
+  "code": "so073",
+  "frames": 43,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Sacrifice",
+  "cut": 1
+ },
+ "kamikaze": {
+  "code": "so074",
+  "frames": 30,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Kamikaze",
+  "cut": 1
+ },
+ "feral bite": {
+  "code": "so075",
+  "frames": 41,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Feral Bite",
+  "cut": 1
+ },
+ "venom bite": {
+  "code": "so076",
+  "frames": 41,
+  "models": 0,
+  "layers": 4,
+  "maps": 0,
+  "name": "Venom Bite",
+  "cut": 1
+ },
+ "charm bite": {
+  "code": "so077",
+  "frames": 48,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Charm Bite",
+  "cut": 1
+ },
+ "stone bite": {
+  "code": "so078",
+  "frames": 45,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Stone Bite",
+  "cut": 1
+ },
+ "stun bite": {
+  "code": "so079",
+  "frames": 43,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Stun Bite",
+  "cut": 1
+ },
+ "hell fang": {
+  "code": "so07a",
+  "frames": 44,
+  "models": 1,
+  "layers": 3,
+  "maps": 0,
+  "name": "Hell Fang",
+  "cut": 1
+ },
+ "feral claw": {
+  "code": "so07b",
+  "frames": 41,
+  "models": 1,
+  "layers": 3,
+  "maps": 0,
+  "name": "Feral Claw",
+  "cut": 1
+ },
+ "venom claw": {
+  "code": "so07c",
+  "frames": 41,
+  "models": 1,
+  "layers": 4,
+  "maps": 0,
+  "name": "Venom Claw",
+  "cut": 1
+ },
+ "stun claw": {
+  "code": "so07d",
+  "frames": 43,
+  "models": 1,
+  "layers": 3,
+  "maps": 0,
+  "name": "Stun Claw",
+  "cut": 1
+ },
+ "iron claw": {
+  "code": "so07e",
+  "frames": 45,
+  "models": 1,
+  "layers": 4,
+  "maps": 0,
+  "name": "Iron Claw",
+  "cut": 1
+ },
+ "godly light": {
+  "code": "so07f",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 1,
+  "name": "Godly Light",
+  "cut": 0
+ },
+ "deadly fury": {
+  "code": "so083",
+  "frames": 41,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Deadly Fury",
+  "cut": 1
+ },
+ "xeros beat": {
+  "code": "so085",
+  "frames": 82,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Xeros Beat",
+  "cut": 0
+ },
+ "divine shot": {
+  "code": "so088",
+  "frames": 50,
+  "models": 2,
+  "layers": 0,
+  "maps": 0,
+  "name": "Divine Shot",
+  "cut": 1
+ },
+ "javelin rain": {
+  "code": "so08f",
+  "frames": 69,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Javelin Rain",
+  "cut": 0
+ },
+ "oni-kagura": {
+  "code": "so090",
+  "frames": 90,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Oni-Kagura",
+  "cut": 0
+ },
+ "freikugel": {
+  "code": "so093",
+  "frames": 58,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Freikugel",
+  "cut": 1
+ },
+ "last resort": {
+  "code": "so098",
+  "frames": 43,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Last Resort",
+  "cut": 1
+ },
+ "foul havoc": {
+  "code": "so099",
+  "frames": 90,
+  "models": 2,
+  "layers": 2,
+  "maps": 0,
+  "name": "Foul Havoc",
+  "cut": 1
+ },
+ "earthquake": {
+  "code": "so09b",
+  "frames": 90,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Earthquake",
+  "cut": 0
+ },
+ "holy melody": {
+  "code": "so09e",
+  "frames": 66,
+  "models": 0,
+  "layers": 4,
+  "maps": 3,
+  "name": "Holy Melody",
+  "cut": 1
+ },
+ "evil melody": {
+  "code": "so09f",
+  "frames": 69,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Evil Melody",
+  "cut": 1
+ },
+ "spiral viper": {
+  "code": "so0a0",
+  "frames": 42,
+  "models": 1,
+  "layers": 0,
+  "maps": 1,
+  "name": "Spiral Viper",
+  "cut": 1
+ },
+ "magma axis": {
+  "code": "so0a1",
+  "frames": 43,
+  "models": 3,
+  "layers": 1,
+  "maps": 0,
+  "name": "Magma Axis",
+  "cut": 1
+ },
+ "gaea rage": {
+  "code": "so0a3",
+  "frames": 90,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Gaea Rage",
+  "cut": 0
+ },
+ "counter b": {
+  "code": "so0a4",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Counter B",
+  "cut": 1
+ },
+ "retaliate b": {
+  "code": "so0a5",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Retaliate B",
+  "cut": 1
+ },
+ "avenge b": {
+  "code": "so0a6",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Avenge B",
+  "cut": 1
+ },
+ "tentacle": {
+  "code": "so0a8",
+  "frames": 25,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Tentacle",
+  "cut": 1
+ },
+ "fire breath": {
+  "code": "so0b0",
+  "frames": 80,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Fire Breath",
+  "cut": 1
+ },
+ "hellfire": {
+  "code": "so0b1",
+  "frames": 49,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Hellfire",
+  "cut": 1
+ },
+ "prominence": {
+  "code": "so0b2",
+  "frames": 49,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Prominence",
+  "cut": 1
+ },
+ "ragnarok": {
+  "code": "so0b3",
+  "frames": 70,
+  "models": 1,
+  "layers": 0,
+  "maps": 2,
+  "name": "Ragnarok",
+  "cut": 1
+ },
+ "ice breath": {
+  "code": "so0b4",
+  "frames": 83,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Ice Breath",
+  "cut": 1
+ },
+ "glacial blast": {
+  "code": "so0b5",
+  "frames": 40,
+  "models": 1,
+  "layers": 3,
+  "maps": 0,
+  "name": "Glacial Blast",
+  "cut": 1
+ },
+ "shock": {
+  "code": "so0b6",
+  "frames": 40,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Shock",
+  "cut": 1
+ },
+ "bolt storm": {
+  "code": "so0b7",
+  "frames": 25,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Bolt Storm",
+  "cut": 1
+ },
+ "wing buffet": {
+  "code": "so0b8",
+  "frames": 55,
+  "models": 0,
+  "layers": 0,
+  "maps": 3,
+  "name": "Wing Buffet",
+  "cut": 1
+ },
+ "tornado": {
+  "code": "so0b9",
+  "frames": 78,
+  "models": 0,
+  "layers": 0,
+  "maps": 4,
+  "name": "Tornado",
+  "cut": 0
+ },
+ "wind cutter": {
+  "code": "so0ba",
+  "frames": 70,
+  "models": 0,
+  "layers": 0,
+  "maps": 5,
+  "name": "Wind Cutter",
+  "cut": 1
+ },
+ "wet wind": {
+  "code": "so0bb",
+  "frames": 90,
+  "models": 0,
+  "layers": 0,
+  "maps": 6,
+  "name": "Wet Wind",
+  "cut": 0
+ },
+ "thunderclap": {
+  "code": "so0bc",
+  "frames": 90,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Thunderclap",
+  "cut": 1
+ },
+ "holy wrath": {
+  "code": "so0bd",
+  "frames": 90,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Holy Wrath",
+  "cut": 0
+ },
+ "deathtouch": {
+  "code": "so0be",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Deathtouch",
+  "cut": 1
+ },
+ "mana drain": {
+  "code": "so0bf",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Mana Drain",
+  "cut": 1
+ },
+ "life drain": {
+  "code": "so0c0",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Life Drain",
+  "cut": 1
+ },
+ "violet flash": {
+  "code": "so0c1",
+  "frames": 68,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Violet Flash",
+  "cut": 1
+ },
+ "starlight": {
+  "code": "so0c2",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 1,
+  "name": "Starlight",
+  "cut": 0
+ },
+ "radiance": {
+  "code": "so0c3",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 1,
+  "name": "Radiance",
+  "cut": 0
+ },
+ "hell gaze": {
+  "code": "so0c4",
+  "frames": 64,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Hell Gaze",
+  "cut": 1
+ },
+ "stone gaze": {
+  "code": "so0c5",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Stone Gaze",
+  "cut": 1
+ },
+ "mute gaze": {
+  "code": "so0c6",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Mute Gaze",
+  "cut": 1
+ },
+ "evil gaze": {
+  "code": "so0c7",
+  "frames": 64,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Evil Gaze",
+  "cut": 1
+ },
+ "bael's bane": {
+  "code": "so0c9",
+  "frames": 47,
+  "models": 2,
+  "layers": 0,
+  "maps": 0,
+  "name": "Bael's Bane",
+  "cut": 1
+ },
+ "toxic cloud": {
+  "code": "so0ca",
+  "frames": 73,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Toxic Cloud",
+  "cut": 1
+ },
+ "war cry": {
+  "code": "so0cb",
+  "frames": 53,
+  "models": 3,
+  "layers": 0,
+  "maps": 0,
+  "name": "War Cry",
+  "cut": 1
+ },
+ "fog breath": {
+  "code": "so0cc",
+  "frames": 63,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Fog Breath",
+  "cut": 1
+ },
+ "taunt": {
+  "code": "so0cd",
+  "frames": 63,
+  "models": 3,
+  "layers": 0,
+  "maps": 0,
+  "name": "Taunt",
+  "cut": 1
+ },
+ "debilitate": {
+  "code": "so0ce",
+  "frames": 75,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Debilitate",
+  "cut": 0
+ },
+ "dismal tune": {
+  "code": "so0cf",
+  "frames": 53,
+  "models": 0,
+  "layers": 1,
+  "maps": 1,
+  "name": "Dismal Tune",
+  "cut": 1
+ },
+ "sol niger": {
+  "code": "so0d0",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Sol Niger",
+  "cut": 0
+ },
+ "stun gaze": {
+  "code": "so0d1",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Stun Gaze",
+  "cut": 1
+ },
+ "lullaby": {
+  "code": "so0d2",
+  "frames": 25,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Lullaby",
+  "cut": 1
+ },
+ "binding cry": {
+  "code": "so0d3",
+  "frames": 50,
+  "models": 3,
+  "layers": 0,
+  "maps": 0,
+  "name": "Binding Cry",
+  "cut": 1
+ },
+ "eternal rest": {
+  "code": "so0d4",
+  "frames": 25,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Eternal Rest",
+  "cut": 1
+ },
+ "sonic wave": {
+  "code": "so0d5",
+  "frames": 78,
+  "models": 3,
+  "layers": 0,
+  "maps": 0,
+  "name": "Sonic Wave",
+  "cut": 1
+ },
+ "sexy gaze": {
+  "code": "so0d6",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Sexy Gaze",
+  "cut": 1
+ },
+ "allure": {
+  "code": "so0d7",
+  "frames": 58,
+  "models": 3,
+  "layers": 0,
+  "maps": 0,
+  "name": "Allure",
+  "cut": 1
+ },
+ "panic voice": {
+  "code": "so0d8",
+  "frames": 63,
+  "models": 3,
+  "layers": 2,
+  "maps": 0,
+  "name": "Panic Voice",
+  "cut": 1
+ },
+ "intoxicate": {
+  "code": "so0d9",
+  "frames": 68,
+  "models": 1,
+  "layers": 2,
+  "maps": 1,
+  "name": "Intoxicate",
+  "cut": 1
+ },
+ "prayer": {
+  "code": "so0da",
+  "frames": 48,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Prayer",
+  "cut": 1
+ },
+ "beast eye": {
+  "code": "so0db",
+  "frames": 73,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Beast Eye",
+  "cut": 0
+ },
+ "dragon eye": {
+  "code": "so0dc",
+  "frames": 90,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Dragon Eye",
+  "cut": 0
+ },
+ "infinite light": {
+  "code": "so0dd",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Infinite Light",
+  "cut": 1
+ },
+ "summon": {
+  "code": "so0de",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Summon",
+  "cut": 1
+ },
+ "beckon call": {
+  "code": "so0df",
+  "frames": 30,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Beckon Call",
+  "cut": 1
+ },
+ "focus": {
+  "code": "so0e0",
+  "frames": 46,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Focus",
+  "cut": 1
+ },
+ "retreat": {
+  "code": "so0e1",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Retreat",
+  "cut": 1
+ },
+ "gathering": {
+  "code": "so0e2",
+  "frames": 30,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Gathering",
+  "cut": 1
+ },
+ "dark howl": {
+  "code": "so0e3",
+  "frames": 30,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Dark Howl",
+  "cut": 1
+ },
+ "laughter": {
+  "code": "so0e5",
+  "frames": 30,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Laughter",
+  "cut": 1
+ },
+ "divine will": {
+  "code": "so0e6",
+  "frames": 65,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Divine Will",
+  "cut": 1
+ },
+ "foul union": {
+  "code": "so0e8",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Foul Union",
+  "cut": 1
+ },
+ "replicate": {
+  "code": "so0e9",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Replicate",
+  "cut": 1
+ },
+ "aurora": {
+  "code": "so0ea",
+  "frames": 74,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Aurora",
+  "cut": 1
+ },
+ "fire of sinai": {
+  "code": "so0eb",
+  "frames": 90,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Fire of Sinai",
+  "cut": 0
+ },
+ "conjuration": {
+  "code": "so0ec",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Conjuration",
+  "cut": 1
+ },
+ "vast light": {
+  "code": "so0f1",
+  "frames": 28,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Vast Light",
+  "cut": 1
+ },
+ "god's curse": {
+  "code": "so0f2",
+  "frames": 58,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "God's Curse",
+  "cut": 1
+ },
+ "hell's call": {
+  "code": "so0f3",
+  "frames": 90,
+  "models": 0,
+  "layers": 3,
+  "maps": 0,
+  "name": "Hell's Call",
+  "cut": 1
+ },
+ "icy death": {
+  "code": "so0f4",
+  "frames": 40,
+  "models": 1,
+  "layers": 3,
+  "maps": 0,
+  "name": "Icy Death",
+  "cut": 1
+ },
+ "mirage": {
+  "code": "so0f5",
+  "frames": 48,
+  "models": 0,
+  "layers": 1,
+  "maps": 1,
+  "name": "Mirage",
+  "cut": 1
+ },
+ "wild dance": {
+  "code": "so0f9",
+  "frames": 48,
+  "models": 0,
+  "layers": 1,
+  "maps": 1,
+  "name": "Wild Dance",
+  "cut": 1
+ },
+ "apocalypse": {
+  "code": "so0fd",
+  "frames": 90,
+  "models": 1,
+  "layers": 1,
+  "maps": 0,
+  "name": "Apocalypse",
+  "cut": 0
+ },
+ "phase shift": {
+  "code": "so0fe",
+  "frames": 90,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Phase Shift",
+  "cut": 0
+ },
+ "fire of sinai b": {
+  "code": "so101",
+  "frames": 90,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Fire of Sinai B",
+  "cut": 0
+ },
+ "death flies b": {
+  "code": "so103",
+  "frames": 85,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Death Flies B",
+  "cut": 0
+ },
+ "death flies": {
+  "code": "so104",
+  "frames": 85,
+  "models": 0,
+  "layers": 2,
+  "maps": 0,
+  "name": "Death Flies",
+  "cut": 0
+ },
+ "soul divide": {
+  "code": "so105",
+  "frames": 68,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Soul Divide",
+  "cut": 1
+ },
+ "boogie-woogie": {
+  "code": "so106",
+  "frames": 88,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Boogie-Woogie",
+  "cut": 1
+ },
+ "e & i": {
+  "code": "so106_d",
+  "frames": 56,
+  "models": 3,
+  "layers": 0,
+  "maps": 0,
+  "name": "E & I",
+  "cut": 1
+ },
+ "enter yoshitsune": {
+  "code": "so107",
+  "frames": 30,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Enter Yoshitsune",
+  "cut": 1
+ },
+ "rebellion": {
+  "code": "so107_d",
+  "frames": 90,
+  "models": 5,
+  "layers": 0,
+  "maps": 0,
+  "name": "Rebellion",
+  "cut": 1
+ },
+ "mokoi boomerang": {
+  "code": "so108",
+  "frames": 52,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Mokoi Boomerang",
+  "cut": 1
+ },
+ "twosome time": {
+  "code": "so108_d",
+  "frames": 90,
+  "models": 3,
+  "layers": 0,
+  "maps": 0,
+  "name": "Twosome Time",
+  "cut": 1
+ },
+ "provoke": {
+  "code": "so109",
+  "frames": 38,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Provoke",
+  "cut": 1
+ },
+ "tekisatsu": {
+  "code": "so10a",
+  "frames": 70,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Tekisatsu",
+  "cut": 1
+ },
+ "mishaguji raiden": {
+  "code": "so10b",
+  "frames": 65,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Mishaguji Raiden",
+  "cut": 1
+ },
+ "roundtrip": {
+  "code": "so10b_d",
+  "frames": 50,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Roundtrip",
+  "cut": 1
+ },
+ "hitokoto storm": {
+  "code": "so10c",
+  "frames": 50,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Hitokoto Storm",
+  "cut": 1
+ },
+ "whirlwind": {
+  "code": "so10c_d",
+  "frames": 50,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Whirlwind",
+  "cut": 1
+ },
+ "jiraiya dance": {
+  "code": "so10d",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Jiraiya Dance",
+  "cut": 1
+ },
+ "showtime": {
+  "code": "so10d_d",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 2,
+  "name": "Showtime",
+  "cut": 0
+ },
+ "evil gleam": {
+  "code": "so10f",
+  "frames": 38,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Evil Gleam",
+  "cut": 1
+ },
+ "root of evil": {
+  "code": "so110",
+  "frames": 90,
+  "models": 1,
+  "layers": 0,
+  "maps": 0,
+  "name": "Root of Evil",
+  "cut": 0
+ },
+ "high king": {
+  "code": "so111",
+  "frames": 61,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "High King",
+  "cut": 1
+ },
+ "raptor guardian": {
+  "code": "so112",
+  "frames": 56,
+  "models": 2,
+  "layers": 1,
+  "maps": 1,
+  "name": "Raptor Guardian",
+  "cut": 1
+ },
+ "holy star": {
+  "code": "so112_d",
+  "frames": 38,
+  "models": 2,
+  "layers": 1,
+  "maps": 1,
+  "name": "Holy Star",
+  "cut": 1
+ },
+ "andalucia": {
+  "code": "so113",
+  "frames": 75,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Andalucia",
+  "cut": 1
+ },
+ "red capote": {
+  "code": "so114",
+  "frames": 25,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Red Capote",
+  "cut": 1
+ },
+ "startle": {
+  "code": "so115",
+  "frames": 90,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Startle",
+  "cut": 0
+ },
+ "preach": {
+  "code": "so116",
+  "frames": 58,
+  "models": 0,
+  "layers": 0,
+  "maps": 1,
+  "name": "Preach",
+  "cut": 1
+ },
+ "meditation": {
+  "code": "so117",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Meditation",
+  "cut": 1
+ },
+ "terrorblade": {
+  "code": "so118",
+  "frames": 55,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Terrorblade",
+  "cut": 1
+ },
+ "hell spin": {
+  "code": "so119",
+  "frames": 43,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Hell Spin",
+  "cut": 1
+ },
+ "hell exhaust": {
+  "code": "so11a",
+  "frames": 81,
+  "models": 0,
+  "layers": 0,
+  "maps": 4,
+  "name": "Hell Exhaust",
+  "cut": 0
+ },
+ "hell burner": {
+  "code": "so11b",
+  "frames": 43,
+  "models": 0,
+  "layers": 1,
+  "maps": 0,
+  "name": "Hell Burner",
+  "cut": 1
+ },
+ "hell throttle": {
+  "code": "so11c",
+  "frames": 90,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Hell Throttle",
+  "cut": 0
+ },
+ "death lust": {
+  "code": "so11d",
+  "frames": 38,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Death Lust",
+  "cut": 1
+ },
+ "beast roar": {
+  "code": "so11e",
+  "frames": 35,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Beast Roar",
+  "cut": 1
+ },
+ "god's bow": {
+  "code": "so11f",
+  "frames": 47,
+  "models": 2,
+  "layers": 0,
+  "maps": 1,
+  "name": "God's Bow",
+  "cut": 1
+ },
+ "physical": {
+  "code": "so000",
+  "frames": 25,
+  "models": 0,
+  "layers": 0,
+  "maps": 0,
+  "name": "Attack",
+  "cut": 1
+ }
+}

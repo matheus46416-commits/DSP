@@ -1,0 +1,124 @@
+{
+  "minLevel": 52,
+  "baseStats": {
+    "hp": 408,
+    "sp": 207,
+    "str": 23,
+    "mag": 17,
+    "vit": 16,
+    "agi": 18,
+    "luk": 13
+  },
+  "race": "Fiend",
+  "affinities": {
+    "fire": "null",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 52
+    },
+    {
+      "name": "god's bow",
+      "unlockLevel": 52
+    },
+    {
+      "name": "prominence",
+      "unlockLevel": 52
+    },
+    {
+      "name": "tetraja",
+      "unlockLevel": 53
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 54
+    },
+    {
+      "name": "mana aid",
+      "unlockLevel": 55
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "god's bow": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 20
+    },
+    "prominence": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 30,
+      "target": "random",
+      "hits": 3
+    },
+    "tetraja": {
+      "effect": "tetraja",
+      "target": "allies",
+      "cost": 15
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "mana aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "WhiteRider",
+  "version": 1,
+  "name": "White Rider",
+  "model": "models/Nocturne/WhiteRider.glb",
+  "lore": "Cavaleiro branco do Apocalipse, associado à conquista.",
+  "description": "Cavaleiro branco do Apocalipse, associado à conquista.",
+  "nocturneSource": {
+    "modelCode": "0xc4",
+    "profileType": "compendium",
+    "originalSha256": "26632a274b6922701ba5e5c17653894d8467afcca9d5fe681673b8da93768eb3",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "prominence": "special_attack",
+    "tetraja": "special_attack",
+    "dekaja": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

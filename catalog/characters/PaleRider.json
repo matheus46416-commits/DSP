@@ -1,0 +1,149 @@
+{
+  "minLevel": 63,
+  "baseStats": {
+    "hp": 486,
+    "sp": 267,
+    "str": 24,
+    "mag": 26,
+    "vit": 18,
+    "agi": 17,
+    "luk": 13
+  },
+  "race": "Fiend",
+  "affinities": {
+    "ice": "null",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 63
+    },
+    {
+      "name": "pestilence",
+      "unlockLevel": 63
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 63
+    },
+    {
+      "name": "eternal rest",
+      "unlockLevel": 64
+    },
+    {
+      "name": "blight",
+      "unlockLevel": 65
+    },
+    {
+      "name": "dark might",
+      "unlockLevel": 66
+    },
+    {
+      "name": "bright might",
+      "unlockLevel": 67
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "pestilence": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "poison",
+      "chance": 100,
+      "cost": 16
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "eternal rest": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "sleep",
+      "chance": 100,
+      "cost": 16
+    },
+    "blight": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 91,
+      "baseCritical": 36,
+      "status": "poison",
+      "chance": 20,
+      "cost": 0,
+      "hpPercent": 36
+    },
+    "dark might": {
+      "effect": "passive",
+      "cost": 0
+    },
+    "bright might": {
+      "effect": "passive",
+      "cost": 0
+    }
+  },
+  "id": "PaleRider",
+  "version": 1,
+  "name": "Pale Rider",
+  "model": "models/Nocturne/PaleRider.glb",
+  "lore": "Cavaleiro pálido do Apocalipse, associado à morte.",
+  "description": "Cavaleiro pálido do Apocalipse, associado à morte.",
+  "nocturneSource": {
+    "modelCode": "0xc3",
+    "profileType": "compendium",
+    "originalSha256": "6a8a95a1dc3b85c00290b54a139f8f1ef5c1b1a32b45a3b4c470afa072f500f4",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "pestilence": "special_attack",
+    "mabufudyne": "special_attack",
+    "eternal rest": "special_attack",
+    "blight": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

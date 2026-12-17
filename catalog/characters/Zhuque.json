@@ -1,0 +1,145 @@
+{
+  "minLevel": 36,
+  "baseStats": {
+    "hp": 276,
+    "sp": 138,
+    "str": 10,
+    "mag": 10,
+    "vit": 10,
+    "agi": 17,
+    "luk": 13
+  },
+  "race": "Holy",
+  "affinities": {
+    "ice": "weak",
+    "elec": "drain",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 36
+    },
+    {
+      "name": "liftoma",
+      "unlockLevel": 36
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 36
+    },
+    {
+      "name": "fire breath",
+      "unlockLevel": 36
+    },
+    {
+      "name": "recarm",
+      "unlockLevel": 37
+    },
+    {
+      "name": "arbitration",
+      "unlockLevel": 38
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 39
+    },
+    {
+      "name": "life aid",
+      "unlockLevel": 40
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "liftoma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "fire breath": {
+      "element": "fire",
+      "power": 0.9,
+      "cost": 9,
+      "target": "random",
+      "hits": 3
+    },
+    "recarm": {
+      "effect": "revive",
+      "cost": 20,
+      "target": "ally",
+      "reviveRate": 0.5,
+      "priorityRevive": true
+    },
+    "arbitration": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    },
+    "life aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Zhuque",
+  "version": 1,
+  "name": "Zhuque",
+  "model": "models/Nocturne/Zhuque.glb",
+  "lore": "Pássaro Vermelho chinês, associado ao sul, ao verão e ao fogo.",
+  "description": "Pássaro Vermelho chinês, associado ao sul, ao verão e ao fogo.",
+  "nocturneSource": {
+    "modelCode": "0x20",
+    "profileType": "compendium",
+    "originalSha256": "8ab4e130317eba139d967ee04d3e27f89b341f048f039b5407ae668299437221",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "wing buffet": "special_attack",
+    "fire breath": "special_attack",
+    "recarm": "special_attack",
+    "mazionga": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 175
+}

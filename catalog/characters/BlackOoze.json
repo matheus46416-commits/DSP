@@ -1,0 +1,161 @@
+{
+  "minLevel": 28,
+  "baseStats": {
+    "hp": 264,
+    "sp": 111,
+    "str": 11,
+    "mag": 9,
+    "vit": 16,
+    "agi": 6,
+    "luk": 6
+  },
+  "race": "Foul",
+  "affinities": {
+    "physical": "resist",
+    "elec": "weak",
+    "expel": "weak",
+    "death": "null",
+    "curse": "null",
+    "bless": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 28
+    },
+    {
+      "name": "mute gaze",
+      "unlockLevel": 28
+    },
+    {
+      "name": "charm bite",
+      "unlockLevel": 28
+    },
+    {
+      "name": "sacrifice",
+      "unlockLevel": 29
+    },
+    {
+      "name": "deathtouch",
+      "unlockLevel": 30
+    },
+    {
+      "name": "mana drain",
+      "unlockLevel": 31
+    },
+    {
+      "name": "panic voice",
+      "unlockLevel": 32
+    },
+    {
+      "name": "anti-light",
+      "unlockLevel": 33
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mute gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40,
+      "cost": 5
+    },
+    "charm bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "charm",
+      "chance": 55,
+      "cost": 0,
+      "hpPercent": 18
+    },
+    "sacrifice": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "deathtouch": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 1.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 5
+    },
+    "mana drain": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 0.5,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 2
+    },
+    "panic voice": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 30,
+      "cost": 8
+    },
+    "anti-light": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "BlackOoze",
+  "version": 1,
+  "name": "Black Ooze",
+  "model": "models/Nocturne/BlackOoze.glb",
+  "lore": "Criatura amorfa de matéria escura em Nocturne.",
+  "description": "Criatura amorfa de matéria escura em Nocturne.",
+  "nocturneSource": {
+    "modelCode": "0x85",
+    "profileType": "compendium",
+    "originalSha256": "60b1945e34cb0c3748d47033f0d9b11b38e25b3e86974fc29c798d0672acc56b",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mute gaze": "special_attack",
+    "charm bite": "special_attack",
+    "deathtouch": "special_attack",
+    "mana drain": "special_attack",
+    "panic voice": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 90
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "species": "JackFrost2D",
+  "cooldown_ms": 8500,
+  "nearby": 60,
+  "padding": 0,
+  "cursor_near": 32,
+  "behaviors": [
+    {
+      "type": "status",
+      "effect": "freeze",
+      "seconds": 2
+    }
+  ],
+  "after_targets": [
+    {
+      "type": "ice_marker",
+      "color": 4289721087
+    },
+    {
+      "type": "actor_snow",
+      "color": 4289721087
+    }
+  ],
+  "nearest": 100,
+  "exclude_dragging": true
+}

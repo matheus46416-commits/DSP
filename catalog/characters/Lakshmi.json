@@ -1,0 +1,138 @@
+{
+  "minLevel": 54,
+  "baseStats": {
+    "hp": 414,
+    "sp": 234,
+    "str": 14,
+    "mag": 24,
+    "vit": 15,
+    "agi": 13,
+    "luk": 16
+  },
+  "race": "Megami",
+  "affinities": {
+    "force": "weak",
+    "expel": "repel",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 54
+    },
+    {
+      "name": "mediarahan",
+      "unlockLevel": 54
+    },
+    {
+      "name": "seduce",
+      "unlockLevel": 54
+    },
+    {
+      "name": "mana aid",
+      "unlockLevel": 55
+    },
+    {
+      "name": "stone gaze",
+      "unlockLevel": 56
+    },
+    {
+      "name": "mana surge",
+      "unlockLevel": 57
+    },
+    {
+      "name": "samarecarm",
+      "unlockLevel": 58
+    },
+    {
+      "name": "recarmdra",
+      "unlockLevel": 59
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mediarahan": {
+      "effect": "heal",
+      "target": "allies",
+      "cost": 35,
+      "heal": 1
+    },
+    "seduce": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mana aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "stone gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 6
+    },
+    "mana surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "samarecarm": {
+      "effect": "revive",
+      "target": "ally",
+      "cost": 35
+    },
+    "recarmdra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Lakshmi",
+  "version": 1,
+  "name": "Lakshmi",
+  "model": "models/Nocturne/Lakshmi.glb",
+  "lore": "Deusa hindu da prosperidade e da fortuna, consorte de Vishnu.",
+  "description": "Deusa hindu da prosperidade e da fortuna, consorte de Vishnu.",
+  "nocturneSource": {
+    "modelCode": "0x07",
+    "profileType": "compendium",
+    "originalSha256": "725eb01abe31f91d2f192ccdda64a8209caf2e76701ea298f08e3ae46e146f5d",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mediarahan": "special_attack",
+    "samarecarm": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

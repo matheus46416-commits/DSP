@@ -35,7 +35,7 @@ inline ImmediateInteraction lostSoulInteraction(InteractionManager &manager) {
                     }
             }
             if (!hit.isEmpty())
-                ctx.applyEffect({InteractionEffect::Damage, hit, 18, 24});
+                ctx.applyEffect({InteractionEffect::Damage, hit, 18, 24, 0., {}, false, "hell burner"});
             ctx.applyEffect({InteractionEffect::Teleport, actor.id, 0, 0, 0, destination - origin});
             for (int i = 1; i <= 9; ++i)
                 manager.spawn({InteractionParticle::Kind::Flame,

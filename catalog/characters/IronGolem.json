@@ -107,5 +107,6 @@
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/IronGolem.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 174
 }

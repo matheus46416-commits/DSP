@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "waterfront",
+  "name": "Margem da Cidade",
+  "boss": null,
+  "image": "vfx/arena/waterfront.png",
+  "animation": {
+    "rect": [
+      0,
+      161,
+      480,
+      50
+    ],
+    "intervalMs": 100,
+    "frames": [
+      "vfx/arena/water-00.png",
+      "vfx/arena/water-01.png",
+      "vfx/arena/water-02.png",
+      "vfx/arena/water-03.png",
+      "vfx/arena/water-04.png",
+      "vfx/arena/water-05.png",
+      "vfx/arena/water-06.png",
+      "vfx/arena/water-07.png",
+      "vfx/arena/water-08.png",
+      "vfx/arena/water-09.png",
+      "vfx/arena/water-10.png",
+      "vfx/arena/water-11.png",
+      "vfx/arena/water-12.png",
+      "vfx/arena/water-13.png",
+      "vfx/arena/water-14.png",
+      "vfx/arena/water-15.png"
+    ]
+  }
+}

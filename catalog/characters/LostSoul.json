@@ -80,5 +80,6 @@
   "viewportScale": 1.433,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 92
 }

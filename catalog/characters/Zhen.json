@@ -1,0 +1,163 @@
+{
+  "minLevel": 6,
+  "baseStats": {
+    "hp": 72,
+    "sp": 36,
+    "str": 4,
+    "mag": 6,
+    "vit": 6,
+    "agi": 5,
+    "luk": 5
+  },
+  "race": "Wilder",
+  "affinities": {
+    "fire": "weak",
+    "death": "null",
+    "curse_status": "resist",
+    "nerve": "resist",
+    "mind": "resist",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 6
+    },
+    {
+      "name": "mute gaze",
+      "unlockLevel": 6
+    },
+    {
+      "name": "posumudi",
+      "unlockLevel": 6
+    },
+    {
+      "name": "zan",
+      "unlockLevel": 6
+    },
+    {
+      "name": "toxic sting",
+      "unlockLevel": 7
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 8
+    },
+    {
+      "name": "wing buffet",
+      "unlockLevel": 9
+    },
+    {
+      "name": "mazan",
+      "unlockLevel": 10
+    },
+    {
+      "name": "null nerve",
+      "unlockLevel": 11
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mute gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40,
+      "cost": 5
+    },
+    "posumudi": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 5
+    },
+    "zan": {
+      "element": "force",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "toxic sting": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0333,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 7
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "wing buffet": {
+      "element": "force",
+      "power": 1.25,
+      "cost": 9,
+      "target": "enemies"
+    },
+    "mazan": {
+      "element": "force",
+      "power": 1.2,
+      "cost": 8,
+      "target": "enemies"
+    },
+    "null nerve": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Zhen",
+  "version": 1,
+  "name": "Zhen",
+  "model": "models/Nocturne/Zhen.glb",
+  "lore": "Ave sobrenatural da tradição chinesa.",
+  "description": "Ave sobrenatural da tradição chinesa.",
+  "nocturneSource": {
+    "modelCode": "0x7e",
+    "profileType": "compendium",
+    "originalSha256": "d73c1c72b7461f39365453c59b678e2a262dc140fa9c74f96b2cd06588dbbe01",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mute gaze": "attack",
+    "zan": "attack",
+    "toxic sting": "attack",
+    "war cry": "attack",
+    "wing buffet": "attack",
+    "mazan": "attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 126
+}

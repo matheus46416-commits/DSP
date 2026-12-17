@@ -1,12 +1,12 @@
 {
   "id": "Erthys",
-  "lore": "Um elemental gerado a partir da concentração de energia espiritual da terra. Denso e silencioso, não possui consciência própria, existindo apenas como matéria-prima mágica para rituais de fusão.",
+  "lore": "Espírito elemental da terra de Nocturne.",
   "name": "Erthys",
   "race": "Element",
-  "minLevel": 6,
+  "minLevel": 7,
   "baseStats": {
-    "hp": 85,
-    "sp": 35,
+    "hp": 90,
+    "sp": 36,
     "str": 6,
     "mag": 5,
     "vit": 8,
@@ -15,33 +15,46 @@
   },
   "affinities": {
     "force": "weak",
-    "bless": "null",
+    "expel": "null",
+    "death": "null",
     "curse": "null",
-    "elec": "drain"
+    "bless": "null"
   },
-  "description": "Elemental de terra.",
+  "description": "Espírito elemental da terra de Nocturne.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 6
+      "unlockLevel": 7
     },
     {
       "name": "zio",
-      "unlockLevel": 6
+      "unlockLevel": 7
     },
     {
-      "name": "tarukaja",
+      "name": "patra",
+      "unlockLevel": 7
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 8
+    },
+    {
+      "name": "anti-curse",
+      "unlockLevel": 9
+    },
+    {
+      "name": "arbitration",
       "unlockLevel": 10
     },
     {
-      "name": "rakunda",
-      "unlockLevel": 12
+      "name": "mazio",
+      "unlockLevel": 11
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
@@ -52,31 +65,76 @@
       "cost": 3,
       "target": "enemy"
     },
-    "tarukaja": {
+    "patra": {
+      "effect": "cleanse",
+      "cost": 5,
+      "target": "ally",
+      "statuses": [
+        "panic",
+        "fear",
+        "sleep",
+        "charm",
+        "mute"
+      ]
+    },
+    "rakukaja": {
       "effect": "stage",
       "target": "allies",
       "cost": 12,
-      "stage": "attack",
+      "stage": "defense",
       "delta": 1
     },
-    "rakunda": {
-      "effect": "stage",
+    "anti-curse": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "arbitration": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mazio": {
+      "element": "elec",
+      "power": 1,
+      "cost": 8,
       "target": "enemies",
-      "cost": 12,
-      "stage": "defense",
-      "delta": -1
+      "status": "shock",
+      "chance": 10
     }
   },
-  "model": "models/SMT2/Erthys/idle.png",
+  "model": "models/Nocturne/Erthys.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "special_attack"
   ],
-  "viewportScale": 0.75,
-  "airborne": false,
+  "viewportScale": 1.0,
+  "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x27",
+    "profileType": "compendium",
+    "originalSha256": "ba09ac738d24f94a9b6d39d14b2def6bfb68c706bd37e76e84b6092cb56dd3d3",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zio": "special_attack",
+    "patra": "special_attack",
+    "rakukaja": "special_attack",
+    "mazio": "special_attack"
+  },
+  "renderSize": 1.45,
+  "targetHeightPx": 78
 }

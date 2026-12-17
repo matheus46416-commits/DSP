@@ -1,0 +1,160 @@
+{
+  "minLevel": 28,
+  "baseStats": {
+    "hp": 270,
+    "sp": 114,
+    "str": 8,
+    "mag": 10,
+    "vit": 17,
+    "agi": 7,
+    "luk": 6
+  },
+  "race": "Haunt",
+  "affinities": {
+    "fire": "weak",
+    "death": "null",
+    "curse_status": "null",
+    "mind": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 28
+    },
+    {
+      "name": "venom bite",
+      "unlockLevel": 28
+    },
+    {
+      "name": "sukunda",
+      "unlockLevel": 28
+    },
+    {
+      "name": "stun gaze",
+      "unlockLevel": 29
+    },
+    {
+      "name": "life drain",
+      "unlockLevel": 30
+    },
+    {
+      "name": "sonic wave",
+      "unlockLevel": 31
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 32
+    },
+    {
+      "name": "mazionga",
+      "unlockLevel": 33
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "venom bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 18
+    },
+    "sukunda": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -1
+    },
+    "stun gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "stun",
+      "chance": 40,
+      "cost": 5
+    },
+    "life drain": {
+      "element": "almighty",
+      "power": 1.35,
+      "cost": 10,
+      "hpDrain": 0.5,
+      "mpDrain": 0.35
+    },
+    "sonic wave": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 20,
+      "cost": 9
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "mazionga": {
+      "element": "elec",
+      "power": 1.45,
+      "cost": 15,
+      "target": "enemies",
+      "status": "shock",
+      "chance": 13
+    }
+  },
+  "id": "Pisaca",
+  "version": 1,
+  "name": "Pisaca",
+  "model": "models/Nocturne/Pisaca.glb",
+  "lore": "Espírito indiano associado a lugares sombrios.",
+  "description": "Espírito indiano associado a lugares sombrios.",
+  "nocturneSource": {
+    "modelCode": "0xa7",
+    "profileType": "compendium",
+    "originalSha256": "d74f872fedb0d10c69744c4fcc9e0db15ed61db1670c448263e224ff94d972ce",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "venom bite": "special_attack",
+    "sukunda": "special_attack",
+    "stun gaze": "special_attack",
+    "life drain": "special_attack",
+    "sonic wave": "special_attack",
+    "dekunda": "special_attack",
+    "mazionga": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

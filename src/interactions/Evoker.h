@@ -17,7 +17,7 @@ inline MotionInteraction evokerInteraction(InteractionManager &manager) {
                 if (target.available && target.id != actor.id &&
                     std::abs(actor.body.bottom() - target.body.bottom()) < 35 &&
                     std::abs(origin.x() - target.body.center().x()) < 240) {
-                    ctx.applyEffect({InteractionEffect::Damage, target.id, 3, 5});
+                    ctx.applyEffect({InteractionEffect::Damage, target.id, 3, 5, 0., {}, false, "feral bite"});
                     manager.spawn({InteractionParticle::Kind::Spark, target.body.center(),
                                    QPointF(15, -30), .35, 0xffa6d8e7});
                 }

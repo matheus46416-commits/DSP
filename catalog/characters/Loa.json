@@ -1,0 +1,168 @@
+{
+  "minLevel": 53,
+  "baseStats": {
+    "hp": 414,
+    "sp": 225,
+    "str": 16,
+    "mag": 22,
+    "vit": 16,
+    "agi": 12,
+    "luk": 7
+  },
+  "race": "Night",
+  "affinities": {
+    "expel": "weak",
+    "death": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 53
+    },
+    {
+      "name": "mamudo",
+      "unlockLevel": 53
+    },
+    {
+      "name": "tetraja",
+      "unlockLevel": 53
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 53
+    },
+    {
+      "name": "venom bite",
+      "unlockLevel": 54
+    },
+    {
+      "name": "stone gaze",
+      "unlockLevel": 55
+    },
+    {
+      "name": "last resort",
+      "unlockLevel": 56
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 57
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 58
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mamudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 15,
+      "chance": 25
+    },
+    "tetraja": {
+      "effect": "tetraja",
+      "target": "allies",
+      "cost": 15
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "venom bite": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 76,
+      "baseCritical": 24,
+      "status": "poison",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 18
+    },
+    "stone gaze": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 6
+    },
+    "last resort": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    }
+  },
+  "id": "Loa",
+  "version": 1,
+  "name": "Loa",
+  "model": "models/Nocturne/Loa.glb",
+  "lore": "Espírito da tradição vodu, intermediário com o mundo espiritual.",
+  "description": "Espírito da tradição vodu, intermediário com o mundo espiritual.",
+  "nocturneSource": {
+    "modelCode": "0xb0",
+    "profileType": "compendium",
+    "originalSha256": "b8c16a40f45ed7f5fb064c62424f700d541d3188ef933f6698cde04846c2e352",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mamudo": "special_attack",
+    "tetraja": "special_attack",
+    "dekunda": "special_attack",
+    "venom bite": "special_attack",
+    "mamudoon": "special_attack",
+    "debilitate": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 126
+}

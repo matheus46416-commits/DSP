@@ -1,0 +1,164 @@
+{
+  "minLevel": 61,
+  "baseStats": {
+    "hp": 462,
+    "sp": 258,
+    "str": 22,
+    "mag": 25,
+    "vit": 16,
+    "agi": 20,
+    "luk": 13
+  },
+  "race": "Fiend",
+  "affinities": {
+    "ice": "drain",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 61
+    },
+    {
+      "name": "soul divide",
+      "unlockLevel": 61
+    },
+    {
+      "name": "glacial blast",
+      "unlockLevel": 61
+    },
+    {
+      "name": "mana drain",
+      "unlockLevel": 62
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 63
+    },
+    {
+      "name": "megidola",
+      "unlockLevel": 64
+    },
+    {
+      "name": "mana surge",
+      "unlockLevel": 65
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 66
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "soul divide": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 30,
+      "cost": 30
+    },
+    "glacial blast": {
+      "element": "ice",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "freeze",
+      "chance": 15,
+      "cost": 25
+    },
+    "mana drain": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 0.5,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 2
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "megidola": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 37
+    },
+    "mana surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    }
+  },
+  "id": "BlackRider",
+  "version": 1,
+  "name": "Black Rider",
+  "model": "models/Nocturne/BlackRider.glb",
+  "lore": "Cavaleiro negro do Apocalipse, associado à escassez.",
+  "description": "Cavaleiro negro do Apocalipse, associado à escassez.",
+  "nocturneSource": {
+    "modelCode": "0xc6",
+    "profileType": "compendium",
+    "originalSha256": "1cb92cbe1ff849ad995058cc421dd744d7a113a5b1b9f48d1ac78409ef106a1b",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "soul divide": "special_attack",
+    "glacial blast": "special_attack",
+    "mana drain": "special_attack",
+    "mamudoon": "special_attack",
+    "megidola": "special_attack",
+    "megidolaon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

@@ -1,0 +1,165 @@
+{
+  "minLevel": 46,
+  "baseStats": {
+    "hp": 354,
+    "sp": 195,
+    "str": 16,
+    "mag": 19,
+    "vit": 13,
+    "agi": 8,
+    "luk": 10
+  },
+  "race": "Fairy",
+  "affinities": {
+    "physical": "resist",
+    "mind": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 46
+    },
+    {
+      "name": "heat wave",
+      "unlockLevel": 46
+    },
+    {
+      "name": "wooing",
+      "unlockLevel": 46
+    },
+    {
+      "name": "mediarama",
+      "unlockLevel": 46
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 47
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 48
+    },
+    {
+      "name": "tornado",
+      "unlockLevel": 49
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 50
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 51
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "heat wave": {
+      "element": "physical",
+      "power": 1.3,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 16
+    },
+    "wooing": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mediarama": {
+      "effect": "heal",
+      "target": "allies",
+      "heal": 0.5,
+      "cost": 20
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "target": "allies",
+      "cost": 45,
+      "barrier": "magic"
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 15,
+      "heal": 1
+    },
+    "tornado": {
+      "element": "force",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "cost": 25
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    }
+  },
+  "id": "Oberon",
+  "version": 1,
+  "name": "Oberon",
+  "model": "models/Nocturne/Oberon.glb",
+  "lore": "Rei das fadas, associado à corte feérica.",
+  "description": "Rei das fadas, associado à corte feérica.",
+  "nocturneSource": {
+    "modelCode": "0x36",
+    "profileType": "compendium",
+    "originalSha256": "46fee54fec124797a6303c0b8045e2478eb370675bc361b50197374c74383b10",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "heat wave": "special_attack",
+    "mediarama": "special_attack",
+    "makarakarn": "special_attack",
+    "diarahan": "special_attack",
+    "tornado": "special_attack",
+    "bufudyne": "special_attack",
+    "ziodyne": "special_attack"
+  },
+  "renderSize": 1.45,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

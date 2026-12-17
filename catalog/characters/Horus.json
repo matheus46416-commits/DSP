@@ -1,0 +1,142 @@
+{
+  "minLevel": 38,
+  "baseStats": {
+    "hp": 312,
+    "sp": 162,
+    "str": 12,
+    "mag": 16,
+    "vit": 14,
+    "agi": 21,
+    "luk": 10
+  },
+  "race": "Deity",
+  "affinities": {
+    "physical": "resist",
+    "expel": "repel",
+    "death": "weak",
+    "curse": "weak",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 38
+    },
+    {
+      "name": "watchful",
+      "unlockLevel": 38
+    },
+    {
+      "name": "mahama",
+      "unlockLevel": 38
+    },
+    {
+      "name": "mana gain",
+      "unlockLevel": 39
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 40
+    },
+    {
+      "name": "liftoma",
+      "unlockLevel": 41
+    },
+    {
+      "name": "mediarama",
+      "unlockLevel": 42
+    },
+    {
+      "name": "violet flash",
+      "unlockLevel": 43
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "watchful": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mahama": {
+      "effect": "death",
+      "cost": 15,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 30
+    },
+    "mana gain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "liftoma": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 12
+    },
+    "mediarama": {
+      "effect": "heal",
+      "target": "allies",
+      "heal": 0.5,
+      "cost": 20
+    },
+    "violet flash": {
+      "element": "bless",
+      "power": 1.5,
+      "cost": 10,
+      "target": "enemies"
+    }
+  },
+  "id": "Horus",
+  "version": 1,
+  "name": "Horus",
+  "model": "models/Nocturne/Horus.glb",
+  "lore": "Deus egípcio representado como falcão, associado à realeza.",
+  "description": "Deus egípcio representado como falcão, associado à realeza.",
+  "nocturneSource": {
+    "modelCode": "0x06",
+    "profileType": "compendium",
+    "originalSha256": "4a52097291c40d158dba9c0111975d1965c8f348ae01f0c19762fe1d8c5ecf22",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mahama": "special_attack",
+    "dekunda": "special_attack",
+    "mediarama": "special_attack",
+    "violet flash": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 152
+}

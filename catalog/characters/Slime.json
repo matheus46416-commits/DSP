@@ -1,49 +1,145 @@
 {
   "id": "Slime",
-  "lore": "Uma massa amorfa e gelatinosa nascida da falha na invocação ou fusão demoníaca. Desprovido de inteligência, rasteja lentamente dissolvendo matéria orgânica com seus fluidos ácidos.",
+  "lore": "Criatura viscosa recorrente no bestiário da série.",
   "name": "Slime",
   "race": "Foul",
-  "minLevel": 1,
+  "minLevel": 6,
   "baseStats": {
-    "hp": 60,
-    "sp": 20,
-    "str": 4,
-    "mag": 3,
-    "vit": 6,
-    "agi": 3,
-    "luk": 2
+    "hp": 54,
+    "sp": 33,
+    "str": 6,
+    "mag": 5,
+    "vit": 3,
+    "agi": 5,
+    "luk": 7
   },
   "affinities": {
-    "physical": "resist"
+    "physical": "resist",
+    "fire": "weak",
+    "expel": "weak",
+    "death": "null",
+    "curse": "null",
+    "bless": "weak"
   },
-  "description": "Gosma básica.",
+  "description": "Criatura viscosa recorrente no bestiário da série.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 1
+      "unlockLevel": 6
+    },
+    {
+      "name": "deathtouch",
+      "unlockLevel": 6
+    },
+    {
+      "name": "feral bite",
+      "unlockLevel": 6
+    },
+    {
+      "name": "sukunda",
+      "unlockLevel": 7
+    },
+    {
+      "name": "last resort",
+      "unlockLevel": 8
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 9
+    },
+    {
+      "name": "sonic wave",
+      "unlockLevel": 10
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
+    },
+    "deathtouch": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 1.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 5
+    },
+    "feral bite": {
+      "element": "physical",
+      "power": 1.4,
+      "cost": 0,
+      "physical": true,
+      "hpPercent": 12
+    },
+    "sukunda": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -1
+    },
+    "last resort": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "sonic wave": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 20,
+      "cost": 9
     }
   },
-  "model": "models/Slime/Slime.dae",
+  "model": "models/Nocturne/Slime.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
-    "victory"
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "clipPath": "animations/slime.json",
-  "renderSize": 2.3,
-  "viewportScale": 0.75,
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
   "airborne": false,
   "version": 1,
   "portrait": "catalog/portraits/Slime.png",
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x87",
+    "profileType": "compendium",
+    "originalSha256": "6b81413e160ab40cae1ed94d800f9ca1aebc1ee36493b7431838e8a803803e42",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "deathtouch": "special_attack",
+    "feral bite": "special_attack",
+    "sukunda": "special_attack",
+    "war cry": "special_attack",
+    "sonic wave": "special_attack"
+  },
+  "targetHeightPx": 84
 }

@@ -4,8 +4,11 @@
 #include "phase2_frost_reference.h"
 #include <cstdlib>
 #include <cstdio>
+#include <source_location>
 using namespace dsp;
-static void check(bool ok) { if (!ok) { std::fputs("rule migration mismatch\n", stderr); std::abort(); } }
+static void check(bool ok, std::source_location at = std::source_location::current()) {
+    if (!ok) { std::fprintf(stderr, "rule migration mismatch: line %u\n", at.line()); std::abort(); }
+}
 struct Trace {
     std::vector<EffectRequest> effects;
     std::vector<std::pair<int,int>> randomCalls;
@@ -47,11 +50,24 @@ void compare(Old oldFactory, New newFactory, InteractionContext context) {
     }
 }
 static ImmediateInteraction external(InteractionManager &m, const QString &species) {
-    QFile f(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/characters/"+species+".json");
-    check(f.open(QIODevice::ReadOnly));
+    // Historical comparison fixtures must not depend on the editable roster.
+    const QString path = QStringLiteral(JACKFROST_SOURCE_DIR) + "/tests/fixtures/" + species + "-rule.json";
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) {
+        std::fprintf(stderr, "Cannot open rule for %s: %s\n",
+                     qPrintable(species), qPrintable(f.errorString()));
+        std::abort();
+    }
+    const auto document = QJsonDocument::fromJson(f.readAll());
+    check(document.isObject());
+    const auto object = document.object();
     QString error;
-    auto rule=parseExternalRule(QJsonDocument(QJsonDocument::fromJson(f.readAll()).object().value("externalInteraction").toObject()).toJson(),species,error);
-    check(rule.has_value()); return composeRule(m,std::move(*rule));
+    auto rule = parseExternalRule(QJsonDocument(object).toJson(), species, error);
+    if (!rule) {
+        std::fprintf(stderr, "Cannot parse rule for %s: %s\n", qPrintable(species), qPrintable(error));
+        std::abort();
+    }
+    return composeRule(m,std::move(*rule));
 }
 int main() {
     std::array actors{InteractionDemon{"actor","Angel",{100,100,20,20}}, InteractionDemon{"left","Archangel",{75,100,20,20}}, InteractionDemon{"right","Metatron",{125,100,20,20}}, InteractionDemon{"drag","Pixie",{100,100,20,20},true}, InteractionDemon{"off","Pixie",{100,100,20,20},false,false}, InteractionDemon{"vertical","Pixie",{100,240,20,20}}, InteractionDemon{"far","Pixie",{500,500,20,20}}};

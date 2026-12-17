@@ -46,7 +46,7 @@ public:
                 manager.spawn({InteractionParticle::Kind::Ray, origin + delta * (i / 9.) +
                                QPointF(0, i % 2 ? 4 : -4), {}, .32, 0xffffdf52});
             struck.insert(nearest->id);
-            ctx.applyEffect({InteractionEffect::Damage, nearest->id, 26 - hop * 4, 26 - hop * 4});
+            ctx.applyEffect({InteractionEffect::Damage, nearest->id, 26 - hop * 4, 26 - hop * 4, 0., {}, false, "zio"});
             from = nearest->body.center();
         }
         return InteractionPhase::Cooldown;

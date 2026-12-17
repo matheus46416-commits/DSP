@@ -161,5 +161,6 @@
   "alignment": "Chaos",
   "version": 1,
   "portrait": "catalog/portraits/Herobrine.png",
-  "visual": {}
+  "visual": {},
+  "targetHeightPx": 128
 }

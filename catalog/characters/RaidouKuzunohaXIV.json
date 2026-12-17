@@ -1,0 +1,226 @@
+{
+  "minLevel": 80,
+  "baseStats": {
+    "hp": 612,
+    "sp": 306,
+    "str": 25,
+    "mag": 22,
+    "vit": 22,
+    "agi": 25,
+    "luk": 16
+  },
+  "race": "Summoner",
+  "affinities": {
+    "physical": "resist",
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "null",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 80
+    },
+    {
+      "name": "boogie-woogie",
+      "unlockLevel": 80
+    },
+    {
+      "name": "enter yoshitsune",
+      "unlockLevel": 80
+    },
+    {
+      "name": "mishaguji raiden",
+      "unlockLevel": 80
+    },
+    {
+      "name": "hitokoto storm",
+      "unlockLevel": 80
+    },
+    {
+      "name": "raptor guardian",
+      "unlockLevel": 80
+    },
+    {
+      "name": "provoke",
+      "unlockLevel": 80
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 80
+    },
+    {
+      "name": "arbitration",
+      "unlockLevel": 80
+    },
+    {
+      "name": "mokoi boomerang",
+      "unlockLevel": 81
+    },
+    {
+      "name": "tekisatsu",
+      "unlockLevel": 82
+    },
+    {
+      "name": "raidou the eternal",
+      "unlockLevel": 83
+    },
+    {
+      "name": "jiraiya dance",
+      "unlockLevel": 84
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "boogie-woogie": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.0667,
+      "target": "enemy",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 97,
+      "baseCritical": 13,
+      "cost": 3
+    },
+    "enter yoshitsune": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.2,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 100,
+      "baseCritical": 50,
+      "cost": 0,
+      "hpPercent": 9
+    },
+    "mishaguji raiden": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "hitokoto storm": {
+      "element": "force",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 25
+    },
+    "raptor guardian": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 10
+    },
+    "provoke": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "arbitration": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mokoi boomerang": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.8333,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 100,
+      "baseCritical": 4,
+      "status": "panic",
+      "chance": 30,
+      "cost": 10
+    },
+    "tekisatsu": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "raidou the eternal": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "jiraiya dance": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 40
+    }
+  },
+  "id": "RaidouKuzunohaXIV",
+  "version": 1,
+  "name": "Raidou Kuzunoha XIV",
+  "model": "models/Nocturne/RaidouKuzunohaXIV.glb",
+  "lore": "Invocador de demônios que substitui Dante na edição Chronicle.",
+  "description": "Invocador de demônios que substitui Dante na edição Chronicle.",
+  "nocturneSource": {
+    "modelCode": "0xc0r",
+    "profileType": "compendium",
+    "originalSha256": "cde0761af23b4e176fac437a82129148a5dbd308f25fb22d3f0d78ff7a622b4e",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "boogie-woogie": "special_attack",
+    "enter yoshitsune": "special_attack",
+    "mishaguji raiden": "special_attack",
+    "hitokoto storm": "special_attack",
+    "mokoi boomerang": "special_attack",
+    "jiraiya dance": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 132
+}

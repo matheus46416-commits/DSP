@@ -8,8 +8,8 @@ static void check(bool ok) { if(!ok) { std::fputs("external rule mismatch\n",std
 int main() {
     for(const QString &species:{QString("Pixie"),QString("HighPixie")}) {
         QString error;
-        QFile f(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/characters/"+species+".json"); check(f.open(QIODevice::ReadOnly));
-        auto rule=parseExternalRule(QJsonDocument(QJsonDocument::fromJson(f.readAll()).object().value("externalInteraction").toObject()).toJson(),species,error);
+        QFile f(QStringLiteral(JACKFROST_SOURCE_DIR)+"/tests/fixtures/"+species+"-rule.json"); check(f.open(QIODevice::ReadOnly));
+        auto rule=parseExternalRule(QJsonDocument(QJsonDocument::fromJson(f.readAll()).object()).toJson(),species,error);
         check(rule.has_value());
         auto a=std::make_unique<InteractionManager>(), b=std::make_unique<InteractionManager>();
         auto old=pixieInteraction(*a,species,species=="Pixie"?20:35), now=composeRule(*b,std::move(*rule));

@@ -1,0 +1,150 @@
+{
+  "minLevel": 80,
+  "baseStats": {
+    "hp": 606,
+    "sp": 330,
+    "str": 17,
+    "mag": 30,
+    "vit": 21,
+    "agi": 17,
+    "luk": 15
+  },
+  "race": "Night",
+  "affinities": {
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 80
+    },
+    {
+      "name": "allure",
+      "unlockLevel": 81
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 82
+    },
+    {
+      "name": "life drain",
+      "unlockLevel": 83
+    },
+    {
+      "name": "hell fang",
+      "unlockLevel": 84
+    },
+    {
+      "name": "mana surge",
+      "unlockLevel": 85
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 86
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "allure": {
+      "effect": "status",
+      "cost": 13,
+      "target": "enemy",
+      "status": "charm",
+      "chance": 40
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "life drain": {
+      "element": "almighty",
+      "power": 1.35,
+      "cost": 10,
+      "hpDrain": 0.5,
+      "mpDrain": 0.35
+    },
+    "hell fang": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.8667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 55,
+      "baseCritical": 45,
+      "cost": 0,
+      "hpPercent": 15
+    },
+    "mana surge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    }
+  },
+  "id": "Lilith",
+  "version": 1,
+  "name": "Lilith",
+  "model": "models/Nocturne/Lilith.glb",
+  "lore": "Figura do folclore judaico associada à noite.",
+  "description": "Figura do folclore judaico associada à noite.",
+  "nocturneSource": {
+    "modelCode": "0x72",
+    "profileType": "compendium",
+    "originalSha256": "3de8998ae67dd3d7109fd4bd7221d47f0edfde4e1c6eeef4e699697327ec21f0",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "allure": "special_attack",
+    "maziodyne": "special_attack",
+    "life drain": "special_attack",
+    "hell fang": "special_attack",
+    "megidolaon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 152
+}

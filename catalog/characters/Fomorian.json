@@ -1,0 +1,152 @@
+{
+  "minLevel": 18,
+  "baseStats": {
+    "hp": 192,
+    "sp": 75,
+    "str": 8,
+    "mag": 7,
+    "vit": 14,
+    "agi": 4,
+    "luk": 5
+  },
+  "race": "Night",
+  "affinities": {
+    "ice": "null",
+    "elec": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 18
+    },
+    {
+      "name": "bufu",
+      "unlockLevel": 18
+    },
+    {
+      "name": "lullaby",
+      "unlockLevel": 18
+    },
+    {
+      "name": "lunge",
+      "unlockLevel": 19
+    },
+    {
+      "name": "life bonus",
+      "unlockLevel": 20
+    },
+    {
+      "name": "kidnap",
+      "unlockLevel": 21
+    },
+    {
+      "name": "mabufu",
+      "unlockLevel": 22
+    },
+    {
+      "name": "berserk",
+      "unlockLevel": 23
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "bufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 3,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 20
+    },
+    "lullaby": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "sleep",
+      "chance": 70,
+      "cost": 6
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.25,
+      "cost": 0,
+      "target": "enemy",
+      "hpPercent": 10,
+      "critical": 22,
+      "physical": true
+    },
+    "life bonus": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "kidnap": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mabufu": {
+      "element": "ice",
+      "power": 1,
+      "cost": 8,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 10
+    },
+    "berserk": {
+      "element": "physical",
+      "power": 0.75,
+      "target": "random",
+      "physical": true,
+      "baseCritical": 13,
+      "cost": 0,
+      "hpPercent": 13
+    }
+  },
+  "id": "Fomorian",
+  "version": 1,
+  "name": "Fomorian",
+  "model": "models/Nocturne/Fomorian.glb",
+  "lore": "Integrante de um povo sobrenatural da mitologia irlandesa.",
+  "description": "Integrante de um povo sobrenatural da mitologia irlandesa.",
+  "nocturneSource": {
+    "modelCode": "0x77",
+    "profileType": "compendium",
+    "originalSha256": "705f581704548f025fc6cd402d8163531ce3f0027b89b969f6338ce8d6def896",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "bufu": "special_attack",
+    "lullaby": "special_attack",
+    "lunge": "special_attack",
+    "mabufu": "special_attack",
+    "berserk": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

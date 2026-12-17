@@ -1,0 +1,113 @@
+{
+  "minLevel": 64,
+  "baseStats": {
+    "hp": 534,
+    "sp": 252,
+    "str": 25,
+    "mag": 20,
+    "vit": 25,
+    "agi": 10,
+    "luk": 16
+  },
+  "race": "Entity",
+  "affinities": {
+    "physical": "null",
+    "ice": "null",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 64
+    },
+    {
+      "name": "drain attack",
+      "unlockLevel": 65
+    },
+    {
+      "name": "phys drain",
+      "unlockLevel": 66
+    },
+    {
+      "name": "recarmdra",
+      "unlockLevel": 67
+    },
+    {
+      "name": "hades blast",
+      "unlockLevel": 68
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "drain attack": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "phys drain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "recarmdra": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "hades blast": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.3667,
+      "target": "enemies",
+      "physical": true,
+      "baseAccuracy": 90,
+      "baseCritical": 43,
+      "cost": 0,
+      "hpPercent": 32
+    }
+  },
+  "id": "Albion",
+  "version": 1,
+  "name": "Albion",
+  "model": "models/Nocturne/Albion.glb",
+  "lore": "Gigante primordial associado à tradição literária britânica.",
+  "description": "Gigante primordial associado à tradição literária britânica.",
+  "nocturneSource": {
+    "modelCode": "0x9b",
+    "profileType": "compendium",
+    "originalSha256": "34c251b9bd5b8e3bccaed57b748363164b759b15674f98b0155b22782099c3c0",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hades blast": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 205
+}

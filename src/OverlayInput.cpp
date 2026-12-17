@@ -14,7 +14,10 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
     if (event->button() == Qt::LeftButton && m_introFinished && m_action != "exorcise" &&
         acceptsVisualInput(event->position().toPoint())) {
         m_leftPressed = true;
-        m_dragging = !m_reportRect.contains(event->position().toPoint());
+        // Post-battle clicks are presentation controls, not drag gestures.
+        // Do not acquire/release native mouse capture while a notice is active.
+        m_dragging = !m_levelBlocked && activeUnlockNotice().isEmpty() &&
+                     battleReport.isEmpty() && !m_reportRect.contains(event->position().toPoint());
         m_dragMoved = false;
         m_pressGlobal = event->globalPosition().toPoint();
         m_dragOffset = event->globalPosition().toPoint() - frameGeometry().topLeft();
@@ -31,26 +34,83 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
     QOpenGLWidget::mousePressEvent(event);
 }
 
+QSizeF OverlayWidget::heightReferenceScreen() const {
+    const auto *display=screen();
+    if (!display) display=QGuiApplication::primaryScreen();
+    return display ? QSizeF(display->availableGeometry().size()) : QSizeF(1920,1080);
+}
 void OverlayWidget::setViewportScale(float scale) {
+    const QPoint previousOrigin=canvasOriginOffset();
+    const bool scaleChanged = m_viewportScale != scale;
     m_viewportScale = scale;
     const QSize base = OverlaySize * scale;
     m_visualPadding = dsp::visualPadding(m_visual, QSizeF(base));
-    if (m_visual.value("autoExpand").toBool(false)) {
+    if (m_targetHeightPx>0) {
+        // Reserve room for the new target before the first painted frame.
+        m_visualPadding=std::max(m_visualPadding, std::max(0,m_targetHeightPx+40-base.height()/2));
+    }
+    if (m_visual.value("autoExpand").toBool(false) || m_characterSize!=1.F || m_targetHeightPx>0) {
         double extra = m_visualPadding;
         for (auto it = m_spriteFrames.cbegin(); it != m_spriteFrames.cend(); ++it) {
             const auto metadata = m_frameMetadata.value(it.key());
             for (qsizetype i = 0; i < it.value().size(); ++i) {
                 const auto frame = metadata.value(i);
-                const auto dimensions = dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key()) * frame.scale;
+                const auto dimensions = (m_targetHeightPx>0
+                    ? QSizeF(it.value()[i].size())*m_spriteScale
+                    : dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key(),m_characterSize)) * frame.scale;
                 const auto offset = dsp::visualModelOffset(m_visual, it.key()) + frame.offset;
-                extra = std::max(extra, dsp::visualFrameExtent(dimensions, offset));
+                if (m_targetHeightPx>0) {
+                    // Bound the actual sprite around its floor anchor rather
+                    // than allocating several times its height on every side.
+                    const double left=base.width()/2.-dimensions.width()*frame.anchor.x()+offset.x();
+                    const double top=RestingBounds.bottom()*m_viewportScale-dimensions.height()*frame.anchor.y()+offset.y();
+                    extra=std::max({extra,-left,-top,left+dimensions.width()-base.width(),
+                        top+dimensions.height()+40.-base.height(),0.});
+                } else extra = std::max(extra, dsp::visualFrameExtent(dimensions, offset));
             }
         }
         const auto hit = dsp::visualHitbox(m_visual, QRectF(QPointF(), QSizeF(base)));
         if (hit.isValid()) extra = std::max(extra, std::max(hit.width(), hit.height()) + 2 * QLineF(hit.center(), QRectF(QPointF(), QSizeF(base)).center()).length());
         m_visualPadding = int(std::clamp(std::ceil(extra), 0., 768.));
     }
+    m_visualPadding = std::max({m_visualPadding,dsp::animationCanvasPadding(m_visual),m_animationPadding});
     setFixedSize(base + QSize(2*m_visualPadding,2*m_visualPadding));
+    const QPoint displacement=previousOrigin-canvasOriginOffset();
+    if(!displacement.isNull()) {
+        if(m_sampledHead) *m_sampledHead-=QPointF(displacement);
+        if(isVisible()) move(pos()+displacement);
+    }
+    if (scaleChanged || !displacement.isNull()) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
+    if (scaleChanged) { m_groundFoot.reset(); m_presentedY.reset(); }
+    if (m_desktopPosition && !isDragging()) setDesktopPosition(*m_desktopPosition);
+    updateInputMask();
+    m_feetSampleClock.invalidate();
+}
+
+void OverlayWidget::setDesktopPosition(QPoint logical) {
+    m_desktopPosition=logical;
+    if (isDragging()) { m_lastRequestedWindowPos.reset(); return; }
+    const QPoint target=logical-canvasOriginOffset();
+    // Do not continuously fight the window manager over a large transparent
+    // canvas. A new physical position or canvas origin is a new request.
+    if (!m_lastRequestedWindowPos || *m_lastRequestedWindowPos!=target) {
+        m_lastRequestedWindowPos=target;
+        move(target);
+    }
+}
+void OverlayWidget::expandCanvasIfNeeded(const QRectF &projected) {
+    if(!projected.isValid()) return;
+    const double over=std::max({0.,-projected.left(),-projected.top(),
+                              projected.right()-width(),projected.bottom()-height()});
+    if(over<=0. || m_visualPadding>=768 || m_canvasResizeQueued) return;
+    m_canvasResizeQueued=true;
+    const int wanted=dsp::boundedCanvasPadding(m_visualPadding+over+48.);
+    QTimer::singleShot(0,this,[this,wanted]{
+        m_canvasResizeQueued=false;
+        m_animationPadding=std::max(m_animationPadding,wanted);
+        setViewportScale(m_viewportScale);
+        update();
+    });
 }
 
 QRect OverlayWidget::spawnBounds(float scale) {
@@ -95,7 +155,7 @@ void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
         // Keep the resting silhouette on the monitor, while allowing transparent
         // padding outside its edges. Apply equally to native and Qt input.
         const QScreen *target = QGuiApplication::screenAt(cursor);
-        position = constrainPosition(position, target, m_viewportScale);
+        position = constrainPosition(position + canvasOriginOffset(), target, m_viewportScale) - canvasOriginOffset();
 #endif
         move(position);
         if (onMoved)
@@ -134,6 +194,10 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
         m_dragging = false;
         setCursor(acceptsVisualInput(event->position().toPoint()) ? Qt::OpenHandCursor : Qt::ArrowCursor);
         event->accept();
+        if (!m_dragMoved && !activeUnlockNotice().isEmpty()) {
+            if (onAction) onAction("skip-unlock");
+            return;
+        }
         if (!m_dragMoved && !battleReport.isEmpty()) {
             if (onAction)
                 onAction("dismiss-report");
@@ -160,6 +224,7 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
 
 
 void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
+    if (m_visual != visual) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_groundFoot.reset(); m_presentedY.reset(); }
     m_visual = visual;
     refreshRenderInterval();
     setViewportScale(m_viewportScale);
@@ -184,9 +249,19 @@ bool OverlayWidget::acceptsVisualInput(QPoint point) const {
 #endif
     // The independent X11 input shape deliberately clears QWidget's visual mask.
     const QVariant nativeRegion = property("_dspInputRegion");
+#ifdef Q_OS_LINUX
+    // Native input changes follow the completed frame on the GUI event loop.
+    if(!rect().contains(point) || !m_hasMaskSample)return false;
+    const QRegion input=nativeRegion.isValid() ? m_visibleShape : qtPresentationMask(m_visibleShape);
+#else
     const QRegion input = nativeRegion.isValid() ? nativeRegion.value<QRegion>() : mask();
+#endif
     if (!input.contains(point)) return false;
     if (m_reportRect.contains(point)) return true;
+    // Imported models already have an exact alpha-derived region. A fallback
+    // rectangular hitbox based on an old body sample must not reject pixels
+    // of wide or asymmetrical models that are actually visible.
+    if (m_clips.usesImportedAnimations() && m_visibleShape.contains(point)) return true;
     const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visualShape().boundingRect()));
     return !hit.isValid() || hit.contains(QPointF(point));
 }

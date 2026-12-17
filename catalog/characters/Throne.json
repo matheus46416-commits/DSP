@@ -1,0 +1,153 @@
+{
+  "minLevel": 64,
+  "baseStats": {
+    "hp": 492,
+    "sp": 258,
+    "str": 18,
+    "mag": 22,
+    "vit": 18,
+    "agi": 15,
+    "luk": 15
+  },
+  "race": "Divine",
+  "affinities": {
+    "fire": "drain",
+    "ice": "weak",
+    "expel": "repel",
+    "death": "weak",
+    "curse": "weak",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 64
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 64
+    },
+    {
+      "name": "prominence",
+      "unlockLevel": 64
+    },
+    {
+      "name": "brainwash",
+      "unlockLevel": 64
+    },
+    {
+      "name": "mediarahan",
+      "unlockLevel": 65
+    },
+    {
+      "name": "mute gaze",
+      "unlockLevel": 66
+    },
+    {
+      "name": "holy wrath",
+      "unlockLevel": 67
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 68
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "prominence": {
+      "element": "fire",
+      "power": 1.45,
+      "cost": 30,
+      "target": "random",
+      "hits": 3
+    },
+    "brainwash": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mediarahan": {
+      "effect": "heal",
+      "target": "allies",
+      "cost": 35,
+      "heal": 1
+    },
+    "mute gaze": {
+      "effect": "status",
+      "target": "enemy",
+      "status": "mute",
+      "chance": 40,
+      "cost": 5
+    },
+    "holy wrath": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 36
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    }
+  },
+  "id": "Throne",
+  "version": 1,
+  "name": "Throne",
+  "model": "models/Nocturne/Throne.glb",
+  "lore": "Ordem angelical associada à justiça e à autoridade divina.",
+  "description": "Ordem angelical associada à justiça e à autoridade divina.",
+  "nocturneSource": {
+    "modelCode": "0x3e",
+    "profileType": "compendium",
+    "originalSha256": "47938004cea1e9f3f8e2a4836e20cc0d3f961f5543f2fb6614144054fbd4b97e",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mahamaon": "special_attack",
+    "prominence": "special_attack",
+    "mediarahan": "special_attack",
+    "mute gaze": "special_attack",
+    "debilitate": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 152
+}

@@ -12,7 +12,7 @@ inline MotionInteraction judgeInteraction(InteractionManager &manager) {
             else if (roll <= 4)
                 ctx.applyEffect({InteractionEffect::Freeze, target.id, 0, 0, 1.5});
             else
-                ctx.applyEffect({InteractionEffect::Damage, target.id, roll * 4, roll * 4});
+                ctx.applyEffect({InteractionEffect::Damage, target.id, roll * 4, roll * 4, 0., {}, false, "hades blast"});
             manager.spawn({InteractionParticle::Kind::Alert, target.body.center() - QPoint(0, 20),
                            QPointF(0, -24), .5, 0xfff4eee9});
         }};

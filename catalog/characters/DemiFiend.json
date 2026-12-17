@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "id": "DemiFiend",
+  "name": "Demi-Fiend",
+  "race": "Fiend",
+  "alignment": "Neutral",
+  "description": "Protagonista de Nocturne transformado em híbrido humano e demoníaco após a Concepção.",
+  "lore": "Protagonista de Nocturne, transformado em meio-demônio após a Concepção. Evolui ao longo da jornada e adquire habilidades dos Magatama.",
+  "minLevel": 1,
+  "baseStats": {
+    "hp": 18,
+    "sp": 9,
+    "str": 2,
+    "mag": 2,
+    "vit": 2,
+    "agi": 2,
+    "luk": 2
+  },
+  "affinities": {},
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 1
+    },
+    {
+      "name": "focus",
+      "unlockLevel": 23
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 24
+    },
+    {
+      "name": "deadly fury",
+      "unlockLevel": 65
+    },
+    {
+      "name": "freikugel",
+      "unlockLevel": 80
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "focus": {
+      "effect": "focus",
+      "cost": 5,
+      "target": "self"
+    },
+    "war cry": {
+      "effect": "stage",
+      "stage": "attack",
+      "delta": -2,
+      "cost": 40,
+      "target": "enemies"
+    },
+    "deadly fury": {
+      "element": "physical",
+      "power": 1.5,
+      "hpPercent": 32,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "baseCritical": 35
+    },
+    "freikugel": {
+      "element": "almighty",
+      "power": 2,
+      "hpPercent": 17,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "ignoreResistance": true
+    }
+  },
+  "model": "models/Demi-Fiend.glb",
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "focus": "special_attack",
+    "war cry": "special_attack",
+    "deadly fury": "special_attack",
+    "freikugel": "special_attack"
+  },
+  "reservedAnimationClips": [
+    "b06",
+    "b07",
+    "b08",
+    "b0a",
+    "b0c",
+    "b0d",
+    "b0e",
+    "b10",
+    "b11",
+    "b12",
+    "b13",
+    "b14",
+    "b15",
+    "b16",
+    "b17",
+    "b18"
+  ],
+  "unassignedAnimationClips": [
+    "b1a"
+  ],
+  "renderSize": 2.4,
+  "viewportScale": 1,
+  "airborne": false,
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x00",
+    "profileType": "protagonist_existing",
+    "originalSha256": "36ed78f623d0f19569732526eb61d876bc58c1ab4d075a86139342570544958f",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "progressionModel": "nocturne_protagonist",
+  "targetHeightPx": 132
+}

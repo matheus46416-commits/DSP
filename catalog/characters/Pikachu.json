@@ -99,5 +99,8 @@
   "viewportScale": 0.75,
   "airborne": false,
   "version": 1,
-  "visual": {}
+  "visual": {
+    "spriteFitHeight": 185,
+    "spriteFitWidth": 220
+  }
 }

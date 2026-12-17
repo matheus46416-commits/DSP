@@ -11,7 +11,7 @@ inline MotionInteraction metaKnightInteraction(InteractionManager &manager) {
             if (now < .46)
                 moveTowards(ctx, actor, target.body.center(), (now - before) * 280.);
             else if (before < .46 && actor.body.adjusted(-28, -28, 28, 28).intersects(target.body))
-                ctx.applyEffect({InteractionEffect::Damage, target.id, 20, 29});
+                ctx.applyEffect({InteractionEffect::Damage, target.id, 20, 29, 0., {}, false, "tempest"});
         }};
 }
 }

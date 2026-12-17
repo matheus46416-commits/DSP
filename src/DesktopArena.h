@@ -1,4 +1,5 @@
 #pragma once
+#include "ArenaCatalog.h"
 #include <QApplication>
 #include <QCloseEvent>
 #include <QGuiApplication>
@@ -18,10 +19,15 @@
 namespace dsp {
 
 class DesktopArena final : public QWidget {
-    QList<QImage> animationFrames;
-    int animationIndex = 0;
-    QRect animationRect;
-    int animationIntervalMs = 100;
+    struct AnimationLayer {
+        ArenaTimeline timeline;
+        qsizetype index = 0;
+        QRect rect;
+    };
+    QList<AnimationLayer> layers;
+    ArenaTimeline background;
+    qsizetype backgroundIndex=0;
+    QElapsedTimer animationClock;
     QPixmap cachedBackdrop;
     QImage stage;
     static constexpr int fadeDurationMs = 450;
@@ -29,6 +35,8 @@ class DesktopArena final : public QWidget {
     qreal opacity = 0.;
     qreal fadeFrom = 0.;
     QElapsedTimer elapsed;
+    bool fadeFrameDelivered = false;
+    qreal fadeInitialProgress = 0.;
     QTimer refresh;
 #ifdef Q_OS_WIN
     HWND host = nullptr;
@@ -37,18 +45,7 @@ class DesktopArena final : public QWidget {
 #endif
 
 public:
-    static const QList<QPair<QString, QString>> &choices() {
-        static const QList<QPair<QString, QString>> arenas{
-            {"temple", "Templo"}, {"cemetery", "Cemitério"}, {"tower", "Torre"},
-            {"pit", "Poço"}, {"rooftop", "Telhado"}, {"sanctuary", "Santuário"},
-            {"vortex", "Vórtice laranja"}, {"cavern", "Caverna"}, {"bridge", "Cidade"},
-            {"desert", "Deserto"}, {"throne", "Salão do Trono"},
-            {"waterfront", "Margem da Cidade"}, {"blue-vortex", "Vórtice azul"},
-            {"inferno", "Inferno"}};
-        return arenas;
-    }
-
-    explicit DesktopArena(QString arena = {}, const QStringList &extra = {})
+    explicit DesktopArena(const ArenaDefinition &arena)
         : QWidget(nullptr, Qt::FramelessWindowHint | Qt::Tool | Qt::WindowDoesNotAcceptFocus |
             Qt::WindowTransparentForInput
 #ifndef Q_OS_WIN
@@ -58,15 +55,21 @@ public:
         setAttribute(Qt::WA_ShowWithoutActivating);
         setAttribute(Qt::WA_OpaquePaintEvent);
         setAttribute(Qt::WA_NativeWindow);
-        if (arena.isEmpty())
-            arena = drawBattleArena(extra);
-        stage.load(":/vfx/arena/" + arena + (arena.startsWith("boss-") ? ".jpg" : ".png"));
-        if (arena == "temple")
-            loadAnimation("flame", 12, QRect(381, 84, 39, 75), 100);
-        else if (arena == "desert")
-            loadAnimation("cyrax", 5, QRect(111, 142, 40, 40), 160);
-        else if (arena == "waterfront")
-            loadAnimation("water", 16, QRect(0, 161, stage.width(), 50), 100);
+        setProperty("dspArenaId",arena.id);
+        if (!arena.background.gif.isEmpty() || !arena.background.sheet.isEmpty()) {
+            background=decodeArenaAnimation(arena.background);
+            if (!background.frames.isEmpty()) stage=background.frames.first();
+        } else {
+            stage.load(arena.image);
+        }
+        for (const auto &definition : arena.animations) {
+            AnimationLayer layer;
+            layer.rect=definition.animationRect;
+            layer.timeline=decodeArenaAnimation(definition);
+            if (!layer.timeline.frames.isEmpty()) layers.append(layer);
+            else qWarning()<<"DSP arena: animation decode failed"<<arena.id;
+        }
+        refresh.setTimerType(Qt::PreciseTimer);
         refresh.setInterval(16);
         connect(&refresh, &QTimer::timeout, this, [this] {
             if (!attached()) {
@@ -74,14 +77,41 @@ public:
                 refresh.stop();
                 return;
             }
-            if (!fadingOut && opacity >= 1.) {
-                if (!animationFrames.isEmpty()) {
-                    animationIndex = (animationIndex + 1) % animationFrames.size();
-                    update();
+            if (animationClock.isValid()) {
+                bool changed=false;
+                const auto now=animationClock.elapsed();
+                if (!background.frames.isEmpty()) {
+                    const auto index=background.indexAt(now);
+                    if (index!=backgroundIndex) {
+                        backgroundIndex=index;
+                        stage=background.frames.at(index);
+                        cachedBackdrop=QPixmap();
+                        changed=true;
+                    }
                 }
-                return;
+                for (auto &layer : layers) {
+                    const auto index=layer.timeline.indexAt(now);
+                    if (index!=layer.index) {
+                        layer.index=index;
+                        changed=true;
+                    }
+                }
+                if (changed) update();
             }
-            const qreal progress = std::clamp(elapsed.elapsed() / qreal(fadeDurationMs), 0., 1.);
+            if (!fadingOut && opacity >= 1.) return;
+            // Anchor the remaining transition to the first delivered frame,
+            // not to a deadline that may already have expired while the GUI
+            // thread was busy. A late first frame must remain visible long
+            // enough for the compositor to present it.
+            if (!fadeFrameDelivered) {
+                fadeInitialProgress = std::clamp(elapsed.elapsed() / qreal(fadeDurationMs), .1, .5);
+                fadeFrameDelivered = true;
+                elapsed.restart();
+            }
+            constexpr qint64 firstFrameHoldMs = 64;
+            const qreal progress = std::clamp(
+                fadeInitialProgress + std::max(qint64(0), elapsed.elapsed() - firstFrameHoldMs) /
+                    qreal(fadeDurationMs), fadeInitialProgress, 1.);
             const qreal eased = progress * progress * (3. - 2. * progress);
             applyOpacity(fadeFrom + ((fadingOut ? 0. : 1.) - fadeFrom) * eased);
             if (progress >= 1.) {
@@ -89,10 +119,8 @@ public:
                     hide();
                     refresh.stop();
                 } else {
-                    if (animationFrames.isEmpty())
+                    if (layers.isEmpty() && background.frames.size()<=1)
                         refresh.stop();
-                    else
-                        refresh.setInterval(animationIntervalMs);
                 }
             }
         });
@@ -104,6 +132,7 @@ public:
         fadingOut = true;
         fadeFrom = opacity;
         refresh.setInterval(16);
+        fadeFrameDelivered = false;
         elapsed.restart();
         refresh.start();
     }
@@ -163,7 +192,9 @@ public:
         lowerWindow(native->display(), winId());
         flush(native->display());
 #endif
+        fadeFrameDelivered = false;
         elapsed.start();
+        animationClock.start();
         refresh.start();
         return true;
     }
@@ -173,10 +204,12 @@ protected:
         QPainter p(this);
         if (cachedBackdrop.size() != size())
             cachedBackdrop = QPixmap::fromImage(stage.scaled(size(), Qt::IgnoreAspectRatio));
+        p.fillRect(rect(),Qt::black);
         p.drawPixmap(rect(), cachedBackdrop);
-        if (!animationFrames.isEmpty()) {
+        if (!layers.isEmpty()) {
             p.scale(double(width()) / stage.width(), double(height()) / stage.height());
-            p.drawImage(animationRect, animationFrames[animationIndex]);
+            for (const auto &layer : layers)
+                p.drawImage(layer.rect, layer.timeline.frames.at(layer.index));
         }
 
     }
@@ -184,37 +217,6 @@ protected:
     void closeEvent(QCloseEvent *event) override { event->ignore(); }
 
 private:
-    static QString drawBattleArena(const QStringList &extra) {
-        static QStringList remaining;
-        static QString lastArena;
-        static QStringList previousExtra;
-        if (previousExtra != extra) {
-            remaining.clear();
-            previousExtra = extra;
-        }
-        if (remaining.isEmpty()) {
-            for (const auto &choice : choices())
-                remaining.append(choice.first);
-            remaining.append(extra);
-        }
-        auto *random = QRandomGenerator::global();
-        int index = random->bounded(int(remaining.size()));
-        if (remaining.size() > 1 && remaining[index] == lastArena)
-            index = (index + 1 + random->bounded(int(remaining.size()) - 1)) % remaining.size();
-        lastArena = remaining.takeAt(index);
-        return lastArena;
-    }
-
-    void loadAnimation(const QString &name, int count, const QRect &area, int intervalMs) {
-        animationRect = area;
-        animationIntervalMs = intervalMs;
-        for (int i = 0; i < count; ++i) {
-            QImage frame(QString(":/vfx/arena/%1-%2.png").arg(name).arg(i, 2, 10, QChar('0')));
-            if (!frame.isNull())
-                animationFrames.append(frame);
-        }
-    }
-
     void applyOpacity(qreal value) {
         opacity = value;
 #ifdef Q_OS_WIN

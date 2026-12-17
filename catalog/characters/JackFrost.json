@@ -1,61 +1,61 @@
 {
   "id": "JackFrost",
-  "lore": "Uma fada da neve do folclore europeu que cria padrões de geada nas janelas durante o inverno. Apesar de sua aparência fofa e personalidade infantil, pode congelar humanos até a morte sem perceber a gravidade de seus atos.",
+  "lore": "Personificação da geada e do inverno, representada como pequena fada de gelo.",
   "name": "Jack Frost",
   "race": "Fairy",
-  "minLevel": 5,
+  "minLevel": 7,
   "baseStats": {
-    "hp": 72,
-    "sp": 48,
+    "hp": 78,
+    "sp": 45,
     "str": 5,
-    "mag": 10,
+    "mag": 8,
     "vit": 6,
-    "agi": 7,
-    "luk": 7
+    "agi": 4,
+    "luk": 4
   },
   "affinities": {
-    "ice": "drain",
-    "fire": "weak"
+    "fire": "weak",
+    "ice": "drain"
   },
-  "description": "Espírito de gelo brincalhão. Hee-ho!",
+  "description": "Personificação da geada e do inverno, representada como pequena fada de gelo.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 5
+      "unlockLevel": 7
     },
     {
       "name": "bufu",
-      "unlockLevel": 5
+      "unlockLevel": 7
     },
     {
-      "name": "mabufu",
-      "unlockLevel": 12
-    },
-    {
-      "name": "ice breath",
-      "unlockLevel": 18
+      "name": "kinspeak",
+      "unlockLevel": 7
     },
     {
       "name": "dark might",
-      "unlockLevel": 25
+      "unlockLevel": 7
     },
     {
-      "name": "bufula",
-      "unlockLevel": 32
+      "name": "mabufu",
+      "unlockLevel": 8
     },
     {
-      "name": "mabufula",
-      "unlockLevel": 42
+      "name": "trade",
+      "unlockLevel": 9
     },
     {
-      "name": "bufudyne",
-      "unlockLevel": 55
+      "name": "ice breath",
+      "unlockLevel": 10
+    },
+    {
+      "name": "life refill",
+      "unlockLevel": 11
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
@@ -68,6 +68,15 @@
       "status": "freeze",
       "chance": 20
     },
+    "kinspeak": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "dark might": {
+      "effect": "passive",
+      "cost": 0
+    },
     "mabufu": {
       "element": "ice",
       "power": 1,
@@ -75,6 +84,11 @@
       "target": "enemies",
       "status": "freeze",
       "chance": 10
+    },
+    "trade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     },
     "ice breath": {
       "element": "ice",
@@ -85,43 +99,24 @@
       "status": "freeze",
       "chance": 17
     },
-    "dark might": {
-      "effect": "passive"
-    },
-    "bufula": {
-      "element": "ice",
-      "power": 1.55,
-      "cost": 6,
-      "target": "enemy",
-      "status": "freeze",
-      "chance": 25
-    },
-    "mabufula": {
-      "element": "ice",
-      "power": 1.55,
-      "cost": 15,
-      "target": "enemies",
-      "status": "freeze",
-      "chance": 12
-    },
-    "bufudyne": {
-      "element": "ice",
-      "power": 2.1,
-      "cost": 10,
-      "target": "enemy",
-      "status": "freeze",
-      "chance": 30
+    "life refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     }
   },
-  "model": "model.DAE",
+  "model": "models/JackFrost.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack",
+    "critical_hurt"
   ],
-  "renderSize": 0.64,
+  "renderSize": 1.55,
   "viewportScale": 0.75,
   "airborne": false,
   "interaction": {
@@ -172,5 +167,27 @@
     "nearest": 100,
     "exclude_dragging": true
   },
-  "visual": {}
+  "visual": {},
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b05",
+    "critical_hurt": "b201"
+  },
+  "nocturneSource": {
+    "modelCode": "0x3c",
+    "profileType": "compendium",
+    "originalSha256": "57c9cdb5d6dbb462d757870d83a949d39bea8600a98af75053075959a9feb4aa",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "bufu": "special_attack",
+    "mabufu": "special_attack",
+    "ice breath": "special_attack"
+  },
+  "targetHeightPx": 96
 }

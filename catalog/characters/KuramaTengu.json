@@ -1,0 +1,129 @@
+{
+  "minLevel": 38,
+  "baseStats": {
+    "hp": 306,
+    "sp": 165,
+    "str": 13,
+    "mag": 17,
+    "vit": 13,
+    "agi": 17,
+    "luk": 8
+  },
+  "race": "Genma",
+  "affinities": {
+    "force": "drain",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 38
+    },
+    {
+      "name": "violet flash",
+      "unlockLevel": 39
+    },
+    {
+      "name": "force boost",
+      "unlockLevel": 40
+    },
+    {
+      "name": "fog breath",
+      "unlockLevel": 41
+    },
+    {
+      "name": "wind cutter",
+      "unlockLevel": 42
+    },
+    {
+      "name": "starlight",
+      "unlockLevel": 43
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "violet flash": {
+      "element": "bless",
+      "power": 1.5,
+      "cost": 10,
+      "target": "enemies"
+    },
+    "force boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "fog breath": {
+      "effect": "stage",
+      "cost": 30,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -2
+    },
+    "wind cutter": {
+      "element": "force",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 13
+    },
+    "starlight": {
+      "element": "expel",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 22
+    }
+  },
+  "id": "KuramaTengu",
+  "version": 1,
+  "name": "Kurama Tengu",
+  "model": "models/Nocturne/KuramaTengu.glb",
+  "lore": "Tengu da montanha Kurama, associado ao treinamento guerreiro.",
+  "description": "Tengu da montanha Kurama, associado ao treinamento guerreiro.",
+  "nocturneSource": {
+    "modelCode": "0x91",
+    "profileType": "compendium",
+    "originalSha256": "fa0fce6fb63096968c3b38325897be93b95ca7a80871c224cdbd4d5f3f004108",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "violet flash": "special_attack",
+    "fog breath": "special_attack",
+    "wind cutter": "special_attack",
+    "starlight": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

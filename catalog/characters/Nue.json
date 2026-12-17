@@ -1,0 +1,148 @@
+{
+  "minLevel": 31,
+  "baseStats": {
+    "hp": 258,
+    "sp": 120,
+    "str": 14,
+    "mag": 9,
+    "vit": 12,
+    "agi": 8,
+    "luk": 8
+  },
+  "race": "Wilder",
+  "affinities": {
+    "fire": "weak",
+    "ice": "null",
+    "death": "null",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 31
+    },
+    {
+      "name": "stun claw",
+      "unlockLevel": 31
+    },
+    {
+      "name": "war cry",
+      "unlockLevel": 31
+    },
+    {
+      "name": "ice breath",
+      "unlockLevel": 32
+    },
+    {
+      "name": "panic voice",
+      "unlockLevel": 33
+    },
+    {
+      "name": "ice boost",
+      "unlockLevel": 34
+    },
+    {
+      "name": "mamudo",
+      "unlockLevel": 35
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "stun claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "war cry": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 40,
+      "stage": "attack",
+      "delta": -2
+    },
+    "ice breath": {
+      "element": "ice",
+      "power": 0.72,
+      "cost": 9,
+      "target": "random",
+      "hits": 3,
+      "status": "freeze",
+      "chance": 17
+    },
+    "panic voice": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "panic",
+      "chance": 30,
+      "cost": 8
+    },
+    "ice boost": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mamudo": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 15,
+      "chance": 25
+    }
+  },
+  "id": "Nue",
+  "version": 1,
+  "name": "Nue",
+  "model": "models/Nocturne/Nue.glb",
+  "lore": "Criatura híbrida japonesa, associada a presságios.",
+  "description": "Criatura híbrida japonesa, associada a presságios.",
+  "nocturneSource": {
+    "modelCode": "0x7c",
+    "profileType": "compendium",
+    "originalSha256": "9faf34d6ae6db3ccb721444635f0b825b779c7af7b1eaa6d64288efd2c5215de",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stun claw": "special_attack",
+    "war cry": "special_attack",
+    "ice breath": "special_attack",
+    "panic voice": "special_attack",
+    "mamudo": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

@@ -10,7 +10,7 @@ static void check(bool ok, const char *msg) {
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     DemonCatalog catalog;
-    check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "catalog");
+    check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/logic-test-fixture.json"), "catalog");
     DemonManager manager(catalog), restored(catalog);
     manager.limit = restored.limit = 128; // Deliberately attempt to bypass the hard cap.
     QElapsedTimer timer; timer.start();

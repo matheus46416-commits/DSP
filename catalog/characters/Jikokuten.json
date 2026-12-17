@@ -1,0 +1,160 @@
+{
+  "minLevel": 52,
+  "baseStats": {
+    "hp": 426,
+    "sp": 204,
+    "str": 21,
+    "mag": 16,
+    "vit": 19,
+    "agi": 11,
+    "luk": 12
+  },
+  "race": "Kishin",
+  "affinities": {
+    "fire": "weak",
+    "ice": "repel",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 52
+    },
+    {
+      "name": "stasis blade",
+      "unlockLevel": 52
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 52
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 53
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 54
+    },
+    {
+      "name": "dark pledge",
+      "unlockLevel": 55
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 56
+    },
+    {
+      "name": "bolt storm",
+      "unlockLevel": 57
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "stasis blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.7667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 60,
+      "baseCritical": 40,
+      "status": "bind",
+      "chance": 65,
+      "cost": 0,
+      "hpPercent": 22
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 15,
+      "heal": 1
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    },
+    "dark pledge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "bolt storm": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    }
+  },
+  "id": "Jikokuten",
+  "version": 1,
+  "name": "Jikokuten",
+  "model": "models/Nocturne/Jikokuten.glb",
+  "lore": "Rei Celestial budista, guardião do leste.",
+  "description": "Rei Celestial budista, guardião do leste.",
+  "nocturneSource": {
+    "modelCode": "0x17",
+    "profileType": "compendium",
+    "originalSha256": "2b004a1a8938a5307c4f1f74f0a45aba60869f82b799b9b54dbc04bb31c6bb8c",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "stasis blade": "special_attack",
+    "diarahan": "special_attack",
+    "dekunda": "special_attack",
+    "bufudyne": "special_attack",
+    "mazandyne": "special_attack",
+    "bolt storm": "special_attack"
+  },
+  "renderSize": 2.4,
+  "viewportScale": 1.25,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 175
+}

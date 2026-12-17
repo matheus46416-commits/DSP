@@ -1,0 +1,148 @@
+{
+  "minLevel": 65,
+  "baseStats": {
+    "hp": 516,
+    "sp": 258,
+    "str": 18,
+    "mag": 21,
+    "vit": 21,
+    "agi": 15,
+    "luk": 18
+  },
+  "race": "Vile",
+  "affinities": {
+    "death": "null",
+    "mind": "weak",
+    "curse": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 65
+    },
+    {
+      "name": "megido",
+      "unlockLevel": 65
+    },
+    {
+      "name": "tetraja",
+      "unlockLevel": 65
+    },
+    {
+      "name": "loan",
+      "unlockLevel": 65
+    },
+    {
+      "name": "life drain",
+      "unlockLevel": 66
+    },
+    {
+      "name": "hell gaze",
+      "unlockLevel": 67
+    },
+    {
+      "name": "mana aid",
+      "unlockLevel": 68
+    },
+    {
+      "name": "makajamon",
+      "unlockLevel": 69
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "megido": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.3333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    },
+    "tetraja": {
+      "effect": "tetraja",
+      "target": "allies",
+      "cost": 15
+    },
+    "loan": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "life drain": {
+      "element": "almighty",
+      "power": 1.35,
+      "cost": 10,
+      "hpDrain": 0.5,
+      "mpDrain": 0.35
+    },
+    "hell gaze": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemy",
+      "chance": 70,
+      "cost": 10
+    },
+    "mana aid": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "makajamon": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 20,
+      "cost": 11
+    }
+  },
+  "id": "Taotie",
+  "version": 1,
+  "name": "Taotie",
+  "model": "models/Nocturne/Taotie.glb",
+  "lore": "Criatura chinesa associada à voracidade.",
+  "description": "Criatura chinesa associada à voracidade.",
+  "nocturneSource": {
+    "modelCode": "0x6a",
+    "profileType": "compendium",
+    "originalSha256": "c1a671031a42c8fcce0010a5f025d26dd79f759f514fad20ca0b1f7a5caca99c",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "megido": "special_attack",
+    "tetraja": "special_attack",
+    "life drain": "special_attack",
+    "hell gaze": "special_attack",
+    "makajamon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

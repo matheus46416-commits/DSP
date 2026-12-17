@@ -18,13 +18,15 @@ struct Stats {
 };
 struct DemonSpecies {
     QString id, name, description, model, lore, portrait;
-    QJsonObject spriteActions, moveAnimations, externalInteraction, visual;
+    QJsonObject spriteActions, moveAnimations, externalInteraction, visual, animationClips, skillAnimations;
     QStringList animations, skills;
     QMap<QString, double> affinities, clipDurations;
     Stats stats;
     float pitch = 0, yaw = 0;
-    QString race, clipPath, alignment;
-    float renderSize = 0, viewportScale = 1;
+    QString race, clipPath, alignment, progressionModel;
+    QString sex = QStringLiteral("object");
+    float renderSize = 0, viewportScale = 1, size = 1;
+    int targetHeightPx = 0; // zero: legacy sizing for unconverted definitions
     QJsonObject skillDetails;
     QMap<QString, int> unlockLevels;
     QMap<int, QJsonObject> gearProgression;
@@ -161,6 +163,7 @@ struct CombatImpact {
     int damage = 0;
     bool missed = false;
     QString indicator;
+    QString skill;
 };
 struct BattleEvent {
     QString actor, target, message, skill;
@@ -189,6 +192,7 @@ class TeamBattleController {
     CombatAI ai;
     int side = 0, phase_ = 0, turn_ = 0;
     bool active_ = false;
+    quint64 encounterSerial_ = 0;
     bool bossEncounter_ = false;
     QSet<QString> defeated_;
     QString actor, target, playing;
@@ -244,6 +248,8 @@ class TeamBattleController {
     bool drawPresentationPending() const { return drawPosition.has_value(); }
     void completeDraw() { drawPosition.reset(); }
     bool active() const { return active_; }
+    quint64 encounterSerial() const { return encounterSerial_; }
+    int encounterTeam(const QString &id) const { return teamOf(id) + 1; }
     bool wasDefeated(const QString &id) const { return defeated_.contains(id); }
     QString currentActor() const { return actor; }
     QString opponent(const QString &id) const;

@@ -1,0 +1,158 @@
+{
+  "minLevel": 72,
+  "baseStats": {
+    "hp": 552,
+    "sp": 288,
+    "str": 19,
+    "mag": 24,
+    "vit": 20,
+    "agi": 14,
+    "luk": 15
+  },
+  "race": "Femme",
+  "affinities": {
+    "physical": "repel",
+    "elec": "weak"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 72
+    },
+    {
+      "name": "debilitate",
+      "unlockLevel": 72
+    },
+    {
+      "name": "stun claw",
+      "unlockLevel": 72
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 72
+    },
+    {
+      "name": "mana refill",
+      "unlockLevel": 73
+    },
+    {
+      "name": "makajamon",
+      "unlockLevel": 74
+    },
+    {
+      "name": "hellfire",
+      "unlockLevel": 75
+    },
+    {
+      "name": "avenge",
+      "unlockLevel": 76
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "debilitate": {
+      "effect": "stage",
+      "cost": 48,
+      "target": "enemies",
+      "stages": [
+        "attack",
+        "defense",
+        "accuracy"
+      ],
+      "delta": -1
+    },
+    "stun claw": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.4667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "mana refill": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "makajamon": {
+      "effect": "status",
+      "target": "enemies",
+      "status": "mute",
+      "chance": 20,
+      "cost": 11
+    },
+    "hellfire": {
+      "element": "fire",
+      "effect": "damage",
+      "power": 1.6667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "cost": 18
+    },
+    "avenge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Rangda",
+  "version": 1,
+  "name": "Rangda",
+  "model": "models/Nocturne/Rangda.glb",
+  "lore": "Figura ritual balinesa contraposta a Barong.",
+  "description": "Figura ritual balinesa contraposta a Barong.",
+  "nocturneSource": {
+    "modelCode": "0x62",
+    "profileType": "compendium",
+    "originalSha256": "871448e272052a1915033dfb407801d870ebc1bf5a0d1e9fe50cc3d9d38544f7",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "debilitate": "special_attack",
+    "stun claw": "special_attack",
+    "dekaja": "special_attack",
+    "makajamon": "special_attack",
+    "hellfire": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

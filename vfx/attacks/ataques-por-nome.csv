@@ -1,0 +1,368 @@
+Habilidade,Elemento,Arquivo,Uso
+agi,fire,so001.png,Registrado
+agidyne,fire,so003.png,Registrado
+agilao,fire,so002.png,Registrado
+allure,,so0d7.png,Registrado
+analyze,,so047.png,Registrado
+andalucia,,so113.png,Registrado
+apocalypse,,so0fd.png,Registrado
+arco,physical,so000.png,Impacto de physical
+arco de fada,physical,so000.png,Impacto de physical
+arid needle,physical,so072.png,Registrado
+arremesso colossal,physical,so000.png,Impacto de physical
+ataque rapido,physical,so000.png,Impacto de physical
+ataque teleguiado,physical,so000.png,Impacto de physical
+attack,,so000.png,Registrado
+aurora,,so0ea.png,Registrado
+avenge b,,so0a6.png,Registrado
+bael's bane,,so0c9.png,Registrado
+bafo do fim,almighty,so019.png,Impacto de megido
+beast eye,,so0db.png,Registrado
+beast roar,,so11e.png,Registrado
+beckon call,,so0df.png,Registrado
+berserk,physical,so062.png,Registrado
+bfg 9000,almighty,so019.png,Impacto de megido
+binding cry,,so0d3.png,Registrado
+bite,physical,so000.png,Impacto de physical
+blight,,so066.png,Registrado
+bolt storm,,so0b7.png,Registrado
+boogie-woogie,,so106.png,Registrado
+bote noturno,physical,so000.png,Impacto de physical
+brutal slash,,so067.png,Registrado
+bufu,ice,so007.png,Registrado
+bufudyne,,so009.png,Registrado
+bufula,ice,so008.png,Registrado
+bumerangue,physical,so000.png,Impacto de physical
+c4,physical,so000.png,Impacto de physical
+canhao de plasma,elec,so00d.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+casco giratorio,physical,so000.png,Impacto de physical
+chaos blade,,so06e.png,Registrado
+charm bite,,so077.png,Registrado
+chute broca,physical,so000.png,Impacto de physical
+conjuration,,so0ec.png,Registrado
+corte de ouro,physical,so000.png,Impacto de physical
+counter b,,so0a4.png,Registrado
+dark howl,,so0e3.png,Registrado
+dark sword,,so069.png,Registrado
+deadly fury,,so083.png,Registrado
+death flies,,so104.png,Registrado
+death flies b,,so103.png,Registrado
+death lust,,so11d.png,Registrado
+deathbound,physical,so06c.png,Registrado
+deathtouch,almighty,so0be.png,Registrado
+debilitate,,so0ce.png,Registrado
+dedos perfurantes,physical,so000.png,Impacto de physical
+dekaja,,so039.png,Registrado
+dekunda,,so04d.png,Registrado
+detonacao,almighty,so019.png,Impacto de megido
+dia,,so024.png,Registrado
+diamond strike,physical,so000.png,Impacto de physical
+diarahan,,so026.png,Registrado
+diarama,,so025.png,Registrado
+dismal tune,,so0cf.png,Registrado
+disparo duplo,physical,so000.png,Impacto de physical
+divine shot,,so088.png,Registrado
+divine will,,so0e6.png,Registrado
+dormina,,so03c.png,Registrado
+dragon eye,,so0dc.png,Registrado
+e & i,,so106_d.png,Registrado
+earthquake,,so09b.png,Registrado
+emboscada dimensional,physical,so000.png,Impacto de physical
+enter yoshitsune,,so107.png,Registrado
+espada kokiri,physical,so000.png,Impacto de physical
+espada mestre,physical,so000.png,Impacto de physical
+estoma,,so049.png,Registrado
+eternal rest,,so0d4.png,Registrado
+evil gaze,,so0c7.png,Registrado
+evil gleam,,so10f.png,Registrado
+evil melody,,so09f.png,Registrado
+falchion,physical,so000.png,Impacto de physical
+falcon kick,physical,so000.png,Impacto de physical
+falcon punch,physical,so000.png,Impacto de physical
+feral bite,physical,so075.png,Registrado
+feral claw,,so07b.png,Registrado
+fire breath,fire,so0b0.png,Registrado
+fire of sinai,almighty,so0eb.png,Registrado
+fire of sinai b,,so101.png,Registrado
+focus,,so0e0.png,Registrado
+fog breath,,so0cc.png,Registrado
+foul havoc,,so099.png,Registrado
+foul union,,so0e8.png,Registrado
+freikugel,,so093.png,Registrado
+gaea rage,,so0a3.png,Registrado
+garra rasante,physical,so000.png,Impacto de physical
+gathering,,so0e2.png,Registrado
+giro de caudas,physical,so000.png,Impacto de physical
+giro de espada,physical,so000.png,Impacto de physical
+giro de giroscopio,physical,so000.png,Impacto de physical
+glacial blast,,so0b5.png,Registrado
+glitch absolute,almighty,so019.png,Impacto de megido
+god's bow,,so11f.png,Registrado
+god's curse,,so0f2.png,Registrado
+godly light,,so07f.png,Registrado
+golpe de ferrao,physical,so000.png,Impacto de physical
+granada,physical,so000.png,Impacto de physical
+guillotine,physical,so06d.png,Registrado
+hades blast,physical,so064.png,Registrado
+hama,bless,so01c.png,Registrado
+hamaon,bless,so01d.png,Registrado
+hassohappa,physical,so068.png,Registrado
+heat wave,physical,so065.png,Registrado
+hell burner,fire,so11b.png,Registrado
+hell exhaust,force,so11a.png,Registrado
+hell fang,,so07a.png,Registrado
+hell gaze,curse,so0c4.png,Registrado
+hell spin,physical,so119.png,Registrado
+hell throttle,,so11c.png,Registrado
+hell thrust,physical,so061.png,Registrado
+hell's call,,so0f3.png,Registrado
+hellfire,fire,so0b1.png,Registrado
+high king,,so111.png,Registrado
+hitokoto storm,,so10c.png,Registrado
+holy melody,,so09e.png,Registrado
+holy star,,so112_d.png,Registrado
+holy wrath,,so0bd.png,Registrado
+ice breath,ice,so0b4.png,Registrado
+icy death,,so0f4.png,Registrado
+infinite light,,so0dd.png,Registrado
+intoxicate,,so0d9.png,Registrado
+iron claw,physical,so07e.png,Registrado
+iron strike,physical,so000.png,Impacto de physical
+javelin rain,,so08f.png,Registrado
+jiraiya dance,,so10d.png,Registrado
+kamikaze,,so074.png,Registrado
+laser giratorio,elec,so00d.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+last resort,,so098.png,Registrado
+laughter,,so0e5.png,Registrado
+life drain,almighty,so0c0.png,Registrado
+liftoma,,so04b.png,Registrado
+lightoma,,so04c.png,Registrado
+lullaby,,so0d2.png,Registrado
+lunge,physical,so060.png,Registrado
+mabufu,ice,so00a.png,Registrado
+mabufudyne,ice,so00c.png,Registrado
+mabufula,,so00b.png,Registrado
+magma axis,,so0a1.png,Registrado
+mahama,bless,so01e.png,Registrado
+mahamaon,bless,so01f.png,Registrado
+makajam,,so037.png,Registrado
+makajamon,,so038.png,Registrado
+makakaja,,so043.png,Registrado
+makarakarn,,so045.png,Registrado
+makatora,,so02a.png,Registrado
+mamudo,curse,so022.png,Registrado
+mamudoon,curse,so023.png,Registrado
+mana drain,,so0bf.png,Registrado
+mao esmagadora,physical,so000.png,Impacto de physical
+maragi,fire,so004.png,Registrado
+maragidyne,fire,so006.png,Registrado
+maragion,fire,so005.png,Registrado
+marin karin,,so03e.png,Registrado
+martelo do juiz,physical,so000.png,Impacto de physical
+mazan,force,so016.png,Registrado
+mazandyne,force,so018.png,Registrado
+mazanma,,so017.png,Registrado
+mazio,elec,so010.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+maziodyne,elec,so012.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+mazionga,elec,so011.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+me patra,,so02c.png,Registrado
+media,,so027.png,Registrado
+mediarahan,,so029.png,Registrado
+mediarama,,so028.png,Registrado
+meditation,,so117.png,Registrado
+mega buster,physical,so000.png,Impacto de physical
+megaton press,physical,so000.png,Impacto de physical
+megido,almighty,so019.png,Registrado
+megidola,,so01a.png,Registrado
+megidolaon,almighty,so01b.png,Registrado
+metal blade,physical,so000.png,Impacto de physical
+mighty gust,force,so06b.png,Registrado
+mighty swing,physical,so000.png,Impacto de physical
+mirage,,so0f5.png,Registrado
+mishaguji raiden,,so10b.png,Registrado
+misseis,physical,so000.png,Impacto de physical
+mokoi boomerang,,so108.png,Registrado
+mordida selvagem,physical,so000.png,Impacto de physical
+mordida voraz,physical,so000.png,Impacto de physical
+motosserra,physical,so000.png,Impacto de physical
+mudo,dark,so020.png,Registrado
+mudoon,curse,so021.png,Registrado
+mute gaze,,so0c6.png,Registrado
+mutudi,,so02d.png,Registrado
+needle rush,,so06f.png,Registrado
+needle shot,physical,so000.png,Impacto de physical
+nikita,physical,so000.png,Impacto de physical
+oni-kagura,,so090.png,Registrado
+panic voice,,so0d8.png,Registrado
+paraladi,,so02f.png,Registrado
+patra,,so02b.png,Registrado
+pestilence,,so04f.png,Registrado
+petradi,,so030.png,Registrado
+phase shift,,so0fe.png,Registrado
+physical,physical,so000.png,Registrado
+pisao,physical,so000.png,Impacto de physical
+plasma continuo,elec,so00d.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+poison bite,physical,so000.png,Impacto de physical
+posumudi,,so02e.png,Registrado
+prayer,,so0da.png,Registrado
+preach,,so116.png,Registrado
+presas do chao,physical,so000.png,Impacto de physical
+presas peconhentas,physical,so000.png,Impacto de physical
+prominence,,so0b2.png,Registrado
+provoke,,so109.png,Registrado
+psiquico,almighty,so019.png,Impacto de megido
+pulinpa,,so03d.png,Registrado
+radiance,,so0c3.png,Registrado
+ragnarok,,so0b3.png,Registrado
+raio de plasma,elec,so00d.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+rajada de fuzil,physical,so000.png,Impacto de physical
+rajada de metralhadora,physical,so000.png,Impacto de physical
+rajada mecanica,physical,so000.png,Impacto de physical
+rakukaja,,so042.png,Registrado
+rakunda,,so036.png,Registrado
+raptor guardian,,so112.png,Registrado
+reality glitch,almighty,so019.png,Impacto de megido
+rebellion,,so107_d.png,Registrado
+recarm,,so031.png,Registrado
+recarmdra,,so033.png,Registrado
+red capote,,so114.png,Registrado
+replicate,,so0e9.png,Registrado
+retaliate b,,so0a5.png,Registrado
+retreat,,so0e1.png,Registrado
+riberama,,so04a.png,Registrado
+root of evil,,so110.png,Registrado
+roundtrip,,so10b_d.png,Registrado
+sacrifice,,so073.png,Registrado
+salto igneo,physical,so000.png,Impacto de physical
+samarecarm,,so032.png,Registrado
+sexy gaze,,so0d6.png,Registrado
+shibaboo,,so03b.png,Registrado
+shock,,so0b6.png,Registrado
+showtime,,so10d_d.png,Registrado
+soco do mago,physical,so000.png,Impacto de physical
+soco esqueletico,physical,so000.png,Impacto de physical
+soco gigante,physical,so000.png,Impacto de physical
+soco giratorio,physical,so000.png,Impacto de physical
+sol niger,,so0d0.png,Registrado
+sonic wave,,so0d5.png,Registrado
+soul divide,,so105.png,Registrado
+spin,physical,so000.png,Impacto de physical
+spin dash,physical,so000.png,Impacto de physical
+spiral viper,,so0a0.png,Registrado
+starlight,,so0c2.png,Registrado
+startle,,so115.png,Registrado
+stasis blade,physical,so06a.png,Registrado
+stone bite,,so078.png,Registrado
+stone gaze,,so0c5.png,Registrado
+stun bite,,so079.png,Registrado
+stun claw,physical,so07d.png,Registrado
+stun gaze,,so0d1.png,Registrado
+stun needle,,so070.png,Registrado
+sukukaja,,so041.png,Registrado
+sukunda,,so035.png,Registrado
+summon,,so0de.png,Registrado
+super missil,physical,so000.png,Impacto de physical
+super soco pulo,physical,so000.png,Impacto de physical
+tarukaja,,so040.png,Registrado
+tarunda,,so034.png,Registrado
+taunt,,so0cd.png,Registrado
+tekisatsu,,so10a.png,Registrado
+tempest,physical,so063.png,Registrado
+tentacle,,so0a8.png,Registrado
+tentarafoo,,so03f.png,Registrado
+terrorblade,,so118.png,Registrado
+tetraja,,so044.png,Registrado
+tetrakarn,,so046.png,Registrado
+thunderclap,,so0bc.png,Registrado
+tiro de pistola,physical,so000.png,Impacto de physical
+tornado,,so0b9.png,Registrado
+tornado mach,physical,so000.png,Impacto de physical
+toxic cloud,,so0ca.png,Registrado
+toxic sting,physical,so071.png,Registrado
+trafuri,,so048.png,Registrado
+twosome time,,so108_d.png,Registrado
+vast light,,so0f1.png,Registrado
+venom bite,,so076.png,Registrado
+venom claw,physical,so07c.png,Registrado
+violet flash,bless,so0c1.png,Registrado
+war cry,,so0cb.png,Registrado
+wet wind,,so0bb.png,Registrado
+whirlwind,,so10c_d.png,Registrado
+wild dance,,so0f9.png,Registrado
+wind cutter,,so0ba.png,Registrado
+wing buffet,force,so0b8.png,Registrado
+wooden strike,physical,so000.png,Impacto de physical
+xeros beat,,so085.png,Registrado
+zan,force,so013.png,Registrado
+zandyne,force,so015.png,Registrado
+zanma,force,so014.png,Registrado
+zio,elec,so00d.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+ziodyne,elec,so00f.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+zionga,elec,so00e.png,Raio dinâmico em src/BattleStrike.h. PNG apenas para prévia
+Sem associação,,so03a.png,Somente prévia
+Sem associação,,so04e.png,Somente prévia
+Sem associação,,so050.png,Somente prévia
+Sem associação,,so051.png,Somente prévia
+Sem associação,,so052.png,Somente prévia
+Sem associação,,so053.png,Somente prévia
+Sem associação,,so054.png,Somente prévia
+Sem associação,,so055.png,Somente prévia
+Sem associação,,so056.png,Somente prévia
+Sem associação,,so057.png,Somente prévia
+Sem associação,,so058.png,Somente prévia
+Sem associação,,so059.png,Somente prévia
+Sem associação,,so05a.png,Somente prévia
+Sem associação,,so05b.png,Somente prévia
+Sem associação,,so05c.png,Somente prévia
+Sem associação,,so05d.png,Somente prévia
+Sem associação,,so05e.png,Somente prévia
+Sem associação,,so05f.png,Somente prévia
+Sem associação,,so080.png,Somente prévia
+Sem associação,,so081.png,Somente prévia
+Sem associação,,so082.png,Somente prévia
+Sem associação,,so084.png,Somente prévia
+Sem associação,,so086.png,Somente prévia
+Sem associação,,so087.png,Somente prévia
+Sem associação,,so089.png,Somente prévia
+Sem associação,,so08a.png,Somente prévia
+Sem associação,,so08b.png,Somente prévia
+Sem associação,,so08c.png,Somente prévia
+Sem associação,,so08d.png,Somente prévia
+Sem associação,,so08e.png,Somente prévia
+Sem associação,,so091.png,Somente prévia
+Sem associação,,so092.png,Somente prévia
+Sem associação,,so094.png,Somente prévia
+Sem associação,,so095.png,Somente prévia
+Sem associação,,so096.png,Somente prévia
+Sem associação,,so097.png,Somente prévia
+Sem associação,,so09a.png,Somente prévia
+Sem associação,,so09c.png,Somente prévia
+Sem associação,,so09d.png,Somente prévia
+Sem associação,,so0a2.png,Somente prévia
+Sem associação,,so0a7.png,Somente prévia
+Sem associação,,so0a9.png,Somente prévia
+Sem associação,,so0aa.png,Somente prévia
+Sem associação,,so0ab.png,Somente prévia
+Sem associação,,so0ac.png,Somente prévia
+Sem associação,,so0ad.png,Somente prévia
+Sem associação,,so0ae.png,Somente prévia
+Sem associação,,so0af.png,Somente prévia
+Sem associação,,so0c8.png,Somente prévia
+Sem associação,,so0e4.png,Somente prévia
+Sem associação,,so0e7.png,Somente prévia
+Sem associação,,so0ed.png,Somente prévia
+Sem associação,,so0ee.png,Somente prévia
+Sem associação,,so0ef.png,Somente prévia
+Sem associação,,so0f0.png,Somente prévia
+Sem associação,,so0f6.png,Somente prévia
+Sem associação,,so0f7.png,Somente prévia
+Sem associação,,so0f8.png,Somente prévia
+Sem associação,,so0fa.png,Somente prévia
+Sem associação,,so0fc.png,Somente prévia
+Sem associação,,so0ff.png,Somente prévia
+Sem associação,,so100.png,Somente prévia
+Sem associação,,so102.png,Somente prévia
+Provoke,,so109_d.png,Somente prévia
+Sem associação,,so10e.png,Somente prévia
+Sem associação,,so137.png,Somente prévia
+Sem associação,,so138.png,Somente prévia

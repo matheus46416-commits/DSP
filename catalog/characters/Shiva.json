@@ -1,0 +1,159 @@
+{
+  "minLevel": 95,
+  "baseStats": {
+    "hp": 786,
+    "sp": 363,
+    "str": 32,
+    "mag": 26,
+    "vit": 36,
+    "agi": 26,
+    "luk": 15
+  },
+  "race": "Fury",
+  "affinities": {
+    "physical": "resist",
+    "fire": "resist",
+    "ice": "resist",
+    "elec": "resist",
+    "force": "resist",
+    "expel": "null",
+    "death": "null",
+    "curse_status": "resist",
+    "nerve": "resist",
+    "mind": "resist",
+    "curse": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 95
+    },
+    {
+      "name": "victory cry",
+      "unlockLevel": 95
+    },
+    {
+      "name": "hassohappa",
+      "unlockLevel": 95
+    },
+    {
+      "name": "allure",
+      "unlockLevel": 95
+    },
+    {
+      "name": "bolt storm",
+      "unlockLevel": 96
+    },
+    {
+      "name": "avenge",
+      "unlockLevel": 97
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 98
+    },
+    {
+      "name": "phys drain",
+      "unlockLevel": 99
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "victory cry": {
+      "effect": "passive",
+      "cost": 0
+    },
+    "hassohappa": {
+      "element": "physical",
+      "power": 1.75,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 35
+    },
+    "allure": {
+      "effect": "status",
+      "cost": 13,
+      "target": "enemy",
+      "status": "charm",
+      "chance": 40
+    },
+    "bolt storm": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 2.1667,
+      "target": "enemies",
+      "physical": false,
+      "hits": 1,
+      "maxHits": 4,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "avenge": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies"
+    },
+    "phys drain": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Shiva",
+  "version": 1,
+  "name": "Shiva",
+  "model": "models/Nocturne/Shiva.glb",
+  "lore": "Divindade hindu associada à transformação e à renovação do universo.",
+  "description": "Divindade hindu associada à transformação e à renovação do universo.",
+  "nocturneSource": {
+    "modelCode": "0x0c",
+    "profileType": "compendium",
+    "originalSha256": "58f57218aae18cbcd38ec14d0df381ab03fca103f629bef9bd5dcdbc67227ba5",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "victory": "b0f",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "hassohappa": "special_attack",
+    "allure": "special_attack",
+    "bolt storm": "special_attack",
+    "megidolaon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 162
+}

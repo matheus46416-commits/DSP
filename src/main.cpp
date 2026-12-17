@@ -138,10 +138,12 @@ int compositionProbe(QApplication &app, bool grouped) {
 }
 dsp::CommandResult request(const QStringList &args, bool start) {
     QLocalSocket socket;
+    bool coldStart = false;
     socket.connectToServer(dsp::Service::endpoint());
     if (!socket.waitForConnected(200)) {
         if (!start)
             return {false, "DSP indisponível"};
+        coldStart = true;
         QDir().mkpath(dsp::Service::dataPath());
         QProcess daemon;
 #ifdef Q_OS_WIN
@@ -157,8 +159,12 @@ dsp::CommandResult request(const QStringList &args, bool start) {
         daemon.setStandardErrorFile(dsp::Service::dataPath() + "/daemon.log", QIODevice::Append);
         if (!daemon.startDetached())
             return {false, "Não foi possível iniciar DSP"};
+        // The full external catalog is validated before the daemon listens.
+        // Keep the validation intact and allow large catalogs to finish.
+        QElapsedTimer startupDeadline;
+        startupDeadline.start();
         bool connected = false;
-        for (int i = 0; i < 80; ++i) {
+        while (startupDeadline.elapsed() < 60000) {
             socket.abort();
             socket.connectToServer(dsp::Service::endpoint());
             if (socket.waitForConnected(100)) {
@@ -168,7 +174,7 @@ dsp::CommandResult request(const QStringList &args, bool start) {
             QThread::msleep(100);
         }
         if (!connected)
-            return {false, "Renderizador não iniciou. Verifique sessão X11/Windows e " +
+            return {false, "DSP não respondeu durante a inicialização em 60 segundos. Consulte " +
                                dsp::Service::dataPath() + "/daemon.log"};
     }
     const auto command = QJsonDocument(QJsonArray::fromStringList(args)).toJson(QJsonDocument::Compact) + '\n';
@@ -184,7 +190,7 @@ dsp::CommandResult request(const QStringList &args, bool start) {
             break;
         if (socket.state() == QLocalSocket::UnconnectedState)
             return {false, "O renderizador encerrou a conexão antes de responder (consulte daemon.log)"};
-        const auto remaining = 10000 - deadline.elapsed();
+        const auto remaining = (coldStart ? 60000 : 10000) - deadline.elapsed();
         if (remaining <= 0)
             return {false, "Tempo de espera da resposta local esgotado (consulte daemon.log)"};
         socket.waitForReadyRead(int(remaining));

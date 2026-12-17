@@ -1,57 +1,76 @@
 {
   "id": "Power",
-  "lore": "O sexto coro da hierarquia angelical. Guerreiros celestiais encarregados de patrulhar a fronteira entre o Céu e a Terra, mantendo as forças demoníacas afastadas da humanidade.",
+  "lore": "Ordem angelical guardiã da ordem espiritual.",
   "name": "Power",
   "race": "Divine",
-  "minLevel": 30,
+  "minLevel": 33,
   "baseStats": {
-    "hp": 270,
-    "sp": 110,
-    "str": 15,
+    "hp": 294,
+    "sp": 123,
+    "str": 16,
     "mag": 8,
-    "vit": 15,
+    "vit": 16,
     "agi": 7,
     "luk": 6
   },
   "affinities": {
+    "expel": "repel",
     "death": "weak",
     "nerve": "weak",
+    "curse": "weak",
     "bless": "repel"
   },
-  "description": "Potestade.",
+  "description": "Ordem angelical guardiã da ordem espiritual.",
   "skills": [
     {
       "name": "physical",
-      "unlockLevel": 30
+      "unlockLevel": 33
     },
     {
-      "name": "mighty swing",
-      "unlockLevel": 30
+      "name": "dark might",
+      "unlockLevel": 33
+    },
+    {
+      "name": "brainwash",
+      "unlockLevel": 33
     },
     {
       "name": "tarukaja",
+      "unlockLevel": 33
+    },
+    {
+      "name": "guillotine",
       "unlockLevel": 34
     },
     {
-      "name": "rakunda",
+      "name": "mahama",
+      "unlockLevel": 35
+    },
+    {
+      "name": "hamaon",
       "unlockLevel": 36
+    },
+    {
+      "name": "null nerve",
+      "unlockLevel": 37
     }
   ],
   "skillDetails": {
     "physical": {
       "element": "physical",
-      "power": 1,
+      "power": 1.0,
       "cost": 0,
       "target": "enemy",
       "physical": true
     },
-    "mighty swing": {
-      "element": "physical",
-      "power": 1.55,
-      "cost": 0,
-      "target": "enemy",
-      "physical": true,
-      "hpPercent": 8
+    "dark might": {
+      "effect": "passive",
+      "cost": 0
+    },
+    "brainwash": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     },
     "tarukaja": {
       "effect": "stage",
@@ -60,24 +79,73 @@
       "stage": "attack",
       "delta": 1
     },
-    "rakunda": {
-      "effect": "stage",
+    "guillotine": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.5667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 67,
+      "baseCritical": 33,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "mahama": {
+      "effect": "death",
+      "cost": 15,
       "target": "enemies",
-      "cost": 12,
-      "stage": "defense",
-      "delta": -1
+      "element": "bless",
+      "chance": 30
+    },
+    "hamaon": {
+      "effect": "death",
+      "cost": 10,
+      "target": "enemy",
+      "element": "bless",
+      "chance": 60
+    },
+    "null nerve": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
     }
   },
-  "model": "models/SMT2/Tenshizoku/Power/idle.png",
+  "model": "models/Nocturne/Power.glb",
   "animations": [
     "idle",
     "attack",
     "hurt",
     "victory",
-    "exorcise"
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
   ],
-  "viewportScale": 1.049,
+  "viewportScale": 1.0,
   "airborne": true,
   "version": 1,
-  "visual": {}
+  "visual": {},
+  "nocturneSource": {
+    "modelCode": "0x41",
+    "profileType": "compendium",
+    "originalSha256": "e4979afad6b684163768e9afde5d0b9b8a48130cd3ca8e26fb781a465c18b695",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "special_attack": "b04",
+    "attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "tarukaja": "special_attack",
+    "guillotine": "special_attack",
+    "mahama": "special_attack",
+    "hamaon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "targetHeightPx": 132
 }

@@ -1,0 +1,116 @@
+{
+  "minLevel": 63,
+  "baseStats": {
+    "hp": 492,
+    "sp": 243,
+    "str": 22,
+    "mag": 18,
+    "vit": 19,
+    "agi": 24,
+    "luk": 12
+  },
+  "race": "Avian",
+  "affinities": {
+    "expel": "repel",
+    "death": "weak",
+    "nerve": "null",
+    "mind": "null",
+    "curse": "weak",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 63
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 64
+    },
+    {
+      "name": "persuade",
+      "unlockLevel": 65
+    },
+    {
+      "name": "wind cutter",
+      "unlockLevel": 66
+    },
+    {
+      "name": "endure",
+      "unlockLevel": 67
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "persuade": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "wind cutter": {
+      "element": "force",
+      "effect": "damage",
+      "power": 3.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 13
+    },
+    "endure": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Garuda",
+  "version": 1,
+  "name": "Garuda",
+  "model": "models/Nocturne/Garuda.glb",
+  "lore": "Ave divina hindu, veículo de Vishnu e adversária dos nagas.",
+  "description": "Ave divina hindu, veículo de Vishnu e adversária dos nagas.",
+  "nocturneSource": {
+    "modelCode": "0x98",
+    "profileType": "compendium",
+    "originalSha256": "971ef39a02a0b8dbc7de844c8a4f561940ca16d223e89dad11348869e3965ac0",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "mahamaon": "special_attack",
+    "wind cutter": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": true,
+  "targetHeightPx": 152
+}

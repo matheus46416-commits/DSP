@@ -1,0 +1,114 @@
+{
+  "minLevel": 33,
+  "baseStats": {
+    "hp": 282,
+    "sp": 135,
+    "str": 15,
+    "mag": 12,
+    "vit": 14,
+    "agi": 12,
+    "luk": 10
+  },
+  "race": "Wargod",
+  "affinities": {
+    "fire": "drain",
+    "expel": "null",
+    "bless": "null"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 33
+    },
+    {
+      "name": "guillotine",
+      "unlockLevel": 34
+    },
+    {
+      "name": "soul recruit",
+      "unlockLevel": 35
+    },
+    {
+      "name": "counter",
+      "unlockLevel": 36
+    },
+    {
+      "name": "might",
+      "unlockLevel": 37
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "guillotine": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 1.5667,
+      "target": "enemy",
+      "physical": true,
+      "baseAccuracy": 67,
+      "baseCritical": 33,
+      "status": "stun",
+      "chance": 40,
+      "cost": 0,
+      "hpPercent": 17
+    },
+    "soul recruit": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "counter": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "might": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    }
+  },
+  "id": "Valkyrie",
+  "version": 1,
+  "name": "Valkyrie",
+  "model": "models/Nocturne/Valkyrie.glb",
+  "lore": "Figura nórdica que escolhe guerreiros para o salão de Odin.",
+  "description": "Figura nórdica que escolhe guerreiros para o salão de Odin.",
+  "nocturneSource": {
+    "modelCode": "0x8f",
+    "profileType": "compendium",
+    "originalSha256": "6d945d9bd0aa33d8413b6698a657863ccfaa68beb57d5022908b7723cd38bb27",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "guillotine": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 126
+}

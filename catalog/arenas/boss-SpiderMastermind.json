@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "id": "boss-SpiderMastermind",
+  "name": "SpiderMastermind",
+  "boss": "SpiderMastermind",
+  "image": "vfx/arena/boss-SpiderMastermind.jpg"
+}

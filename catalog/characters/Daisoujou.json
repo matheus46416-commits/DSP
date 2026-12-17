@@ -1,0 +1,129 @@
+{
+  "minLevel": 37,
+  "baseStats": {
+    "hp": 288,
+    "sp": 174,
+    "str": 12,
+    "mag": 21,
+    "vit": 11,
+    "agi": 13,
+    "luk": 10
+  },
+  "race": "Fiend",
+  "affinities": {
+    "expel": "repel",
+    "death": "repel",
+    "curse_status": "drain",
+    "nerve": "null",
+    "mind": "drain",
+    "curse": "repel",
+    "bless": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 37
+    },
+    {
+      "name": "meditation",
+      "unlockLevel": 37
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 37
+    },
+    {
+      "name": "mamudoon",
+      "unlockLevel": 38
+    },
+    {
+      "name": "prayer",
+      "unlockLevel": 39
+    },
+    {
+      "name": "preach",
+      "unlockLevel": 40
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "meditation": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 1.0,
+      "target": "enemy",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 10
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "mamudoon": {
+      "effect": "death",
+      "element": "curse",
+      "target": "enemies",
+      "cost": 25,
+      "chance": 30
+    },
+    "prayer": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 50
+    },
+    "preach": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 15
+    }
+  },
+  "id": "Daisoujou",
+  "version": 1,
+  "name": "Daisoujou",
+  "model": "models/Nocturne/Daisoujou.glb",
+  "lore": "Monge mumificado representado como Fiend, ligado à tradição ascética budista.",
+  "description": "Monge mumificado representado como Fiend, ligado à tradição ascética budista.",
+  "nocturneSource": {
+    "modelCode": "0xc9",
+    "profileType": "compendium",
+    "originalSha256": "a0ea31a232167fdcdefcf37f2d5a06d5cd333103fa0b3313b86c8cc45261a1ba",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "meditation": "special_attack",
+    "mahamaon": "special_attack",
+    "mamudoon": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 140
+}

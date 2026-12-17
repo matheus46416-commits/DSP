@@ -1,0 +1,134 @@
+{
+  "minLevel": 4,
+  "baseStats": {
+    "hp": 48,
+    "sp": 27,
+    "str": 5,
+    "mag": 5,
+    "vit": 4,
+    "agi": 5,
+    "luk": 5
+  },
+  "race": "Brute",
+  "affinities": {
+    "fire": "weak",
+    "elec": "repel"
+  },
+  "skills": [
+    {
+      "name": "physical",
+      "unlockLevel": 4
+    },
+    {
+      "name": "zio",
+      "unlockLevel": 4
+    },
+    {
+      "name": "beseech",
+      "unlockLevel": 4
+    },
+    {
+      "name": "tarunda",
+      "unlockLevel": 5
+    },
+    {
+      "name": "sukunda",
+      "unlockLevel": 6
+    },
+    {
+      "name": "anti-curse",
+      "unlockLevel": 7
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 8
+    }
+  ],
+  "skillDetails": {
+    "physical": {
+      "element": "physical",
+      "power": 1.0,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "zio": {
+      "element": "elec",
+      "power": 1.05,
+      "cost": 3,
+      "target": "enemy"
+    },
+    "beseech": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tarunda": {
+      "effect": "stage",
+      "cost": 20,
+      "target": "enemies",
+      "stage": "attack",
+      "delta": -1
+    },
+    "sukunda": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "enemies",
+      "stage": "accuracy",
+      "delta": -1
+    },
+    "anti-curse": {
+      "effect": "passive",
+      "nocturneUnsupported": true,
+      "cost": 0
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    }
+  },
+  "id": "Shikigami",
+  "version": 1,
+  "name": "Shikigami",
+  "model": "models/Nocturne/Shikigami.glb",
+  "lore": "Espírito familiar da tradição onmyodo.",
+  "description": "Espírito familiar da tradição onmyodo.",
+  "nocturneSource": {
+    "modelCode": "0x61",
+    "profileType": "compendium",
+    "originalSha256": "da34b9b70bfb01449a52c5d0fa9c217eca7fc80d195c136a809514d50d43fada",
+    "notes": "Atributos de origem; efeitos das habilidades adaptados ao DSP."
+  },
+  "animations": [
+    "idle",
+    "attack",
+    "hurt",
+    "victory",
+    "exorcise",
+    "idle_low_hp",
+    "special_attack"
+  ],
+  "animationClips": {
+    "idle": "b00",
+    "hurt": "b01",
+    "idle_low_hp": "b02",
+    "attack": "b03",
+    "special_attack": "b04",
+    "victory": "b0f"
+  },
+  "skillAnimations": {
+    "physical": "attack",
+    "zio": "special_attack",
+    "tarunda": "special_attack",
+    "sukunda": "special_attack",
+    "tarukaja": "special_attack"
+  },
+  "renderSize": 2.0,
+  "viewportScale": 1.0,
+  "visual": {},
+  "airborne": false,
+  "targetHeightPx": 90
+}

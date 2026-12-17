@@ -1,7 +1,6 @@
 #include "Service.h"
 #include "interactions/Infection.h"
 #include <QCursor>
-#include <QPainter>
 #include <algorithm>
 
 namespace dsp {
@@ -22,16 +21,11 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
     if (!species)
         return;
     if (effect.type == InteractionEffect::Afterimage) {
-        if (auto *window = windows.value(unit->id); window && !window->currentSprite.isNull()) {
-            const auto body = window->visualShape().boundingRect();
-            QImage image = window->currentSprite.scaled(body.size(),Qt::KeepAspectRatio,Qt::FastTransformation);
-            QPainter tint(&image);
-            tint.setCompositionMode(QPainter::CompositionMode_SourceAtop);
-            tint.fillRect(image.rect(),unit->species == "Shadow" ? QColor(255,42,28,130) : QColor(34,135,255,130));
-            tint.end();
-            InteractionParticle ghost{InteractionParticle::Kind::Trail,unit->position+body.center(),{},.25};
-            ghost.snapshot = std::move(image);
-            interactions.spawn(std::move(ghost));
+        if (auto *window = windows.value(unit->id)) {
+            const auto body = window->logicalVisualBounds();
+            InteractionParticle trail{InteractionParticle::Kind::Trail, unit->position + body.center(), {}, .25};
+            trail.size = std::max(body.width(), body.height()) / 2;
+            interactions.spawn(std::move(trail));
         }
         return;
     }
@@ -55,13 +49,13 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
             if (auto *window = windows.value(unit->id))
                 window->ghastMouthOpen = true;
         } else {
-            manager.play(unit->id, effect.variant == "hurt" ? "hurt" : "attack");
+            manager.play(unit->id, effect.variant == "hurt" ? "hurt" :
+                effect.variant == "special_attack" ? "special_attack" : "attack");
         }
     } else if (effect.type == InteractionEffect::Lightning) {
         if (unit->chargeFromLightning(*species)) {
             log("Creeper tornou-se Charged Creeper.");
-            if (auto *window = windows.value(unit->id))
-                window->showBattleEffect("elec");
+            // Thor's interaction already owns the monitor-height bolt and Zio impact.
         }
     } else if (effect.type == InteractionEffect::Damage || effect.type == InteractionEffect::Heal) {
         const int lo = std::clamp(effect.minimum, 0, 100000);
@@ -81,18 +75,21 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
         if (damage && before != unit->stats.hp) {
             if (auto *window = windows.value(unit->id)) {
                 window->showImpact(before - unit->stats.hp, false);
-                window->showBattleEffect("fire");
+                window->showBattleEffect("impact", effect.variant);
             }
             interactions.publish({InteractionEventType::Damage, {}, unit->id, before - unit->stats.hp, effect.area});
             if (!unit->stats.hp) {
                 const auto *fallenWindow = windows.value(unit->id);
-                const auto center = fallenWindow ? fallenWindow->visualShape().boundingRect().center() : QPoint();
+                const auto center = fallenWindow ? fallenWindow->logicalVisualBounds().center() : QPoint();
                 interactionFallen.insert(unit->id, {unit->species, unit->position, now + 8000, unit->position + center});
                 unit->levelsGained = 0;
                 unit->recalculate(*species);
                 interactions.publish({InteractionEventType::Death, {}, unit->id});
             }
             manager.play(unit->id, unit->stats.hp > 0 ? "hurt" : "exorcise");
+        } else if (!damage && before != unit->stats.hp) {
+            if (auto *window = windows.value(unit->id))
+                window->showBattleEffect("heal");
         }
     } else if (effect.type == InteractionEffect::Teleport ||
                effect.type == InteractionEffect::Knockback ||
@@ -110,6 +107,10 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
         if (effect.type == InteractionEffect::Infection &&
             (undead(unit->species) || infectionImmunity.value(unit->id) > now))
             return;
+        if (effect.type == InteractionEffect::Defense || effect.type == InteractionEffect::Grow) {
+            if (auto *window = windows.value(unit->id))
+                window->showBattleEffect(effect.type == InteractionEffect::Defense ? "rakukaja" : "tarukaja");
+        }
         const qint64 expiry = now + qRound64(effect.duration * 1000.);
         auto it = interactionStatuses.find(effect.target);
         while (it != interactionStatuses.end() && it.key() == effect.target &&
