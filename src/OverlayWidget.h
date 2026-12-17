@@ -174,7 +174,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     // Stable model-local floor reference, excluding HUD and transient effects.
     QRectF summonSealForTest() const { return sealBounds(); }
     int sharedSummonEffectTime() const {
-        if (!m_effects || m_action == "exorcise" || !m_clock.isValid()) return -1;
+        if (!m_effects || m_introFinished || m_action == "exorcise" || !m_clock.isValid()) return -1;
         const auto preview = property("previewTimeMs");
         const auto ms = preview.isValid() ? preview.toInt() : int(m_clock.elapsed());
         return ms >= 0 && ms < 1600 ? ms : -1;

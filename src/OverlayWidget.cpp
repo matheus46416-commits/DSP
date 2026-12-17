@@ -304,6 +304,8 @@ void OverlayWidget::showBattleEffect(const QString &effect, const QString &skill
     m_statusBurst = dsp::status::burst(effect, key);
     if (!QStringList{"hama", "heal", "cleanse", "revive"}.contains(m_statusBurst))
         m_statusBurst.clear();
+    if (m_statusBurst == "revive")
+        m_introFinished = true;
     m_attackEffect = m_statusBurst.isEmpty() ? dsp::nocturne::clip(key) : dsp::AttackEffect{};
     static const auto rows = [] {
         QMap<QString, int> result;

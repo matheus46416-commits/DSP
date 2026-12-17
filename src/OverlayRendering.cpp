@@ -1021,7 +1021,7 @@ void OverlayWidget::renderFrame() {
         static_cast<float>(previewTime.isValid() ? previewTime.toInt() : m_clock.elapsed()) /
         1000.0F;
     constexpr float IntroDuration = dsp::Encounter::duration;
-    const bool intro = seconds < IntroDuration;
+    const bool intro = !m_introFinished && seconds < IntroDuration;
     const QVariant previewPoseTime=property("previewPoseTimeMs");
     const float poseSeconds = previewPoseTime.isValid() ? previewPoseTime.toFloat()/1000.F :
         previewTime.isValid() ? seconds :

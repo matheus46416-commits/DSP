@@ -1438,6 +1438,27 @@ static bool summonFadeRegression() {
     return true;
 }
 
+static bool reviveSkipsSummonRegression() {
+    OverlayWidget widget;
+    widget.setModelPath(QStringLiteral("models/Doom/Imp/idle.png"));
+    widget.setEffects(true);
+    widget.showBattleEffect(QStringLiteral("revive"));
+    widget.show();
+    if (widget.sharedSummonEffectTime() >= 0) {
+        std::fprintf(stderr, "Revival still exposes the summon lightning\n");
+        return false;
+    }
+    for (int i = 0; i < 4; ++i) {
+        QApplication::processEvents();
+        widget.grabFramebuffer();
+    }
+    if (!widget.battleEffectBoundsForTest().isValid()) {
+        std::fprintf(stderr, "Revival effect did not reach the character frame\n");
+        return false;
+    }
+    return true;
+}
+
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -1447,6 +1468,7 @@ int main(int argc, char **argv) {
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
     if (app.arguments().contains("--summon-fade")) return summonFadeRegression()?0:1;
+    if (app.arguments().contains("--revive-no-summon")) return reviveSkipsSummonRegression()?0:1;
 #ifdef DSP_TEST_NATIVE_TRANSFER
     int windowsNativeTransfer();
     if (app.arguments().contains("--native-transfer")) return windowsNativeTransfer();
