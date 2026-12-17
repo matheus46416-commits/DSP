@@ -9,9 +9,13 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
                                         qint64 now, const std::function<void(const QString &)> &log) {
     if (effect.type == InteractionEffect::Revive) {
         const auto fallen = interactionFallen.constFind(effect.target);
-        if (fallen != interactionFallen.cend() && !manager.summon(fallen->species, fallen->position).isEmpty()) {
-            interactionFallen.remove(effect.target);
-            dirty = true;
+        if (fallen != interactionFallen.cend()) {
+            const auto id = manager.summon(fallen->species, fallen->position);
+            if (!id.isEmpty()) {
+                manager.instances[id].revivalPending = true;
+                interactionFallen.remove(effect.target);
+                dirty = true;
+            }
         }
         return;
     }

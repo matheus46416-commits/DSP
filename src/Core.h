@@ -103,6 +103,7 @@ struct DemonInstance {
     Stats stats;
     AnimationController animation;
     bool removing = false, automatic = false;
+    bool revivalPending = false;
     double age = 0, nextAction = 10;
     int levelsGained = 0;
     bool chargedCreeper = false;

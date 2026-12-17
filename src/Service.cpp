@@ -1009,6 +1009,10 @@ void Service::syncWindows() {
             if (!d.manuallyPlaced)
                 d.position = OverlayWidget::constrainPosition(d.position, nullptr, s->viewportScale);
             w->setDesktopPosition(d.position);
+            if (d.revivalPending) {
+                w->showBattleEffect("revive");
+                d.revivalPending = false;
+            }
             if (d.species == "Snowman")
                 w->onClick = [this, id] {
                     if (mode == "normal" && !wanderBlocked()) {

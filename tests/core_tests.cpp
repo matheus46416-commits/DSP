@@ -499,6 +499,8 @@ int main(int argc, char **argv) {
     rescue.instances[victim].stats.mp = 7;
     TeamBattleController revival(rescue, c, [](quint32 n) { return 20u % n; });
     check(revival.start({arch, victim}, {assailant}), "revival battle starts");
+    check(revival.applyItemCondition(arch, "poison", "self", 4) == QStringList{arch},
+          "reviver poison fixture");
     check(revival.step().target == victim, "opponent targets the weakened ally");
     rescue.advance(2.);
     revival.advance();
@@ -509,13 +511,29 @@ int main(int argc, char **argv) {
     check(cast.actor == arch && cast.target == victim && cast.skill == "recarm",
           "Arch-Vile prioritizes Recarm");
     rescue.advance(2.);
-    revival.advance();
+    bool casterGotRevive = false, targetGotRevive = false;
+    QString revivedId;
+    auto reviveImpact = revival.advance();
+    for (int i = 0; i < 8 && !targetGotRevive; ++i) {
+        for (auto it = rescue.instances.cbegin(); it != rescue.instances.cend(); ++it)
+            if (it.key() != arch && it.key() != assailant && it.value().species == "Corpse")
+                revivedId = it.key();
+        if (reviveImpact) {
+            casterGotRevive |= reviveImpact->target == arch && reviveImpact->visual == "revive";
+            targetGotRevive |= reviveImpact->target == revivedId && reviveImpact->visual == "revive";
+        }
+        rescue.advance(2.);
+        reviveImpact = revival.advance();
+    }
+    check(!revivedId.isEmpty() && !casterGotRevive && targetGotRevive,
+          "revive visual targets only the revived ally, including when caster takes poison damage");
     bool revived = false;
     for (const auto &instance : rescue.instances)
         if (instance.species == "Corpse")
             revived = instance.stats.hp == oldStats.hp / 2 && instance.stats.level == oldStats.level &&
                       instance.levelsGained == 1 && instance.stats.mp == 7 &&
-                      instance.position == QPoint(25, 30) && revival.displayTeam(instance.id) == 1;
+                      instance.position == QPoint(25, 30) && revival.displayTeam(instance.id) == 1 &&
+                      instance.revivalPending;
     check(revived && rescue.instances[arch].stats.mp == 360, "Recarm restores half HP and preserves team and MP");
     std::cout << checks << " checks passed\n";
 }

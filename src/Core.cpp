@@ -1370,7 +1370,7 @@ void TeamBattleController::resolve(CombatChoice choice) {
         auto &impact = impacts[id];
         impact.target = id;
         if (impact.visual.isEmpty())
-            impact.visual = visual;
+            impact.visual = effect == "revive" ? QStringLiteral("impact") : visual;
         impact.damage += dealt;
         impact.animation = unit.stats.hp == 0 ? "exorcise" :
             (critical || impact.animation == "critical_hurt") && species(id).animations.contains("critical_hurt") ? "critical_hurt" : "hurt";
@@ -1538,6 +1538,7 @@ void TeamBattleController::resolve(CombatChoice choice) {
                     show(id, "revive");
                     ++reports[actor].revives;
                     auto &revived = manager.instances[id];
+                    revived.revivalPending = true;
                     const auto &definition = species(id);
                     revived.levelsGained = fallen->levelsGained;
                     revived.chargedCreeper = fallen->chargedCreeper;
