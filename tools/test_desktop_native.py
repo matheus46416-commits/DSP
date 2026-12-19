@@ -131,6 +131,12 @@ def main():
             # Choose an interior foreground pixel rather than the bounding-box center.
             foreground = cv2.absdiff(background[y:y+h,x:x+w], template)
             mask = cv2.threshold(foreground, 20, 255, cv2.THRESH_BINARY)[1]
+            # Select a point that remains inside the animated sprite over time.
+            for sample in range(20):
+                time.sleep(.05)
+                current_frame = screen()[y:y+h,x:x+w]
+                current_mask = cv2.threshold(cv2.absdiff(background[y:y+h,x:x+w], current_frame), 20, 255, cv2.THRESH_BINARY)[1]
+                mask = cv2.bitwise_and(mask, current_mask)
             # HP/SP pixels are visible but are not necessarily draggable.
             # Select only the upper body, excluding the HUD and lower edge.
             body_end = max(1, min(int(h * .65), int(anchor[1] - y - 32)))
