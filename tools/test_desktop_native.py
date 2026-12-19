@@ -58,11 +58,24 @@ def main():
         for i in range(a.rounds):
             frame,(x,y,w,h) = detect()
             template = frame[y:y+h,x:x+w].copy()
-            cx,cy = a.point or (x+w//2,y+h//2)
+            # Choose an interior foreground pixel rather than the bounding-box center.
+            foreground = cv2.absdiff(background[y:y+h,x:x+w], template)
+            mask = cv2.threshold(foreground, 20, 255, cv2.THRESH_BINARY)[1]
+            mask = cv2.copyMakeBorder(mask, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+            distance = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
+            _, depth, _, (px,py) = cv2.minMaxLoc(distance)
+            if depth < 2:
+                raise RuntimeError("No reliable interior foreground pixel")
+            cx,cy = a.point or (int(x+px-1),int(y+py-1))
+            diagnostic = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
+            cv2.rectangle(diagnostic,(int(x),int(y)),(int(x+w),int(y+h)),(0,255,0),1)
+            cv2.circle(diagnostic,(cx,cy),5,(0,0,255),2)
+            cv2.imwrite(str(out/f"{i:03d}-click.png"),diagnostic)
             dy = -80 if cy > frame.shape[0]//2 else 80
             gui.moveTo(cx,cy)
             gui.mouseDown()
             try:
+                time.sleep(.15)
                 gui.moveTo(cx,cy+dy,duration=.4)
                 time.sleep(.15)
                 def locate():
