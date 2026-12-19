@@ -112,7 +112,7 @@ public:
             layer.summonMs=source->sharedSummonEffectTime();
             layer.boltMs=source->sharedBoltEffectTime();
             layer.boltStrikes=source->sharedBoltStrikes();
-            layer.ground=source->summonSealForTest().translated(layer.origin);
+            layer.ground=source->summonGroundBounds().translated(layer.origin);
             layer.boltTarget=source->logicalVisualBounds().translated(source->canvasOriginOffset()).center()+layer.origin;
             if (layer.summonMs>=0 || layer.boltMs>=0) {
                 const auto global=(layer.ground.center()+surfaceOrigin).toPoint();
