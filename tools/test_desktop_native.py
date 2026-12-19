@@ -2,6 +2,7 @@ import argparse
 import os
 import subprocess
 import time
+import tempfile
 from pathlib import Path
 
 def main():
@@ -36,9 +37,24 @@ def main():
         return frame, (x,y,bw,bh)
     background = screen()
     exe = Path(a.build).resolve() / ("DSP.exe" if os.name == "nt" else "DSP")
-    proc = subprocess.Popen([str(exe)], cwd=Path(__file__).resolve().parents[1])
+    data = tempfile.TemporaryDirectory(prefix="dsp-native-")
+    env = dict(os.environ, DSP_DATA_DIR=data.name)
+    log = (out / "daemon.log").open("w")
+    proc = subprocess.Popen([str(exe), "--daemon"], cwd=Path(__file__).resolve().parents[1], env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
         time.sleep(a.startup)
+        deadline = time.monotonic() + 60
+        while True:
+            if proc.poll() is not None:
+                raise RuntimeError("DSP daemon exited; see daemon.log")
+            try:
+                detect()
+                break
+            except RuntimeError:
+                if time.monotonic() >= deadline:
+                    cv2.imwrite(str(out/"background.png"), background)
+                    raise
+                time.sleep(.5)
         for i in range(a.rounds):
             frame,(x,y,w,h) = detect()
             template = frame[y:y+h,x:x+w].copy()
@@ -74,6 +90,8 @@ def main():
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
+        log.close()
+        data.cleanup()
 
 if __name__ == "__main__":
     main()
