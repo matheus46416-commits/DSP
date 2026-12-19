@@ -171,6 +171,9 @@ protected:
         }
     }
     void mouseMoveEvent(QMouseEvent* e) override {
+        // Ignore queued native motion while a synthetic or real capture is
+        // no longer accompanied by the left button. Hover must not move it.
+        if (captured && captured->isDragging() && !(e->buttons() & Qt::LeftButton)) return;
         auto target=captured;
         if (!target) { int i=hitLayer(layers,e->position().toPoint()); if(i>=0)target=layers[i].source; }
         forward(e,target);
