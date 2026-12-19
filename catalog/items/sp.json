@@ -3,13 +3,7 @@
   "name": "SP Recovery",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-sprites-atlas.png",
-    "rect": [
-      110,
-      48,
-      24,
-      24
-    ],
+    "path": "assets/pickups/doom2-soul-sphere.png",
     "sizePx": 28
   },
   "effect": {
