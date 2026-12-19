@@ -1293,6 +1293,68 @@ static bool materialPolicyRegression() {
 }
 #include "SharedDesktopSurface.h"
 
+static int sharedDragStability() {
+    for (const QString &path : {QStringLiteral("model.DAE"),
+                                QStringLiteral("models/Doom/Imp/idle.png")}) {
+        OverlayWidget widget;
+        widget.setProperty("_dspSharedProducer",true);
+        widget.setWindowOpacity(0.);
+        widget.setModelPath(path);
+        widget.setEffects(false);
+        widget.setProperty("previewTimeMs",2400);
+        widget.show();
+        const QPoint initial=QGuiApplication::primaryScreen()->availableGeometry().center()-QPoint(140,140);
+        widget.setDesktopPosition(initial);
+        dsp::SharedDesktopSurface surface;
+        QMap<QString,OverlayWidget*> sources{{"drag",&widget}};
+        QElapsedTimer timer;
+        timer.start();
+        while(timer.elapsed()<3000) {
+            QApplication::processEvents();
+            surface.refresh(sources);
+            if(widget.rendererReady() && !widget.sharedCompletedFrame().isNull() &&
+               !widget.visualShape().isEmpty()) break;
+            QThread::msleep(10);
+        }
+        if(widget.sharedCompletedFrame().isNull() || widget.visualShape().isEmpty()) return 1;
+        const QPoint start=widget.sharedFrameOrigin()+widget.visualShape().begin()->center();
+        auto send=[&](QEvent::Type type,QPoint global) {
+            QMouseEvent event(type,QPointF(surface.mapFromGlobal(global)),QPointF(global),
+                type==QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton,
+                type==QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton,Qt::NoModifier);
+            QApplication::sendEvent(&surface,&event);
+        };
+        QPoint logical=initial;
+        widget.onMoved=[&](QPoint p){logical=p+widget.canvasOriginOffset();};
+        send(QEvent::MouseButtonPress,start);
+        if(!widget.isDragging()) return 2;
+        const QPoint cursor=start+QPoint(30,-30);
+        send(QEvent::MouseMove,cursor);
+        const QPoint held=logical;
+        if(held==initial) return 3;
+        for(int i=0;i<20;++i) {
+            // A stale simulation tick must not replace the captured position.
+            widget.setDesktopPosition(held+QPoint(0,80));
+            const QPoint before=widget.sharedFrameOrigin();
+            if(i==5) {
+                QJsonObject visual;
+                visual["canvasPadding"]=512;
+                widget.setVisualSettings(visual);
+            }
+            send(QEvent::MouseMove,cursor);
+            if(logical!=held || widget.sharedFrameOrigin()!=before) {
+                std::fprintf(stderr,"Shared drag jumped: %s tick %d\\n",qPrintable(path),i);
+                return 4;
+            }
+            QApplication::processEvents();
+            surface.refresh(sources);
+        }
+        send(QEvent::MouseButtonRelease,cursor);
+        if(widget.isDragging()) return 5;
+    }
+    return 0;
+}
+
 static int sharedFrames() {
     OverlayWidget widget;
     widget.setProperty("_dspSharedProducer",true);
@@ -1473,6 +1535,7 @@ int main(int argc, char **argv) {
     int windowsNativeTransfer();
     if (app.arguments().contains("--native-transfer")) return windowsNativeTransfer();
 #endif
+    if(app.arguments().contains("--shared-drag-stability")) return sharedDragStability();
     if(app.arguments().contains("--shared-frames")) return sharedFrames();
     app.setQuitOnLastWindowClosed(false);
     if(app.arguments().contains("--material-policy")) return materialPolicyRegression()?0:1;
