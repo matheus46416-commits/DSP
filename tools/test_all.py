@@ -24,7 +24,8 @@ def main():
     args = [sys.executable, str(root / "tools/test_desktop_native.py"), "--build", str(build), "--rounds", str(a.rounds)]
     if a.point is not None:
         args += ["--point", *map(str, a.point)]
-    native = subprocess.run(args, cwd=root)
+    native_results = [subprocess.run(args + ['--character', character], cwd=root) for character in ('JackFrost', 'Imp')]
+    native = next((r for r in native_results if r.returncode), native_results[-1])
     print(f"CTest exit={result.returncode}; native desktop exit={native.returncode}")
     return int(result.returncode != 0 or native.returncode != 0)
 
