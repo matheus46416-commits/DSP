@@ -105,6 +105,7 @@ def main():
                 raise RuntimeError("Stable HP/SP anchor not detected")
             rx,ry,rw,rh = max(rows, key=lambda v: v[1]+v[3])
             return bx+rx+rw/2, by+bh//2+ry+rh
+        ground_anchor = None
         for i in range(a.rounds):
             # Wait for gravity and post-release transitions before measuring.
             deadline = time.monotonic() + 15
@@ -114,6 +115,11 @@ def main():
                 try:
                     frame,(x,y,w,h) = detect()
                     current = hud_anchor(frame, (x,y,w,h))
+                    if ground_anchor is not None and abs(current[1]-ground_anchor[1]) > 3:
+                        reference = None
+                        stable_since = None
+                        time.sleep(.1)
+                        continue
                     if reference is None or max(abs(current[k]-reference[k]) for k in (0,1)) > 3:
                         reference = current
                         stable_since = time.monotonic()
@@ -124,7 +130,10 @@ def main():
                     stable_since = None
                 time.sleep(.1)
             else:
-                raise RuntimeError("Character did not settle before next drag")
+                cv2.imwrite(str(out/f"{i:03d}-settle-failure.png"), screen())
+                raise RuntimeError(f"Character did not return to stable ground: expected={ground_anchor}, last={locals().get('current')}")
+            if ground_anchor is None:
+                ground_anchor = current
             print(f"Settled HUD: {current}", flush=True)
             anchor = hud_anchor(frame, (x,y,w,h))
             template = frame[y:y+h,x:x+w].copy()
