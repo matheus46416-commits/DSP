@@ -28,10 +28,11 @@ def main():
         frame = screen()
         mask = cv2.threshold(cv2.absdiff(background, frame), 20, 255, cv2.THRESH_BINARY)[1]
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((9,9), np.uint8))
+        mask[:30,:] = 0
         n, labels, stats, centers = cv2.connectedComponentsWithStats(mask)
         h,w = frame.shape
         candidates = [(area,x,y,bw,bh) for x,y,bw,bh,area in stats[1:]
-                      if 200 < area < w*h*.08 and bw >= 20 and bh >= 45 and .25 < bw/bh < 1.8 and x>10 and y>10 and x+bw<w-10 and y+bh<h-10]
+                      if 200 < area < w*h*.08 and bw >= 20 and bh >= 45 and .25 < bw/bh < 1.8 and x>=0 and y>=30 and x+bw<=w and y+bh<=h]
         if not candidates:
             cv2.imwrite(str(out/"detection-failed.png"), frame)
             raise RuntimeError("No isolated foreground character detected")
@@ -69,8 +70,11 @@ def main():
                 raise RuntimeError(f"DSP command {args} failed: {result.stderr}")
             return result.stdout
         command("wander", "off")
+        backdrop.lift()
         backdrop.update()
+        time.sleep(.5)
         background = screen()
+        cv2.imwrite(str(out/"background.png"), background)
         command("summon", a.character)
         time.sleep(5)
         deadline = time.monotonic() + 60
@@ -86,7 +90,14 @@ def main():
                     raise
                 time.sleep(.5)
         for i in range(a.rounds):
-            frame,(x,y,w,h) = detect()
+            for attempt in range(30):
+                try:
+                    frame,(x,y,w,h) = detect()
+                    break
+                except RuntimeError:
+                    if attempt == 29:
+                        raise
+                    time.sleep(.2)
             template = frame[y:y+h,x:x+w].copy()
             # Choose an interior foreground pixel rather than the bounding-box center.
             foreground = cv2.absdiff(background[y:y+h,x:x+w], template)
