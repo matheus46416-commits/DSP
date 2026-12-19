@@ -16,6 +16,8 @@
 #include <vector>
 #include <algorithm>
 #include <optional>
+#include <QDebug>
+#include <QCursor>
 #include "OverlayWidget.h"
 #include "Encounter.h"
 #include "BattleStrike.h"
@@ -99,6 +101,7 @@ public:
                 layer.image=dragFrame->image;
                 layer.hit=dragFrame->hit;
                 layer.origin=source->sharedFrameLogicalOrigin()-dragFrameOffset-desktop.topLeft();
+                if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG refresh" << QCursor::pos() << source->sharedFrameLogicalOrigin() << layer.origin << layer.hit.boundingRect().translated(layer.origin);
             }
             layer.summonMs=source->sharedSummonEffectTime();
             layer.boltMs=source->sharedBoltEffectTime();
@@ -168,6 +171,7 @@ protected:
             dragFrame=layers[i];
             dragFrameOffset=captured->sharedFrameLogicalOrigin()-(layers[i].origin+geometry().topLeft());
             grabMouse();
+            if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG press" << e->globalPosition() << captured->sharedFrameLogicalOrigin() << layers[i].origin << dragFrameOffset << (QWidget::mouseGrabber()==this);
         }
     }
     void mouseMoveEvent(QMouseEvent* e) override {
@@ -183,6 +187,7 @@ protected:
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
                 layer.origin=captured->sharedFrameLogicalOrigin()-dragFrameOffset-geometry().topLeft();
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
+                if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG move" << e->globalPosition() << QCursor::pos() << captured->sharedFrameLogicalOrigin() << layer.origin << layer.hit.boundingRect().translated(layer.origin) << (QWidget::mouseGrabber()==this);
             }
             refreshInput();
             if(!dirty.isEmpty()) update(dirty);
