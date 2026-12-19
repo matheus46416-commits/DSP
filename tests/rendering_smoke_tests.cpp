@@ -1296,6 +1296,10 @@ static bool materialPolicyRegression() {
 static int sharedDragStability() {
     for (const QString &path : {QStringLiteral("model.DAE"),
                                 QStringLiteral("models/Doom/Imp/idle.png")}) {
+        auto fail=[&](int code,const char *reason) {
+            std::fprintf(stderr,"Shared drag %s: %s (code %d)\n",qPrintable(path),reason,code);
+            return code;
+        };
         OverlayWidget widget;
         widget.setProperty("_dspSharedProducer",true);
         widget.setWindowOpacity(0.);
@@ -1312,12 +1316,14 @@ static int sharedDragStability() {
         while(timer.elapsed()<3000) {
             QApplication::processEvents();
             surface.refresh(sources);
-            if(widget.rendererReady() && !widget.sharedCompletedFrame().isNull() &&
+            if(widget.summonFinished() && widget.rendererReady() && !widget.sharedCompletedFrame().isNull() &&
                !widget.visualShape().isEmpty()) break;
             QThread::msleep(10);
         }
-        if(widget.sharedCompletedFrame().isNull() || widget.visualShape().isEmpty()) return 1;
-        const QPoint start=widget.sharedFrameOrigin()+widget.visualShape().begin()->center();
+        if(!widget.summonFinished() || !widget.rendererReady() || widget.sharedCompletedFrame().isNull() || widget.visualShape().isEmpty()) return fail(1,"renderer or summon not ready");
+        const auto shape=widget.visualShape();
+        const auto widest=std::max_element(shape.begin(),shape.end(),[](const QRect &a,const QRect &b){return a.width()<b.width();});
+        const QPoint start=widget.sharedFrameOrigin()+widest->center();
         auto send=[&](QEvent::Type type,QPoint global) {
             QMouseEvent event(type,QPointF(surface.mapFromGlobal(global)),QPointF(global),
                 type==QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton,
@@ -1327,15 +1333,16 @@ static int sharedDragStability() {
         QPoint logical=initial;
         widget.onMoved=[&](QPoint p){logical=p+widget.canvasOriginOffset();};
         send(QEvent::MouseButtonPress,start);
-        if(!widget.isDragging()) return 2;
+        if(!widget.isDragging()) return fail(2,"mouse press did not acquire drag");
         const QPoint cursor=start+QPoint(30,-30);
         send(QEvent::MouseMove,cursor);
         const QPoint held=logical;
-        if(held==initial) return 3;
+        if(held==initial) return fail(3,"mouse move did not change position");
         for(int i=0;i<20;++i) {
             // A stale simulation tick must not replace the captured position.
-            widget.setDesktopPosition(held+QPoint(0,80));
             const QPoint before=widget.sharedFrameOrigin();
+            widget.setDesktopPosition(held+QPoint(0,80));
+            if(widget.sharedFrameOrigin()!=before) return fail(6,"simulation overwrote captured position");
             if(i==5) {
                 QJsonObject visual;
                 visual["canvasPadding"]=512;
@@ -1350,7 +1357,7 @@ static int sharedDragStability() {
             surface.refresh(sources);
         }
         send(QEvent::MouseButtonRelease,cursor);
-        if(widget.isDragging()) return 5;
+        if(widget.isDragging()) return fail(5,"mouse release did not end drag");
     }
     return 0;
 }
