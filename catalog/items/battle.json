@@ -2,8 +2,14 @@
   "id": "battle",
   "name": "Instant Battle",
   "visual": {
-    "type": "square",
-    "color": "#ff0000",
+    "type": "image",
+    "path": "assets/pickups/item-placeholder-replacements.png",
+    "rect": [
+      24,
+      0,
+      24,
+      24
+    ],
     "sizePx": 28
   },
   "effect": {
