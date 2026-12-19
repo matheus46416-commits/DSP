@@ -2,8 +2,14 @@
   "id": "attack-up",
   "name": "Attack Up",
   "visual": {
-    "type": "square",
-    "color": "#ff0000",
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      0,
+      0,
+      29,
+      32
+    ],
     "sizePx": 28
   },
   "effect": {

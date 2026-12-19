@@ -1,6 +1,23 @@
 {
   "id": "sp",
   "name": "SP Recovery",
-  "visual": {"type": "image", "path": "assets/pickups/doom2-soul-sphere.png", "sizePx": 28},
-  "effect": {"trigger": "contact", "resource": "sp", "percent": 30}
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      110,
+      48,
+      96,
+      24
+    ],
+    "frameCount": 4,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "sizePx": 28
+  },
+  "effect": {
+    "trigger": "contact",
+    "resource": "sp",
+    "percent": 30
+  }
 }

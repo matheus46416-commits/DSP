@@ -4,23 +4,45 @@
 #include <QPainter>
 #include <QRandomGenerator>
 #include <QFileInfo>
+#include <QTimer>
+#include <QElapsedTimer>
+#include <cmath>
 
 namespace dsp {
 namespace {
 class ItemImageWindow final : public QWidget {
-    QImage image;
+    QList<QImage> frames;
+    int frameIndex=0;
+    QTimer animationTimer;
+    QElapsedTimer animationClock;
 public:
-    explicit ItemImageWindow(QImage value,int size)
+    explicit ItemImageWindow(QList<QImage> value,int size)
         : QWidget(nullptr,Qt::Tool|Qt::FramelessWindowHint|Qt::WindowStaysOnTopHint|
-                  Qt::WindowTransparentForInput|Qt::WindowDoesNotAcceptFocus),image(std::move(value)) {
+                  Qt::WindowTransparentForInput|Qt::WindowDoesNotAcceptFocus),frames(std::move(value)) {
         setAttribute(Qt::WA_TranslucentBackground);
         setAttribute(Qt::WA_ShowWithoutActivating);
         setFixedSize(size,size);
+        animationClock.start();
+        animationTimer.setInterval(frames.size()>1?140:33);
+        connect(&animationTimer,&QTimer::timeout,this,[this] {
+            if(frames.size()>1) frameIndex=(frameIndex+1)%frames.size();
+            update();
+        });
+        animationTimer.start();
     }
     void paintEvent(QPaintEvent*) override {
+        if(frames.isEmpty()) return;
         QPainter p(this);p.setRenderHint(QPainter::SmoothPixmapTransform);
-        const auto dimensions=image.size().scaled(size(),Qt::KeepAspectRatio);
-        p.drawImage(QRect(QPoint((width()-dimensions.width())/2,(height()-dimensions.height())/2),dimensions),image);
+        const QImage &image=frames.at(frameIndex);
+        const QSize base=image.size().scaled(size(),Qt::KeepAspectRatio);
+        const qreal phase=animationClock.elapsed()/1000.0;
+        const qreal pulse=0.94+0.06*(0.5+0.5*std::sin(phase*2.4));
+        const QSize dimensions(qRound(base.width()*pulse),qRound(base.height()*pulse));
+        const int bob=qRound(std::sin(phase*2.8));
+        const QRect target((width()-dimensions.width())/2,
+                           (height()-dimensions.height())/2+bob,
+                           dimensions.width(),dimensions.height());
+        p.drawImage(target,image);
     }
 };
 }
@@ -37,7 +59,7 @@ bool Service::dropItem(const QString &id,std::optional<int> x) {
     item->definition=*d;item->area=area;item->fall.size=d->size;
     item->fall.position=QPointF(x?std::clamp(*x-d->size/2,area.left(),area.right()-d->size+1):
         QRandomGenerator::global()->bounded(area.left(),area.right()-d->size+2),area.top()-d->size);
-    if(d->model.isEmpty()) item->window=std::make_unique<ItemImageWindow>(d->image,d->size);
+    if(d->model.isEmpty()) item->window=std::make_unique<ItemImageWindow>(d->frames,d->size);
     else {
         auto model=std::make_unique<OverlayWidget>();
         model->setWindowFlag(Qt::WindowTransparentForInput,true);

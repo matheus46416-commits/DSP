@@ -2,6 +2,7 @@
 #include <QCoreApplication>
 #include <QTemporaryDir>
 #include <QFile>
+#include <QPainter>
 #include <cstdlib>
 #include <iostream>
 using namespace dsp;
@@ -16,6 +17,24 @@ int main(int argc,char **argv){
     ItemCatalog c;check(c.load(root.path()).isEmpty(),"load external definition");
     auto *d=c.find("red");check(d && d->effect.nextBattle && !d->image.isNull(),"deferred red square");
     check(d->effect.apply(50,100)==70 && d->effect.apply(95,100)==100,"heal clamped");
+    check(dir.mkpath("items/assets"),"asset directory");
+    QImage atlas(8,4,QImage::Format_ARGB32_Premultiplied);
+    atlas.fill(Qt::transparent);
+    QPainter atlasPainter(&atlas);
+    atlasPainter.fillRect(QRect(0,0,4,4),Qt::red);
+    atlasPainter.fillRect(QRect(4,0,4,4),Qt::blue);
+    atlasPainter.end();
+    check(atlas.save(dir.filePath("items/assets/atlas.png")),"save sprite atlas");
+    QFile animated(dir.filePath("items/animated.json"));
+    check(animated.open(QIODevice::WriteOnly),"write animated definition");
+    animated.write(R"({"id":"animated","visual":{"type":"image","path":"assets/atlas.png","rect":[0,0,8,4],"frameCount":2,"frameWidth":4,"frameHeight":4},"effect":{"trigger":"nextBattle","resource":"hp","percent":20}})");
+    animated.close();
+    check(c.load(root.path()).isEmpty(),"load animated atlas definition");
+    auto *animatedItem=c.find("animated");
+    check(animatedItem && animatedItem->frames.size()==2 &&
+          animatedItem->frames.at(0).size()==QSize(4,4) &&
+          animatedItem->frames.at(1).pixelColor(0,0)==QColor(Qt::blue),
+          "crop and sequence atlas frames");
     ItemEffect drain{"sp",-20,false};check(drain.apply(5,100)==0,"damage clamped");
     ItemFall fall;fall.position={10,0};fall.velocity=480;
     auto sweep=fall.advance(.25,400);
@@ -32,6 +51,9 @@ int main(int argc,char **argv){
     auto *sleep=c.find("sleep");
     check(sleep && sleep->effect.condition=="sleep" && sleep->effect.target=="enemies" && sleep->effect.turns==3,"condition metadata");
     QFile::remove(condition.fileName());
-    QFile::remove(f.fileName());check(c.load(root.path()).isEmpty()&&c.ids().isEmpty(),"removed definition stays absent");
+    QFile::remove(animated.fileName());
+    QFile::remove(f.fileName());
+    QFile::remove(dir.filePath("items/assets/atlas.png"));
+    check(c.load(root.path()).isEmpty()&&c.ids().isEmpty(),"removed definition stays absent");
     return 0;
 }

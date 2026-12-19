@@ -14,8 +14,13 @@ Invalid definitions are skipped with a log message. Assets are relative to
 ```
 
 Visual types: square, image (path to a Qt-supported image), model (path to
-a static GLB, GLTF, OBJ or DAE). For example `"visual":{"type":"model","path":"assets/crystal.glb","sizePx":40}`.
-Keep external textures alongside the model. Images preserve aspect ratio.
+a static GLB, GLTF, OBJ or DAE). Image visuals may crop a shared atlas with
+`rect: [x,y,width,height]`. Animated horizontal strips use `frameCount`,
+`frameWidth` and `frameHeight`; each frame is sampled in order. For example:
+`{"visual":{"type":"image","path":"assets/items.png","rect":[0,0,96,24],"frameCount":4,"frameWidth":24,"frameHeight":24,"sizePx":28}}`.
+Static item images receive a subtle floating/pulsing presentation; atlas strips
+cycle their frames while floating. Keep external textures alongside models.
+Images preserve aspect ratio.
 Effects use a signed percentage of maximum HP or SP, clamped to the valid
 range. Triggers: contact, nextBattle. The latter is consumed only when its
 collector joins a successfully started encounter, including bosses.

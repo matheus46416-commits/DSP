@@ -2,8 +2,14 @@
   "id": "red-square",
   "name": "Red Square",
   "visual": {
-    "type": "square",
-    "color": "#ff0000",
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      160,
+      0,
+      32,
+      28
+    ],
     "sizePx": 28
   },
   "effect": {

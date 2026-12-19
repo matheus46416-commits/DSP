@@ -2,8 +2,14 @@
   "id": "grow",
   "name": "Growth",
   "visual": {
-    "type": "square",
-    "color": "#ff0000",
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      40,
+      0,
+      32,
+      32
+    ],
     "sizePx": 28
   },
   "effect": {

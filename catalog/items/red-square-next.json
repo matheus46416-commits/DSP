@@ -1,6 +1,23 @@
 {
   "id": "red-square-next",
   "name": "SP Reserve (Next Battle)",
-  "visual": {"type": "image", "path": "assets/pickups/doom2-blue-health-bonus.png", "sizePx": 28},
-  "effect": {"trigger": "nextBattle", "resource": "sp", "percent": 20}
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      0,
+      88,
+      60,
+      17
+    ],
+    "frameCount": 4,
+    "frameWidth": 15,
+    "frameHeight": 17,
+    "sizePx": 28
+  },
+  "effect": {
+    "trigger": "nextBattle",
+    "resource": "sp",
+    "percent": 20
+  }
 }

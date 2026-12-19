@@ -2,8 +2,14 @@
   "id": "thunder-seal",
   "name": "Thunder Seal",
   "visual": {
-    "type": "square",
-    "color": "#ff0000",
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      120,
+      0,
+      23,
+      32
+    ],
     "sizePx": 28
   },
   "effect": {

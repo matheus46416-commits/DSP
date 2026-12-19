@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QList>
@@ -30,6 +31,7 @@ struct ItemEffect {
 struct ItemDefinition {
     QString id,name,model;
     QImage image;
+    QList<QImage> frames;
     int size=28;
     ItemEffect effect;
 };
@@ -85,13 +87,39 @@ public:
                 const QColor color(visual.value("color").toString("#ff0000"));
                 if(!color.isValid()){errors<<filename;continue;}
                 d.image=QImage(d.size,d.size,QImage::Format_ARGB32_Premultiplied);d.image.fill(color);
+                d.frames.append(d.image);
             } else {
                 const QString asset=QDir::cleanPath(visual.value("path").toString());
                 if(asset.isEmpty() || QDir::isAbsolutePath(asset) || asset==".." || asset.startsWith("../")) {errors<<filename;continue;}
                 const QFileInfo info(dir.filePath(asset));
                 const QString root=dir.canonicalPath()+"/";
                 if(!info.isFile() || !info.canonicalFilePath().startsWith(root)) {errors<<filename;continue;}
-                if(type=="image") d.image.load(info.absoluteFilePath());
+                if(type=="image") {
+                    QImage atlas;
+                    if(!atlas.load(info.absoluteFilePath())) {errors<<filename;continue;}
+                    const QJsonArray rect=visual.value("rect").toArray();
+                    if(!rect.isEmpty()) {
+                        if(rect.size()!=4) {errors<<filename;continue;}
+                        const QRect crop(rect.at(0).toInt(-1),rect.at(1).toInt(-1),
+                                         rect.at(2).toInt(-1),rect.at(3).toInt(-1));
+                        if(crop.x()<0 || crop.y()<0 || crop.width()<=0 || crop.height()<=0 ||
+                           !atlas.rect().contains(crop)) {errors<<filename;continue;}
+                        atlas=atlas.copy(crop);
+                    }
+                    const int frameCount=visual.value("frameCount").toInt(1);
+                    if(frameCount<1 || frameCount>16) {errors<<filename;continue;}
+                    if(frameCount>1) {
+                        const int frameWidth=visual.value("frameWidth").toInt();
+                        const int frameHeight=visual.value("frameHeight").toInt();
+                        if(frameWidth<=0 || frameHeight<=0 ||
+                           frameWidth*frameCount>atlas.width() || frameHeight>atlas.height()) {
+                            errors<<filename;continue;
+                        }
+                        for(int frame=0;frame<frameCount;++frame)
+                            d.frames.append(atlas.copy(frame*frameWidth,0,frameWidth,frameHeight));
+                    } else d.frames.append(atlas);
+                    if(!d.frames.isEmpty()) d.image=d.frames.first();
+                }
                 else if(type=="model" && QStringList{"glb","gltf","obj","dae"}.contains(info.suffix().toLower())) d.model=info.absoluteFilePath();
                 if(d.image.isNull() && d.model.isEmpty()){errors<<filename;continue;}
             }
