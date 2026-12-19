@@ -131,6 +131,10 @@ def main():
             # Choose an interior foreground pixel rather than the bounding-box center.
             foreground = cv2.absdiff(background[y:y+h,x:x+w], template)
             mask = cv2.threshold(foreground, 20, 255, cv2.THRESH_BINARY)[1]
+            # HP/SP pixels are visible but are not necessarily draggable.
+            # Select only the upper body, excluding the HUD and lower edge.
+            body_end = max(1, min(int(h * .65), int(anchor[1] - y - 32)))
+            mask[body_end:, :] = 0
             mask = cv2.copyMakeBorder(mask, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
             distance = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
             _, depth, _, (px,py) = cv2.minMaxLoc(distance)
@@ -184,6 +188,8 @@ def main():
             proc.kill()
             proc.wait()
         log.close()
+        for index, trace in enumerate(Path(data.name).rglob("daemon.log")):
+            (out / f"internal-daemon-{index}.log").write_bytes(trace.read_bytes())
         data.cleanup()
         backdrop.destroy()
 
