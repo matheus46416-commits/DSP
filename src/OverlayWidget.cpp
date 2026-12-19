@@ -1792,7 +1792,9 @@ QRectF OverlayWidget::summonGroundRect() const {
         return QRectF(center-QPointF(diameter/2.,diameter*.19), QSizeF(diameter,diameter*.38));
     }
     const qreal inset = m_action == "exorcise" ? 8.0 : 0.0;
-    return QRectF(m_visualPadding + inset, m_visualPadding + (height()-2*m_visualPadding) * 0.66, width() - 2*m_visualPadding - 2 * inset, (height()-2*m_visualPadding) * 0.29);
+    const qreal footprintHeight = (height()-2*m_visualPadding)*.29;
+    const qreal groundY = m_visualPadding + RestingBounds.bottom()*m_viewportScale + dsp::visualNumber(m_visual,"groundOffsetY",0,-500,500);
+    return QRectF(m_visualPadding + inset, groundY-footprintHeight/2., width()-2*m_visualPadding-2*inset, footprintHeight);
 }
 void OverlayWidget::resetAsyncMaskReadback() {
     for (auto &fence : m_maskPboFences) {
