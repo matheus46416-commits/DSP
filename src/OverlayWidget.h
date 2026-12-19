@@ -159,6 +159,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     const QImage &carryFrontFrame() const { return m_carryFrontFrame; }
     static QPoint completedFrameOrigin(QPoint logical,QPoint frameCanvasOffset) { return logical-frameCanvasOffset; }
     QPoint sharedFrameOrigin() const { return m_desktopPosition ? completedFrameOrigin(*m_desktopPosition,m_sharedFrameCanvasOffset) : m_sharedFrameOrigin; }
+    QPoint sharedFrameLogicalOrigin() const { return sharedFrameOrigin()+m_sharedFrameCanvasOffset; }
     const QImage &sharedCompletedFrame() const { return m_sharedCompletedFrame; }
     static float actionFacingYaw(float wanderingYaw, float battleYaw, bool battle) { return battle ? battleYaw : wanderingYaw; }
     QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
