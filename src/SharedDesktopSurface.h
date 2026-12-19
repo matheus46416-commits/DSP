@@ -86,7 +86,10 @@ public:
         QRect desktop;
         for (auto* screen:QGuiApplication::screens()) desktop=desktop.united(screen->geometry());
         if (!desktop.isValid()) return;
-        if (geometry()!=desktop) setGeometry(desktop);
+        if (requestedDesktop != desktop) {
+            requestedDesktop=desktop;
+            setGeometry(desktop);
+        }
         // Use the actual surface origin, not the requested screen rectangle.
         // X11 window managers may offset a tool window from that rectangle.
         const QPoint surfaceOrigin=mapToGlobal(QPoint(0,0));
@@ -266,6 +269,7 @@ private:
     QPointer<OverlayWidget> captured;
     std::optional<Layer> dragFrame;
     QPoint dragFrameOffset;
+    QRect requestedDesktop;
     void forward(QMouseEvent* e,QPointer<OverlayWidget> target) {
         if (!target) return;
         QPoint local=target->mapFromGlobal(e->globalPosition().toPoint());
