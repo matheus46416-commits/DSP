@@ -1321,7 +1321,17 @@ static int sharedDragStability() {
             QThread::msleep(10);
         }
         if(!widget.summonFinished() || !widget.rendererReady() || widget.sharedCompletedFrame().isNull() || widget.visualShape().isEmpty()) return fail(1,"renderer or summon not ready");
+        // Allow the native surface and its input region to settle before capture.
+        for(int n=0;n<5;++n) {
+            QApplication::processEvents();
+            widget.grabFramebuffer();
+            surface.refresh(sources);
+            QThread::msleep(20);
+        }
+        QApplication::processEvents();
+        surface.refresh(sources);
         const auto shape=widget.visualShape();
+        if(shape.isEmpty()) return fail(10,"empty settled input shape");
         const auto widest=std::max_element(shape.begin(),shape.end(),[](const QRect &a,const QRect &b){return a.width()<b.width();});
         const QPoint start=widget.sharedFrameOrigin()+widest->center();
         auto send=[&](QEvent::Type type,QPoint global) {
@@ -1333,7 +1343,10 @@ static int sharedDragStability() {
         QPoint logical=initial;
         widget.onMoved=[&](QPoint p){logical=p+widget.canvasOriginOffset();};
         send(QEvent::MouseButtonPress,start);
-        if(!widget.isDragging()) return fail(2,"mouse press did not acquire drag");
+        if(!widget.isDragging()) {
+            std::fprintf(stderr,"press global=(%d,%d) surface=(%d,%d) frame=(%d,%d) summon=%d\\n",start.x(),start.y(),surface.geometry().x(),surface.geometry().y(),widget.sharedFrameOrigin().x(),widget.sharedFrameOrigin().y(),int(widget.summonFinished()));
+            return fail(2,"mouse press did not acquire drag");
+        }
         const QPoint cursor=start+QPoint(30,-30);
         send(QEvent::MouseMove,cursor);
         const QPoint held=logical;
