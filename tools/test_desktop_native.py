@@ -19,27 +19,38 @@ def main():
     import pyautogui as gui
     gui.FAILSAFE = True
     gui.PAUSE = .02
-    out = Path(a.output)
+    out = Path(a.output).resolve() / a.character
     out.mkdir(parents=True, exist_ok=True)
     def screen():
         return cv2.cvtColor(np.array(gui.screenshot()), cv2.COLOR_RGB2GRAY)
     def detect():
+        backdrop.update()
         frame = screen()
         mask = cv2.threshold(cv2.absdiff(background, frame), 20, 255, cv2.THRESH_BINARY)[1]
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((9,9), np.uint8))
         n, labels, stats, centers = cv2.connectedComponentsWithStats(mask)
         h,w = frame.shape
         candidates = [(area,x,y,bw,bh) for x,y,bw,bh,area in stats[1:]
-                      if 200 < area < w*h*.08 and bw >= 15 and bh >= 25 and x>10 and y>10 and x+bw<w-10 and y+bh<h-10]
+                      if 200 < area < w*h*.08 and bw >= 20 and bh >= 45 and .25 < bw/bh < 1.8 and x>10 and y>10 and x+bw<w-10 and y+bh<h-10]
         if not candidates:
             cv2.imwrite(str(out/"detection-failed.png"), frame)
             raise RuntimeError("No isolated foreground character detected")
         _,x,y,bw,bh = max(candidates)
         return frame, (x,y,bw,bh)
     # Use a stable desktop instead of the changing terminal/browser.
-    gui.hotkey('win', 'd')
-    time.sleep(2)
+    # Cover unrelated windows with a static, neutral, non-topmost test backdrop.
+    import tkinter as tk
+    backdrop = tk.Tk()
+    backdrop.configure(bg="#606060")
+    backdrop.attributes("-fullscreen", True)
+    backdrop.update()
+    time.sleep(1)
+    backdrop.update()
     background = screen()
+    cv2.imwrite(str(out/"background.png"), background)
+    if np.std(background[50:-50,50:-50]) > 5:
+        backdrop.destroy()
+        raise RuntimeError("Test backdrop not visible; refusing to click unrelated windows")
     exe = Path(a.build).resolve() / ("DSP.exe" if os.name == "nt" else "DSP")
     data = tempfile.TemporaryDirectory(prefix="dsp-native-")
     env = dict(os.environ, DSP_DATA_DIR=data.name)
@@ -58,6 +69,8 @@ def main():
                 raise RuntimeError(f"DSP command {args} failed: {result.stderr}")
             return result.stdout
         command("wander", "off")
+        backdrop.update()
+        background = screen()
         command("summon", a.character)
         time.sleep(5)
         deadline = time.monotonic() + 60
@@ -122,7 +135,7 @@ def main():
             proc.wait()
         log.close()
         data.cleanup()
-        gui.hotkey('win', 'd')
+        backdrop.destroy()
 
 if __name__ == "__main__":
     main()
