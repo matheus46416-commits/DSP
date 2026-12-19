@@ -32,8 +32,8 @@ Os tempos são medianas dos p50 dos sete últimos blocos de 16 amostras
 da janela de medição. As sondas são aninhadas. Uma rodada por versão
 não permite atribuir a variação exclusivamente à mudança de código.
 
-O modo compartilhado é o padrão no daemon Windows; DSP_SHARED_DESKTOP=0
-restaura o modo independente para diagnostico. No Windows o compositor usa o alpha da janela
+O modo compartilhado é obrigatório no daemon Linux e Windows; a variável
+DSP_SHARED_DESKTOP não seleciona mais o modo de renderização. No Windows o compositor usa o alpha da janela
 em camadas para a passagem de cliques. O teste não mede apresentações do
 DWM nem verifica cliques entre processos. A remoção dos produtores exige
 comparar múltiplos personagens e exercitar os ciclos de vida dos contextos.
