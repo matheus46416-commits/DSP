@@ -35,6 +35,9 @@ def main():
             raise RuntimeError("No isolated foreground character detected")
         _,x,y,bw,bh = max(candidates)
         return frame, (x,y,bw,bh)
+    # Use a stable desktop instead of the changing terminal/browser.
+    gui.hotkey('win', 'd')
+    time.sleep(2)
     background = screen()
     exe = Path(a.build).resolve() / ("DSP.exe" if os.name == "nt" else "DSP")
     data = tempfile.TemporaryDirectory(prefix="dsp-native-")
@@ -43,6 +46,12 @@ def main():
     proc = subprocess.Popen([str(exe), "--daemon"], cwd=Path(__file__).resolve().parents[1], env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
         time.sleep(a.startup)
+        # The status command waits for the service endpoint and catalog validation.
+        ready = subprocess.run([str(exe), "status"], env=env, capture_output=True, text=True, timeout=130)
+        (out / "status.txt").write_text(ready.stdout + ready.stderr, encoding="utf-8")
+        if ready.returncode or proc.poll() is not None:
+            raise RuntimeError("DSP service not ready; see status.txt and daemon.log")
+        time.sleep(3)
         deadline = time.monotonic() + 60
         while True:
             if proc.poll() is not None:
@@ -105,6 +114,7 @@ def main():
             proc.wait()
         log.close()
         data.cleanup()
+        gui.hotkey('win', 'd')
 
 if __name__ == "__main__":
     main()
