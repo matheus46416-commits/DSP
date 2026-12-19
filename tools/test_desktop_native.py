@@ -57,7 +57,7 @@ def main():
         raise RuntimeError("Test backdrop not visible; refusing to click unrelated windows")
     exe = Path(a.build).resolve() / ("DSP.exe" if os.name == "nt" else "DSP")
     data = tempfile.TemporaryDirectory(prefix="dsp-native-")
-    env = dict(os.environ, DSP_DATA_DIR=data.name)
+    env = dict(os.environ, DSP_DATA_DIR=data.name, DSP_DRAG_TRACE='1')
     log = (out / "daemon.log").open("w")
     proc = subprocess.Popen([str(exe), "--daemon"], cwd=Path(__file__).resolve().parents[1], env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
@@ -117,6 +117,7 @@ def main():
             cv2.imwrite(str(out/f"{i:03d}-click.png"),diagnostic)
             dy = -80 if cy > frame.shape[0]//2 else 80
             gui.moveTo(cx,cy)
+            print(f'DRAG requested press={gui.position()} visual={(x,y,w,h)} delta={dy}', flush=True)
             gui.mouseDown()
             try:
                 time.sleep(.15)
@@ -124,6 +125,7 @@ def main():
                 time.sleep(.15)
                 image, (hx, hy, hw, hh) = detect(near=(x, y+dy))
                 cv2.imwrite(str(out/f"{i:03d}-held.png"),image)
+                print(f'DRAG observed cursor={gui.position()} visual={(hx,hy,hw,hh)}', flush=True)
                 # Compare foreground bottom anchors, including the stable HUD.
                 # A pose change can move the top of the silhouette.
                 dx = hx + hw/2 - (x + w/2)
