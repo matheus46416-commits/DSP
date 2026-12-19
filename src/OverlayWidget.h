@@ -173,7 +173,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         return visualShape().boundingRect().translated(-canvasOriginOffset());
     }
     // Stable model-local floor reference, excluding HUD and transient effects.
-    QRectF summonSealForTest() const { return sealBounds(); }
+    QRectF summonGroundBounds() const { return summonGroundRect(); }
     int sharedSummonEffectTime() const {
         if (!m_effects || m_introFinished || m_action == "exorcise" || !m_clock.isValid()) return -1;
         const auto preview = property("previewTimeMs");
@@ -389,7 +389,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
                          float reveal, float poseSeconds);
     void projectInteraction(const glm::mat4 &camera, const glm::mat4 &model, float yaw);
     struct InteractionAnchor { QPointF chest, head; };
-    QRectF sealBounds() const;
+    QRectF summonGroundRect() const;
     std::optional<QPointF> m_summonAnchor;
     double m_referenceBodyWidth = 0.;
     void evaluateNode(const aiNode *node, const glm::mat4 &parentTransform);
