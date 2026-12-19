@@ -610,8 +610,8 @@ static bool summonAndMaskTest(const QString &path) {
         if(frame.pixelColor(x,y).alpha()>48)body|=QRectF(x/dpr,y/dpr,1./dpr,1./dpr);
     if(body.isEmpty())return false;
     const auto pad=widget.canvasOriginOffset();
-    const QPointF seal(widget.width()/2.,pad.y()+(widget.height()-2*pad.y())*.805);
-    return std::abs(body.center().x()-seal.x())<=3. && std::abs(body.bottom()-seal.y())<=3.;
+    const QPointF ground(widget.width()/2.,pad.y()+(widget.height()-2*pad.y())*.805);
+    return std::abs(body.center().x()-ground.x())<=3. && std::abs(body.bottom()-ground.y())<=3.;
 }
 static bool unlockNoticeTest(const QString &path) {
     OverlayWidget widget;
@@ -1216,10 +1216,10 @@ static bool summonAnatomyRegression() {
         if(!w.rendererReady() || !w.targetHeightReady())return false;
         if(auto *screen=w.screen())w.move(screen->availableGeometry().center()-w.rect().center());
         capture();
-        const auto seal=w.summonSealForTest();
-        const auto sealCenter=seal.center()+QPointF(w.mapToGlobal(QPoint()));
-        if(!seal.isValid() || seal.width()+1.<w.effectiveReferenceHeight()*.85 || seal.width()>std::max(32.,w.effectiveReferenceHeight()*1.25*1.45)+1.) {
-            std::fprintf(stderr,"Non-proportional seal: %s\n",qPrintable(id));return false;
+        const auto ground=w.summonGroundBounds();
+        const auto groundCenter=ground.center()+QPointF(w.mapToGlobal(QPoint()));
+        if(!ground.isValid() || ground.width()+1.<w.effectiveReferenceHeight()*.85 || ground.width()>std::max(32.,w.effectiveReferenceHeight()*1.25*1.45)+1.) {
+            std::fprintf(stderr,"Non-proportional lightning footprint: %s\n",qPrintable(id));return false;
         }
         QRectF previous;
         for(int ms:{1100,1400,1590,1600,1650}) {
@@ -1238,8 +1238,8 @@ static bool summonAnatomyRegression() {
         }
         const double expectedX=w.anatomicalFeetForTest() ?
             w.anatomicalFeetForTest()->x()+w.mapToGlobal(QPoint()).x() : previous.center().x();
-        if(std::abs(sealCenter.x()-expectedX)>8. || std::abs(sealCenter.y()-previous.bottom())>8.) {
-            std::fprintf(stderr,"Seal center misses final body anchor: %s\n",qPrintable(id));return false;
+        if(std::abs(groundCenter.x()-expectedX)>8. || std::abs(groundCenter.y()-previous.bottom())>8.) {
+            std::fprintf(stderr,"Ground anchor misses final body anchor: %s\n",qPrintable(id));return false;
         }
         if(id=="Cerberus")cerberusHeight=previous.height();
         if(id=="Thor")thorHeight=previous.height();
@@ -1593,7 +1593,7 @@ int main(int argc, char **argv) {
     else qunsetenv("DSP_RENDER_FPS");
     std::fprintf(stderr, "9.3 per-animation cadence transitions verified\n");
     if (!summonAndMaskTest(QStringLiteral("models/Doom/ArchVile/idle.png"))) {
-        std::fprintf(stderr,"Arch-Vile seal alignment or alpha synchronization failed\n"); return 1;
+        std::fprintf(stderr,"Arch-Vile summon alignment or alpha synchronization failed\n"); return 1;
     }
     if (!unlockNoticeTest(QStringLiteral("models/Doom/Imp/idle.png"))) {
         std::fprintf(stderr,"Unlock notice rendering or five-second expiry failed\n"); return 1;
