@@ -1,6 +1,6 @@
 {
   "id": "red-square",
-  "name": "Red Square",
+  "name": "Heart Fragment",
   "visual": {
     "type": "image",
     "path": "assets/pickups/item-sprites-atlas.png",
