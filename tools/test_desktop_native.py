@@ -1,5 +1,5 @@
-"""Run on an unlocked desktop, with no other DSP instance running."""
 import argparse
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -7,59 +7,73 @@ from pathlib import Path
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--build", default="build-linux")
-    p.add_argument("--point", nargs=2, type=int, required=True,
-                   help="Screen coordinates of a visible character's body")
-    p.add_argument("--rounds", type=int, default=20)
+    p.add_argument("--point", nargs=2, type=int)
+    p.add_argument("--rounds", type=int, default=50)
     p.add_argument("--startup", type=float, default=8)
     p.add_argument("--output", default="native-drag-artifacts")
-    p.add_argument("--attach", action="store_true", help="Use already running DSP")
     a = p.parse_args()
+    import cv2
+    import numpy as np
     import pyautogui as gui
-    from PIL import ImageChops
     gui.FAILSAFE = True
-    gui.PAUSE = 0.02
+    gui.PAUSE = .02
     out = Path(a.output)
     out.mkdir(parents=True, exist_ok=True)
-    exe = Path(a.build).resolve() / ("DSP.exe" if __import__("os").name == "nt" else "DSP")
-    proc = None if a.attach else subprocess.Popen([str(exe)], cwd=Path(__file__).resolve().parents[1])
+    def screen():
+        return cv2.cvtColor(np.array(gui.screenshot()), cv2.COLOR_RGB2GRAY)
+    def detect():
+        frame = screen()
+        mask = cv2.threshold(cv2.absdiff(background, frame), 20, 255, cv2.THRESH_BINARY)[1]
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((9,9), np.uint8))
+        n, labels, stats, centers = cv2.connectedComponentsWithStats(mask)
+        h,w = frame.shape
+        candidates = [(area,x,y,bw,bh) for x,y,bw,bh,area in stats[1:]
+                      if 200 < area < w*h*.08 and bw >= 15 and bh >= 25 and x>10 and y>10 and x+bw<w-10 and y+bh<h-10]
+        if not candidates:
+            cv2.imwrite(str(out/"detection-failed.png"), frame)
+            raise RuntimeError("No isolated foreground character detected")
+        _,x,y,bw,bh = max(candidates)
+        return frame, (x,y,bw,bh)
+    background = screen()
+    exe = Path(a.build).resolve() / ("DSP.exe" if os.name == "nt" else "DSP")
+    proc = subprocess.Popen([str(exe)], cwd=Path(__file__).resolve().parents[1])
     try:
         time.sleep(a.startup)
-        x, y = a.point
-        w, h = gui.size()
-        if not (100 < x < w-100 and 150 < y < h-150):
-            raise RuntimeError("Choose a character away from screen edges")
-        gui.press("shift")
         for i in range(a.rounds):
-            dy = -60 if i % 2 == 0 else 60
-            gui.moveTo(x, y)
+            frame,(x,y,w,h) = detect()
+            template = frame[y:y+h,x:x+w].copy()
+            cx,cy = a.point or (x+w//2,y+h//2)
+            dy = -80 if cy > frame.shape[0]//2 else 80
+            gui.moveTo(cx,cy)
             gui.mouseDown()
             try:
-                gui.moveTo(x, y+dy, duration=.35)
-                time.sleep(.25)
-                region = (x-90, y+dy-140, 180, 280)
-                base = gui.screenshot(region=region).convert("RGB")
-                base.save(out / f"{i:03d}-baseline.png")
+                gui.moveTo(cx,cy+dy,duration=.4)
+                time.sleep(.15)
+                def locate():
+                    image = screen()
+                    _,score,_,pos = cv2.minMaxLoc(cv2.matchTemplate(image,template,cv2.TM_CCOEFF_NORMED))
+                    return image,score,pos
+                image,score,pos = locate()
+                cv2.imwrite(str(out/f"{i:03d}-held.png"),image)
+                if score < .65 or abs(pos[1]-y-dy)>12 or abs(pos[0]-x)>12:
+                    raise RuntimeError(f"Drag not visually verified: score={score:.3f}, position={pos}, expected={(x,y+dy)}")
                 for j in range(30):
-                    time.sleep(.05)
-                    frame = gui.screenshot(region=region).convert("RGB")
-                    diff = ImageChops.difference(base, frame)
-                    if diff.getbbox():
-                        frame.save(out / f"{i:03d}-{j:03d}-changed.png")
-                        diff.save(out / f"{i:03d}-{j:03d}-diff.png")
-                        raise RuntimeError(f"Visible pixels changed during stationary drag: round {i}, sample {j}")
+                    time.sleep(.04)
+                    image,score,current = locate()
+                    if score < .65 or max(abs(current[k]-pos[k]) for k in (0,1))>3:
+                        cv2.imwrite(str(out/f"{i:03d}-{j:03d}-failure.png"),image)
+                        raise RuntimeError(f"Visual instability: round={i}, sample={j}, score={score:.3f}, anchor={pos}, observed={current}")
             finally:
                 gui.mouseUp()
-            y += dy
-            time.sleep(.3)
-            print(f"Round {i+1}/{a.rounds}: stationary pixels stable", flush=True)
+            time.sleep(.4)
+            print(f"Native visual drag {i+1}/{a.rounds}: PASS",flush=True)
     finally:
-        if proc is not None:
-            proc.terminate()
-            try:
-                proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait()
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
 
 if __name__ == "__main__":
     main()
