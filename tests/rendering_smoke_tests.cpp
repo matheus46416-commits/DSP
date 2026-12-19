@@ -1338,6 +1338,11 @@ static int sharedDragStability() {
         send(QEvent::MouseMove,cursor);
         const QPoint held=logical;
         if(held==initial) return fail(3,"mouse move did not change position");
+        QApplication::processEvents();
+        surface.refresh(sources);
+        const QRect sampleArea=shape.boundingRect().translated(surface.mapFromGlobal(start+held-initial-widest->center())).intersected(surface.rect());
+        const QImage heldPixels=surface.grab(sampleArea).toImage();
+        if(heldPixels.isNull() || alphaBounds(heldPixels).isEmpty()) return fail(8,"missing captured pixels");
         for(int i=0;i<20;++i) {
             // A stale simulation tick must not replace the captured position.
             const QPoint before=widget.sharedFrameLogicalOrigin();
@@ -1356,6 +1361,7 @@ static int sharedDragStability() {
             QApplication::processEvents();
             surface.refresh(sources);
             if(widget.sharedFrameLogicalOrigin()!=held) return fail(7,"completed frame moved logical anchor");
+            if(surface.grab(sampleArea).toImage()!=heldPixels) return fail(9,"captured pixels changed with stationary mouse");
         }
         send(QEvent::MouseButtonRelease,cursor);
         if(widget.isDragging()) return fail(5,"mouse release did not end drag");
