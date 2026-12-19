@@ -20,7 +20,7 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
                      battleReport.isEmpty() && !m_reportRect.contains(event->position().toPoint());
         m_dragMoved = false;
         m_pressGlobal = event->globalPosition().toPoint();
-        m_dragOffset = event->globalPosition().toPoint() - (property("_dspSharedProducer").toBool() ? sharedFrameOrigin() : frameGeometry().topLeft());
+        m_dragOffset = event->globalPosition().toPoint() - (property("_dspSharedProducer").toBool() ? m_desktopPosition.value_or(sharedFrameOrigin()+m_sharedFrameCanvasOffset) : frameGeometry().topLeft());
         if (m_dragging) {
 #ifdef Q_OS_WIN
             if (m_independentActive && m_independentSurface) SetCapture(m_independentSurface->handle());
@@ -88,8 +88,8 @@ void OverlayWidget::setViewportScale(float scale) {
 }
 
 void OverlayWidget::setDesktopPosition(QPoint logical) {
-    m_desktopPosition=logical;
     if (isDragging()) { m_lastRequestedWindowPos.reset(); return; }
+    m_desktopPosition=logical;
     const QPoint target=logical-canvasOriginOffset();
     // Do not continuously fight the window manager over a large transparent
     // canvas. A new physical position or canvas origin is a new request.
@@ -150,14 +150,17 @@ void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
         m_dragMoved = true;
         setCursor(Qt::ClosedHandCursor);
         const QPoint cursor = event->globalPosition().toPoint();
+        const bool shared = property("_dspSharedProducer").toBool();
         QPoint position = cursor - m_dragOffset;
+        // Shared drag offsets are logical, not tied to a completed frame padding.
+        if (shared) position -= canvasOriginOffset();
 #ifdef Q_OS_WIN
         // Keep the resting silhouette on the monitor, while allowing transparent
         // padding outside its edges. Apply equally to native and Qt input.
         const QScreen *target = QGuiApplication::screenAt(cursor);
         position = constrainPosition(position + canvasOriginOffset(), target, m_viewportScale) - canvasOriginOffset();
 #endif
-        if(property("_dspSharedProducer").toBool()) {
+        if(shared) {
             // The compositor can translate the completed image immediately;
             // do not move a hidden native OpenGL producer on every mouse event.
             m_desktopPosition=position+canvasOriginOffset();
