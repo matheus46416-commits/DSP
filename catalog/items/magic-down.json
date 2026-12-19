@@ -1,6 +1,15 @@
 {
   "id": "magic-down",
   "name": "Magic Down",
-  "visual": {"type": "image", "path": "assets/kamidogu/chaosrealm.png", "sizePx": 40},
-  "effect": {"kind": "stage", "trigger": "nextBattle", "stat": "magic", "stages": -1}
+  "visual": {
+    "type": "image",
+    "path": "assets/kamidogu/chaosrealm.png",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "magic",
+    "stages": -1
+  }
 }

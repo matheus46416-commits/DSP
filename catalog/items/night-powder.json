@@ -1,6 +1,16 @@
 {
   "id": "night-powder",
   "name": "Night Powder",
-  "visual": {"type": "image", "path": "assets/kamidogu/edenia.png", "sizePx": 40},
-  "effect": {"kind": "condition", "trigger": "nextBattle", "condition": "sleep", "target": "enemies", "turns": 3}
+  "visual": {
+    "type": "image",
+    "path": "assets/kamidogu/edenia.png",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "sleep",
+    "target": "enemies",
+    "turns": 3
+  }
 }

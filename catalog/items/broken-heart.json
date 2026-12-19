@@ -1,6 +1,16 @@
 {
   "id": "broken-heart",
   "name": "Broken Heart",
-  "visual": {"type": "image", "path": "assets/kamidogu/earthrealm.png", "sizePx": 40},
-  "effect": {"kind": "condition", "trigger": "nextBattle", "condition": "charm", "target": "self", "turns": 2}
+  "visual": {
+    "type": "image",
+    "path": "assets/kamidogu/earthrealm.png",
+    "sizePx": 28
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "charm",
+    "target": "self",
+    "turns": 2
+  }
 }
