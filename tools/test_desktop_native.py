@@ -23,7 +23,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     def screen():
         return cv2.cvtColor(np.array(gui.screenshot()), cv2.COLOR_RGB2GRAY)
-    def detect():
+    def detect(near=None):
         backdrop.update()
         frame = screen()
         mask = cv2.threshold(cv2.absdiff(background, frame), 20, 255, cv2.THRESH_BINARY)[1]
@@ -33,6 +33,9 @@ def main():
         h,w = frame.shape
         candidates = [(area,x,y,bw,bh) for x,y,bw,bh,area in stats[1:]
                       if 200 < area < w*h*.08 and bw >= 20 and bh >= 45 and .25 < bw/bh < 1.8 and x>=0 and y>=30 and x+bw<=w and y+bh<=h]
+        if near is not None:
+            nx, ny = near
+            candidates = [v for v in candidates if abs(v[1]-nx) <= 100 and abs(v[2]-ny) <= 180]
         if not candidates:
             cv2.imwrite(str(out/"detection-failed.png"), frame)
             raise RuntimeError("No isolated foreground character detected")
@@ -119,14 +122,20 @@ def main():
                 time.sleep(.15)
                 gui.moveTo(cx,cy+dy,duration=.4)
                 time.sleep(.15)
+                image, (hx, hy, hw, hh) = detect(near=(x, y+dy))
+                cv2.imwrite(str(out/f"{i:03d}-held.png"),image)
+                # Compare foreground bottom anchors, including the stable HUD.
+                # A pose change can move the top of the silhouette.
+                dx = hx + hw/2 - (x + w/2)
+                observed_dy = hy + hh - (y + h)
+                if abs(observed_dy-dy)>12 or abs(dx)>12:
+                    raise RuntimeError(f"Drag displacement mismatch: observed=({dx:.1f},{observed_dy}), expected=(0,{dy})")
+                template = image[hy:hy+hh,hx:hx+hw].copy()
+                pos = (hx,hy)
                 def locate():
                     image = screen()
-                    _,score,_,pos = cv2.minMaxLoc(cv2.matchTemplate(image,template,cv2.TM_CCOEFF_NORMED))
-                    return image,score,pos
-                image,score,pos = locate()
-                cv2.imwrite(str(out/f"{i:03d}-held.png"),image)
-                if score < .65 or abs(pos[1]-y-dy)>12 or abs(pos[0]-x)>12:
-                    raise RuntimeError(f"Drag not visually verified: score={score:.3f}, position={pos}, expected={(x,y+dy)}")
+                    _,score,_,current = cv2.minMaxLoc(cv2.matchTemplate(image,template,cv2.TM_CCOEFF_NORMED))
+                    return image,score,current
                 for j in range(30):
                     time.sleep(.04)
                     image,score,current = locate()
