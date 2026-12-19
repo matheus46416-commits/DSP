@@ -92,28 +92,40 @@ def main():
                     cv2.imwrite(str(out/"background.png"), background)
                     raise
                 time.sleep(.5)
+        def hud_anchor(image, box):
+            bx, by, bw, bh = map(int, box)
+            # HP/SP are two dark rectangular rows below the body.
+            crop = image[by+bh//2:by+bh, bx:bx+bw]
+            dark = (crop < 45).astype(np.uint8) * 255
+            dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, np.ones((1, 12), np.uint8))
+            n, _, stats, _ = cv2.connectedComponentsWithStats(dark)
+            rows = [(int(rx), int(ry), int(rw), int(rh)) for rx,ry,rw,rh,area in stats[1:]
+                    if rw >= 20 and rh >= 2 and rw >= 2*rh]
+            if not rows:
+                raise RuntimeError("Stable HP/SP anchor not detected")
+            rx,ry,rw,rh = max(rows, key=lambda v: v[1]+v[3])
+            return bx+rx+rw/2, by+bh//2+ry+rh
         for i in range(a.rounds):
-            for attempt in range(30):
+            # Wait for gravity and post-release transitions before measuring.
+            deadline = time.monotonic() + 15
+            stable_since = None
+            reference = None
+            while time.monotonic() < deadline:
                 try:
                     frame,(x,y,w,h) = detect()
-                    break
+                    current = hud_anchor(frame, (x,y,w,h))
+                    if reference is None or max(abs(current[k]-reference[k]) for k in (0,1)) > 3:
+                        reference = current
+                        stable_since = time.monotonic()
+                    elif time.monotonic()-stable_since >= 1.0:
+                        break
                 except RuntimeError:
-                    if attempt == 29:
-                        raise
-                    time.sleep(.2)
-            def hud_anchor(image, box):
-                bx, by, bw, bh = map(int, box)
-                # HP/SP are two dark rectangular rows below the body.
-                crop = image[by+bh//2:by+bh, bx:bx+bw]
-                dark = (crop < 45).astype(np.uint8) * 255
-                dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, np.ones((1, 12), np.uint8))
-                n, _, stats, _ = cv2.connectedComponentsWithStats(dark)
-                rows = [(int(rx), int(ry), int(rw), int(rh)) for rx,ry,rw,rh,area in stats[1:]
-                        if rw >= 20 and rh >= 2 and rw >= 2*rh]
-                if not rows:
-                    raise RuntimeError("Stable HP/SP anchor not detected")
-                rx,ry,rw,rh = max(rows, key=lambda v: v[1]+v[3])
-                return bx+rx+rw/2, by+bh//2+ry+rh
+                    reference = None
+                    stable_since = None
+                time.sleep(.1)
+            else:
+                raise RuntimeError("Character did not settle before next drag")
+            print(f"Settled HUD: {current}", flush=True)
             anchor = hud_anchor(frame, (x,y,w,h))
             template = frame[y:y+h,x:x+w].copy()
             # Choose an interior foreground pixel rather than the bounding-box center.
