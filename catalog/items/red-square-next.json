@@ -1,14 +1,6 @@
 {
   "id": "red-square-next",
-  "name": "Red Square Next",
-  "visual": {
-    "type": "square",
-    "color": "#ff0000",
-    "sizePx": 28
-  },
-  "effect": {
-    "trigger": "nextBattle",
-    "resource": "sp",
-    "percent": 20
-  }
+  "name": "SP Reserve (Next Battle)",
+  "visual": {"type": "image", "path": "assets/pickups/doom2-blue-health-bonus.png", "sizePx": 28},
+  "effect": {"trigger": "nextBattle", "resource": "sp", "percent": 20}
 }

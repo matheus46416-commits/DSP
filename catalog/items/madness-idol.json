@@ -1,16 +1,6 @@
 {
   "id": "madness-idol",
   "name": "Madness Idol",
-  "visual": {
-    "type": "square",
-    "color": "#ff0000",
-    "sizePx": 28
-  },
-  "effect": {
-    "kind": "condition",
-    "trigger": "nextBattle",
-    "condition": "berserk",
-    "target": "everyone",
-    "turns": 3
-  }
+  "visual": {"type": "image", "path": "assets/pickups/doom2-berserk-pack.png", "sizePx": 28},
+  "effect": {"kind": "condition", "trigger": "nextBattle", "condition": "berserk", "target": "everyone", "turns": 3}
 }
