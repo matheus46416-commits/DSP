@@ -179,7 +179,11 @@ def main():
                 time.sleep(.15)
                 gui.moveTo(cx,cy+dy,duration=.4)
                 time.sleep(.15)
+                cursor_before = tuple(gui.position())
                 image, (hx, hy, hw, hh) = detect(near=(x, y+dy))
+                cursor_after = tuple(gui.position())
+                if cursor_before != cursor_after:
+                    raise RuntimeError(f'Cursor moved during reference capture: {cursor_before} -> {cursor_after}')
                 cv2.imwrite(str(out/f"{i:03d}-held.png"),image)
                 print(f'DRAG observed cursor={gui.position()} visual={(hx,hy,hw,hh)}', flush=True)
                 # Compare foreground bottom anchors, including the stable HUD.
@@ -192,16 +196,22 @@ def main():
                     raise RuntimeError(f"Drag displacement mismatch: observed=({dx:.1f},{observed_dy}), expected=(0,{dy})")
                 template = image[hy:hy+hh,hx:hx+hw].copy()
                 pos = (hx,hy)
+                reference_cursor = cursor_after
                 def locate():
+                    before = tuple(gui.position())
                     image = screen()
+                    after = tuple(gui.position())
                     _,score,_,current = cv2.minMaxLoc(cv2.matchTemplate(image,template,cv2.TM_CCOEFF_NORMED))
-                    return image,score,current
+                    return image,score,current,before,after
                 for j in range(30):
                     time.sleep(.04)
-                    image,score,current = locate()
-                    if score < .65 or max(abs(current[k]-pos[k]) for k in (0,1))>3:
+                    image,score,current,before,after = locate()
+                    expected_before = tuple(pos[k]+before[k]-reference_cursor[k] for k in (0,1))
+                    expected_after = tuple(pos[k]+after[k]-reference_cursor[k] for k in (0,1))
+                    error = min(max(abs(current[k]-expected[k]) for k in (0,1)) for expected in (expected_before,expected_after))
+                    if score < .65 or error>3:
                         cv2.imwrite(str(out/f"{i:03d}-{j:03d}-failure.png"),image)
-                        raise RuntimeError(f"Visual instability: round={i}, sample={j}, score={score:.3f}, anchor={pos}, observed={current}")
+                        raise RuntimeError(f"Visual instability: round={i}, sample={j}, score={score:.3f}, anchor={pos}, cursor={before}->{after}, expected={expected_before}->{expected_after}, observed={current}, error={error}")
             finally:
                 gui.mouseUp()
             time.sleep(.4)
