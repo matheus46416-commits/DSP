@@ -136,7 +136,7 @@ int compositionProbe(QApplication &app, bool grouped) {
     overlays.clear();
     return result;
 }
-dsp::CommandResult request(const QStringList &args, bool start) {
+dsp::CommandResult request(const QStringList &args, bool start, bool defaultSpawn = false) {
     QLocalSocket socket;
     bool coldStart = false;
     socket.connectToServer(dsp::Service::endpoint());
@@ -153,7 +153,7 @@ dsp::CommandResult request(const QStringList &args, bool start) {
         });
 #endif
         daemon.setProgram(QCoreApplication::applicationFilePath());
-        daemon.setArguments({"--daemon"});
+        daemon.setArguments(defaultSpawn ? QStringList{"--daemon", "--default-spawn"} : QStringList{"--daemon"});
         daemon.setStandardInputFile(QProcess::nullDevice());
         daemon.setStandardOutputFile(dsp::Service::dataPath() + "/daemon.log", QIODevice::Append);
         daemon.setStandardErrorFile(dsp::Service::dataPath() + "/daemon.log", QIODevice::Append);
@@ -292,6 +292,7 @@ QMenu::separator { height: 1px; background: #1d6b8a; margin: 4px; }
             });
             return app.exec();
         }
+        qputenv("DSP_DEFAULT_STARTUP_SPAWN", args.contains("--default-spawn") ? "1" : "0");
         dsp::Service service;
         QString error;
         if (!service.start(&error)) {
@@ -330,7 +331,7 @@ QMenu::separator { height: 1px; background: #1d6b8a; margin: 4px; }
         (r.ok ? std::cout : std::cerr) << r.text.toStdString() << '\n';
         return r.ok ? 0 : 2;
     }
-    const auto startup = request({"status"}, true);
+    const auto startup = request({"status"}, true, true);
     if (!startup.ok) {
 #ifdef Q_OS_WIN
         MessageBoxW(nullptr, reinterpret_cast<LPCWSTR>(startup.text.utf16()), L"DSP", MB_OK | MB_ICONERROR);
