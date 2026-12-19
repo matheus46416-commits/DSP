@@ -1,16 +1,6 @@
 {
   "id": "silent-bell",
   "name": "Silent Bell",
-  "visual": {
-    "type": "square",
-    "color": "#ff0000",
-    "sizePx": 28
-  },
-  "effect": {
-    "kind": "condition",
-    "trigger": "nextBattle",
-    "condition": "mute",
-    "target": "enemies",
-    "turns": 3
-  }
+  "visual": {"type": "image", "path": "assets/kamidogu/orderrealm.png", "sizePx": 40},
+  "effect": {"kind": "condition", "trigger": "nextBattle", "condition": "mute", "target": "enemies", "turns": 3}
 }

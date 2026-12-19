@@ -1,16 +1,6 @@
 {
   "id": "cursed-chain",
   "name": "Cursed Chain",
-  "visual": {
-    "type": "square",
-    "color": "#ff0000",
-    "sizePx": 28
-  },
-  "effect": {
-    "kind": "condition",
-    "trigger": "nextBattle",
-    "condition": "shock",
-    "target": "self",
-    "turns": 2
-  }
+  "visual": {"type": "image", "path": "assets/kamidogu/netherrealm.png", "sizePx": 40},
+  "effect": {"kind": "condition", "trigger": "nextBattle", "condition": "shock", "target": "self", "turns": 2}
 }
