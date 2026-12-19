@@ -16,29 +16,15 @@ def main():
     try:
         import pyautogui
         import PIL
+        import cv2
+        import numpy
     except ImportError:
-        print("Install pyautogui, pillow and (Linux) python-xlib in this Python environment.", file=sys.stderr)
+        print("Install opencv-python, numpy, pyautogui, pillow and (Linux) python-xlib in this Python environment.", file=sys.stderr)
         return 1
-    point = a.point
-    if point is None:
-        import time
-        import os
-        exe = build / ("DSP.exe" if os.name == "nt" else "DSP")
-        proc = subprocess.Popen([str(exe)], cwd=root)
-        try:
-            print("Wait for DSP to appear, then place the pointer on a character. Capturing in 15 seconds.", flush=True)
-            time.sleep(15)
-            point = list(pyautogui.position())
-            native = subprocess.run([sys.executable, str(root / "tools/test_desktop_native.py"), "--attach", "--point", *map(str, point), "--rounds", str(a.rounds), "--startup", "0"], cwd=root)
-        finally:
-            proc.terminate()
-            try:
-                proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait()
-    else:
-        native = subprocess.run([sys.executable, str(root / "tools/test_desktop_native.py"), "--build", str(build), "--point", *map(str, point), "--rounds", str(a.rounds)], cwd=root)
+    args = [sys.executable, str(root / "tools/test_desktop_native.py"), "--build", str(build), "--rounds", str(a.rounds)]
+    if a.point is not None:
+        args += ["--point", *map(str, a.point)]
+    native = subprocess.run(args, cwd=root)
     print(f"CTest exit={result.returncode}; native desktop exit={native.returncode}")
     return int(result.returncode != 0 or native.returncode != 0)
 
