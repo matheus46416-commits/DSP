@@ -584,7 +584,7 @@ static bool summonAndMaskTest(const QString &path) {
     widget.setModelPath(path);
     widget.setProperty("previewTimeMs",600);
     widget.show();
-    if(!widget.rendererReady())return false;
+    if(!widget.rendererReady()){std::fprintf(stderr,"Summon renderer not ready\n");return false;}
     const auto covered=[&](const QImage &frame) {
         if(frame.isNull())return false;
         const auto shape=widget.visualShape();
@@ -599,7 +599,7 @@ static bool summonAndMaskTest(const QString &path) {
     };
     for(int ms:{300,600,900,1000,1400,2400}) {
         widget.setProperty("previewTimeMs",ms);
-        if(!covered(widget.grabFramebuffer()))return false;
+        if(!covered(widget.grabFramebuffer())){std::fprintf(stderr,"Summon alpha mask mismatch at %d ms\n",ms);return false;}
     }
     widget.setEffects(false);
     widget.setProperty("previewTimeMs",950);
@@ -608,9 +608,10 @@ static bool summonAndMaskTest(const QString &path) {
     const double dpr=widget.devicePixelRatioF();
     for(int y=0;y<frame.height();++y)for(int x=0;x<frame.width();++x)
         if(frame.pixelColor(x,y).alpha()>48)body|=QRectF(x/dpr,y/dpr,1./dpr,1./dpr);
-    if(body.isEmpty())return false;
+    if(body.isEmpty()){std::fprintf(stderr,"Summon body empty at 950 ms\n");return false;}
     const auto pad=widget.canvasOriginOffset();
-    const QPointF ground(widget.width()/2.,pad.y()+(widget.height()-2*pad.y())*.805);
+    const QPointF ground=widget.summonGroundBounds().center();
+    std::fprintf(stderr,"Summon body center %.2f bottom %.2f; lightning anchor %.2f %.2f\n",body.center().x(),body.bottom(),ground.x(),ground.y());
     return std::abs(body.center().x()-ground.x())<=3. && std::abs(body.bottom()-ground.y())<=3.;
 }
 static bool unlockNoticeTest(const QString &path) {
