@@ -1340,21 +1340,22 @@ static int sharedDragStability() {
         if(held==initial) return fail(3,"mouse move did not change position");
         for(int i=0;i<20;++i) {
             // A stale simulation tick must not replace the captured position.
-            const QPoint before=widget.sharedFrameOrigin();
+            const QPoint before=widget.sharedFrameLogicalOrigin();
             widget.setDesktopPosition(held+QPoint(0,80));
-            if(widget.sharedFrameOrigin()!=before) return fail(6,"simulation overwrote captured position");
+            if(widget.sharedFrameLogicalOrigin()!=before) return fail(6,"simulation overwrote captured position");
             if(i==5) {
                 QJsonObject visual;
                 visual["canvasPadding"]=512;
                 widget.setVisualSettings(visual);
             }
             send(QEvent::MouseMove,cursor);
-            if(logical!=held || widget.sharedFrameOrigin()!=before) {
-                std::fprintf(stderr,"Shared drag jumped: %s tick %d\\n",qPrintable(path),i);
+            if(logical!=held || widget.sharedFrameLogicalOrigin()!=held) {
+                std::fprintf(stderr,"Shared drag jumped: %s tick %d expected=(%d,%d) callback=(%d,%d) frame=(%d,%d)\n",qPrintable(path),i,held.x(),held.y(),logical.x(),logical.y(),widget.sharedFrameLogicalOrigin().x(),widget.sharedFrameLogicalOrigin().y());
                 return 4;
             }
             QApplication::processEvents();
             surface.refresh(sources);
+            if(widget.sharedFrameLogicalOrigin()!=held) return fail(7,"completed frame moved logical anchor");
         }
         send(QEvent::MouseButtonRelease,cursor);
         if(widget.isDragging()) return fail(5,"mouse release did not end drag");
