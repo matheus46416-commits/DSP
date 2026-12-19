@@ -457,7 +457,8 @@ bool Service::start(QString *error) {
     const bool controlledBenchmark = qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") == 1;
     if (controlledBenchmark)
         qInfo() << "DSP_BENCHMARK controlled startup, restored instances:" << manager.instances.size();
-    if (manager.instances.isEmpty() && !controlledBenchmark) {
+    if (manager.instances.isEmpty() && !controlledBenchmark &&
+        qEnvironmentVariableIntValue("DSP_DEFAULT_STARTUP_SPAWN") == 1) {
         const auto pool = availableSpecies();
         if (!pool.isEmpty()) {
             const auto id = summonAtDefaultPosition(pool.at(
