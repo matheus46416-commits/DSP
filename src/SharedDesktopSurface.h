@@ -87,12 +87,15 @@ public:
         for (auto* screen:QGuiApplication::screens()) desktop=desktop.united(screen->geometry());
         if (!desktop.isValid()) return;
         if (geometry()!=desktop) setGeometry(desktop);
+        // Use the actual surface origin, not the requested screen rectangle.
+        // X11 window managers may offset a tool window from that rectangle.
+        const QPoint surfaceOrigin=mapToGlobal(QPoint(0,0));
         QVector<Layer> next;
         for (auto* source:sources) {
             if (!source || !source->isVisible()) continue;
             QImage frame=source->sharedCompletedFrame();
             if (frame.isNull() || !source->rendererReady()) continue;
-            Layer layer{source,source->sharedFrameOrigin()-desktop.topLeft(),
+            Layer layer{source,source->sharedFrameOrigin()-surfaceOrigin,
                         std::move(frame),source->visualShape()};
             // During capture keep the exact presented bitmap and its canvas anchor.
             // Producer animation, HUD layout and native window movement must not
@@ -100,7 +103,7 @@ public:
             if (captured==source && source->isDragging() && dragFrame) {
                 layer.image=dragFrame->image;
                 layer.hit=dragFrame->hit;
-                layer.origin=source->sharedFrameLogicalOrigin()-dragFrameOffset-desktop.topLeft();
+                layer.origin=source->sharedFrameLogicalOrigin()-dragFrameOffset-surfaceOrigin;
                 if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG refresh" << QCursor::pos() << source->sharedFrameLogicalOrigin() << layer.origin << layer.hit.boundingRect().translated(layer.origin);
             }
             layer.summonMs=source->sharedSummonEffectTime();
@@ -109,9 +112,9 @@ public:
             layer.ground=source->summonSealForTest().translated(layer.origin);
             layer.boltTarget=source->logicalVisualBounds().translated(source->canvasOriginOffset()).center()+layer.origin;
             if (layer.summonMs>=0 || layer.boltMs>=0) {
-                const auto global=(layer.ground.center()+desktop.topLeft()).toPoint();
+                const auto global=(layer.ground.center()+surfaceOrigin).toPoint();
                 const auto *monitor=QGuiApplication::screenAt(global);
-                const int top=monitor ? monitor->geometry().top()-desktop.top() : 0;
+                const int top=monitor ? monitor->geometry().top()-surfaceOrigin.y() : 0;
                 const int half=qCeil(std::max(36.,layer.ground.width()*.7));
                 layer.effectArea=QRect(qFloor(layer.ground.center().x())-half,top,2*half,
                                        qMax(0,qCeil(layer.ground.bottom())-top+4)).intersected(rect());
@@ -161,7 +164,7 @@ protected:
                 painter.drawImage(layer.origin,layer.source->carryFrontFrame());
             } else painter.drawImage(layer.origin,layer.image);
         }
-        if (externalPainter) externalPainter(painter, geometry().topLeft());
+        if (externalPainter) externalPainter(painter, mapToGlobal(QPoint(0,0)));
     }
     void mousePressEvent(QMouseEvent* e) override {
         int i=hitLayer(layers,e->position().toPoint());
@@ -169,7 +172,7 @@ protected:
         forward(e,captured);
         if(captured && captured->isDragging()) {
             dragFrame=layers[i];
-            dragFrameOffset=captured->sharedFrameLogicalOrigin()-(layers[i].origin+geometry().topLeft());
+            dragFrameOffset=captured->sharedFrameLogicalOrigin()-(layers[i].origin+mapToGlobal(QPoint(0,0)));
             grabMouse();
             if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG press" << e->globalPosition() << captured->sharedFrameLogicalOrigin() << layers[i].origin << dragFrameOffset << (QWidget::mouseGrabber()==this);
         }
@@ -185,7 +188,7 @@ protected:
             QRegion dirty;
             for(auto &layer:layers) if(layer.source==captured) {
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
-                layer.origin=captured->sharedFrameLogicalOrigin()-dragFrameOffset-geometry().topLeft();
+                layer.origin=captured->sharedFrameLogicalOrigin()-dragFrameOffset-mapToGlobal(QPoint(0,0));
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
                 if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG move" << e->globalPosition() << QCursor::pos() << captured->sharedFrameLogicalOrigin() << layer.origin << layer.hit.boundingRect().translated(layer.origin) << (QWidget::mouseGrabber()==this);
             }
@@ -266,7 +269,7 @@ private:
     void forward(QMouseEvent* e,QPointer<OverlayWidget> target) {
         if (!target) return;
         QPoint local=target->mapFromGlobal(e->globalPosition().toPoint());
-        for(const auto &layer:layers) if(layer.source==target) {local=e->globalPosition().toPoint()-geometry().topLeft()-layer.origin;break;}
+        for(const auto &layer:layers) if(layer.source==target) {local=e->globalPosition().toPoint()-mapToGlobal(QPoint(0,0))-layer.origin;break;}
         QMouseEvent event(e->type(),QPointF(local),
                           e->globalPosition(),e->button(),e->buttons(),e->modifiers());
         QApplication::sendEvent(target,&event);
