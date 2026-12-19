@@ -329,6 +329,8 @@ add_test(NAME shared-desktop-hit-testing COMMAND dsp-shared-surface-tests)
 
 add_test(NAME shared-desktop-frame-coherence COMMAND dsp-shared-surface-tests)
 add_test(NAME shared-desktop-facing COMMAND dsp-shared-surface-tests)
+add_test(NAME shared-desktop-drag-stability COMMAND dsp-rendering-smoke-tests --shared-drag-stability)
+set_tests_properties(shared-desktop-drag-stability PROPERTIES RUN_SERIAL TRUE TIMEOUT 60)
 if(WIN32)
     add_test(NAME shared-desktop-drag-depth COMMAND dsp-rendering-smoke-tests --shared-frames)
     set_tests_properties(shared-desktop-drag-depth PROPERTIES RUN_SERIAL TRUE TIMEOUT 60)
