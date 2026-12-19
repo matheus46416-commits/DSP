@@ -1,4 +1,5 @@
 import argparse
+import re
 import os
 import subprocess
 import time
@@ -57,7 +58,7 @@ def main():
         raise RuntimeError("Test backdrop not visible; refusing to click unrelated windows")
     exe = Path(a.build).resolve() / ("DSP.exe" if os.name == "nt" else "DSP")
     data = tempfile.TemporaryDirectory(prefix="dsp-native-")
-    env = dict(os.environ, DSP_DATA_DIR=data.name, DSP_DRAG_TRACE='1')
+    env = dict(os.environ, DSP_DATA_DIR=data.name, DSP_DRAG_TRACE='1', DSP_BENCHMARK_CONTROLLED='1', DSP_DEFAULT_STARTUP_SPAWN='0')
     log = (out / "daemon.log").open("w")
     proc = subprocess.Popen([str(exe), "--daemon"], cwd=Path(__file__).resolve().parents[1], env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
@@ -72,6 +73,14 @@ def main():
             if result.returncode:
                 raise RuntimeError(f"DSP command {args} failed: {result.stderr}")
             return result.stdout
+        def assert_isolated(expected):
+            status = command("status")
+            battle = command("battle", "status")
+            match = re.search(r"Instâncias:\s*(\d+)/", status)
+            if not match or int(match.group(1)) != expected or not re.search(r"Ativa:\s*0\b", battle):
+                (out / "isolation-failure.txt").write_text(status + "\n" + battle, encoding="utf-8")
+                raise RuntimeError(f"Test isolation failed: expected {expected} instances and no battle; see isolation-failure.txt")
+        assert_isolated(0)
         command("wander", "off")
         backdrop.lift()
         backdrop.update()
@@ -79,6 +88,7 @@ def main():
         background = screen()
         cv2.imwrite(str(out/"background.png"), background)
         command("summon", a.character)
+        assert_isolated(1)
         time.sleep(5)
         deadline = time.monotonic() + 60
         while True:
@@ -107,6 +117,7 @@ def main():
             return bx+rx+rw/2, by+bh//2+ry+rh
         ground_anchor = None
         for i in range(a.rounds):
+            assert_isolated(1)
             # Wait for gravity and post-release transitions before measuring.
             deadline = time.monotonic() + 15
             stable_since = None
@@ -194,6 +205,7 @@ def main():
             finally:
                 gui.mouseUp()
             time.sleep(.4)
+            assert_isolated(1)
             print(f"Native visual drag {i+1}/{a.rounds}: PASS",flush=True)
     finally:
         proc.terminate()
