@@ -9,6 +9,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--build", default="build-linux")
     p.add_argument("--point", nargs=2, type=int)
+    p.add_argument("--character", choices=["JackFrost", "Imp"], default="JackFrost")
     p.add_argument("--rounds", type=int, default=50)
     p.add_argument("--startup", type=float, default=8)
     p.add_argument("--output", default="native-drag-artifacts")
@@ -51,7 +52,14 @@ def main():
         (out / "status.txt").write_text(ready.stdout + ready.stderr, encoding="utf-8")
         if ready.returncode or proc.poll() is not None:
             raise RuntimeError("DSP service not ready; see status.txt and daemon.log")
-        time.sleep(3)
+        def command(*args):
+            result = subprocess.run([str(exe), *args], env=env, capture_output=True, text=True, timeout=30)
+            if result.returncode:
+                raise RuntimeError(f"DSP command {args} failed: {result.stderr}")
+            return result.stdout
+        command("wander", "off")
+        command("summon", a.character)
+        time.sleep(5)
         deadline = time.monotonic() + 60
         while True:
             if proc.poll() is not None:
