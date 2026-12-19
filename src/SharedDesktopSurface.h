@@ -131,9 +131,12 @@ public:
         const QRegion dirty=changedLayerRegion(layers,next);
         layers=std::move(next);
         if ((!layers.isEmpty() || externalPainter) && !isVisible()) show();
-        refreshInput();
         if (layers.isEmpty() && !externalPainter) hide();
-        if(!dirty.isEmpty()) update(dirty);
+        if(!dirty.isEmpty()) {
+            // Present the new layer before publishing its native input region.
+            repaint(dirty);
+        }
+        refreshInput();
     }
 protected:
     void paintEvent(QPaintEvent*) override {
@@ -172,7 +175,9 @@ protected:
     void mousePressEvent(QMouseEvent* e) override {
         int i=hitLayer(layers,e->position().toPoint());
         captured=i>=0?layers[i].source:QPointer<OverlayWidget>();
+        if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG press received" << e->globalPosition() << "layer" << i;
         forward(e,captured);
+        if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE") && (!captured || !captured->isDragging())) qInfo() << "DRAG press rejected" << e->globalPosition();
         if(captured && captured->isDragging()) {
             dragFrame=layers[i];
             dragFrameOffset=captured->sharedFrameLogicalOrigin()-(layers[i].origin+mapToGlobal(QPoint(0,0)));
@@ -195,11 +200,12 @@ protected:
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
                 if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG move" << e->globalPosition() << QCursor::pos() << captured->sharedFrameLogicalOrigin() << layer.origin << layer.hit.boundingRect().translated(layer.origin) << (QWidget::mouseGrabber()==this);
             }
+            if(!dirty.isEmpty()) repaint(dirty);
             refreshInput();
-            if(!dirty.isEmpty()) update(dirty);
         }
     }
     void mouseReleaseEvent(QMouseEvent* e) override {
+        if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG release" << e->globalPosition();
         forward(e,captured); captured.clear(); dragFrame.reset();
         if(QWidget::mouseGrabber()==this) releaseMouse();
         refreshInput();
