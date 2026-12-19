@@ -1785,7 +1785,7 @@ glm::mat4 OverlayWidget::proceduralOffset(const std::string &nodeName) const {
     return transform;
 }
 
-QRectF OverlayWidget::sealBounds() const {
+QRectF OverlayWidget::summonGroundRect() const {
     if (m_targetHeightPx > 0 && m_referenceBodyWidth > 0.) {
         const QPointF center = m_summonAnchor ? *m_summonAnchor + QPointF(canvasOriginOffset()) : QPointF(width()/2., m_visualPadding+RestingBounds.bottom()*m_viewportScale);
         const qreal diameter = std::max({32., m_referenceBodyWidth*1.45, m_effectiveReferenceHeight*.85});
@@ -1822,7 +1822,7 @@ void OverlayWidget::syncVisibleShape() {
 #endif
     PerformanceProbe::Sample perf(maskProbe, "mask", true);
     m_shapeRefresh.restart();
-    // The mask includes the composed alpha, seal and HUD. Keep the synchronous
+    // The mask includes the composed alpha and HUD. Keep the synchronous
     // implementation as the default; explicitly opt in to the PBO experiment.
     const qreal dpr = devicePixelRatioF();
     const QSize pixels = size() * dpr;
