@@ -15,6 +15,7 @@
 #include <QLibrary>
 #include <vector>
 #include <algorithm>
+#include <optional>
 #include "OverlayWidget.h"
 #include "Encounter.h"
 #include "BattleStrike.h"
@@ -91,6 +92,14 @@ public:
             if (frame.isNull() || !source->rendererReady()) continue;
             Layer layer{source,source->sharedFrameOrigin()-desktop.topLeft(),
                         std::move(frame),source->visualShape()};
+            // During capture keep the exact presented bitmap and its canvas anchor.
+            // Producer animation, HUD layout and native window movement must not
+            // change the grabbed silhouette underneath a stationary pointer.
+            if (captured==source && source->isDragging() && dragFrame) {
+                layer.image=dragFrame->image;
+                layer.hit=dragFrame->hit;
+                layer.origin=source->sharedFrameLogicalOrigin()-dragFrameOffset-desktop.topLeft();
+            }
             layer.summonMs=source->sharedSummonEffectTime();
             layer.boltMs=source->sharedBoltEffectTime();
             layer.boltStrikes=source->sharedBoltStrikes();
@@ -155,7 +164,11 @@ protected:
         int i=hitLayer(layers,e->position().toPoint());
         captured=i>=0?layers[i].source:QPointer<OverlayWidget>();
         forward(e,captured);
-        if(captured && captured->isDragging()) grabMouse();
+        if(captured && captured->isDragging()) {
+            dragFrame=layers[i];
+            dragFrameOffset=captured->sharedFrameLogicalOrigin()-(layers[i].origin+geometry().topLeft());
+            grabMouse();
+        }
     }
     void mouseMoveEvent(QMouseEvent* e) override {
         auto target=captured;
@@ -165,7 +178,7 @@ protected:
             QRegion dirty;
             for(auto &layer:layers) if(layer.source==captured) {
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
-                layer.origin=captured->sharedFrameOrigin()-geometry().topLeft();
+                layer.origin=captured->sharedFrameLogicalOrigin()-dragFrameOffset-geometry().topLeft();
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
             }
             refreshInput();
@@ -173,7 +186,7 @@ protected:
         }
     }
     void mouseReleaseEvent(QMouseEvent* e) override {
-        forward(e,captured); captured.clear();
+        forward(e,captured); captured.clear(); dragFrame.reset();
         if(QWidget::mouseGrabber()==this) releaseMouse();
         refreshInput();
 #ifndef Q_OS_WIN
@@ -240,6 +253,8 @@ private:
     std::function<void(QPainter &, QPoint)> externalPainter;
     QRegion externalArea;
     QPointer<OverlayWidget> captured;
+    std::optional<Layer> dragFrame;
+    QPoint dragFrameOffset;
     void forward(QMouseEvent* e,QPointer<OverlayWidget> target) {
         if (!target) return;
         QPoint local=target->mapFromGlobal(e->globalPosition().toPoint());
