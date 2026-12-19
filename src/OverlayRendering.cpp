@@ -697,8 +697,9 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
             // Grounded locomotion frames can have different transparent
             // margins and anchor metadata. Align the painted contact point
             // to the same baseline before the HUD/physical floor is sampled.
-            // Do not alter summon, airborne, jump or reaction poses.
-            const bool groundedLoop=!intro && !exorcising && !m_wanderFloat && !caco &&
+            // Keep the visible feet on the same baseline during summon and idle.
+            // Do not alter airborne, jump or reaction poses.
+            const bool groundedLoop=!exorcising && !m_wanderFloat && !caco &&
                 (m_action=="idle" || m_action=="idle_low_hp" || m_action=="walk" || m_action=="run");
             if (groundedLoop) {
                 const double baseline=m_visualPadding+RestingBounds.bottom()*m_viewportScale+
