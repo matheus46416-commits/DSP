@@ -485,7 +485,7 @@ void OverlayWidget::renderModelPass(const glm::mat4 &projection, const glm::mat4
             if (depthBits < 16) qWarning() << "DSP GLB drawing framebuffer lacks usable depth";
             m_importedDepthReported = true;
         }
-        // QPainter may have changed GL state during the summoning seal.
+        // QPainter may have changed GL state during the summoning effect.
         glEnable(GL_DEPTH_TEST);
         glDepthMask(GL_TRUE);
         glDepthFunc(GL_LESS);
@@ -745,7 +745,7 @@ void OverlayWidget::paintGL() {
 
 void OverlayWidget::renderIsolatedLinuxFrame() {
     // Qt owns only the presentation destination. All draws and readbacks
-    // for the model, sprite, seal and HUD use our own complete RGBA8 FBO.
+    // for the model, sprite and HUD use our own complete RGBA8 FBO.
     const GLuint destination=defaultFramebufferObject();
     const QSize pixels=size()*devicePixelRatioF();
     if(!destination || pixels.isEmpty() || m_linuxFrameActive)return;
@@ -843,7 +843,7 @@ void OverlayWidget::renderIsolatedLinuxFrame() {
 
 bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
     // The calibration draw is never presented. It contains a complete,
-    // unscaled idle model, no seal, HUD, stretch or gameplay effects.
+    // unscaled idle model, no summon effect, HUD, stretch or gameplay effects.
     // Fit even a very small or wide source model into the measurement buffer.
     const QString savedAction=m_action;
     const double savedTime=m_actionTime;
@@ -947,7 +947,7 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         // logical origin. Nothing in the simulation treats a negative foot
         // as a real reference.
         m_groundFoot=std::max(0,int(std::ceil(floor))-canvasOriginOffset().y()+24);
-        // Calibrate before the first visible seal, not after the body appears.
+        // Calibrate before the first visible summon effect, not after the body appears.
         if (m_desktopPosition && !isDragging()) {
             if (const auto *display=QGuiApplication::screenAt(*m_desktopPosition+canvasOriginOffset())) {
                 QPoint p=*m_desktopPosition;
@@ -966,7 +966,7 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         if (anchor) {
             QRectF scaled(*anchor+(estimate.topLeft()-*anchor)*m_heightZoom,
                           estimate.size()*m_heightZoom);
-            scaled=scaled.united(sealBounds());
+            scaled=scaled.united(summonGroundRect());
             scaled.adjust(0,0,0,40.);
             expandCanvasIfNeeded(scaled);
         }
