@@ -101,6 +101,20 @@ def main():
                     if attempt == 29:
                         raise
                     time.sleep(.2)
+            def hud_anchor(image, box):
+                bx, by, bw, bh = map(int, box)
+                # HP/SP are two dark rectangular rows below the body.
+                crop = image[by+bh//2:by+bh, bx:bx+bw]
+                dark = (crop < 45).astype(np.uint8) * 255
+                dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, np.ones((1, 12), np.uint8))
+                n, _, stats, _ = cv2.connectedComponentsWithStats(dark)
+                rows = [(int(rx), int(ry), int(rw), int(rh)) for rx,ry,rw,rh,area in stats[1:]
+                        if rw >= 20 and rh >= 2 and rw >= 2*rh]
+                if not rows:
+                    raise RuntimeError("Stable HP/SP anchor not detected")
+                rx,ry,rw,rh = max(rows, key=lambda v: v[1]+v[3])
+                return bx+rx+rw/2, by+bh//2+ry+rh
+            anchor = hud_anchor(frame, (x,y,w,h))
             template = frame[y:y+h,x:x+w].copy()
             # Choose an interior foreground pixel rather than the bounding-box center.
             foreground = cv2.absdiff(background[y:y+h,x:x+w], template)
@@ -128,8 +142,10 @@ def main():
                 print(f'DRAG observed cursor={gui.position()} visual={(hx,hy,hw,hh)}', flush=True)
                 # Compare foreground bottom anchors, including the stable HUD.
                 # A pose change can move the top of the silhouette.
-                dx = hx + hw/2 - (x + w/2)
-                observed_dy = hy + hh - (y + h)
+                held_anchor = hud_anchor(image, (hx,hy,hw,hh))
+                dx = held_anchor[0] - anchor[0]
+                observed_dy = held_anchor[1] - anchor[1]
+                print(f'HUD anchor: {anchor} -> {held_anchor}', flush=True)
                 if abs(observed_dy-dy)>12 or abs(dx)>12:
                     raise RuntimeError(f"Drag displacement mismatch: observed=({dx:.1f},{observed_dy}), expected=(0,{dy})")
                 template = image[hy:hy+hh,hx:hx+hw].copy()
