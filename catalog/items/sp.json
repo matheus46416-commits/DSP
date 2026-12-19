@@ -7,12 +7,9 @@
     "rect": [
       110,
       48,
-      96,
+      24,
       24
     ],
-    "frameCount": 4,
-    "frameWidth": 24,
-    "frameHeight": 24,
     "sizePx": 28
   },
   "effect": {
