@@ -934,8 +934,7 @@ void Service::retireOverlay(OverlayWidget *window) {
 }
 
 void Service::syncWindows() {
-    const bool shared = qEnvironmentVariableIntValue("DSP_SHARED_DESKTOP") == 1;
-    if (shared && !sharedSurface) sharedSurface=std::make_unique<SharedDesktopSurface>();
+    if (!sharedSurface) sharedSurface=std::make_unique<SharedDesktopSurface>();
     // Existing characters remain visible during the music-only introduction;
     // new battle overlays and the arena are not created until the reveal.
     if (!herobrineIntroParty.isEmpty()) return;
@@ -988,10 +987,8 @@ void Service::syncWindows() {
         }
         if (!windows.contains(id)) {
             auto *w = new OverlayWidget;
-            if (shared) {
-                w->setProperty("_dspSharedProducer",true);
-                w->setWindowOpacity(0.);
-            }
+            w->setProperty("_dspSharedProducer",true);
+            w->setWindowOpacity(0.);
             w->setProperty("dspAppearance", appearanceKey);
             windows[id] = w;
             const auto *s = catalog.find(appearance);
