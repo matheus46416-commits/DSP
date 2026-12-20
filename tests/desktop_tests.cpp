@@ -16,6 +16,7 @@
 #include <QDesktopServices>
 #include <QMouseEvent>
 #include <QScreen>
+#include <QPixmap>
 #include <QSurfaceFormat>
 #include <QUrlQuery>
 #include <QPainter>
@@ -356,6 +357,42 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     if (visibility) {
         const QRect monitor=QGuiApplication::primaryScreen()->geometry();
         const QString probeDir=qEnvironmentVariable("DSP_VISUAL_PROBE_DIR");
+        // Use Qt's native OS-level screen capture, not the individual GL
+        // framebuffer. The Python runner only analyses screenshots and
+        // therefore needs no Pillow, NumPy, Tk or external screenshot utility.
+        std::unique_ptr<QWidget> probeBackdrop;
+        const auto screenshot=[&](const QString &filename) {
+            auto *display=QGuiApplication::primaryScreen();
+            check(display!=nullptr,"native screenshot monitor");
+            const QImage pixels=display->grabWindow(0).toImage().convertToFormat(QImage::Format_RGB888);
+            check(!pixels.isNull(),"native desktop screenshot captured");
+            QSaveFile output(QDir(probeDir).filePath(filename));
+            check(output.open(QIODevice::WriteOnly),"open native screenshot");
+            // Raw P6 RGB is unambiguous and trivial to decode with stdlib.
+            const QByteArray header="P6\n"+QByteArray::number(pixels.width())+" "+
+                QByteArray::number(pixels.height())+"\n255\n";
+            check(output.write(header)==header.size(),"write screenshot header");
+            for(int y=0;y<pixels.height();++y) {
+                const auto count=qsizetype(pixels.width())*3;
+                check(output.write(reinterpret_cast<const char *>(pixels.constScanLine(y)),count)==count,
+                      "write screen pixels");
+            }
+            check(output.commit(),"present screenshot atomically");
+        };
+        if(!probeDir.isEmpty()) {
+            probeBackdrop=std::make_unique<QWidget>(nullptr,Qt::Window|Qt::FramelessWindowHint|
+                Qt::WindowDoesNotAcceptFocus);
+            probeBackdrop->setAttribute(Qt::WA_ShowWithoutActivating);
+            probeBackdrop->setStyleSheet("background-color: #242424");
+            probeBackdrop->setGeometry(monitor);
+            probeBackdrop->show();
+            probeBackdrop->raise();
+            QElapsedTimer backdropWait;backdropWait.start();
+            while(backdropWait.elapsed()<400) {
+                QApplication::processEvents();QThread::msleep(15);
+            }
+            screenshot("background.ppm");
+        }
         const auto rectJson=[](QRect r) {return QJsonArray{r.x(),r.y(),r.width(),r.height()};};
         const auto bodyColor=[](const QString &species) {
             return species=="Herobrine" ? QColor(195,70,220) :
@@ -403,9 +440,14 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             manifest.write(QJsonDocument(QJsonObject{{"stage",stage},{"monitor",rectJson(monitor)},
                 {"expected",expected}}).toJson());
             check(manifest.commit(),"publish vision checkpoint atomically");
-            QElapsedTimer timer;timer.start();
+            QElapsedTimer timer;timer.start();qint64 nextCapture=0;
             while(!QFileInfo::exists(QDir(probeDir).filePath(stage+".ack")) && timer.elapsed()<30000) {
-                QApplication::processEvents();s.refreshSharedPresentation();QThread::msleep(15);
+                QApplication::processEvents();s.refreshSharedPresentation();
+                if(timer.elapsed()>=nextCapture) {
+                    screenshot(stage+".ppm");
+                    nextCapture=timer.elapsed()+250;
+                }
+                QThread::msleep(15);
             }
             check(QFileInfo::exists(QDir(probeDir).filePath(stage+".ack")),"native screenshot verified");
         };

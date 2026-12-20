@@ -948,7 +948,8 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         // Keep the anchor nonnegative even for models that hover above the
         // logical origin. Nothing in the simulation treats a negative foot
         // as a real reference.
-        m_groundFoot=std::max(0,int(std::ceil(floor))-canvasOriginOffset().y());
+        m_groundMotionReserve=dsp::ModelMotionReserve;
+        m_groundFoot=dsp::groundFootWithReserve(std::ceil(floor)-canvasOriginOffset().y(),m_groundMotionReserve);
         // Calibrate before the first visible summon effect, not after the body appears.
         if (m_desktopPosition && !isDragging()) {
             if (const auto *display=QGuiApplication::screenAt(*m_desktopPosition+canvasOriginOffset())) {
@@ -1326,8 +1327,10 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const double anatomicalX=m_hudFeetScreen ? m_hudFeetScreen->x() :
                 m_hudHeadScreen ? m_hudHeadScreen->x() : frameBody.center().x();
             m_sampledFeet=dsp::vitalsAnchor(QPointF(anatomicalX,frameBody.bottom()),width(),m_visualPadding);
-            if (!m_groundFoot)
-                m_groundFoot=std::max(0,m_rawVitalsFoot);
+            if (!m_groundFoot) {
+                m_groundMotionReserve=dsp::SampledMotionReserve;
+                m_groundFoot=dsp::groundFootWithReserve(m_rawVitalsFoot,m_groundMotionReserve);
+            }
             m_restHudCanvas=size();
             m_restHudFacing=m_hudFacing;
             if(m_clips.usesImportedAnimations()) {

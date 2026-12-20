@@ -159,7 +159,7 @@ void Service::tickWander(double dt) {
         // Grounded models must leave space for the HP/SP block below their
         // actual feet. The nominal footprint alone is too short for tall GLBs.
         if (!definition->airborne && window) {
-            const int foot = window->logicalVitalsFoot();
+            const int foot = window->logicalVitalsFoot(unit.manuallyPlaced);
             if (foot >= 0) {
                 bounds.setBottom(hudSafeGround(bounds, area.bottom(), foot));
             }

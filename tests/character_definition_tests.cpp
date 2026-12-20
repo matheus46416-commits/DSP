@@ -53,13 +53,15 @@ int main(int argc, char **argv) {
     check(vitalsTop(370,QRect(0,0,280,375))==348);
     check(vitalsTop(370,QRect(0,0,280,340))==313);
     check(vitalsBodyLift(200,339)==0);
-    check(vitalsBodyLift(330,339)==26);
+    check(vitalsBodyLift(330,339)==24);
+    // Measure to the inclusive end of the SP panel, not the old 35px margin.
+    check(330-vitalsBodyLift(330,339)+VitalsPanelDepth==339);
     check(vitalsTextBelow(304)==310);
     check(vitalsTextBelow(330-vitalsBodyLift(330,339))+27<=339);
     check(vitalsTextBelow(330-vitalsBodyLift(330,339))-2>330-vitalsBodyLift(330,339));
     // Keep one root across changing silhouettes and native window offsets.
     const int anchored=stableVitalsRoot(700,700,330,339);
-    check(anchored==662);
+    check(anchored==664);
     for (int frame=0;frame<120;++frame) {
         const int actual=700+(frame%2?9:-9);
         const int body=frame%2?330:310;

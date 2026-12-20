@@ -82,7 +82,7 @@ void OverlayWidget::setViewportScale(float scale) {
         if(isVisible()) move(pos()+displacement);
     }
     if (scaleChanged || !displacement.isNull()) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
-    if (scaleChanged) { m_groundFoot.reset(); m_presentedY.reset(); }
+    if (scaleChanged) { m_groundFoot.reset(); m_presentedY.reset(); m_sharedHudFloor={}; }
     if (m_desktopPosition && !isDragging()) setDesktopPosition(*m_desktopPosition);
     updateInputMask();
     m_feetSampleClock.invalidate();
@@ -96,7 +96,11 @@ QPoint OverlayWidget::capSharedOrigin(QPoint origin, QRect panel) const {
         std::max(0, panel.top()-dsp::VitalsPanelDepth));
     const auto *display = QGuiApplication::screenAt(reference);
     if (!display) display = screen();
-    return display ? dsp::capHudOrigin(origin,panel,display->geometry().bottom()) : origin;
+    if (!display) return origin;
+    const bool locomotion=dsp::idleHudName(m_action) || m_action=="walk" || m_action=="run";
+    return m_sharedHudFloor.cap(origin,panel,origin.y()+m_sharedFrameCanvasOffset.y(),
+                               display->geometry(),isDragging() || !locomotion ||
+                               carryMotionOwned || heldHurt || endermanHolding);
 }
 void OverlayWidget::setDesktopPosition(QPoint logical) {
     if (isDragging()) { m_lastRequestedWindowPos.reset(); return; }
@@ -257,7 +261,7 @@ void OverlayWidget::mouseReleaseEvent(QMouseEvent *event) {
 
 
 void OverlayWidget::setVisualSettings(const QJsonObject &visual) {
-    if (m_visual != visual) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_groundFoot.reset(); m_presentedY.reset(); }
+    if (m_visual != visual) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_groundFoot.reset(); m_presentedY.reset(); m_sharedHudFloor={}; }
     m_visual = visual;
     refreshRenderInterval();
     setViewportScale(m_viewportScale);

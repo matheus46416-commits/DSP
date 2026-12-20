@@ -48,6 +48,25 @@ int main() {
     after[0].summonMs=-1;
     after[0].effectArea={};
     if(!Surface::changedLayerRegion(before,after).contains(QPoint(15,5)))return 15;
+    // Keep the root during alternating poses at the physical floor. A
+    // horizontal walking step is not new vertical placement. Dragging
+    // and an actual new Y position are allowed to reach the last pixel.
+    dsp::StableHudFloor floor;
+    const QRect display(0,0,1920,1080);
+    const QRect deep(0,100,90,34), shallow(0,90,90,34);
+    const QPoint origin(50,970);
+    const auto anchored=floor.cap(origin,deep,1000,display,false);
+    if(anchored.y()+deep.bottom()!=1079)return 16;
+    for(int n=0;n<48;++n) {
+        const QPoint walked(origin.x()+n,origin.y());
+        if(floor.cap(walked,n%2?deep:shallow,1000,display,false).y()!=anchored.y())return 17;
+    }
+    const QPoint raised(50,940);
+    if(floor.cap(raised,deep,970,display,false)!=raised)return 18;
+    const auto dragged=floor.cap(origin,shallow,1000,display,true);
+    if(dragged.y()+shallow.bottom()!=1079)return 19;
+    if(dsp::groundFootWithReserve(280,dsp::ModelMotionReserve)!=309 ||
+       dsp::groundFootWithReserve(280,dsp::SampledMotionReserve)!=301)return 20;
     std::puts("Shared desktop geometry, frame lifetime, drag continuity and facing passed");
     return 0;
 }

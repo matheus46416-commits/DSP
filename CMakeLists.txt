@@ -331,6 +331,9 @@ add_test(NAME native-herobrine-vision
         --output ${CMAKE_CURRENT_BINARY_DIR}/native-herobrine-vision)
 set_tests_properties(native-herobrine-vision PROPERTIES
     RUN_SERIAL TRUE TIMEOUT 300 SKIP_RETURN_CODE 77 LABELS "desktop;vision")
+add_test(NAME native-vision-detector-self-test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_herobrine_visibility.py --self-test)
+set_tests_properties(native-vision-detector-self-test PROPERTIES LABELS "vision" TIMEOUT 20)
 
 add_executable(dsp-shared-surface-tests tests/shared_surface_tests.cpp)
 target_include_directories(dsp-shared-surface-tests PRIVATE src)

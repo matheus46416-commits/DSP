@@ -131,11 +131,11 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
                       float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
                       float viewportScale = 1, const QJsonObject &animationClips = {}, float size = 1, int targetHeightPx = 0,
                       double desktopScale = 1.) {
-        if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_rawVitalsFoot=-1; m_groundFoot.reset(); m_presentedY.reset(); }
+        if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_rawVitalsFoot=-1; m_groundFoot.reset(); m_presentedY.reset(); m_sharedHudFloor={}; }
         m_modelPath = path;
         m_clipPath = clipPath;
         m_animationClips = animationClips;
-        if (m_characterSize != size) { m_groundFoot.reset(); m_presentedY.reset(); }
+        if (m_characterSize != size) { m_groundFoot.reset(); m_presentedY.reset(); m_sharedHudFloor={}; }
         m_characterSize = std::clamp(size,.25F,3.F);
         m_targetHeightPx=targetHeightPx;
         m_desktopScale=std::clamp(desktopScale,.8,1.2);
@@ -191,10 +191,10 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     int sharedBoltStrikes() const { return m_sharedBoltStrikes; }
     QRectF battleEffectBoundsForTest() const { return m_effectDrawBounds; }
     std::optional<QPointF> anatomicalFeetForTest() const { return m_hudFeetScreen; }
-    int logicalVitalsFoot() const {
+    int logicalVitalsFoot(bool manualPlacement=false) const {
         // Physical ground does not depend on facing, individual animation
         // frames, framebuffer recreation or transparent canvas padding.
-        return m_groundFoot.value_or(-1);
+        return m_groundFoot ? std::max(0,*m_groundFoot-(manualPlacement?m_groundMotionReserve:0)) : -1;
     }
     // Read-only diagnostics used by the roster regression.
     bool targetHeightReady() const { return m_targetHeightPx==0 || m_heightCalibrated; }
@@ -353,6 +353,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     std::unique_ptr<QOpenGLFramebufferObject> m_carryFbo;
     QPoint m_sharedFrameOrigin, m_sharedFrameCanvasOffset;
     QRect m_sharedFrameVitalsPanel;
+    mutable dsp::StableHudFloor m_sharedHudFloor;
     QRectF m_anatomicalBody;
     QRegion m_itemBodyRegion;
     QRectF m_effectDrawBounds;
@@ -362,6 +363,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     // Raw (unshifted) silhouette for movement; presentation may lift the frame.
     int m_rawVitalsFoot = -1;
     std::optional<int> m_groundFoot, m_presentedY, m_lastLayoutY;
+    int m_groundMotionReserve=0;
     std::optional<QPoint> m_desktopPosition, m_lastRequestedWindowPos;
     QRect m_lastLayoutArea;
     int m_appliedVitalsLift = 0;

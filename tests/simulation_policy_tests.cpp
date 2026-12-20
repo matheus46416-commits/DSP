@@ -17,8 +17,18 @@ int main(int argc, char **argv) {
     const auto attached=passenger.translated(carryAttachment(grip,carrier,passenger,true));
     check(attached.contains(grip.toPoint()),"passenger intersects hand grip");
     check((attached.center()-grip.toPoint()).manhattanLength()<=2,"grip at passenger midpoint");
-    check(hudSafeGround(QRect(0,0,500,500),700,80)+80==660,"common ground short");
-    check(hudSafeGround(QRect(0,0,500,500),700,200)+200==660,"common ground tall");
+    // The SP panel ends 33px below the exclusive body bottom. Both
+    // differently sized bodies must reach the same last physical pixel.
+    const QRect motionBounds(0,0,500,500);
+    const int shortGround=hudSafeGround(motionBounds,700,80);
+    const int tallGround=hudSafeGround(motionBounds,700,200);
+    check(shortGround==587 && tallGround==467,"common ground for short and tall");
+    check(shortGround+80+VitalsPanelDepth==700 &&
+          tallGround+200+VitalsPanelDepth==700,"HP/SP reaches exact lower pixel");
+    check(shortGround+80==tallGround+200,"carry regression shares baseline");
+    const QRect panel(0,100,90,34);
+    check(capHudOrigin(QPoint(40,650),panel,700).y()+panel.bottom()==700,
+          "manual placement can reach physical floor");
     qint64 previous = 1000;
     check(std::abs(simulation::advanceTickTime(1033, previous) - .033) < 1e-9 &&
           previous == 1033, "normal tick");
