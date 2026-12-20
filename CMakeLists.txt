@@ -386,3 +386,27 @@ add_test(NAME encounter-vfx COMMAND dsp-encounter-vfx-tests)
 add_executable(dsp-effects-visual-audit EXCLUDE_FROM_ALL tests/effects_visual_audit.cpp)
 target_include_directories(dsp-effects-visual-audit PRIVATE src)
 target_link_libraries(dsp-effects-visual-audit PRIVATE Qt6::Gui)
+
+# Native production item visual audit. Separate from desktop_tests.cpp so
+# existing encounter regressions and local changes to them are untouched.
+add_executable(dsp-item-vision-tests
+    tests/item_vision_tests.cpp
+    src/OverlayWidget.cpp src/OverlayInput.cpp src/OverlayRendering.cpp
+    src/AnimationLibrary.cpp
+    src/Service.cpp src/ServiceCombat.cpp src/ServiceSimulation.cpp
+    src/ServiceItems.cpp src/ServiceMovement.cpp src/ServicePersistence.cpp
+    src/ServiceBattlePresentation.cpp src/EffectDispatcher.cpp
+    src/InteractionManager.cpp resources.qrc)
+target_include_directories(dsp-item-vision-tests PRIVATE src)
+target_link_libraries(dsp-item-vision-tests PRIVATE
+    dsp-core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets
+    assimp::assimp glm::glm)
+target_compile_definitions(dsp-item-vision-tests PRIVATE
+    GLM_ENABLE_EXPERIMENTAL JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+if(WIN32)
+    target_link_libraries(dsp-item-vision-tests PRIVATE winmm ole32)
+endif()
+add_test(NAME native-item-vision
+    COMMAND dsp-item-vision-tests "${CMAKE_CURRENT_BINARY_DIR}/native-item-vision")
+set_tests_properties(native-item-vision PROPERTIES
+    RUN_SERIAL TRUE TIMEOUT 900 SKIP_RETURN_CODE 77 LABELS "desktop;vision")
