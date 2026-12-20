@@ -128,6 +128,39 @@ public:
         return errors;
     }
 };
+// Trim the union of opaque pixels across an animation, preserving frame registration.
+inline QList<QImage> trimItemFrameMargins(QList<QImage> frames) {
+    QRect bounds;
+    for (const auto &frame : frames) {
+        const auto image = frame.convertToFormat(QImage::Format_ARGB32);
+        int left = image.width(), top = image.height(), right = -1, bottom = -1;
+        for (int y = 0; y < image.height(); ++y) {
+            const auto *row = reinterpret_cast<const QRgb *>(image.constScanLine(y));
+            for (int x = 0; x < image.width(); ++x) {
+                if (!qAlpha(row[x])) continue;
+                left = std::min(left, x); right = std::max(right, x);
+                top = std::min(top, y); bottom = std::max(bottom, y);
+            }
+        }
+        if (right >= left)
+            bounds = bounds.united(QRect(QPoint(left, top), QPoint(right, bottom)));
+    }
+    if (bounds.isValid())
+        for (auto &frame : frames)
+            if (frame.rect().contains(bounds))
+                frame = frame.copy(bounds);
+    return frames;
+}
+inline QRect itemImageTargetRect(QSize source, QSize viewport, double pulse, int bob) {
+    if (source.isEmpty() || viewport.width() < 5 || viewport.height() < 5) return {};
+    const QSize base = source.scaled(viewport - QSize(4, 4), Qt::KeepAspectRatio);
+    const double scale = std::clamp(pulse, .94, 1.);
+    const QSize dimensions(std::max(1, qRound(base.width() * scale)),
+                           std::max(1, qRound(base.height() * scale)));
+    return QRect(QPoint((viewport.width() - dimensions.width()) / 2,
+                        (viewport.height() - dimensions.height()) / 2 + std::clamp(bob, -1, 1)),
+                 dimensions);
+}
 struct ItemFall {
     QPointF position;
     double velocity=0,age=0,landedAge=0;

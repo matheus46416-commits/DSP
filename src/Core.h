@@ -103,6 +103,7 @@ struct DemonInstance {
     Stats stats;
     AnimationController animation;
     bool removing = false, automatic = false;
+    bool exorciseAfterHurt = false;
     bool revivalPending = false;
     double age = 0, nextAction = 10;
     int levelsGained = 0;
@@ -137,6 +138,7 @@ class DemonManager {
     explicit DemonManager(DemonCatalog &c) : catalog(c) {}
     QString summon(const QString &species, QPoint position, QString *error = nullptr);
     bool play(const QString &id, const QString &animation, QString *error = nullptr);
+    bool playDamage(const QString &id, const QString &animation = QStringLiteral("hurt"));
     void advance(double dt);
     QJsonArray json(bool includeDefeated = true) const;
     bool restore(const QJsonArray &data, QString *error = nullptr);
@@ -207,6 +209,12 @@ class TeamBattleController {
     QString timedAttacker;
     quint64 timedRevision = 0;
     QList<CombatImpact> feedback;
+    // The combat calculation runs once (including multi-hit and reflection);
+    // actual damage stats are committed only when their presentation is ready.
+    struct DamageStats { Stats stats; int levelsGained; };
+    QMap<QString, DamageStats> deferredDamage;
+    bool waitingEffects = false;
+    void applyDeferredDamage(const QString &id);
     QMap<QString, Condition> conditions;
     QSet<QString> focused, magicFocused, lightWard;
     QMap<QString, CombatChoice> charging;
@@ -224,7 +232,7 @@ class TeamBattleController {
     const DemonSpecies &species(const QString &id) const;
     int hpCost(const QString &id, const QJsonObject &skill) const;
     QString affinity(const QString &id, const QString &element) const;
-    void resolve(CombatChoice choice);
+    void resolve(CombatChoice choice, bool deferDamage);
     void prepareNext();
     void finish();
   public:
@@ -266,7 +274,10 @@ class TeamBattleController {
         return true;
     }
     QMap<QString, BattleReport> reports;
-    std::optional<CombatImpact> advance();
+    // No callbacks: logic-only simulations have no visual effect to await.
+    std::optional<CombatImpact> advance(
+        const std::function<void(const CombatImpact &)> &startEffect = {},
+        const std::function<bool(const QString &)> &effectPlaying = {});
     bool busy() const;
     const QSet<QString> &levelUpPending() const { return levelUps; }
     const QSet<QString> &postBattlePending() const { return postBattle; }

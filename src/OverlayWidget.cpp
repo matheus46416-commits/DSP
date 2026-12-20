@@ -319,7 +319,12 @@ void OverlayWidget::showBattleEffect(const QString &effect, const QString &skill
     }();
     m_battleEffectRow = rows.value(effect, rows.value("impact", 11));
     m_battleEffectBody = {};
+    m_battlePresentationDuration = !m_statusBurst.isEmpty() ? dsp::status::duration(m_statusBurst) :
+        m_attackEffect.frames ? m_attackEffect.duration() : (8 * 1000 + 11) / 12;
+    if (m_sharedBoltStrikes)
+        m_battlePresentationDuration = std::max(m_battlePresentationDuration, 360 + 150 * (m_sharedBoltStrikes - 1));
     m_battleEffectClock.restart();
+    m_battlePresentationClock.restart();
     update();
 }
 
@@ -1095,7 +1100,7 @@ void OverlayWidget::prepareImportedCanvas() {
     findAnchors(findAnchors,m_scene->mRootNode);
     const QSize base=OverlaySize*m_viewportScale;
     double needed=dsp::animationCanvasPadding(m_visual);
-    for(auto action=m_animationClips.cbegin();action!=m_animationClips.cend();++action) {
+    for(auto action=m_animationClips.constBegin();action!=m_animationClips.constEnd();++action) {
         const QString clip=action.key();
         const double duration=m_clips.duration(clip,0.);
         if(!std::isfinite(duration)||duration<=0.) continue;

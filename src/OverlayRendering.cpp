@@ -575,7 +575,7 @@ std::optional<QPointF> OverlayWidget::renderSpritePass(QColor tint, const QJsonO
     const bool loop = !jump && (action == m_spriteFrames.cend() || m_action == "idle" || m_action == "walk" ||
                                m_action == "run" || m_action == "fly" || m_action == "float");
     const auto &frames = (action == m_spriteFrames.cend() || jump) ? m_spriteFrames.constFind("idle").value() : action.value();
-    const double duration = m_action == "attack" ? (specificAttack ? m_moveDuration : 1.2) : m_action == "hurt" ? .65 : m_action == "victory" ? 2.4 : 1.6;
+    const double duration = m_action == "attack" ? (specificAttack ? m_moveDuration : 1.2) : (m_action == "hurt" || m_action == "critical_hurt") ? .65 : m_action == "victory" ? 2.4 : 1.6;
     const bool cacoIdle = m_action == "idle" &&
                           m_modelPath == "models/Doom/Cacodemon/idle.png";
     qsizetype index = (jump || cacoIdle) ? 0 : loop

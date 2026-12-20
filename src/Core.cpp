@@ -679,12 +679,50 @@ bool DemonManager::play(const QString &id, const QString &a, QString *e) {
     if (!it->animation.play(a, animations, true, 1., false, species->clipDurations.value(a)))
         return fail(e, "Animação indisponível");
     it->removing = a == "exorcise";
+    if (it->removing)
+        it->exorciseAfterHurt = false;
+    return true;
+}
+bool DemonManager::playDamage(const QString &id, const QString &animation) {
+    auto it = instances.find(id);
+    if (it == instances.end() || it->removing)
+        return false;
+    const auto *definition = catalog.find(it->species);
+    if (!definition)
+        return false;
+    // Even a static species receives the renderer's generic hurt reaction.
+    const QString action = animation == "critical_hurt" && definition->animations.contains(animation)
+        ? animation : QStringLiteral("hurt");
+    double duration = definition->clipDurations.value(action, .65);
+    if (definition->model.endsWith(".png", Qt::CaseInsensitive)) {
+        // Explicit timed sprite actions use the sum of their frame durations,
+        // not the legacy 650ms uniform reaction. Match renderSpritePass.
+        const auto frames = definition->spriteActions.value(action).toArray();
+        bool timed = false, valid = !frames.isEmpty() && frames.size() <= 256;
+        int total = 0;
+        for (const auto &frame : frames) {
+            timed |= frame.isObject();
+            const int ms = frame.toObject().value("duration_ms").toInt(100);
+            valid &= ms >= 1 && ms <= 60000;
+            total += std::clamp(ms, 1, 60000);
+        }
+        duration = timed && valid ? total / 1000. : .65;
+    }
+    duration /= visualPlaybackRate(definition->visual, action);
+    if (!it->animation.play(action, {action}, true, 1., false, duration))
+        return false;
+    it->exorciseAfterHurt = it->stats.hp <= 0;
     return true;
 }
 void DemonManager::advance(double dt) {
     for (auto it = instances.begin(); it != instances.end();) {
         it->age += dt;
         it->animation.advance(dt);
+        if (it->exorciseAfterHurt && it->animation.state() == "idle") {
+            it->exorciseAfterHurt = false;
+            if (it->stats.hp <= 0)
+                play(it.key(), "exorcise");
+        }
         if (it->removing && it->animation.finished())
             it = instances.erase(it);
         else
@@ -855,7 +893,7 @@ bool TeamBattleController::animating(const QString &id) const {
 }
 
 bool TeamBattleController::busy() const {
-    return !postBattle.isEmpty() || drawPosition || pending || !target.isEmpty() || !feedback.isEmpty() || animating(playing) || animating(timedAttacker) ||
+    return !postBattle.isEmpty() || drawPosition || pending || !target.isEmpty() || !feedback.isEmpty() || waitingEffects || animating(playing) || animating(timedAttacker) ||
            std::any_of(celebrating.cbegin(), celebrating.cend(),
                        [this](const auto &id) { return animating(id); });
 }
@@ -986,6 +1024,15 @@ void TeamBattleController::cancel() {
     pending.reset();
     pendingEffectTime.reset();
     timedAttacker.clear();
+    // A resolved turn is not rolled back on cancellation. In particular,
+    // never leave a defeated unit with zero HP but no removal lifecycle.
+    const auto remaining = deferredDamage.keys();
+    for (const auto &id : remaining)
+        applyDeferredDamage(id);
+    for (const auto &impact : feedback)
+        if (manager.instances.contains(impact.target) && manager.instances.value(impact.target).stats.hp <= 0)
+            manager.playDamage(impact.target, impact.animation);
+    waitingEffects = false;
     feedback.clear();
     playing.clear();
     icons.begin(0);
@@ -1320,7 +1367,18 @@ BattleEvent TeamBattleController::step(std::optional<CombatChoice> manual) {
     return {actor, target, message, choice.skill};
 }
 
-void TeamBattleController::resolve(CombatChoice choice) {
+void TeamBattleController::applyDeferredDamage(const QString &id) {
+    auto damage = deferredDamage.find(id);
+    if (damage == deferredDamage.end()) return;
+    auto unit = manager.instances.find(id);
+    if (unit != manager.instances.end() && !unit->removing) {
+        unit->stats = damage->stats;
+        unit->levelsGained = damage->levelsGained;
+    }
+    deferredDamage.erase(damage);
+}
+
+void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
     auto &attacker = manager.instances[actor];
     auto &own = teams[side];
     auto &enemy = teams[1 - side];
@@ -1350,11 +1408,14 @@ void TeamBattleController::resolve(CombatChoice choice) {
         impact.visual = key;
     };
     QStringList poisonedByDefeat;
+    QMap<QString, DamageStats> beforeDamage;
     const auto hitPoints = [&](const QString &id, int damage, bool critical = false) {
         auto &unit = manager.instances[id];
         const int dealt = std::min(unit.stats.hp, damage);
         if (dealt <= 0)
             return;
+        if (deferDamage && !beforeDamage.contains(id))
+            beforeDamage.insert(id, {unit.stats, unit.levelsGained});
         unit.stats.hp -= dealt;
         reports[id].received += dealt;
         if (id != actor)
@@ -1372,8 +1433,8 @@ void TeamBattleController::resolve(CombatChoice choice) {
         if (impact.visual.isEmpty())
             impact.visual = effect == "revive" ? QStringLiteral("impact") : visual;
         impact.damage += dealt;
-        impact.animation = unit.stats.hp == 0 ? "exorcise" :
-            (critical || impact.animation == "critical_hurt") && species(id).animations.contains("critical_hurt") ? "critical_hurt" : "hurt";
+        impact.animation = (critical || impact.animation == "critical_hurt") &&
+            species(id).animations.contains("critical_hurt") ? "critical_hurt" : "hurt";
     };
     const auto applyStatus = [&](const QString &id, const QString &source, const QString &status, int chance) {
         if (status.isEmpty() || manager.instances[id].stats.hp == 0)
@@ -1756,6 +1817,16 @@ void TeamBattleController::resolve(CombatChoice choice) {
         hitPoints(actor, std::max(1, manager.instances.value(actor).maxHp(species(actor)) / 12));
     if (condition.name == "poison")
         hitPoints(actor, 5 + int(random(6)));
+    // Keep the pre-hit HP/progression on screen during the full VFX.
+    // The final values above still drive all rolls, drains, deaths and reports.
+    for (auto it = beforeDamage.cbegin(); it != beforeDamage.cend(); ++it) {
+        auto &unit = manager.instances[it.key()];
+        deferredDamage.insert(it.key(), {unit.stats, unit.levelsGained});
+        const int finalMp = unit.stats.mp;
+        unit.stats = it->stats;
+        unit.stats.mp = finalMp;
+        unit.levelsGained = it->levelsGained;
+    }
     for (auto impact : impacts) {
         if (impact.damage > 0)
             impact.missed = false;
@@ -1834,7 +1905,9 @@ void TeamBattleController::finish() {
     }
 }
 
-std::optional<CombatImpact> TeamBattleController::advance() {
+std::optional<CombatImpact> TeamBattleController::advance(
+    const std::function<void(const CombatImpact &)> &startEffect,
+    const std::function<bool(const QString &)> &effectPlaying) {
     for (const auto &team : teams)
         for (const auto &id : team.members)
             if (const auto unit = manager.instances.constFind(id); unit != manager.instances.cend())
@@ -1867,11 +1940,28 @@ std::optional<CombatImpact> TeamBattleController::advance() {
             cancel();
             return std::nullopt;
         }
-        resolve(std::move(choice));
+        resolve(std::move(choice), bool(startEffect) && bool(effectPlaying));
+        if (startEffect && effectPlaying) {
+            for (const auto &impact : feedback)
+                if (!impact.visual.isEmpty())
+                    startEffect(impact);
+            waitingEffects = true;
+        }
+    }
+    if (waitingEffects) {
+        // An area attack may have several independent effects. None of the
+        // reactions can start until the last of those effects has finished.
+        if (effectPlaying && std::any_of(feedback.cbegin(), feedback.cend(),
+                [&](const CombatImpact &impact) {
+                    return !impact.visual.isEmpty() && effectPlaying(impact.target);
+                }))
+            return std::nullopt;
+        waitingEffects = false;
     }
     if (!feedback.isEmpty()) {
         auto impact = feedback.takeFirst();
-        if (!impact.animation.isEmpty() && manager.play(impact.target, impact.animation))
+        applyDeferredDamage(impact.target);
+        if (!impact.animation.isEmpty() && manager.playDamage(impact.target, impact.animation))
             playing = impact.target;
         return impact;
     }

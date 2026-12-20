@@ -18,7 +18,7 @@ class ItemImageWindow final : public QWidget {
 public:
     explicit ItemImageWindow(QList<QImage> value,int size)
         : QWidget(nullptr,Qt::Tool|Qt::FramelessWindowHint|Qt::WindowStaysOnTopHint|
-                  Qt::WindowTransparentForInput|Qt::WindowDoesNotAcceptFocus),frames(std::move(value)) {
+                  Qt::WindowTransparentForInput|Qt::WindowDoesNotAcceptFocus),frames(trimItemFrameMargins(std::move(value))) {
         setAttribute(Qt::WA_TranslucentBackground);
         setAttribute(Qt::WA_ShowWithoutActivating);
         setFixedSize(size,size);
@@ -34,14 +34,10 @@ public:
         if(frames.isEmpty()) return;
         QPainter p(this);p.setRenderHint(QPainter::SmoothPixmapTransform);
         const QImage &image=frames.at(frameIndex);
-        const QSize base=image.size().scaled(size(),Qt::KeepAspectRatio);
         const qreal phase=animationClock.elapsed()/1000.0;
         const qreal pulse=0.94+0.06*(0.5+0.5*std::sin(phase*2.4));
-        const QSize dimensions(qRound(base.width()*pulse),qRound(base.height()*pulse));
         const int bob=qRound(std::sin(phase*2.8));
-        const QRect target((width()-dimensions.width())/2,
-                           (height()-dimensions.height())/2+bob,
-                           dimensions.width(),dimensions.height());
+        const QRect target=itemImageTargetRect(image.size(),size(),pulse,bob);
         p.drawImage(target,image);
     }
 };

@@ -17,6 +17,24 @@ int main(int argc,char **argv){
     ItemCatalog c;check(c.load(root.path()).isEmpty(),"load external definition");
     auto *d=c.find("red");check(d && d->effect.nextBattle && !d->image.isNull(),"deferred red square");
     check(d->effect.apply(50,100)==70 && d->effect.apply(95,100)==100,"heal clamped");
+    const auto redEffect=d->effect;
+    QImage narrow(128,128,QImage::Format_ARGB32);
+    narrow.fill(Qt::transparent);
+    QPainter swordPainter(&narrow);
+    swordPainter.fillRect(QRect(60,45,8,36),Qt::white);
+    swordPainter.end();
+    QImage moved=narrow;
+    QPainter movedPainter(&moved);
+    movedPainter.fillRect(QRect(58,45,2,36),Qt::white);
+    movedPainter.end();
+    const auto trimmed=trimItemFrameMargins({narrow,moved});
+    check(trimmed.size()==2 && trimmed[0].size()==QSize(10,36) &&
+          trimmed[1].size()==trimmed[0].size(),"shared opaque bounds across frames");
+    for (int bob : {-1,1}) {
+        const QRect target=itemImageTargetRect(trimmed[0].size(),QSize(96,96),.94,bob);
+        check(target.height()>=86 && target.width()>=20 &&
+              QRect(0,0,96,96).contains(target),"large, proportional sword without clipping");
+    }
     check(dir.mkpath("items/assets"),"asset directory");
     QImage atlas(8,4,QImage::Format_ARGB32_Premultiplied);
     atlas.fill(Qt::transparent);
@@ -41,7 +59,7 @@ int main(int argc,char **argv){
     check(sweep.intersects(QRectF(10,60,28,5)),"swept pickup prevents tunneling");
     for(int i=0;i<100;++i)fall.advance(.1,400);
     check(fall.bounds().bottom()==400 && fall.landedAge>0,"land at shared floor");
-    PendingItems pending;pending["a"].append({"red",d->effect});pending["a"].append({"red",d->effect});
+    PendingItems pending;pending["a"].append({"red",redEffect});pending["a"].append({"red",redEffect});
     check(takeBattleItems(pending,"b").isEmpty() && pending.contains("a"),"nonparticipant retains effect");
     check(takeBattleItems(pending,"a").size()==2 && takeBattleItems(pending,"a").isEmpty(),"one-shot consumption");
     QFile condition(dir.filePath("items/condition.json"));
@@ -55,5 +73,16 @@ int main(int argc,char **argv){
     QFile::remove(f.fileName());
     QFile::remove(dir.filePath("items/assets/atlas.png"));
     check(c.load(root.path()).isEmpty()&&c.ids().isEmpty(),"removed definition stays absent");
+    ItemCatalog actual;
+    check(actual.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog").isEmpty(),"real pickup catalog loads");
+    check(actual.ids().size()>=24,"all original pickups still present");
+    for (const auto &id : actual.ids()) {
+        const auto *item=actual.find(id);
+        check(item && item->size>=80 && !item->frames.isEmpty(),"visible catalog pickup");
+        const auto frames=trimItemFrameMargins(item->frames);
+        const auto target=itemImageTargetRect(frames.first().size(),QSize(item->size,item->size),.94,1);
+        check(std::max(target.width(),target.height())>=70,"pickup visible span at minimum pulse");
+    }
+    check(actual.find("attack-up")->size>=96,"sword sized for desktop");
     return 0;
 }

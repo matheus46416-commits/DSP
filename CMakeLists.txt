@@ -341,6 +341,7 @@ add_test(NAME carry-attachment-regression COMMAND dsp-simulation-policy-tests)
 add_executable(dsp-item-catalog-tests tests/item_catalog_tests.cpp)
 target_include_directories(dsp-item-catalog-tests PRIVATE src)
 target_link_libraries(dsp-item-catalog-tests PRIVATE Qt6::Core Qt6::Gui)
+target_compile_definitions(dsp-item-catalog-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME item-catalog-and-pickup COMMAND dsp-item-catalog-tests)
 
 add_executable(dsp-attack-effects-tests tests/attack_effects.cpp)

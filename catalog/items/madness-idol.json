@@ -13,7 +13,7 @@
     "frameCount": 3,
     "frameWidth": 28,
     "frameHeight": 18,
-    "sizePx": 28
+    "sizePx": 80
   },
   "effect": {
     "kind": "condition",

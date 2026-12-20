@@ -114,6 +114,10 @@ class Service : public QObject {
     static void logEvent(const QString &message);
     void advanceInstances(double dt);
     void advanceBattle();
+    void advanceInteractionDamage(qint64 now);
+    void applyInteractionDamage(const QString &id, int amount, bool area, qint64 now);
+    struct PendingInteractionDamage { int amount = 0; bool area = false; };
+    QMap<QString, PendingInteractionDamage> pendingInteractionDamage;
     void updateBattlePresentation(qint64 now);
     void recoverInstances(double dt);
     void scheduleBattleTurn(double dt);

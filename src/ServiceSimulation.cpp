@@ -19,6 +19,7 @@ void Service::tick() {
     const auto now = simulationTime();
     const double dt = simulation::advanceTickTime(now, previous);
     advanceInstances(dt);
+    advanceInteractionDamage(now);
     advanceBattle();
     updateBattlePresentation(now);
     recoverInstances(dt);

@@ -1837,7 +1837,8 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         else if (window->windowOpacity() < .99)
             window->setWindowOpacity(1.);
         interactionDemons.push_back({unit.id, unit.species, window->visualShape().boundingRect().translated(window->pos()),
-                                         window->isDragging(), !held && !unit.removing && unit.stats.hp > 0 && unit.age >= 1.6,
+                                         window->isDragging(), !held && !unit.removing && !pendingInteractionDamage.contains(unit.id) &&
+                                         unit.stats.hp > 0 && unit.age >= 1.6,
                                          species->model.startsWith("models/Doom/"),
                                          unit.stats.hp <= unit.maxHp(*species) / 2, infected, unit.chargedCreeper, held, window->facesRight()});
         interactionDemons.back().effectOffset = dsp::visualEffectOffset(species->visual);

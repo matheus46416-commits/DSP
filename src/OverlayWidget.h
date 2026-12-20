@@ -181,7 +181,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
         return ms >= 0 && ms < 1600 ? ms : -1;
     }
     int sharedBoltEffectTime() const {
-        return m_effects && m_sharedBoltStrikes && m_battleEffectClock.isValid() ? int(m_battleEffectClock.elapsed()) : -1;
+        return m_effects && m_sharedBoltStrikes && m_battlePresentationClock.isValid() &&
+            m_battlePresentationClock.elapsed() < 360 + 150 * (m_sharedBoltStrikes - 1)
+            ? int(m_battlePresentationClock.elapsed()) : -1;
     }
     int sharedBoltStrikes() const { return m_sharedBoltStrikes; }
     QRectF battleEffectBoundsForTest() const { return m_effectDrawBounds; }
@@ -212,6 +214,10 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     void clearVitals();
     QRect vitalsPanelBounds() const { return m_vitalsPanelBounds; }
     void showBattleEffect(const QString &effect, const QString &skill = {});
+    bool battleEffectInProgress() const {
+        return m_battlePresentationClock.isValid() &&
+            m_battlePresentationClock.elapsed() < m_battlePresentationDuration;
+    }
     void showImpact(int damage, bool missed, const QString &indicator = {});
     void showMoveName(const QString &name);
     void setTeam(int team);
@@ -508,7 +514,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     bool m_inBattle = false;
     QPointF m_wanderVelocity;
     bool m_wanderFloat = false, m_wanderRight = true, m_wanderEnabled = true, m_wanderIndividual = true;
-    QElapsedTimer m_battleEffectClock;
+    QElapsedTimer m_battleEffectClock, m_battlePresentationClock;
+    int m_battlePresentationDuration = 0;
     dsp::AttackEffect m_attackEffect;
     QString m_statusBurst;
     int m_sharedBoltStrikes = 0;

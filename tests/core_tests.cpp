@@ -506,6 +506,10 @@ int main(int argc, char **argv) {
     revival.advance();
     rescue.advance(2.);
     revival.advance();
+    check(rescue.instances.contains(victim) && rescue.instances[victim].removing,
+          "fatal hurt completes before exorcism");
+    rescue.advance(2.);
+    revival.advance();
     check(!rescue.instances.contains(victim), "fallen ally is removed from desktop");
     const auto cast = revival.step();
     check(cast.actor == arch && cast.target == victim && cast.skill == "recarm",

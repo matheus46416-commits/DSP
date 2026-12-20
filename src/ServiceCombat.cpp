@@ -56,9 +56,10 @@ QStringList Service::temporaryBossIds() const {
 }
 
 bool Service::startBattle(const QStringList &first, const QStringList &second, QString *error, bool herobrine) {
-    if (paused || creeperInteraction.anyCharging()) {
+    if (paused || creeperInteraction.anyCharging() || !pendingInteractionDamage.isEmpty()) {
         if (error)
-            *error = paused ? "Retome a simulação antes de batalhar." : "Aguarde a explosão do Creeper.";
+            *error = paused ? "Retome a simulação antes de batalhar." :
+                "Aguarde o término dos efeitos de interação.";
         return false;
     }
     if (!herobrineIntroParty.isEmpty() || battle.active() || battle.busy()) {
@@ -166,12 +167,20 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
 void Service::advanceBattle() {
     const bool wasActive = battle.active();
     const int previousTurn = battle.turn();
-    if (const auto impact = battle.advance(); impact) {
+    const auto startEffect = [this](const CombatImpact &impact) {
+        if (!windows.contains(impact.target))
+            syncWindows();
+        if (auto *window = windows.value(impact.target))
+            window->showBattleEffect(impact.visual, impact.skill);
+    };
+    const auto effectPlaying = [this](const QString &id) {
+        const auto *window = windows.value(id);
+        return !demonsHidden && window && window->battleEffectInProgress();
+    };
+    if (const auto impact = battle.advance(startEffect, effectPlaying); impact) {
         if (!windows.contains(impact->target))
             syncWindows();
         if (auto *window = windows.value(impact->target)) {
-            if (!impact->visual.isEmpty())
-                window->showBattleEffect(impact->visual, impact->skill);
             if (impact->damage || impact->missed || !impact->indicator.isEmpty())
                 window->showImpact(impact->damage, impact->missed, impact->indicator);
         }

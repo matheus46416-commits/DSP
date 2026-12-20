@@ -13,7 +13,7 @@
     "frameCount": 4,
     "frameWidth": 15,
     "frameHeight": 17,
-    "sizePx": 28
+    "sizePx": 80
   },
   "effect": {
     "trigger": "nextBattle",
