@@ -3,6 +3,7 @@
 #include <QCache>
 #include <QJsonDocument>
 #include "OverlayWidget.h"
+#include "DesktopGround.h"
 #include "NocturneVfx.h"
 #include "Encounter.h"
 #include "StatusVfx.h"
@@ -947,12 +948,12 @@ bool OverlayWidget::prepareTargetHeight(GLuint drawTarget, QSize framePixels) {
         // Keep the anchor nonnegative even for models that hover above the
         // logical origin. Nothing in the simulation treats a negative foot
         // as a real reference.
-        m_groundFoot=std::max(0,int(std::ceil(floor))-canvasOriginOffset().y()+24);
+        m_groundFoot=std::max(0,int(std::ceil(floor))-canvasOriginOffset().y());
         // Calibrate before the first visible summon effect, not after the body appears.
         if (m_desktopPosition && !isDragging()) {
             if (const auto *display=QGuiApplication::screenAt(*m_desktopPosition+canvasOriginOffset())) {
                 QPoint p=*m_desktopPosition;
-                p.setY(std::min(p.y(),display->availableGeometry().bottom()-*m_groundFoot-40));
+                p.setY(std::min(p.y(),display->geometry().bottom()-*m_groundFoot-dsp::VitalsPanelDepth));
                 if(p!=*m_desktopPosition) {
                     setDesktopPosition(p);
                     if(onSummonPositionCalibrated) onSummonPositionCalibrated(p);
@@ -1326,7 +1327,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
                 m_hudHeadScreen ? m_hudHeadScreen->x() : frameBody.center().x();
             m_sampledFeet=dsp::vitalsAnchor(QPointF(anatomicalX,frameBody.bottom()),width(),m_visualPadding);
             if (!m_groundFoot)
-                m_groundFoot=std::max(0,m_rawVitalsFoot+16);
+                m_groundFoot=std::max(0,m_rawVitalsFoot);
             m_restHudCanvas=size();
             m_restHudFacing=m_hudFacing;
             if(m_clips.usesImportedAnimations()) {
@@ -1344,10 +1345,10 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         // Apply even with vitals temporarily hidden (body-only test capture).
         const auto *display=screen();
         const QRect visible=display ? rect().intersected(
-            display->availableGeometry().translated(-mapToGlobal(QPoint()))) : rect();
+            dsp::desktopGroundArea(display->availableGeometry(),display->geometry()).translated(-mapToGlobal(QPoint()))) : rect();
         const int actualY=mapToGlobal(canvasOriginOffset()).y();
         const int logicalY=m_desktopPosition && !isDragging() ? m_desktopPosition->y() : actualY;
-        const QRect workArea=display ? display->availableGeometry() : QRect(mapToGlobal(QPoint()),size());
+        const QRect workArea=display ? dsp::desktopGroundArea(display->availableGeometry(),display->geometry()) : QRect(mapToGlobal(QPoint()),size());
         // Keep one presentation origin for a stationary character. A pose
         // which contracts must never lower the root again (the old sawtooth
         // oscillation). Real movement and monitor changes start a new layout.
@@ -1695,8 +1696,9 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
         }
         const int center = width() / 2;
         const auto *display = screen();
-        const QRect visible = display ? display->availableGeometry().translated(-mapToGlobal(QPoint()))
-                                      : rect();
+        const bool shared=property("_dspSharedProducer").toBool();
+        const QPoint origin=shared && m_desktopPosition ? *m_desktopPosition-canvasOriginOffset() : mapToGlobal(QPoint());
+        const QRect visible = display ? dsp::desktopGroundArea(display->availableGeometry(),display->geometry()).translated(-origin) : rect();
         if (!m_hpText.isEmpty()) {
             const QPointF feet=m_sampledFeet.value_or(QPointF((width()-2*m_visualPadding)/2.,RestingBounds.bottom()*m_viewportScale))
                 +QPointF(m_visualPadding,m_visualPadding);

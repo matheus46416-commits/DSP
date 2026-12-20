@@ -1,4 +1,5 @@
 #include "ItemCatalog.h"
+#include "DesktopGround.h"
 #include <QCoreApplication>
 #include <QTemporaryDir>
 #include <QFile>
@@ -59,6 +60,17 @@ int main(int argc,char **argv){
     check(sweep.intersects(QRectF(10,60,28,5)),"swept pickup prevents tunneling");
     for(int i=0;i<100;++i)fall.advance(.1,400);
     check(fall.bounds().bottom()==400 && fall.landedAge>0,"land at shared floor");
+    const QRect monitor(0,0,1920,1080), workArea(0,24,1920,1000);
+    const QRect ground=desktopGroundArea(workArea,monitor);
+    check(ground.bottom()==1079 && ground.top()==24,"dock does not shorten item/HUD floor");
+    const QRect panel(10,50,100,34);
+    const QPoint capped=capHudOrigin(QPoint(100,1100),panel,ground.bottom());
+    check(panel.translated(capped).bottom()==ground.bottom(),"SP can reach exact monitor bottom");
+    check(capHudOrigin(QPoint(100,300),panel,ground.bottom())==QPoint(100,300),"no premature HUD lift");
+    ItemFall monitorFall;monitorFall.position={100,0};monitorFall.size=96;
+    for(int i=0;i<100;++i)monitorFall.advance(.1,itemLandingLine(ground));
+    check(monitorFall.landedAge>0 && monitorFall.bounds().bottom()==1080 &&
+          monitorFall.position.y()+monitorFall.size-1==ground.bottom(),"item and HUD same last pixel");
     PendingItems pending;pending["a"].append({"red",redEffect});pending["a"].append({"red",redEffect});
     check(takeBattleItems(pending,"b").isEmpty() && pending.contains("a"),"nonparticipant retains effect");
     check(takeBattleItems(pending,"a").size()==2 && takeBattleItems(pending,"a").isEmpty(),"one-shot consumption");

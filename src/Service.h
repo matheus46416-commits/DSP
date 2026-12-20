@@ -85,6 +85,7 @@ class Service : public QObject {
     bool herobrineIntroRevealing=false;
     bool beginHerobrineIntro(const QStringList &party, bool silent,
                              bool minimize, QString *error=nullptr);
+    QSet<quintptr> herobrineProtectedWindows() const;
     bool advanceHerobrineIntro();
     void stopHerobrineAudio();
     void cancelHerobrineIntro();
@@ -177,6 +178,7 @@ class Service : public QObject {
     void configureInteractions();
     void syncBattleEffects(qint64 now);
     void syncWindows();
+    void refreshSharedPresentation();
     void arrangeTeams(const QStringList &first, const QStringList &second);
     void syncTurnHud();
     bool save(QString *error = nullptr);

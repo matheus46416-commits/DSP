@@ -19,6 +19,7 @@
 #include <QDebug>
 #include <QCursor>
 #include "OverlayWidget.h"
+#include "DesktopVisibility.h"
 #include "Encounter.h"
 #include "BattleStrike.h"
 
@@ -33,12 +34,14 @@ public:
         QRectF ground;
         QPointF boltTarget;
         int summonMs=-1, boltMs=-1, boltStrikes=0;
+        QRect vitals;
     };
     explicit SharedDesktopSurface() : QWidget(nullptr, Qt::Tool | Qt::FramelessWindowHint |
             Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus) {
         setAttribute(Qt::WA_TranslucentBackground);
         setAttribute(Qt::WA_ShowWithoutActivating);
         setMouseTracking(true);
+        setWindowTitle(QStringLiteral("DSP - shared desktop renderer"));
 #ifndef Q_OS_WIN
         setMask(QRegion(QRect(-1,-1,1,1)));
 #endif
@@ -47,9 +50,15 @@ public:
         const QRegion dirty = externalArea.united(area);
         externalPainter = std::move(painter);
         externalArea = std::move(area);
-        if (externalPainter && !isVisible()) show();
-        if (!externalPainter && layers.isEmpty()) hide();
+        if (externalPainter) ensureDesktopWindowVisible(*this,true);
+        if (!externalPainter && layers.isEmpty()) ensureDesktopWindowVisible(*this,false);
         if (!dirty.isEmpty()) update(dirty);
+    }
+    bool presents(const OverlayWidget *source) const {
+        return isVisible() && !isMinimized() &&
+            std::any_of(layers.cbegin(),layers.cend(),[&](const Layer &layer) {
+                return layer.source==source && !layer.image.isNull() && !layer.hit.isEmpty();
+            });
     }
     static int hitLayer(const QVector<Layer>& layers, QPoint point) {
         for (int i=layers.size()-1;i>=0;--i)
@@ -86,7 +95,15 @@ public:
         QRect desktop;
         for (auto* screen:QGuiApplication::screens()) desktop=desktop.united(screen->geometry());
         if (!desktop.isValid()) return;
-        if (requestedDesktop != desktop) {
+        // Restore the one real presentation surface before calculating
+        // native origins; restoring a minimized window may change geometry.
+        const bool wanted=externalPainter || std::any_of(sources.cbegin(),sources.cend(),
+            [](const OverlayWidget *source) {
+                return source && source->isVisible() && !source->isMinimized() &&
+                    source->rendererReady() && !source->sharedCompletedFrame().isNull();
+            });
+        const bool restored=wanted && ensureDesktopWindowVisible(*this,true);
+        if (requestedDesktop != desktop || restored) {
             requestedDesktop=desktop;
             setGeometry(desktop);
         }
@@ -95,20 +112,23 @@ public:
         const QPoint surfaceOrigin=mapToGlobal(QPoint(0,0));
         QVector<Layer> next;
         for (auto* source:sources) {
-            if (!source || !source->isVisible()) continue;
+            if (!source || !source->isVisible() || source->isMinimized()) continue;
             QImage frame=source->sharedCompletedFrame();
             if (frame.isNull() || !source->rendererReady()) continue;
-            Layer layer{source,source->sharedFrameOrigin()-surfaceOrigin,
+            Layer layer{source,source->sharedRawFrameOrigin()-surfaceOrigin,
                         std::move(frame),source->visualShape()};
+            layer.vitals=source->sharedFrameVitalsPanel();
             // During capture keep the exact presented bitmap and its canvas anchor.
             // Producer animation, HUD layout and native window movement must not
             // change the grabbed silhouette underneath a stationary pointer.
             if (captured==source && source->isDragging() && dragFrame) {
                 layer.image=dragFrame->image;
                 layer.hit=dragFrame->hit;
+                layer.vitals=dragFrame->vitals;
                 layer.origin=source->sharedFrameLogicalOrigin()-dragFrameOffset-surfaceOrigin;
                 if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG refresh" << QCursor::pos() << source->sharedFrameLogicalOrigin() << layer.origin << layer.hit.boundingRect().translated(layer.origin);
             }
+            layer.origin=source->capSharedOrigin(layer.origin+surfaceOrigin,layer.vitals)-surfaceOrigin;
             layer.summonMs=source->sharedSummonEffectTime();
             layer.boltMs=source->sharedBoltEffectTime();
             layer.boltStrikes=source->sharedBoltStrikes();
@@ -130,9 +150,12 @@ public:
         });
         const QRegion dirty=changedLayerRegion(layers,next);
         layers=std::move(next);
-        if ((!layers.isEmpty() || externalPainter) && !isVisible()) show();
-        if (layers.isEmpty() && !externalPainter) hide();
-        if(!dirty.isEmpty()) {
+        ensureDesktopWindowVisible(*this,!layers.isEmpty() || bool(externalPainter));
+        if (restored) {
+            // A restored native backing store need not contain the old
+            // pixels, even when every producer retained its cached image.
+            repaint();
+        } else if(!dirty.isEmpty()) {
             // Present the new layer before publishing its native input region.
             repaint(dirty);
         }
@@ -196,7 +219,8 @@ protected:
             QRegion dirty;
             for(auto &layer:layers) if(layer.source==captured) {
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
-                layer.origin=captured->sharedFrameLogicalOrigin()-dragFrameOffset-mapToGlobal(QPoint(0,0));
+                const QPoint origin=mapToGlobal(QPoint(0,0));
+                layer.origin=captured->capSharedOrigin(captured->sharedFrameLogicalOrigin()-dragFrameOffset,layer.vitals)-origin;
                 dirty|=layer.hit.boundingRect().translated(layer.origin).adjusted(-2,-2,2,2);
                 if (qEnvironmentVariableIntValue("DSP_DRAG_TRACE")) qInfo() << "DRAG move" << e->globalPosition() << QCursor::pos() << captured->sharedFrameLogicalOrigin() << layer.origin << layer.hit.boundingRect().translated(layer.origin) << (QWidget::mouseGrabber()==this);
             }

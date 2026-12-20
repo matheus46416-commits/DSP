@@ -904,7 +904,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
         const int gap=panelPixels.top()-body.bottom()-1;
         const bool separate = !panel.isEmpty() && gap>=1;
         const bool contained = display && widget.rect().contains(panel) &&
-                               display->availableGeometry().contains(globalPanel);
+                               dsp::desktopGroundArea(display->availableGeometry(),display->geometry()).contains(globalPanel);
         const auto blackAt = [&](QPoint point) {
             return frame.rect().contains(point) && frame.pixelColor(point)==QColor(Qt::black);
         };
@@ -937,7 +937,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
                 if(nextBounds.isEmpty() || nextPixels.top()<=nextBounds.bottom() ||
                     nextHp.isEmpty() || nextSp.isEmpty() || !nextPixels.contains(nextHp) ||
                     !nextPixels.contains(nextSp) || nextHp.bottom()>=nextSp.top() ||
-                    !display->availableGeometry().contains(nextGlobal) ||
+                    !dsp::desktopGroundArea(display->availableGeometry(),display->geometry()).contains(nextGlobal) ||
                     std::abs((nextPixels.top()-nextBounds.bottom())-(panelPixels.top()-body.bottom()))>1 ||
                     nextHp.translated(-nextPixels.topLeft())!=hp.translated(-panelPixels.topLeft()) ||
                     nextSp.translated(-nextPixels.topLeft())!=sp.translated(-panelPixels.topLeft())) {
@@ -959,7 +959,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
         if (!screen || body.isEmpty()) {
             fail("missing idle silhouette or screen"); ok=false; continue;
         }
-        const QRect area=screen->availableGeometry();
+        const QRect area=dsp::desktopGroundArea(screen->availableGeometry(),screen->geometry());
         const qreal dpr=widget.devicePixelRatioF();
         const QString direction=right ? "right" : "left";
         widget.setDesktopPosition(area.center()-QPoint(qRound(body.center().x()/dpr),qRound(body.center().y()/dpr))+widget.canvasOriginOffset());
@@ -974,7 +974,7 @@ static bool rosterCharacter(const dsp::DemonSpecies &s) {
             const int foot=widget.logicalVitalsFoot();
             if (foot<0) { fail("missing resting foot reference",direction); ok=false; }
             const int ground=dsp::hudSafeGround(nominal,area.bottom(),foot);
-            if(foot>=0 && ground+foot!=area.bottom()-40 && ground!=nominal.top()) {fail("inconsistent ground plane",direction);ok=false;}
+            if(foot>=0 && ground+foot!=area.bottom()-dsp::VitalsPanelDepth && ground!=nominal.top()) {fail("inconsistent ground plane",direction);ok=false;}
             QRect movement=nominal;
             movement.setBottom(ground);
             const QPoint pad=widget.canvasOriginOffset();

@@ -13,8 +13,10 @@ void Service::tick() {
         return;
     }
     if (herobrineAudio && !battle.active()) stopHerobrineAudio();
-    if (paused)
+    if (paused) {
+        refreshSharedPresentation();
         return;
+    }
     PerformanceProbe::Sample sample(performanceProbe, "simulation");
     const auto now = simulationTime();
     const double dt = simulation::advanceTickTime(now, previous);

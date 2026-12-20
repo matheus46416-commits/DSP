@@ -1,5 +1,6 @@
 #include "OverlayWidget.h"
 #include "OverlayGeometry.h"
+#include "DesktopGround.h"
 #include <QApplication>
 #include <QMouseEvent>
 #include <QScreen>
@@ -20,7 +21,7 @@ void OverlayWidget::mousePressEvent(QMouseEvent *event) {
                      battleReport.isEmpty() && !m_reportRect.contains(event->position().toPoint());
         m_dragMoved = false;
         m_pressGlobal = event->globalPosition().toPoint();
-        m_dragOffset = event->globalPosition().toPoint() - (property("_dspSharedProducer").toBool() ? m_desktopPosition.value_or(sharedFrameOrigin()+m_sharedFrameCanvasOffset) : frameGeometry().topLeft());
+        m_dragOffset = event->globalPosition().toPoint() - (property("_dspSharedProducer").toBool() ? m_desktopPosition.value_or(sharedRawFrameOrigin()+m_sharedFrameCanvasOffset) : frameGeometry().topLeft());
         if (m_dragging) {
 #ifdef Q_OS_WIN
             if (m_independentActive && m_independentSurface) SetCapture(m_independentSurface->handle());
@@ -87,6 +88,16 @@ void OverlayWidget::setViewportScale(float scale) {
     m_feetSampleClock.invalidate();
 }
 
+QPoint OverlayWidget::capSharedOrigin(QPoint origin, QRect panel) const {
+    if (!panel.isValid()) return origin;
+    // Select the monitor from the intended body/HUD position, not the
+    // transparent producer's native canvas (which may be repositioned by WM).
+    const QPoint reference = origin + QPoint(panel.center().x(),
+        std::max(0, panel.top()-dsp::VitalsPanelDepth));
+    const auto *display = QGuiApplication::screenAt(reference);
+    if (!display) display = screen();
+    return display ? dsp::capHudOrigin(origin,panel,display->geometry().bottom()) : origin;
+}
 void OverlayWidget::setDesktopPosition(QPoint logical) {
     if (isDragging()) { m_lastRequestedWindowPos.reset(); return; }
     m_desktopPosition=logical;

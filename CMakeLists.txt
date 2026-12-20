@@ -321,6 +321,17 @@ foreach(case IN ITEMS formation-line formation-crowded boss-progression boss-man
     set_tests_properties(battle-${case} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 LABELS "desktop;presentation")
 endforeach()
 
+add_test(NAME herobrine-visibility-recovery
+    COMMAND dsp-desktop-tests --presentation-regression herobrine-visibility)
+set_tests_properties(herobrine-visibility-recovery PROPERTIES
+    RUN_SERIAL TRUE TIMEOUT 240 LABELS "desktop;presentation")
+add_test(NAME native-herobrine-vision
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_herobrine_visibility.py
+        --build ${CMAKE_CURRENT_BINARY_DIR} --rounds 2
+        --output ${CMAKE_CURRENT_BINARY_DIR}/native-herobrine-vision)
+set_tests_properties(native-herobrine-vision PROPERTIES
+    RUN_SERIAL TRUE TIMEOUT 300 SKIP_RETURN_CODE 77 LABELS "desktop;vision")
+
 add_executable(dsp-shared-surface-tests tests/shared_surface_tests.cpp)
 target_include_directories(dsp-shared-surface-tests PRIVATE src)
 target_compile_definitions(dsp-shared-surface-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")

@@ -3,6 +3,7 @@
 // application windows individually, never enter global Show Desktop mode
 // (which can hide the newly created arena and character overlays).
 #include <QDebug>
+#include <QCoreApplication>
 #include <QGuiApplication>
 #include <QLibrary>
 #include <QList>
@@ -20,6 +21,9 @@ inline bool minimizeHerobrineWindows(const QSet<quintptr> &protectedWindows) {
             !IsWindowVisible(window) || IsIconic(window) ||
             window==GetShellWindow() || window==GetDesktopWindow())
             return TRUE;
+        DWORD owner=0;
+        GetWindowThreadProcessId(window,&owner);
+        if (owner==GetCurrentProcessId()) return TRUE;
         const LONG_PTR style=GetWindowLongPtrW(window,GWL_STYLE);
         const LONG_PTR ex=GetWindowLongPtrW(window,GWL_EXSTYLE);
         if ((style&WS_CHILD) || (ex&WS_EX_TOOLWINDOW) ||
@@ -86,6 +90,8 @@ inline bool minimizeHerobrineWindows(const QSet<quintptr> &protectedWindows) {
     bool ok=true;
     for (Window window : clients) {
         if (protectedWindows.contains(quintptr(window))) continue;
+        const auto owner=read(window,"_NET_WM_PID");
+        if (!owner.isEmpty() && owner.first()==static_cast<unsigned long>(QCoreApplication::applicationPid())) continue;
         const auto type=read(window,"_NET_WM_WINDOW_TYPE");
         if (type.contains(dock) || type.contains(wallpaper)) continue;
         const auto workspace=read(window,"_NET_WM_DESKTOP");

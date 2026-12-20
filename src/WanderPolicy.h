@@ -1,5 +1,6 @@
 #pragma once
 
+#include "DesktopGround.h"
 #include <QRect>
 #include <QPointF>
 #include <algorithm>
@@ -16,10 +17,9 @@ inline int approachGround(int y,int ground,double dt) {
     if(y<=ground) return y;
     return std::max(ground,y-std::max(1,int(180.*dt)));
 }
-inline int hudSafeGround(QRect bounds, int workAreaBottom, int logicalFoot) {
-    constexpr int vitalsClearance = 40;
+inline int hudSafeGround(QRect bounds, int monitorBottom, int logicalFoot) {
     if (logicalFoot < 0) return bounds.bottom();
-    return std::max(bounds.top(), workAreaBottom - logicalFoot - vitalsClearance);
+    return std::max(bounds.top(), monitorBottom - logicalFoot - VitalsPanelDepth);
 }
 struct WanderPolicy {
     QRect bounds;

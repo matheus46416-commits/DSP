@@ -1,4 +1,5 @@
 #pragma once
+#include "DesktopGround.h"
 #include <QPointF>
 #include <QSize>
 #include <QRect>
@@ -66,7 +67,7 @@ inline bool hudReferenceChanged(bool hasAnchor, int sampledFacing, int facing,
 // Two 14px panels at 16px spacing occupy [textY-2,textY+27].
 // The model must move up if its body and the panel cannot both fit.
 inline constexpr int VitalsGap = 4;
-inline constexpr int VitalsBelowBody = 32 + VitalsGap;
+inline constexpr int VitalsBelowBody = VitalsPanelDepth + 1;
 inline int vitalsBodyLift(double bodyBottom, int visibleBottom) {
     if (!std::isfinite(bodyBottom)) return 0;
     return std::max(0, int(std::ceil(bodyBottom))+VitalsBelowBody-1-visibleBottom);

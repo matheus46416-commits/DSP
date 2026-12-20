@@ -8,6 +8,7 @@
 #include <QTemporaryDir>
 #include <QFileInfo>
 #include <QFile>
+#include <QSaveFile>
 #include <QDir>
 #include <QJsonDocument>
 #include <QTimer>
@@ -167,6 +168,26 @@ struct HerobrineScenarioTestAccess {
         std::cout << "Herobrine scenario " << scenario << " ready; boss level "
                   << boss.stats.level << "\n" << std::flush;
         if (verifyOnly) {
+            // Verify actual compositor layers for the real roster and arena,
+            // not just the logical battle-start flag. Freeze simulation but
+            // continue rendering while the 2D/3D producers finish summoning.
+            service.setPaused(true);
+            QStringList expected=party;expected<<service.encounterBossId;
+            QElapsedTimer rendering;rendering.start();
+            bool presented=false;
+            while(rendering.elapsed()<30000) {
+                QApplication::processEvents();
+                service.refreshSharedPresentation();
+                presented=bool(service.sharedSurface);
+                for(const auto &id:expected) {
+                    auto *w=service.windows.value(id);
+                    presented=presented && w && w->summonFinished() &&
+                        service.sharedSurface->presents(w);
+                }
+                if(presented)break;
+                QThread::msleep(15);
+            }
+            check(presented,"real Herobrine roster displayed on shared surface");
             // Automated runs must never alter the actual system volume.
             QTimer::singleShot(0,&app,[&] {
                 if (!service.execute({"quit"}).ok) app.exit(92);
@@ -201,7 +222,8 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     qputenv("DSP_DATA_DIR", dir.path().toUtf8());
     const bool formation=test.startsWith("formation-");
     const bool boss=test.startsWith("boss-");
-    if (formation || boss) {
+    const bool visibility=test=="herobrine-visibility";
+    if (formation || boss || visibility) {
         qputenv("DSP_BENCHMARK_CONTROLLED","1");
         qunsetenv("DSP_BENCHMARK_ALLOW_OVERLAP");
     }
@@ -248,7 +270,8 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             QImage sprite(48,height,QImage::Format_ARGB32);
             sprite.fill(Qt::transparent);
             QPainter p(&sprite);
-            p.fillRect(QRect(10,0,28,height),QColor(35,160,90));
+            p.fillRect(QRect(10,0,28,height), visibility && id=="Herobrine" ? QColor(195,70,220) :
+                       visibility && id=="TestTall" ? QColor(40,170,220) : QColor(35,160,90));
             p.fillRect(QRect(10,height/3,10,12),QColor(240,30,30));
             p.fillRect(QRect(38,height/3,10,12),QColor(30,30,240));
             p.end();
@@ -265,6 +288,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     };
     definition("TestShort",48,false);
     definition("TestTall",100,false);
+    if (visibility) definition("Herobrine",72,false);
     if(test=="level-center" || test=="facing") definition("TestModel",0,true);
     if (boss) {
         if (test == "boss-progression")
@@ -329,6 +353,154 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         sync();
         return event;
     };
+    if (visibility) {
+        const QRect monitor=QGuiApplication::primaryScreen()->geometry();
+        const QString probeDir=qEnvironmentVariable("DSP_VISUAL_PROBE_DIR");
+        const auto rectJson=[](QRect r) {return QJsonArray{r.x(),r.y(),r.width(),r.height()};};
+        const auto bodyColor=[](const QString &species) {
+            return species=="Herobrine" ? QColor(195,70,220) :
+                species=="TestTall" ? QColor(40,170,220) : QColor(35,160,90);
+        };
+        const auto visible=[&](const QStringList &ids) {
+            QElapsedTimer timer;timer.start();
+            while(timer.elapsed()<15000) {
+                sync();
+                s.refreshSharedPresentation();
+                bool ready=bool(s.sharedSurface) && s.sharedSurface->isVisible() &&
+                    !s.sharedSurface->isMinimized();
+                for(const auto &id:ids) {
+                    auto *w=s.windows.value(id);
+                    ready=ready && w && w->summonFinished() && !w->isMinimized() &&
+                          s.sharedSurface->presents(w) && w->sharedFrameVitalsPanel().isValid();
+                }
+                if(ready)return;
+                QThread::msleep(15);
+            }
+            check(false,"all expected characters have actual completed presented frames");
+        };
+        const auto checkpoint=[&](const QString &stage,const QStringList &ids,bool item=false) {
+            visible(ids);
+            QJsonArray expected;
+            for(const auto &id:ids) {
+                auto *w=s.windows.value(id);
+                const QImage &frame=w->sharedCompletedFrame();
+                const auto panel=w->sharedFrameVitalsPanel().translated(w->sharedFrameOrigin());
+                check(panel.bottom()<=monitor.bottom(),"HP/SP stays within physical screen");
+                const QRect region(w->sharedFrameOrigin(),
+                    QSize(qRound(frame.width()/frame.devicePixelRatio()),qRound(frame.height()/frame.devicePixelRatio())));
+                expected.append(QJsonObject{{"id",id},{"color",bodyColor(s.manager.instances[id].species).name()},
+                    {"bounds",rectJson(region)},{"hud",rectJson(panel)}});
+            }
+            if(item) {
+                auto &last=*s.fallingItems.front();
+                expected.append(QJsonObject{{"id","floor item"},{"color","#e6ad28"},
+                    {"bounds",rectJson(last.window->geometry())},{"floor",true}});
+            }
+            std::cout<<"visibility checkpoint "<<qPrintable(stage)<<"\n"<<std::flush;
+            if(probeDir.isEmpty())return;
+            QSaveFile manifest(QDir(probeDir).filePath(stage+".json"));
+            check(manifest.open(QIODevice::WriteOnly),"open vision checkpoint");
+            manifest.write(QJsonDocument(QJsonObject{{"stage",stage},{"monitor",rectJson(monitor)},
+                {"expected",expected}}).toJson());
+            check(manifest.commit(),"publish vision checkpoint atomically");
+            QElapsedTimer timer;timer.start();
+            while(!QFileInfo::exists(QDir(probeDir).filePath(stage+".ack")) && timer.elapsed()<30000) {
+                QApplication::processEvents();s.refreshSharedPresentation();QThread::msleep(15);
+            }
+            check(QFileInfo::exists(QDir(probeDir).filePath(stage+".ack")),"native screenshot verified");
+        };
+        // Exercise the real Herobrine arena transition with a disposable
+        // backdrop as well as the real shared compositor.
+        QDir arenaRoot(dir.path());
+        check(arenaRoot.mkpath("catalog/arenas"),"boss arena fixture directory");
+        QImage backdrop(32,32,QImage::Format_RGB32);backdrop.fill(QColor("#30303a"));
+        check(backdrop.save(arenaRoot.filePath("boss-backdrop.png")),"boss arena fixture image");
+        QFile arenaDefinition(arenaRoot.filePath("catalog/arenas/visibility.json"));
+        check(arenaDefinition.open(QIODevice::WriteOnly),"boss arena fixture definition");
+        arenaDefinition.write(QJsonDocument(QJsonObject{{"version",1},{"id","visibility"},
+            {"name","Visibility fixture"},{"boss","Herobrine"},{"image","boss-backdrop.png"}}).toJson());
+        arenaDefinition.close();
+        s.arenaCatalog.load(arenaRoot.filePath("catalog"));
+        check(s.arenaCatalog.find("visibility")!=nullptr,"synthetic Herobrine arena loaded");
+        s.config.values["herobrineSightings"]=5;
+        s.config.values["bossUnlocks"]=QJsonArray{};
+        s.config.values["bossStreaks"]=QJsonObject{};
+        const auto player=summon("TestShort",screen.width()/4,screen.height()/3);
+        QStringList party{player};
+        checkpoint("00-before",party);
+        const int requested=qEnvironmentVariableIntValue("DSP_VISIBILITY_ROUNDS");
+        const int rounds=requested>0?qBound(1,requested,10):2;
+        for(int round=0;round<rounds;++round) {
+            const QString prefix=QString("%1-").arg(round+1,2,10,QChar('0'));
+            check(s.beginHerobrineIntro(party,true,false,&error),qPrintable(error));
+            s.herobrineIntroMinimize=true; // real reveal path, without touching foreign applications
+            const auto protectedWindows=s.herobrineProtectedWindows();
+            check(protectedWindows.contains(quintptr(s.sharedSurface->winId())),"real compositor protected");
+            for(const auto &id:party)
+                check(protectedWindows.contains(quintptr(s.windows[id]->winId())),"render producer protected");
+            s.sharedSurface->showMinimized();s.windows[player]->showMinimized();
+            QApplication::processEvents();
+            s.advanceHerobrineIntro();
+            checkpoint(prefix+"intro-recovered",party);
+            QElapsedTimer reveal;reveal.start();
+            while(!s.herobrineIntroParty.isEmpty() && reveal.elapsed()<10000) {
+                s.advanceHerobrineIntro();QApplication::processEvents();QThread::msleep(15);
+            }
+            check(s.battle.active() && !s.encounterBossId.isEmpty(),"real Herobrine battle revealed");
+            const auto bossId=s.encounterBossId;
+            check(s.desktopArena && s.desktopArena->isVisible(),"real boss arena attached");
+            QStringList fighters=party;fighters<<bossId;
+            checkpoint(prefix+"battle-visible",fighters);
+            s.sharedSurface->showMinimized();s.windows[bossId]->showMinimized();
+            QApplication::processEvents();
+            checkpoint(prefix+"battle-recovered",fighters);
+            check(s.execute({"battle","stop"}).ok,"stop real boss battle");
+            for(int i=0;i<40;++i)pump(.1);
+            check(!s.battle.active() && !s.manager.instances.contains(bossId),"temporary boss removed");
+            QElapsedTimer fade;fade.start();
+            while(s.desktopArena && s.desktopArena->isVisible() && fade.elapsed()<3000) {
+                QApplication::processEvents();s.refreshSharedPresentation();QThread::msleep(15);
+            }
+            check(!s.desktopArena || !s.desktopArena->isVisible(),"boss arena fully faded out");
+            checkpoint(prefix+"after-battle",party);
+            if(round==0) {
+                party<<summon("TestTall",screen.width()/2,screen.height()/3);
+                checkpoint(prefix+"new-summon",party);
+            }
+        }
+        // Explicit hide must not be undone by the recovery watchdog.
+        s.setDemonsHidden(true);
+        check(!s.sharedSurface->isVisible(),"intentional hide honored");
+        s.setDemonsHidden(false);
+        checkpoint("90-unhidden",party);
+        // Force the logical origin past the screen. The actual presented
+        // SP box must be clamped to the last physical pixel, not the dock.
+        auto &unit=s.manager.instances[player];
+        unit.position.setY(monitor.bottom()+100);
+        visible(party);
+        auto *w=s.windows.value(player);
+        check(w->sharedFrameVitalsPanel().translated(w->sharedFrameOrigin()).bottom()==monitor.bottom(),
+              "SP panel can reach, but never cross, the final monitor pixel");
+        checkpoint("91-floor-hud",party);
+        check(QDir().mkpath(dir.filePath("items/assets")),"floor item fixture directory");
+        QImage itemImage(32,32,QImage::Format_ARGB32);itemImage.fill(QColor("#e6ad28"));
+        check(itemImage.save(dir.filePath("items/assets/ground.png")),"floor item fixture image");
+        QFile itemDef(dir.filePath("items/ground.json"));
+        check(itemDef.open(QIODevice::WriteOnly),"floor item fixture definition");
+        itemDef.write(R"({"id":"ground-test","visual":{"type":"image","path":"assets/ground.png","sizePx":80},"effect":{"trigger":"contact","resource":"hp","percent":10}})");
+        itemDef.close();
+        check(s.itemCatalog.load(dir.path()).isEmpty(),"floor item fixture loaded");
+        check(s.dropItem("ground-test",monitor.right()-100),"drop real item");
+        for(int i=0;i<100 && !s.fallingItems.empty() && s.fallingItems.front()->fall.landedAge==0.;++i) {
+            s.tickItems(.1);QApplication::processEvents();
+        }
+        check(s.fallingItems.size()==1,"item still on desktop");
+        auto &item=*s.fallingItems.front();
+        check(item.fall.landedAge>0. && item.window->geometry().bottom()==monitor.bottom(),
+              "item lands at same final pixel as the SP panel");
+        checkpoint("92-floor-item",party,true);
+        return 0;
+    }
     if (formation) {
         const QRect available=screen.adjusted(0,36,0,-16);
         const int half=std::min(available.width()/2,(available.width()+1)/2);

@@ -1935,6 +1935,7 @@ void OverlayWidget::syncVisibleShape() {
         m_sharedCompletedFrame=raw.mirrored(false,true);
         m_sharedCompletedFrame.setDevicePixelRatio(dpr);
         m_sharedFrameCanvasOffset=canvasOriginOffset();
+        m_sharedFrameVitalsPanel=m_vitalsPanelBounds;
         m_sharedFrameOrigin=completedFrameOrigin(m_desktopPosition.value_or(mapToGlobal(canvasOriginOffset())),m_sharedFrameCanvasOffset);
         m_shapeDirty=false;
         return;

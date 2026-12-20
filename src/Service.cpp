@@ -502,8 +502,7 @@ void Service::setPaused(bool enabled) {
 void Service::setDemonsHidden(bool enabled) {
     demonsHidden = enabled;
     if(enabled) for(auto &item:fallingItems) item->window->hide();
-    for (auto *window : windows)
-        window->setVisible(!enabled);
+    refreshSharedPresentation();
     syncTurnHud();
     if (drawOverlay)
         drawOverlay->setVisible(!enabled);
@@ -934,11 +933,29 @@ void Service::retireOverlay(OverlayWidget *window) {
     window->deleteLater();
 }
 
+void Service::refreshSharedPresentation() {
+    for (auto it=windows.cbegin();it!=windows.cend();++it) {
+        if (auto *window=it.value())
+            ensureDesktopWindowVisible(*window,!demonsHidden && battle.status(it.key())!="absence");
+    }
+    if (sharedSurface) {
+        if (demonsHidden) {
+            sharedSurface->setExternalPainter({});
+            sharedSurface->refresh({});
+        } else {
+            sharedSurface->refresh(windows);
+        }
+    }
+}
+
 void Service::syncWindows() {
     if (!sharedSurface) sharedSurface=std::make_unique<SharedDesktopSurface>();
     // Existing characters remain visible during the music-only introduction;
     // new battle overlays and the arena are not created until the reveal.
-    if (!herobrineIntroParty.isEmpty()) return;
+    if (!herobrineIntroParty.isEmpty()) {
+        refreshSharedPresentation();
+        return;
+    }
     syncTurnHud();
     for (auto it = windows.begin(); it != windows.end();) {
         if (!manager.instances.contains(it.key())) {
@@ -1190,8 +1207,7 @@ void Service::syncWindows() {
                 }
         w->setCombatStatus(status);
         const bool visible = !demonsHidden && status != "absence";
-        if (w->isVisible() != visible)
-            w->setVisible(visible);
+        ensureDesktopWindowVisible(*w,visible);
         w->combatModifiers = battle.combatModifiers(id);
         const bool locomotion = (d.animation.state() == "idle" || (crash && w->isDragging())) && !wanderBlocked() &&
             !w->isDragging() && !d.wanderClip.isEmpty() && d.wanderClip != "idle";
@@ -1254,7 +1270,7 @@ void Service::syncWindows() {
         w->setBattleFacing(encounterFacing.value(id), true);
     }
     facingDragChanged = false;
-    if (sharedSurface) sharedSurface->refresh(windows);
+    refreshSharedPresentation();
 }
 void Service::configureShortcuts(OverlayWidget *w) {
     for (auto *shortcut : w->findChildren<QShortcut *>())
@@ -1368,8 +1384,20 @@ void Service::cancelHerobrineIntro() {
     stopHerobrineAudio();
 }
 
+QSet<quintptr> Service::herobrineProtectedWindows() const {
+    // On the shared desktop the render producers are transparent. The
+    // compositor is the real on-screen character window and must be protected
+    // along with every other DSP-owned surface.
+    QSet<quintptr> protectedWindows;
+    for (auto *window : QApplication::topLevelWidgets())
+        if (window && (window->isVisible() || window->isMinimized()))
+            protectedWindows.insert(quintptr(window->winId()));
+    return protectedWindows;
+}
+
 bool Service::advanceHerobrineIntro() {
     if (herobrineIntroParty.isEmpty()) return false;
+    refreshSharedPresentation();
     // Use wall-clock time rather than the capped simulation timestep.
     // Keep the regular game paused without changing the user's pause flag.
     if (paused || demonsHidden || (herobrineAudio && herobrineAudio->failed())) {
@@ -1395,13 +1423,15 @@ bool Service::advanceHerobrineIntro() {
     if (herobrineIntroMinimize && !herobrineIntroRevealing) {
         // In natural encounters the allied overlays already exist.
         // Minimize applications, not the characters that must fight.
-        QSet<quintptr> protectedWindows;
-        for (auto *window : windows)
-            if (window && window->isVisible())
-                protectedWindows.insert(quintptr(window->winId()));
-        if (config.values["allowDesktopActions"].toBool(true) &&
-            !minimizeHerobrineWindows(protectedWindows))
-            logEvent("Herobrine: não foi possível minimizar todas as janelas.");
+        if (config.values["allowDesktopActions"].toBool(true)) {
+            // Hiding our own control panel avoids WM group minimization
+            // of DSP's tool windows. The tray/menu still reopens the panel.
+            const auto protectedWindows=herobrineProtectedWindows();
+            if (panel && panel->isVisible()) panel->hide();
+            if (!minimizeHerobrineWindows(protectedWindows))
+                logEvent("Herobrine: não foi possível minimizar todas as janelas.");
+        }
+        refreshSharedPresentation();
         herobrineIntroRevealing=true;
         herobrineIntroClock.restart();
         return true;
@@ -1919,7 +1949,7 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
                 screen = QGuiApplication::primaryScreen();
             if (!screen)
                 return true;
-            const int ground = screen->availableGeometry().bottom() - carrier->logicalVitalsFoot() - 40;
+            const int ground = screen->geometry().bottom() - carrier->logicalVitalsFoot() - VitalsPanelDepth;
             if (carrier->logicalVitalsFoot()<0) return true;
             constexpr double descentPixelsPerSecond = 520.;
             actor->position.setY(std::min(ground, actor->position.y() +

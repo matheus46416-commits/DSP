@@ -158,8 +158,11 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     const QImage &carryRearFrame() const { return m_carryRearFrame; }
     const QImage &carryFrontFrame() const { return m_carryFrontFrame; }
     static QPoint completedFrameOrigin(QPoint logical,QPoint frameCanvasOffset) { return logical-frameCanvasOffset; }
-    QPoint sharedFrameOrigin() const { return m_desktopPosition ? completedFrameOrigin(*m_desktopPosition,m_sharedFrameCanvasOffset) : m_sharedFrameOrigin; }
-    QPoint sharedFrameLogicalOrigin() const { return sharedFrameOrigin()+m_sharedFrameCanvasOffset; }
+    QPoint sharedRawFrameOrigin() const { return m_desktopPosition ? completedFrameOrigin(*m_desktopPosition,m_sharedFrameCanvasOffset) : m_sharedFrameOrigin; }
+    QPoint capSharedOrigin(QPoint origin, QRect panel) const;
+    QPoint sharedFrameOrigin() const { return capSharedOrigin(sharedRawFrameOrigin(),m_sharedFrameVitalsPanel); }
+    QPoint sharedFrameLogicalOrigin() const { return sharedRawFrameOrigin()+m_sharedFrameCanvasOffset; }
+    QRect sharedFrameVitalsPanel() const { return m_sharedFrameVitalsPanel; }
     const QImage &sharedCompletedFrame() const { return m_sharedCompletedFrame; }
     static float actionFacingYaw(float wanderingYaw, float battleYaw, bool battle) { return battle ? battleYaw : wanderingYaw; }
     QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
@@ -349,6 +352,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     int m_carryPass=0,m_nearArm=1;
     std::unique_ptr<QOpenGLFramebufferObject> m_carryFbo;
     QPoint m_sharedFrameOrigin, m_sharedFrameCanvasOffset;
+    QRect m_sharedFrameVitalsPanel;
     QRectF m_anatomicalBody;
     QRegion m_itemBodyRegion;
     QRectF m_effectDrawBounds;

@@ -153,7 +153,7 @@ void Service::tickWander(double dt) {
             screen = QGuiApplication::primaryScreen();
         if (!screen)
             continue;
-        const auto area = screen->availableGeometry();
+        const auto area = desktopGroundArea(screen->availableGeometry(),screen->geometry());
         QRect bounds(QPoint(area.left() - footprint.left(), area.top() - footprint.top()),
                      QPoint(area.right() - footprint.right(), area.bottom() - footprint.bottom()));
         // Grounded models must leave space for the HP/SP block below their
@@ -164,10 +164,16 @@ void Service::tickWander(double dt) {
                 bounds.setBottom(hudSafeGround(bounds, area.bottom(), foot));
             }
         }
-        if (!unit.manuallyPlaced && unit.species == "Crash" && tickCrash(unit, window,
-                QRect(bounds.topLeft(), QPoint(bounds.right(), config.values["crash"].toObject().value("floor").toBool()
-                    ? screen->geometry().bottom() - footprint.bottom() : bounds.bottom())), dt))
-            continue;
+        if (!unit.manuallyPlaced && unit.species == "Crash") {
+            QRect crashBounds=bounds;
+            if (!config.values["crash"].toObject().value("floor").toBool()) {
+                const int workBottom=screen->availableGeometry().bottom();
+                const int foot=window ? window->logicalVitalsFoot() : -1;
+                if (foot>=0) crashBounds.setBottom(hudSafeGround(bounds,workBottom,foot));
+                else crashBounds.setBottom(std::max(bounds.top(),workBottom-footprint.bottom()));
+            }
+            if (tickCrash(unit,window,crashBounds,dt)) continue;
+        }
         if (unit.age < 1.6 || (window && (!window->targetHeightReady() || !window->summonFinished()))) continue;
         const auto previous = unit.position;
         const auto action = unit.animation.state();

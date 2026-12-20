@@ -1,4 +1,5 @@
 #include "Service.h"
+#include "DesktopGround.h"
 #include <QApplication>
 #include <QScreen>
 #include <QPainter>
@@ -15,7 +16,9 @@ class ItemImageWindow final : public QWidget {
     int frameIndex=0;
     QTimer animationTimer;
     QElapsedTimer animationClock;
+    bool landed=false;
 public:
+    void setLanded(bool value) { if (landed!=value) { landed=value;update(); } }
     explicit ItemImageWindow(QList<QImage> value,int size)
         : QWidget(nullptr,Qt::Tool|Qt::FramelessWindowHint|Qt::WindowStaysOnTopHint|
                   Qt::WindowTransparentForInput|Qt::WindowDoesNotAcceptFocus),frames(trimItemFrameMargins(std::move(value))) {
@@ -37,7 +40,8 @@ public:
         const qreal phase=animationClock.elapsed()/1000.0;
         const qreal pulse=0.94+0.06*(0.5+0.5*std::sin(phase*2.4));
         const int bob=qRound(std::sin(phase*2.8));
-        const QRect target=itemImageTargetRect(image.size(),size(),pulse,bob);
+        QRect target=itemImageTargetRect(image.size(),size(),landed?1.:pulse,landed?0:bob);
+        if (landed) target.moveBottom(height()-1);
         p.drawImage(target,image);
     }
 };
@@ -49,7 +53,7 @@ bool Service::dropItem(const QString &id,std::optional<int> x) {
     if(x) for(auto *candidate:QGuiApplication::screens())
         if(*x>=candidate->availableGeometry().left() && *x<=candidate->availableGeometry().right()) {screen=candidate;break;}
     if(!screen) return false;
-    const QRect area=screen->availableGeometry();
+    const QRect area=desktopGroundArea(screen->availableGeometry(),screen->geometry());
     if(area.width()<d->size || area.height()<d->size) return false;
     auto item=std::make_unique<DesktopItem>();
     item->definition=*d;item->area=area;item->fall.size=d->size;
@@ -131,12 +135,13 @@ void Service::tickItems(double dt) {
     }
     for(auto it=fallingItems.begin();it!=fallingItems.end();) {
         auto &item=**it;
-        const auto swept=item.fall.advance(dt,item.area.bottom()-40);
+        const auto swept=item.fall.advance(dt,itemLandingLine(item.area));
         QString recipient; double first=1.e30;
         for(const auto &unit:manager.instances) {
             auto *w=windows.value(unit.id);
             if(!w || !w->isVisible() || !w->summonFinished() || unit.removing || unit.stats.hp<=0 || w->swallowed) continue;
-            const QRegion body=w->itemCollisionRegion().translated(unit.position);
+            const QPoint corrected=w->sharedFrameOrigin()-w->sharedRawFrameOrigin();
+            const QRegion body=w->itemCollisionRegion().translated(unit.position+corrected);
             if(!body.isEmpty() && itemTouchesBody(swept,body) && body.boundingRect().top()<first) {
                 recipient=unit.id;first=body.boundingRect().top();
             }
@@ -155,7 +160,10 @@ void Service::tickItems(double dt) {
             const auto body=item.model->logicalVisualBounds();
             const QPoint pos=item.fall.bounds().center().toPoint()-(body.isValid()?body.center():QPoint());
             item.model->setDesktopPosition(pos);
-        } else item.window->move(item.fall.position.toPoint());
+        } else {
+            static_cast<ItemImageWindow *>(item.window.get())->setLanded(item.fall.landedAge>0.);
+            item.window->move(item.fall.position.toPoint());
+        }
         if(!item.window->isVisible()) item.window->show();
         ++it;
     }
