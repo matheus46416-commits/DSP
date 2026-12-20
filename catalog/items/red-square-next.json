@@ -3,17 +3,11 @@
   "name": "SP Reserve (Next Battle)",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-sprites-atlas.png",
-    "rect": [
-      0,
-      88,
-      60,
-      17
-    ],
+    "path": "assets/pickups/doom-native-v3/red-square-next.png",
+    "sizePx": 80,
     "frameCount": 4,
-    "frameWidth": 15,
-    "frameHeight": 17,
-    "sizePx": 80
+    "frameWidth": 35,
+    "frameHeight": 44
   },
   "effect": {
     "trigger": "nextBattle",

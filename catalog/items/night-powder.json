@@ -3,7 +3,7 @@
   "name": "Night Powder",
   "visual": {
     "type": "image",
-    "path": "assets/kamidogu/edenia.png",
+    "path": "assets/pickups/kamidogu-final-v3/night-powder.png",
     "sizePx": 88
   },
   "effect": {

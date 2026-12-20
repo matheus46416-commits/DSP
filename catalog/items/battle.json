@@ -3,13 +3,7 @@
   "name": "Instant Battle",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-placeholder-replacements.png",
-    "rect": [
-      24,
-      0,
-      24,
-      24
-    ],
+    "path": "assets/pickups/restored-originals/sword.png",
     "sizePx": 96
   },
   "effect": {

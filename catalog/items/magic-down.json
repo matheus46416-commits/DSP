@@ -3,7 +3,7 @@
   "name": "Magic Down",
   "visual": {
     "type": "image",
-    "path": "assets/kamidogu/chaosrealm.png",
+    "path": "assets/pickups/kamidogu-final-v3/magic-down.png",
     "sizePx": 88
   },
   "effect": {

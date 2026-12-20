@@ -3,16 +3,7 @@
   "name": "Madness Idol",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-sprites-atlas.png",
-    "rect": [
-      0,
-      48,
-      84,
-      18
-    ],
-    "frameCount": 3,
-    "frameWidth": 28,
-    "frameHeight": 18,
+    "path": "assets/pickups/doom-native-v3/madness-idol.png",
     "sizePx": 80
   },
   "effect": {

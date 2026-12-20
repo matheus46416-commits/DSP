@@ -3,7 +3,7 @@
   "name": "Cursed Pillow",
   "visual": {
     "type": "image",
-    "path": "assets/kamidogu/outworld.png",
+    "path": "assets/pickups/kamidogu-final-v3/cursed-pillow.png",
     "sizePx": 88
   },
   "effect": {

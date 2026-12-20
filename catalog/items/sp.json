@@ -3,8 +3,11 @@
   "name": "SP Recovery",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/doom2-soul-sphere.png",
-    "sizePx": 80
+    "path": "assets/pickups/doom-native-v3/sp.png",
+    "sizePx": 80,
+    "frameCount": 4,
+    "frameWidth": 62,
+    "frameHeight": 62
   },
   "effect": {
     "trigger": "contact",

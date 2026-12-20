@@ -3,13 +3,7 @@
   "name": "Frozen Clock",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-sprites-atlas.png",
-    "rect": [
-      80,
-      0,
-      31,
-      32
-    ],
+    "path": "assets/pickups/restored-originals/ice.png",
     "sizePx": 80
   },
   "effect": {

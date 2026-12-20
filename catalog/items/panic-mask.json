@@ -3,13 +3,7 @@
   "name": "Panic Mask",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-placeholder-replacements.png",
-    "rect": [
-      0,
-      48,
-      24,
-      24
-    ],
+    "path": "assets/pickups/kamidogu-final-v3/panic-mask.png",
     "sizePx": 80
   },
   "effect": {

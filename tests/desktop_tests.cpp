@@ -229,13 +229,13 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         qunsetenv("DSP_BENCHMARK_ALLOW_OVERLAP");
     }
     Service s;
-    if (formation || boss) {
+    if (formation || boss || visibility) {
         QString startupError;
         check(s.start(&startupError),qPrintable(startupError));
         for(auto *timer:s.findChildren<QTimer *>(QString(),Qt::FindDirectChildrenOnly))timer->stop();
         check(s.manager.instances.isEmpty(),"controlled startup has no unrelated characters");
         // Use the production spawn-position callback with isolated synthetic species.
-        s.arenaCatalog.load(dir.path());
+        if (!visibility) s.arenaCatalog.load(dir.path());
     }
     s.clock.start();
     s.config.values["wander"]=false;
@@ -289,7 +289,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     };
     definition("TestShort",48,false);
     definition("TestTall",100,false);
-    if (visibility) definition("Herobrine",72,false);
+
     if(test=="level-center" || test=="facing") definition("TestModel",0,true);
     if (boss) {
         if (test == "boss-progression")
@@ -307,7 +307,9 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     check(f.write(QJsonDocument(QJsonObject{{"maxLevel",99},{"demons",defs}}).toJson())>0,"write test fixture");
     f.close();
     QString error;
-    check(s.catalog.load(f.fileName(),&error),qPrintable(error));
+    if (!visibility) check(s.catalog.load(f.fileName(),&error),qPrintable(error));
+    else for (const auto &species : QStringList{"Steve","Creeper","Herobrine"})
+        check(s.catalog.find(species)!=nullptr,"production character required");
     const auto summon=[&](const QString &species,int x,int y) {
         const QString id=s.manager.summon(species,QPoint(screen.left()+x,screen.top()+y));
         check(!id.isEmpty(),"summon fixture");
@@ -394,10 +396,6 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             screenshot("background.ppm");
         }
         const auto rectJson=[](QRect r) {return QJsonArray{r.x(),r.y(),r.width(),r.height()};};
-        const auto bodyColor=[](const QString &species) {
-            return species=="Herobrine" ? QColor(195,70,220) :
-                species=="TestTall" ? QColor(40,170,220) : QColor(35,160,90);
-        };
         const auto visible=[&](const QStringList &ids) {
             QElapsedTimer timer;timer.start();
             while(timer.elapsed()<15000) {
@@ -425,8 +423,27 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                 check(panel.bottom()<=monitor.bottom(),"HP/SP stays within physical screen");
                 const QRect region(w->sharedFrameOrigin(),
                     QSize(qRound(frame.width()/frame.devicePixelRatio()),qRound(frame.height()/frame.devicePixelRatio())));
-                expected.append(QJsonObject{{"id",id},{"color",bodyColor(s.manager.instances[id].species).name()},
-                    {"bounds",rectJson(region)},{"hud",rectJson(panel)}});
+                QJsonArray samples;
+                const qreal dpr=frame.devicePixelRatio();
+                const QRect localPanel=w->sharedFrameVitalsPanel();
+                for(int y=2;y<frame.height()-2;y+=3) {
+                    for(int x=2;x<frame.width()-2;x+=3) {
+                        const QPoint logical(int(std::floor(x/dpr)),int(std::floor(y/dpr)));
+                        if(logical.y()>=localPanel.top()-2) continue;
+                        const QColor c=frame.pixelColor(x,y);
+                        if(c.alpha()<250) continue;
+                        if(frame.pixelColor(x-1,y).alpha()<250 ||
+                           frame.pixelColor(x+1,y).alpha()<250 ||
+                           frame.pixelColor(x,y-1).alpha()<250 ||
+                           frame.pixelColor(x,y+1).alpha()<250) continue;
+                        const QPoint global=w->sharedFrameOrigin()+logical;
+                        if(!monitor.contains(global)) continue;
+                        samples.append(QJsonArray{global.x(),global.y(),c.red(),c.green(),c.blue()});
+                    }
+                }
+                check(samples.size()>=40,"production character has opaque visual reference pixels");
+                expected.append(QJsonObject{{"id",id},{"species",s.manager.instances[id].species},
+                    {"samples",samples},{"bounds",rectJson(region)},{"hud",rectJson(panel)}});
             }
             if(item) {
                 auto &last=*s.fallingItems.front();
@@ -451,23 +468,10 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             }
             check(QFileInfo::exists(QDir(probeDir).filePath(stage+".ack")),"native screenshot verified");
         };
-        // Exercise the real Herobrine arena transition with a disposable
-        // backdrop as well as the real shared compositor.
-        QDir arenaRoot(dir.path());
-        check(arenaRoot.mkpath("catalog/arenas"),"boss arena fixture directory");
-        QImage backdrop(32,32,QImage::Format_RGB32);backdrop.fill(QColor("#30303a"));
-        check(backdrop.save(arenaRoot.filePath("boss-backdrop.png")),"boss arena fixture image");
-        QFile arenaDefinition(arenaRoot.filePath("catalog/arenas/visibility.json"));
-        check(arenaDefinition.open(QIODevice::WriteOnly),"boss arena fixture definition");
-        arenaDefinition.write(QJsonDocument(QJsonObject{{"version",1},{"id","visibility"},
-            {"name","Visibility fixture"},{"boss","Herobrine"},{"image","boss-backdrop.png"}}).toJson());
-        arenaDefinition.close();
-        s.arenaCatalog.load(arenaRoot.filePath("catalog"));
-        check(s.arenaCatalog.find("visibility")!=nullptr,"synthetic Herobrine arena loaded");
         s.config.values["herobrineSightings"]=5;
         s.config.values["bossUnlocks"]=QJsonArray{};
         s.config.values["bossStreaks"]=QJsonObject{};
-        const auto player=summon("TestShort",screen.width()/4,screen.height()/3);
+        const auto player=summon("Steve",screen.width()/4,screen.height()/3);
         QStringList party{player};
         checkpoint("00-before",party);
         const int requested=qEnvironmentVariableIntValue("DSP_VISIBILITY_ROUNDS");
@@ -506,7 +510,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             check(!s.desktopArena || !s.desktopArena->isVisible(),"boss arena fully faded out");
             checkpoint(prefix+"after-battle",party);
             if(round==0) {
-                party<<summon("TestTall",screen.width()/2,screen.height()/3);
+                party<<summon("Creeper",screen.width()/2,screen.height()/3);
                 checkpoint(prefix+"new-summon",party);
             }
         }
@@ -521,6 +525,15 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         unit.position.setY(monitor.bottom()+100);
         visible(party);
         auto *w=s.windows.value(player);
+        std::cerr
+            << "FLOOR DEBUG"
+            << " monitorBottom=" << monitor.bottom()
+            << " unitY=" << unit.position.y()
+            << " rawOriginY=" << w->sharedRawFrameOrigin().y()
+            << " cappedOriginY=" << w->sharedFrameOrigin().y()
+            << " panelBottom=" << w->sharedFrameVitalsPanel().bottom()
+            << " finalBottom=" << w->sharedFrameVitalsPanel().translated(w->sharedFrameOrigin()).bottom()
+            << std::endl;
         check(w->sharedFrameVitalsPanel().translated(w->sharedFrameOrigin()).bottom()==monitor.bottom(),
               "SP panel can reach, but never cross, the final monitor pixel");
         checkpoint("91-floor-hud",party);

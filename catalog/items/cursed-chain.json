@@ -3,7 +3,7 @@
   "name": "Cursed Chain",
   "visual": {
     "type": "image",
-    "path": "assets/kamidogu/netherrealm.png",
+    "path": "assets/pickups/kamidogu-final-v3/cursed-chain.png",
     "sizePx": 88
   },
   "effect": {

@@ -1,25 +1,59 @@
 #pragma once
+
 #include <QWidget>
+#include <QTimer>
 
 namespace dsp {
-// isVisible() alone is not enough: an iconified top-level QWidget may
-// remain logically visible while the window manager hides its native surface.
-inline bool ensureDesktopWindowVisible(QWidget &window, bool wanted) {
+
+inline bool ensureDesktopWindowVisible(
+    QWidget &window, bool wanted
+) {
     if (!wanted) {
-        if (window.isVisible()) window.hide();
+        if (window.isVisible())
+            window.hide();
+
         return false;
     }
-    if (window.isMinimized()) {
+
+    const bool minimized = window.isMinimized();
+    const bool hidden = !window.isVisible();
+
+    if (!minimized && !hidden)
+        return false;
+
+    if (minimized)
         window.showNormal();
-        window.raise();
-        window.update();
-        return true;
-    }
-    if (!window.isVisible()) {
+    else
         window.show();
-        window.update();
-        return true;
+
+    window.raise();
+    window.update();
+
+    if (window.windowFlags().testFlag(
+            Qt::WindowStaysOnTopHint)) {
+
+        const auto restoreStacking = [&window]() {
+            if (window.isVisible() &&
+                !window.isMinimized()) {
+                window.raise();
+                window.update();
+            }
+        };
+
+        QTimer::singleShot(
+            0, &window, restoreStacking
+        );
+
+        QTimer::singleShot(
+            100, &window, restoreStacking
+        );
+
+        QTimer::singleShot(
+            250, &window, restoreStacking
+        );
     }
-    return false;
+
+    return true;
 }
+
 }

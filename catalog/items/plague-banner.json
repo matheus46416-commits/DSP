@@ -3,17 +3,11 @@
   "name": "Plague Banner",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-sprites-atlas.png",
-    "rect": [
-      110,
-      88,
-      30,
-      17
-    ],
+    "path": "assets/pickups/doom-native-v3/plague-banner.png",
+    "sizePx": 80,
     "frameCount": 2,
-    "frameWidth": 15,
-    "frameHeight": 17,
-    "sizePx": 80
+    "frameWidth": 35,
+    "frameHeight": 39
   },
   "effect": {
     "kind": "condition",

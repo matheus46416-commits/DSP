@@ -3,14 +3,11 @@
   "name": "Accuracy Up",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-placeholder-replacements.png",
-    "rect": [
-      0,
-      0,
-      24,
-      24
-    ],
-    "sizePx": 80
+    "path": "assets/pickups/doom-native-v3/accuracy-up.png",
+    "sizePx": 80,
+    "frameCount": 4,
+    "frameWidth": 69,
+    "frameHeight": 66
   },
   "effect": {
     "kind": "stage",

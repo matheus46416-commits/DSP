@@ -81,6 +81,27 @@ def match_color(image, rect, color, monitor):
     return count, (minx, miny, maxx, maxy) if count else None
 
 
+def match_samples(image, samples, monitor):
+    mx, my, mw, mh = monitor
+    sx, sy = image.width / mw, image.height / mh
+    matched = 0
+    for x, y, r, g, b in samples:
+        xx, yy = round((x-mx)*sx), round((y-my)*sy)
+        found = False
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                px, py = xx+dx, yy+dy
+                if 0 <= px < image.width and 0 <= py < image.height:
+                    i = (py*image.width+px)*3
+                    if max(abs(a-b) for a,b in zip(image.rgb[i:i+3], (r,g,b))) <= 20:
+                        found = True
+                        break
+            if found:
+                break
+        matched += found
+    return matched
+
+
 def verify(image, manifest):
     failures = []
     monitor = manifest["monitor"]
@@ -88,9 +109,16 @@ def verify(image, manifest):
         return ["Native capture does not match primary monitor geometry"]
     for entry in manifest["expected"]:
         name = entry["id"]
-        count, box = match_color(image, entry["bounds"], entry["color"], monitor)
-        if count < 40 or box is None or box[2] - box[0] < 4 or box[3] - box[1] < 8:
-            failures.append(f"{name}: body/sprite not visible ({count} matching pixels)")
+        box = None
+        if "species" in entry:
+            samples = entry.get("samples", [])
+            count = match_samples(image, samples, monitor)
+            if len(samples) < 40 or count / len(samples) < .85:
+                failures.append(f"{entry['species']}: body/sprite not visible ({count}/{len(samples)} reference pixels)")
+        else:
+            count, box = match_color(image, entry["bounds"], entry["color"], monitor)
+            if count < 40 or box is None or box[2] - box[0] < 4 or box[3] - box[1] < 8:
+                failures.append(f"{name}: body/sprite not visible ({count} matching pixels)")
         if entry.get("floor") and (box is None or box[3] < image.height - 2):
             failures.append(f"{name}: visible sprite does not reach physical floor")
         if "hud" in entry:
@@ -134,7 +162,8 @@ def self_test():
     fill(10,61,20,5,(202,131,255))
     fill(120,80,20,20,(230,173,40))
     manifest = {"monitor": [0,0,width,height], "expected": [
-        {"id":"character","bounds":[0,0,60,70],"color":"#23a05a",
+        {"id":"character","species":"self-test","bounds":[0,0,60,70],
+         "samples":[[x,y,35,160,90] for y in range(12,48,3) for x in range(12,28,3)],
          "hud":[4,50,50,20]},
         {"id":"item","bounds":[110,70,40,30],"color":"#e6ad28","floor":True}]}
     assert not verify(image(), manifest)

@@ -3,13 +3,7 @@
   "name": "Attack Up",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-sprites-atlas.png",
-    "rect": [
-      0,
-      0,
-      29,
-      32
-    ],
+    "path": "assets/pickups/restored-originals/sword.png",
     "sizePx": 96
   },
   "effect": {

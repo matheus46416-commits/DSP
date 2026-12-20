@@ -48,7 +48,7 @@ struct StableHudFloor {
             logicalY=wantedY; monitor=display; lift=0;
         }
         if (panel.isValid())
-            lift=std::max(lift,std::max(0,rawOrigin.y()+panel.bottom()-display.bottom()));
+            lift=std::max(0,rawOrigin.y()+panel.bottom()-display.bottom());
         return rawOrigin-QPoint(0,lift);
     }
 };

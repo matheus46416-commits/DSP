@@ -3,14 +3,11 @@
   "name": "Defense Down",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-placeholder-replacements.png",
-    "rect": [
-      48,
-      0,
-      24,
-      24
-    ],
-    "sizePx": 80
+    "path": "assets/pickups/doom-native-v3/defense-down.png",
+    "sizePx": 80,
+    "frameCount": 4,
+    "frameWidth": 62,
+    "frameHeight": 62
   },
   "effect": {
     "kind": "stage",

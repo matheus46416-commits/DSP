@@ -3,7 +3,7 @@
   "name": "Broken Heart",
   "visual": {
     "type": "image",
-    "path": "assets/kamidogu/earthrealm.png",
+    "path": "assets/pickups/kamidogu-final-v3/broken-heart.png",
     "sizePx": 88
   },
   "effect": {

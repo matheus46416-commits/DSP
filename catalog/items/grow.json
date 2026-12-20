@@ -3,13 +3,7 @@
   "name": "Growth",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-sprites-atlas.png",
-    "rect": [
-      40,
-      0,
-      32,
-      32
-    ],
+    "path": "assets/pickups/restored-v2/grow.png",
     "sizePx": 80
   },
   "effect": {
