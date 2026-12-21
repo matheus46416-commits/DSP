@@ -3,14 +3,8 @@
   "name": "Tainted Potion",
   "visual": {
     "type": "image",
-    "path": "assets/pickups/item-placeholder-replacements.png",
-    "rect": [
-      24,
-      48,
-      24,
-      24
-    ],
-    "sizePx": 80
+    "path": "assets/pickups/restored-v2/venom-orb.png",
+    "sizePx": 68
   },
   "effect": {
     "kind": "condition",

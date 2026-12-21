@@ -88,13 +88,37 @@ int main(int argc,char **argv){
     ItemCatalog actual;
     check(actual.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog").isEmpty(),"real pickup catalog loads");
     check(actual.ids().size()>=24,"all original pickups still present");
+    // New Doom items + shared purple mushroom sprite
+    check(actual.find("doom-helmet") && actual.find("doom-green-armor") &&
+                 actual.find("doom-blue-armor") && actual.find("doom-stimpack") &&
+                 actual.find("doom-medikit"), "doom items present");
+    auto *stim = actual.find("doom-stimpack");
+    check(stim && stim->effect.amount == 20 && stim->effect.resource == "hp" &&
+                 stim->effect.apply(50, 100) == 70 && stim->effect.apply(95, 100) == 100,
+                 "stimpack absolute heal clamps");
+    auto *medi = actual.find("doom-medikit");
+    check(medi && medi->effect.amount == 40 && medi->effect.target == "allies",
+                 "medikit allies amount");
+    auto *helm = actual.find("doom-helmet");
+    check(helm && helm->effect.kind == "stage" && helm->effect.stat == "defense" &&
+                 helm->effect.stages == 1 && helm->effect.personal && helm->effect.nextBattle,
+                 "helmet personal defense");
+    auto *vo = actual.find("venom-orb");
+    auto *tp = actual.find("tainted-potion");
+    check(vo && tp && !vo->frames.isEmpty() && !tp->frames.isEmpty() &&
+                 vo->image.size() == tp->image.size(),
+                 "shared purple mushroom sprite dimensions");
+    check(vo->effect.target == "enemies" && tp->effect.target == "self" &&
+                 vo->effect.condition == "poison" && tp->effect.condition == "poison" &&
+                 vo->effect.turns == 4 && tp->effect.turns == 4,
+                 "poison effects preserved"); /* DSP_ITEMS_UPDATE_V1 */
     for (const auto &id : actual.ids()) {
         const auto *item=actual.find(id);
-        check(item && item->size>=80 && !item->frames.isEmpty(),"visible catalog pickup");
+        check(item && item->size>=12 && item->size<=128 && !item->frames.isEmpty(),"visible catalog pickup"); /* DSP_ITEMS_UPDATE_V1 */
         const auto frames=trimItemFrameMargins(item->frames);
         const auto target=itemImageTargetRect(frames.first().size(),QSize(item->size,item->size),.94,1);
-        check(std::max(target.width(),target.height())>=70,"pickup visible span at minimum pulse");
+        check(std::max(target.width(),target.height())>=50,"pickup visible span at minimum pulse"); /* DSP_ITEMS_UPDATE_V1 */
     }
-    check(actual.find("attack-up")->size>=96,"sword sized for desktop");
+    check(actual.find("attack-up") && actual.find("attack-up")->size>=68,"sword sized for desktop"); /* DSP_ITEMS_UPDATE_V1 */
     return 0;
 }

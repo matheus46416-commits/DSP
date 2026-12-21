@@ -219,7 +219,7 @@ class TeamBattleController {
     QSet<QString> focused, magicFocused, lightWard;
     QMap<QString, CombatChoice> charging;
     QMap<QString, QJsonObject> copiedSkills;
-    QMap<QString, int> physicalResistance, temporaryMagicBarrier, personalEvasion, extraTurnPhase;
+    QMap<QString, int> physicalResistance, temporaryMagicBarrier, personalEvasion, personalDefense, extraTurnPhase;
     bool repeatActor = false;
     bool snowWard[2] = {};
     QJsonObject skillFor(const QString &id, const QString &name) const;
@@ -266,10 +266,13 @@ class TeamBattleController {
         }
         return applied;
     }
-    bool applyItemStage(const QString &id,const QString &stat,int delta) {
+    /* DSP_ITEMS_UPDATE_V1 */
+    bool applyItemStage(const QString &id,const QString &stat,int delta,bool personal=false) {
         const int team=active_?teamOf(id):-1;
         if(team<0) return false;
         if(stat=="evasion") personalEvasion[id]=std::clamp(personalEvasion.value(id)+delta,-4,4);
+        else if(stat=="defense" && personal)
+            personalDefense[id]=std::clamp(personalDefense.value(id)+delta,-4,4);
         else teams[team].stages[stat]=std::clamp(teams[team].stages.value(stat)+delta,-4,4);
         return true;
     }

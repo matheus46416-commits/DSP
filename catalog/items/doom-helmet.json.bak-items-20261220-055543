@@ -1,0 +1,17 @@
+{
+  "id": "doom-helmet",
+  "name": "Doom Helmet",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/doom-items/doom-helmet.png",
+    "sizePx": 68
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "defense",
+    "stages": 1,
+    "target": "self",
+    "personal": true
+  }
+}

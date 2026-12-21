@@ -1,0 +1,16 @@
+{
+  "id": "doom-medikit",
+  "name": "Medikit",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/doom-items/doom-medikit.png",
+    "sizePx": 68
+  },
+  "effect": {
+    "kind": "resource",
+    "trigger": "contact",
+    "resource": "hp",
+    "amount": 40,
+    "target": "allies"
+  }
+}

@@ -4,7 +4,7 @@
   "visual": {
     "type": "image",
     "path": "assets/pickups/kamidogu-final-v3/silent-bell.png",
-    "sizePx": 88
+    "sizePx": 75
   },
   "effect": {
     "kind": "condition",

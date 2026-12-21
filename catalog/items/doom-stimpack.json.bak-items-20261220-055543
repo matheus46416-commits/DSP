@@ -1,0 +1,16 @@
+{
+  "id": "doom-stimpack",
+  "name": "Stimpack",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/doom-items/doom-stimpack.png",
+    "sizePx": 68
+  },
+  "effect": {
+    "kind": "resource",
+    "trigger": "contact",
+    "resource": "hp",
+    "amount": 20,
+    "target": "self"
+  }
+}

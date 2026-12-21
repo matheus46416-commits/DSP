@@ -1,0 +1,17 @@
+{
+  "id": "doom-green-armor",
+  "name": "Green Armor",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/doom-items/doom-green-armor.png",
+    "sizePx": 68
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "defense",
+    "stages": 2,
+    "target": "self",
+    "personal": true
+  }
+}

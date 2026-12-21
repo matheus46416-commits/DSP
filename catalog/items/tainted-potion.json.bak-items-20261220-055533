@@ -1,0 +1,16 @@
+{
+  "id": "tainted-potion",
+  "name": "Tainted Potion",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-v2/venom-orb.png",
+    "sizePx": 68
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "poison",
+    "target": "self",
+    "turns": 4
+  }
+}

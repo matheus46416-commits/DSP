@@ -4,7 +4,7 @@
   "visual": {
     "type": "image",
     "path": "assets/pickups/restored-originals/lightning.png",
-    "sizePx": 80
+    "sizePx": 68
   },
   "effect": {
     "kind": "stage",

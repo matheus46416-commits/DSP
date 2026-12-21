@@ -40,7 +40,7 @@ class Service : public QObject {
         OverlayWidget *model=nullptr;
     };
     std::vector<std::unique_ptr<DesktopItem>> fallingItems;
-    double itemCountdown=20.;
+    double itemCountdown=300.;
     bool dropItem(const QString &id,std::optional<int> x={});
     void tickItems(double dt);
     void applyItem(const QString &id,const PendingItem &item);

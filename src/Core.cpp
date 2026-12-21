@@ -975,6 +975,7 @@ bool TeamBattleController::start(QStringList a, QStringList b, QString *error, b
                 (!species(id).progressionCatalog || skillFor(id, "manto de neve")["teamIceProtect"].toBool()); });
     temporaryMagicBarrier.clear();
     personalEvasion.clear();
+    personalDefense.clear(); /* DSP_ITEMS_UPDATE_V1 */
     extraTurnPhase.clear();
     repeatActor = false;
     magicFocused.clear();
@@ -1749,7 +1750,7 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                         (critical ? skill["criticalMultiplier"].toDouble(1.5) : 1.) *
                         (physical && condition.name == "berserk" ? 1.3 : 1.) /
                         (conditions.value(receiver).name == "berserk" ? 1.3 : 1.) /
-                        (ignore ? 1. : stage(receiverStages.value("defense"))))));
+                        (ignore ? 1. : stage(receiverStages.value("defense") + personalDefense.value(receiver)) /* DSP_ITEMS_UPDATE_V1 */))));
                     if (drained) {
                         const auto &definition = species(id);
                         if (element == "elec")

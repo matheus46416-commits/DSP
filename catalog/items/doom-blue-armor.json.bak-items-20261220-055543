@@ -1,0 +1,17 @@
+{
+  "id": "doom-blue-armor",
+  "name": "Blue Armor",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/doom-items/doom-blue-armor.png",
+    "sizePx": 68
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "defense",
+    "stages": 4,
+    "target": "self",
+    "personal": true
+  }
+}
