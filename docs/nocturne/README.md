@@ -1,28 +1,27 @@
-# Reconstrução de combate inspirada em SMT III: Nocturne
+# Reconstrução de batalha e progressão DSP
 
-Esta documentação orienta a adaptação incremental e testável das mecânicas de batalha ao DSP. O código do DSP continua sendo a fonte da verdade sobre o comportamento atual; esta pasta registra objetivos, evidências, decisões e validação.
+Esta pasta documenta a evolução incremental do sistema já existente do DSP para uma aproximação testável de SMT III: Nocturne, preservando crossover e comportamento próprio.
 
-## Estado inicial
+## Estado
+- Branch: `shared-desktop-renderer`.
+- HEAD auditado: `6031cbeb66ec1986d482acbb8990dd94a502415e`.
+- Fase 0: inventário estático registrado; baseline de execução local ainda pendente.
+- Nenhuma mecânica alterada.
 
-- Branch de trabalho: `shared-desktop-renderer`.
-- Commit consultado: `a664460d818b631acefbf418fe605953053e6ca4`.
-- Fase: inventário de referências e planejamento; nenhuma mecânica foi alterada nesta fase.
-- Referências completas de terceiros não são armazenadas aqui sem licença expressa. Os originais permanecem com o usuário.
+## Índice
+- [ROADMAP](ROADMAP.md) — fases dependentes e portões de conclusão.
+- [PROGRESS](PROGRESS.md) — estado, mapa confirmado, evidência e próxima tarefa.
+- [MECHANICS](MECHANICS.md) — contratos das regras a fechar.
+- [SOURCES](SOURCES.md) — fontes e rastreabilidade.
+- [DECISIONS](DECISIONS.md) — decisões e aproximações.
+- [TEST_PLAN](TEST_PLAN.md) — cobertura e critérios objetivos.
+- [references/nocturne_reverse_engineering_dsp.md](references/nocturne_reverse_engineering_dsp.md) — relatório prévio de engenharia reversa relevante principalmente à IA.
 
-## Navegação
-
-- [Roadmap](ROADMAP.md): fases e dependências.
-- [Progresso](PROGRESS.md): estado atual, validações e próximos passos.
-- [Mecânicas](MECHANICS.md): regras-alvo e pontos que precisam de especificação.
-- [Fontes](SOURCES.md): evidência por mecânica e limites de confiança.
-- [Decisões](DECISIONS.md): decisões de escopo e arquitetura.
-- [Plano de testes](TEST_PLAN.md): critérios de validação por fase.
-- [Relatório de engenharia reversa](references/nocturne_reverse_engineering_dsp.md): achados prévios sobre IA, com incertezas explicitadas.
-
-## Como retomar em outra sessão
-
-Ler nesta ordem: este README, ROADMAP, PROGRESS, DECISIONS; depois ler somente as fontes relevantes à fase indicada e os arquivos do código envolvidos. Não reler todas as referências a cada sessão.
-
-## Limites
-
-O objetivo é uma adaptação própria para o DSP, não uma reprodução byte a byte do jogo. Números ou regras sem fonte verificável ficam marcados como hipótese/decisão de design. O usuário executa builds e testes locais, e confirma publicação quando aplicável.
+## Regras para continuar
+1. Ler este arquivo, ROADMAP, PROGRESS e DECISIONS.
+2. Abrir só fontes e arquivos de código necessários para a fase ativa.
+3. Usar o código como verdade para o estado atual e fontes fornecidas para orientar regras pretendidas.
+4. Marcar cada item como fato do código, informação de guia, observação comunitária, aproximação ou decisão DSP.
+5. Não continuar engenharia reversa nem depender de pesquisa externa.
+6. O usuário compila/executa localmente e envia logs; não afirmar validação sem evidência.
+7. Não alterar expectativas de teste só para obter passe.

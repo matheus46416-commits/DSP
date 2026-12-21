@@ -1,32 +1,39 @@
 # Progresso
 
-## Estado da reconstrução
-- Branch: `shared-desktop-renderer`.
-- HEAD consultado: `86b73a29a0e0be15b1837d14be42423c099a82c3`.
-- Fase atual: Fase 0 — auditoria e baseline.
-- Mecânicas alteradas nesta iniciativa: nenhuma.
-- Build/testes locais desta fase: não executados; resultado depende da validação local do usuário.
+## Estado
+- Branch: `shared-desktop-renderer`
+- Commit-base desta auditoria: `6031cbeb66ec1986d482acbb8990dd94a502415e`
+- Fase atual: 0 — inventário/roadmap; análise estática concluída.
+- Código de mecânicas alterado nesta iniciativa: não.
+- Validação local: pendente. O ChatGPT no navegador não tem acesso ao build Linux/Windows do usuário.
+- CI de GitHub Actions para este commit: nenhuma execução/status retornada pela API consultada; isso não significa que tenha passado.
 
-## Inspeção estática confirmada
-- `src/Core.h`: `Stats` contém HP, MP, attack, defense, speed, level, magic e luck; declara progressão/desbloqueio por nível, afinidades e `BattleReport`.
-- `src/Core.cpp`: implementação do catálogo/instância e serialização central.
-- `src/ServiceCombat.cpp`: sequência de chefes e início/orquestração de batalha.
-- `src/ServiceSimulation.cpp`: tick, avanço de batalha, apresentação e agendamento.
-- `src/ServiceBattlePresentation.cpp`: apresentação de resultado, level-up e skills aprendidas.
-- `src/ServicePersistence.cpp`: save/restore e filtro de instâncias.
-- `catalog/demons.json`: catálogo JSON extenso com level, afinidades e `skillDetails`; versão declarada `DSP-Nocturne-Progression-Full-1.0`.
-- `tests/progression_tests.cpp`: percorre catálogo, testa `gainLevel`, limite, serialização e unlock. Não cobre XP acumulada.
-- `tests/core_tests.cpp`: cobre controlador de batalha, condições, status e progressão direta por level.
-- `tests/persistence_restore_tests.cpp`: save/restore, filtro e atomicidade de restore.
-- `tests/simulation_policy_tests.cpp` e `tests/simulation_coordination_tests.cpp`: políticas e coordenação de simulação.
-- `tests/nocturne_routes.cpp`: coerência entre habilidades e rotas VFX; não é teste de IA NON/AISCR.
-- `src/NocturneInteractions.h`, `vfx/attacks/index.json`, `routes.json`: interações/rotas de efeitos; não demonstram sozinhas um motor matemático completo.
+## Inventário confirmado
+- `src/Core.h`: `Stats` tem HP/MP, ataque/defesa/velocidade, level/magic/luck; `DemonInstance` declara level progressão via `gainLevel`, stats efetivos e serialização. Contém `PressTurnSystem`, `CombatChoice`, `CombatImpact`, `CombatAI` e `TeamBattleController`. O controlador possui estados, estágios, barreiras, Focus, custos, afinidades e RNG injetável.
+- `src/Core.cpp`: implementação de catálogo, instâncias, afinidades/progressão e controlador (arquivo grande; deve ser navegado por símbolos durante fases futuras).
+- `src/ServiceCombat.cpp`: montagem de chefes, `startBattle`, regras de elegibilidade/desbloqueio e integração com arena.
+- `src/ServiceSimulation.cpp`: tick, avanço de batalha, apresentação e agendamento de encontros.
+- `src/ServiceBattlePresentation.cpp`: relatórios, level-up pendente e aviso de skill.
+- `src/ServicePersistence.cpp`: salvamento/restauração.
+- `catalog/demons.json`: JSON extenso; marca `DSP-Nocturne-Progression-Full-1.0`, contém níveis, afinidades e `skillDetails`. O nome de versão não prova fidelidade da fórmula.
+- `vfx/attacks/index.json`, `routes.json`, `src/NocturneInteractions.h`: roteamento/interações de ataques e VFX; não são o motor matemático.
+- `tests/core_tests.cpp`: controlador, estados e progressão por ganho direto.
+- `tests/progression_tests.cpp`: cada espécie, `gainLevel`, limites, unlocks e round-trip; sem casos de XP acumulada vistos.
+- `tests/persistence_restore_tests.cpp`: save/restore, filtro de entradas e falha atômica.
+- `tests/simulation_policy_tests.cpp`, `simulation_coordination_tests.cpp`: políticas e coordenação do tick.
+- `tests/nocturne_routes.cpp`: cobertura de rotas de skills/VFX, não de IA NON/AISCR.
+- `tests/encounter.cpp`: teste existente de encontro; revisar antes de especificar o sistema novo.
+- CMake usa C++20, Qt6, assimp e glm; define `dsp-core` e registra alvos CTest.
 
-## Lacunas confirmadas ou a confirmar
-1. Testes observados exercitam ganho de nível direto; não encontrei cobertura de XP acumulada nos arquivos verificados.
-2. É necessário auditar `TeamBattleController` e `ServiceCombat.cpp` por inteiro para registrar fórmulas, turn economy, afinidade e alvos com precisão.
-3. Existência de campos no JSON não prova que cada campo seja aplicado no runtime.
-4. Baseline completo de CTest ainda não foi fornecido/executado nesta fase.
+## Evidência de baseline disponível
+O usuário reportou anteriormente que um subconjunto de seis testes passou após correção de renderer. Isso não é baseline integral da iniciativa de batalha. A última suíte integral compartilhada antes desse subconjunto indicava falhas 52/53; não atribuir esse resultado ao HEAD atual sem rerun. Nenhuma workflow run foi retornada para o commit acima.
 
-## Próximo passo
-Completar o mapeamento de símbolos e fluxo de regra no controlador de batalha, capturar o baseline local completo e atualizar este registro com resultados reais antes da primeira alteração de mecânica.
+## Critério pendente para fechar F0
+Executar no checkout Linux atualizado:
+```sh
+git status --short --branch
+git rev-parse HEAD
+cmake --build build-linux -j"$(nproc)"
+ctest --test-dir build-linux --output-on-failure
+```
+Registrar a saída sem editar expectativas para esconder falhas. Para Windows, registrar separadamente quando disponível. Depois disso iniciar F1. Até os logs chegarem, baseline local segue pendente.
