@@ -3,9 +3,9 @@
 ## Estado
 - Branch: `shared-desktop-renderer`
 - Commit-base desta auditoria: `6031cbeb66ec1986d482acbb8990dd94a502415e`
-- Fase atual: 0 — inventário/roadmap; análise estática concluída.
+- Fase atual: 0 — inventário/roadmap; análise estática concluída e baseline recebido.
 - Código de mecânicas alterado nesta iniciativa: não.
-- Validação local: pendente. O ChatGPT no navegador não tem acesso ao build Linux/Windows do usuário.
+- Baseline Linux recebido do usuário: 64/65 passaram (98%); falhou o teste 21 `summon-anatomy-regression` (desktop/presentation), duração total reportada 2082,08 s. A saída não trouxe a mensagem interna de falha.
 - CI de GitHub Actions para este commit: nenhuma execução/status retornada pela API consultada; isso não significa que tenha passado.
 
 ## Inventário confirmado
@@ -36,4 +36,4 @@ git rev-parse HEAD
 cmake --build build-linux -j"$(nproc)"
 ctest --test-dir build-linux --output-on-failure
 ```
-Registrar a saída sem editar expectativas para esconder falhas. Para Windows, registrar separadamente quando disponível. Depois disso iniciar F1. Até os logs chegarem, baseline local segue pendente.
+Registrar a saída sem editar expectativas para esconder falhas. Para Windows, registrar separadamente quando disponível. A fase seguinte de mecânicas não deve assumir o renderer sem regressão: primeiro repetir o teste e capturar a mensagem detalhada. Baseline integral registrado, mas existe uma falha visual aberta.
