@@ -1,6 +1,8 @@
 # Progresso
 
 ## Estado
+- Última fase concluída: Fase 0 — inventário e baseline.
+- Fase atual: Fase 1 — especificação de dados/regras e contratos; nenhuma mecânica alterada ainda.
 - Branch: `shared-desktop-renderer`
 - Commit-base desta auditoria: `6031cbeb66ec1986d482acbb8990dd94a502415e`
 - Fase atual: 0 — inventário/roadmap; análise estática concluída e baseline recebido.
@@ -36,4 +38,4 @@ git rev-parse HEAD
 cmake --build build-linux -j"$(nproc)"
 ctest --test-dir build-linux --output-on-failure
 ```
-Registrar a saída sem editar expectativas para esconder falhas. Para Windows, registrar separadamente quando disponível. A fase seguinte de mecânicas não deve assumir o renderer sem regressão: primeiro repetir o teste e capturar a mensagem detalhada. Baseline integral registrado, mas existe uma falha visual aberta.
+Registrar a saída sem editar expectativas para esconder falhas. Para Windows, registrar separadamente quando disponível. A Fase 1 deve preservar o risco visual conhecido. Se voltar a falhar, capturar a saída detalhada de `dsp-rendering-smoke-tests --summon-anatomy` e repetir controladamente para distinguir intermitência de regressão.
