@@ -46,8 +46,14 @@ int main(int argc, char **argv) {
                 return 3;
         }
     }
-    if (skills.size() < 216 || mapped.size() != names.size())
+    if (skills.size() < 216)
         return 4;
+    for (auto it = names.begin(); it != names.end(); ++it)
+        if (!index.contains(it.value().toString())) {
+            qWarning("invalid VFX route: skill=%s target=%s", qPrintable(it.key()),
+                     qPrintable(it.value().toString()));
+            return 4;
+        }
     const QDir characterDir(QStringLiteral(JACKFROST_SOURCE_DIR "/catalog/characters"));
     for (const auto &file : characterDir.entryList({"*.json"},QDir::Files)) {
         QFile input(characterDir.filePath(file));
@@ -56,7 +62,10 @@ int main(int argc, char **argv) {
         for (auto it=definitions.begin(); it!=definitions.end(); ++it) {
             if (it.value().toObject()["effect"]=="passive") continue;
             const auto name=it.key().trimmed().toLower();
-            if (!index.contains(name) && !names.contains(name)) return 15;
+            if (!index.contains(name) && !names.contains(name)) {
+                qWarning("missing VFX route: character=%s skill=%s", qPrintable(file), qPrintable(name));
+                return 15;
+            }
         }
     }
     for (auto v : routes()["effects"].toObject())
