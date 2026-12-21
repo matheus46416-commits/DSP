@@ -38,6 +38,14 @@ struct StableHudFloor {
     std::optional<int> logicalY;
     QRect monitor;
     int lift = 0;
+    // When a shallower pose follows a deeper one at the floor, move only
+    // the HUD down into the reserved space. The body root must not follow it.
+    int panelBottom(int naturalBottom, QPoint rawOrigin, int wantedY,
+                    QRect display, bool dragging) const {
+        if (dragging || !logicalY || *logicalY!=wantedY || monitor!=display || lift<=0)
+            return naturalBottom;
+        return std::max(naturalBottom,display.bottom()-rawOrigin.y()+lift);
+    }
     QPoint cap(QPoint rawOrigin, QRect panel, int wantedY, QRect display, bool dragging) {
         if (dragging) {
             logicalY.reset();

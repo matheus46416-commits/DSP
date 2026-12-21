@@ -67,6 +67,23 @@ int main() {
     if(dragged.y()+shallow.bottom()!=1079)return 19;
     if(dsp::groundFootWithReserve(280,dsp::ModelMotionReserve)!=309 ||
        dsp::groundFootWithReserve(280,dsp::SampledMotionReserve)!=301)return 20;
+    // A contracted pose must keep the character root fixed AND draw the SP
+    // panel at the physical floor. Exercise the native failure (5 px gap).
+    dsp::StableHudFloor hudFloor;
+    const QPoint raw(50,1170);
+    const QRect deepHud(0,248,90,34), shallowHud(0,243,90,34);
+    const auto deepRoot=hudFloor.cap(raw,deepHud,1179,display,false);
+    const int alignedBottom=hudFloor.panelBottom(shallowHud.bottom(),raw,1179,display,false);
+    const auto alignedHud=shallowHud.translated(0,alignedBottom-shallowHud.bottom());
+    const auto shallowRoot=hudFloor.cap(raw,alignedHud,1179,display,false);
+    if (deepRoot!=shallowRoot || alignedHud.bottom()+shallowRoot.y()!=display.bottom()) return 21;
+    if (hudFloor.panelBottom(shallowHud.bottom(),raw,1178,display,false)!=shallowHud.bottom()) return 22;
+    if (hudFloor.panelBottom(shallowHud.bottom(),raw,1179,display,true)!=shallowHud.bottom()) return 23;
+    if (hudFloor.panelBottom(shallowHud.bottom(),raw,1179,QRect(0,0,1920,1200),false)!=shallowHud.bottom()) return 24;
+    const QRect deeperHud(0,253,90,34);
+    const auto deeperRoot=hudFloor.cap(raw,deeperHud,1179,display,false);
+    if (deeperRoot.y()+deeperHud.bottom()!=display.bottom() ||
+        hudFloor.panelBottom(shallowHud.bottom(),raw,1179,display,false)!=deeperHud.bottom()) return 25;
     std::puts("Shared desktop geometry, frame lifetime, drag continuity and facing passed");
     return 0;
 }

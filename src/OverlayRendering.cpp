@@ -1706,7 +1706,7 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const QPointF feet=m_sampledFeet.value_or(QPointF((width()-2*m_visualPadding)/2.,RestingBounds.bottom()*m_viewportScale))
                 +QPointF(m_visualPadding,m_visualPadding);
             const double bottom=frameBody.isValid()?frameBody.bottom():feet.y()-frameLift;
-            const int y=dsp::vitalsTextBelow(bottom);
+            int y=dsp::vitalsTextBelow(bottom);
             const int anchorX=qRound(m_hudFeetScreen ? m_hudFeetScreen->x() : m_anatomicalBody.isValid() ? m_anatomicalBody.center().x() : feet.x());
             // Both panels share one center. Keep their complete width inside
             // the drawable monitor area even when a long attack extends past an edge.
@@ -1717,6 +1717,18 @@ void OverlayWidget::renderOverlayPass(bool intro, bool exorcising, std::optional
             const int lo=std::max(half,safe.left()+half);
             const int hi=std::min(width()-half,safe.right()-half+1);
             const int feetX=lo<=hi?std::clamp(anchorX,lo,hi):safe.center().x();
+            if (shared && stableSharedHudFloor() && !m_spText.isEmpty()) {
+                // The numeric SP panel ends at y + 16 + 5*scale + 1.
+                // Keep it on the reserved floor after the body contracts,
+                // without moving the character or changing its pixel data.
+                const int naturalBottom=y+16+5*textScale+1;
+                const QRect naturalPanel(feetX-half,y-2,2*half,naturalBottom-y+3);
+                if (const auto *hudDisplay=sharedHudDisplay(origin,naturalPanel)) {
+                    const int reservedBottom=m_sharedHudFloor.panelBottom(naturalBottom,origin,
+                        origin.y()+canvasOriginOffset().y(),hudDisplay->geometry(),false);
+                    y+=std::max(0,std::min(height()-1,reservedBottom)-naturalBottom);
+                }
+            }
             const auto hpPanel=drawPixelText(painter,m_hpText,feetX,y,textScale,QColor("#51f777"),true);
             const auto spPanel=drawPixelText(painter,m_spText,feetX,y+16,textScale,QColor("#ca83ff"),true);
 #ifdef Q_OS_WIN

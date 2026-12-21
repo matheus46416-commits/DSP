@@ -88,19 +88,24 @@ void OverlayWidget::setViewportScale(float scale) {
     m_feetSampleClock.invalidate();
 }
 
-QPoint OverlayWidget::capSharedOrigin(QPoint origin, QRect panel) const {
-    if (!panel.isValid()) return origin;
+const QScreen *OverlayWidget::sharedHudDisplay(QPoint origin, QRect panel) const {
     // Select the monitor from the intended body/HUD position, not the
     // transparent producer's native canvas (which may be repositioned by WM).
     const QPoint reference = origin + QPoint(panel.center().x(),
         std::max(0, panel.top()-dsp::VitalsPanelDepth));
     const auto *display = QGuiApplication::screenAt(reference);
-    if (!display) display = screen();
-    if (!display) return origin;
+    return display ? display : screen();
+}
+bool OverlayWidget::stableSharedHudFloor() const {
     const bool locomotion=dsp::idleHudName(m_action) || m_action=="walk" || m_action=="run";
+    return locomotion && !isDragging() && !carryMotionOwned && !heldHurt && !endermanHolding;
+}
+QPoint OverlayWidget::capSharedOrigin(QPoint origin, QRect panel) const {
+    if (!panel.isValid()) return origin;
+    const auto *display=sharedHudDisplay(origin,panel);
+    if (!display) return origin;
     return m_sharedHudFloor.cap(origin,panel,origin.y()+m_sharedFrameCanvasOffset.y(),
-                               display->geometry(),isDragging() || !locomotion ||
-                               carryMotionOwned || heldHurt || endermanHolding);
+                               display->geometry(),!stableSharedHudFloor());
 }
 void OverlayWidget::setDesktopPosition(QPoint logical) {
     if (isDragging()) { m_lastRequestedWindowPos.reset(); return; }

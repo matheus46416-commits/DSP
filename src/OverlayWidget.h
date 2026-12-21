@@ -159,6 +159,8 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     const QImage &carryFrontFrame() const { return m_carryFrontFrame; }
     static QPoint completedFrameOrigin(QPoint logical,QPoint frameCanvasOffset) { return logical-frameCanvasOffset; }
     QPoint sharedRawFrameOrigin() const { return m_desktopPosition ? completedFrameOrigin(*m_desktopPosition,m_sharedFrameCanvasOffset) : m_sharedFrameOrigin; }
+    const QScreen *sharedHudDisplay(QPoint origin, QRect panel) const;
+    bool stableSharedHudFloor() const;
     QPoint capSharedOrigin(QPoint origin, QRect panel) const;
     QPoint sharedFrameOrigin() const { return capSharedOrigin(sharedRawFrameOrigin(),m_sharedFrameVitalsPanel); }
     QPoint sharedFrameLogicalOrigin() const { return sharedRawFrameOrigin()+m_sharedFrameCanvasOffset; }
