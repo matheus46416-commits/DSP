@@ -254,6 +254,11 @@ target_link_libraries(dsp-simulation-policy-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-simulation-policy-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME simulation-policies COMMAND dsp-simulation-policy-tests)
 
+add_executable(dsp-nocturne-crossover-contract-tests tests/nocturne_crossover_contract_tests.cpp)
+target_link_libraries(dsp-nocturne-crossover-contract-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-nocturne-crossover-contract-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-crossover-contract COMMAND dsp-nocturne-crossover-contract-tests)
+
 add_executable(dsp-stability-stress-tests tests/stability_stress_tests.cpp)
 target_link_libraries(dsp-stability-stress-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-stability-stress-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
