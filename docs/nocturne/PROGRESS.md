@@ -4,7 +4,7 @@
 - Última fase concluída: Fase 14 — amostras determinísticas de combate/microcampanha concluídas no escopo simulável.
 - Fase atual: Fase 15 — Linux aprovado; Windows nativo bloqueado por falta de toolchain neste ambiente; inspeção manual pendente.
 - Branch: `shared-desktop-renderer`
-- Estado confirmado antes do commit F14: branch `shared-desktop-renderer`, HEAD local/remoto F14 `042c0f4f20ca55d5b06dae2939436f4e0c73b12a`; F14 publicado. A validação Linux de F15 foi concluída, mas Windows nativo segue bloqueado.
+- Estado confirmado após os commits de F14/F15: branch `shared-desktop-renderer`, HEAD local/remoto `35136ceea9ad14fd3512098de1e547ea382a75eb`. F14 e o registro de aceitação Linux F15 foram publicados; Windows nativo segue bloqueado.
 - Fases 1–14 estão concluídas em Linux dentro do escopo coberto, com as aproximações/lacunas AISCR e campanha ampla registradas; F12 é aproximação e não alegação de equivalência NON. Fases 1–8 estão concluídas em Linux. F8 build passou; CTest integral 68/68 sem skips/omissões em 2.412,65 s; `roster-rendering` 266/266 em 1.758,20 s. Windows não foi testado.
 - `catalog/characters/DemiFiend.json`, outros arquivos locais e artefatos untracked foram preservados; nenhum entrou no commit F8.
 - CI de GitHub Actions para este commit: não consultado nesta execução; não inferir resultado.
