@@ -1092,6 +1092,21 @@ bool TeamBattleController::canTargetStatus(const QString &id, const QJsonObject 
     return skill["status"] != current && !skill["statuses"].toArray().contains(current);
 }
 
+int weightedChoiceIndex(const QVector<int> &weights, quint32 roll) {
+    qint64 total = 0;
+    for (const int weight : weights)
+        total += std::max(0, weight);
+    if (total <= 0)
+        return -1;
+    qint64 selected = qint64(roll) % total;
+    for (qsizetype index = 0; index < weights.size(); ++index) {
+        selected -= std::max(0, weights[index]);
+        if (selected < 0)
+            return int(index);
+    }
+    return -1;
+}
+
 CombatChoice CombatAI::choose(const TeamBattleController &battle, const QString &actor) const {
     const int side = battle.teamOf(actor);
     const auto &own = battle.teams[side];
@@ -1144,6 +1159,8 @@ CombatChoice CombatAI::choose(const TeamBattleController &battle, const QString 
     };
     double best = -1e9;
     CombatChoice action{"pass", actor};
+    QVector<CombatChoice> weightedActions;
+    QVector<int> candidateWeights;
     auto available = definition.unlockedSkills(stats.level);
     if (definition.progressionCatalog && !definition.skills.contains("physical"))
         available.append("physical");
@@ -1234,6 +1251,11 @@ CombatChoice CombatAI::choose(const TeamBattleController &battle, const QString 
                 best = score;
                 action = {name, id};
             }
+            if (score > -30.) {
+                weightedActions.append({name, id});
+                const double boundedWeight = std::clamp(score + 31., 1., 100000.);
+                candidateWeights.append(int(std::lround(boundedWeight)));
+            }
         }
     }
     if (unit.tactic != "attack" && allies.size() > 1 && best < 24.) {
@@ -1266,7 +1288,14 @@ CombatChoice CombatAI::choose(const TeamBattleController &battle, const QString 
             }
         }
     }
-    return best < -30. ? CombatChoice{"pass", actor} : action;
+    if (best < -30. || weightedActions.isEmpty())
+        return {"pass", actor};
+    qint64 total = 0;
+    for (const int weight : candidateWeights)
+        total += weight;
+    const quint32 bound = quint32(std::clamp<qint64>(total, 1, std::numeric_limits<quint32>::max()));
+    const int index = weightedChoiceIndex(candidateWeights, battle.random(bound));
+    return index >= 0 ? weightedActions[index] : action;
 }
 
 bool TeamBattleController::awaitingManual() const {

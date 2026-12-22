@@ -176,6 +176,9 @@ struct CombatImpact {
 struct BattleEvent {
     QString actor, target, message, skill;
 };
+// Select one valid AI candidate from relative integer weights. A supplied roll
+// keeps policy tests reproducible and preserves duplicate candidate entries.
+int weightedChoiceIndex(const QVector<int> &weights, quint32 roll);
 class TeamBattleController;
 class CombatAI {
   public:

@@ -22,8 +22,18 @@
 - Validação Linux: build completo passou; CTest integral passou 70/70 sem skips/omissões/falhas em 2.869,85 s. `roster-rendering` aprovou 266/266 em 2.158,45 s. Windows não testado.
 
 
-## Fase 11 — compêndio, revive e saves (em validação)
+## Fase 11 — compêndio, revive e saves (concluída em Linux)
 
 - Saves incluem personagens derrotados; novas invocações são bloqueadas para espécies que só possuem instâncias derrotadas. Adicionado `revive ID`, que preserva identidade, level, XP e recursos.
 - Revive em combate e por interação mantém a transição visual existente e copia a progressão do snapshot; o comando direto de revive mantém a ID persistida.
-- Adicionado teste independente para disponibilidade, derrotas, saves, limites e progressão. Build integral e teste novo foram executados; CTest integral desta fase ainda pendente.
+- Adicionado teste independente para disponibilidade, derrotas, saves, limites e progressão. Build passou; CTest integral 71/71 em 2.460,34 s, roster 266/266 em 1.772,44 s.
+
+
+## Fase 12 — início da IA comum
+
+- Adicionado teste independente da seleção ponderada seedable: boundaries, pesos inválidos, duplicatas, 120.000 amostras `1:3:0`, RNG de batalha reproduzível, falta de MP e tactic attack. Build do alvo e teste isolado passaram 1/1. A policy DSP segue sem equivalência NON porque os catálogos executáveis estão ausentes.
+
+## Fase 12 — IA comum (concluída como aproximação DSP)
+- Seleção score-weighted coberta por teste de proporções seedable e integração em combate, recursos e tática. NON original segue sem tabelas/catálogos executáveis.
+- Linux: build completo passou; CTest integral 72/72 (0 falhas/skips/omissões), 2.413,65 s; roster 266/266 em 1.708,20 s; filtro ausente.
+- Fase 13 iniciada com auditoria das referências AISCR; sequências completas e módulo independente não estão disponíveis neste checkout.

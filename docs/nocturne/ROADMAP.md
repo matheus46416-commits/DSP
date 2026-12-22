@@ -2,14 +2,14 @@
 
 Roadmap baseado no brief do usuário e nos pontos de entrada realmente verificados. Não pressupõe que um campo JSON esteja ativo no runtime sem rastrear o uso. Nenhum procedimento de engenharia reversa novo será feito. As fontes fornecidas são primárias para regras gerais; engenharia reversa já existente complementa principalmente IA.
 
-## Fase 0 — Inventário e baseline (atual)
+## Fase 0 — Inventário e baseline (concluída; display disponível nesta retomada)
 - Confirmar branch/HEAD, documentos e estrutura de código.
 - Mapear `TeamBattleController`, `Service`, catálogo e suites de testes.
 - Registrar baseline local Linux/Windows com logs.
 - Rastrear fatos, observações, incertezas e decisões próprias.
-**Pronto quando:** mapa estático validado, baseline registrado e dependências documentadas. Código não muda nesta fase.
+**Pronto quando:** mapa estático validado, baseline histórico registrado e dependências documentadas. Código não muda nesta fase.
 
-## Fase 1 — Especificação de dados/regras e contratos
+## Fase 1 — Especificação de dados/regras e contratos (concluída)
 - Auditar schema `catalog/demons.json`, `skillDetails`, afinidades, progressão e saves existentes.
 - Definir contratos para XP, habilidades, status, afinidades e resultado da batalha; preservar IDs e JSON quando possível.
 - Diferenciar stats de aliado, inimigo, chefe e aparições.
@@ -17,82 +17,92 @@ Roadmap baseado no brief do usuário e nos pontos de entrada realmente verificad
 **Testes:** schema válido/inválido, round-trip atual e migração compatível.
 **Pronto quando:** toda regra que será implementada tem unidade, arredondamento, limites e caso de teste definidos.
 
-## Fase 2 — Refatoração/test harness de regras
+## Fase 2 — Refatoração/test harness de regras (concluída)
 - Rastrear métodos públicos/privados de `TeamBattleController` em `src/Core.h/.cpp`, o avanço de `ServiceCombat.cpp` e tick de `ServiceSimulation.cpp`.
 - Isolar cálculo puro de combate da apresentação adiada e do fluxo de arena, sem reescrever controlador inteiro.
 - Usar RNG já injetável no controlador; adicionar interface reproduzível onde necessário.
 **Testes:** start, step, alvo, fim/cancelamento, dano adiado, relatório e transições de turno.
-**Pronto quando:** cenários críticos reproduzem resultados e continuam compatíveis com integração desktop.
+**Pronto quando:** cenários críticos reproduzem resultados e continuam compatíveis com integração desktop. Cobertura entregue: start/rejeições, escolha manual de alvo, turno/Press Turn, dano adiado para todos os efeitos visuais da área, cancelamento que finaliza dano já resolvido, resultado/relatório e integração com apresentação. O controller recebe RNG injetado; efeitos visuais entram e saem por callbacks, sem dependência de widget no motor de regras.
 
-## Fase 3 — Atributos e progressão de XP
-- Projetar curva, XP de inimigos, influência do level-difference, distribuição ativa/inativa e diferenças protagonista/demônios conforme docs.
+## Fase 3 — Atributos e progressão de XP (concluída em Linux)
+- Projetar curva, XP de inimigos, influência do level-difference, distribuição ativa/inativa e diferenças protagonista/demônios conforme docs. Primeiro passo atual: fator DSP explícito de 5% por nível de diferença, limitado a 25–200%, com testes de fronteira.
 - Substituir vitória=>nível por XP acumulada; permitir multi-level, crescimento de stats, desbloqueio de skills e save.
 - Preservar limitações úteis existentes, decidir explicitamente caps e recuperação.
 **Testes:** XP antes/no/depois do limiar, vários níveis, cap, diferentes tipos de membro, unlocks e save/restore.
-**Pronto quando:** nenhum caminho de vitória concede nível arbitrariamente; XP é persistente.
+**Pronto quando:** nenhum caminho de vitória concede nível arbitrariamente; XP é persistente. Entregue: recompensa normal por média de derrotados, fator DSP de diferença de nível, mesmos pontos de XP para sobreviventes ativos, nenhum XP para reserva fora da luta, chefe x5, multi-level/cap/stats/unlocks, derrota/empate/revive e save legado/atual cobertos. Campanha continua para calibrar em F14. CTest integral Linux passou 65/65; Windows não testado.
 
-## Fase 4 — Fórmulas de ações
-Implementar em pequenos incrementos: custo HP/SP; alvo único/todos/aleatório; precisão/evasão; dano físico/mágico/HP/proporcional; crítico e variância; hits; cura. Depois: passivas, counters, Focus e Pierce.
-**Testes:** tabelas de cálculo, RNG controlado, recursos insuficientes, casos extremos e composição de modificadores.
-**Pronto quando:** resultados testáveis e arredondamentos explícitos, sem dependência da renderização.
+## Fase 4 — Fórmulas de ações (concluída no Linux)
+Policies puras cobrem custo HP, cura, hit chance, crítico, multi-hit, variação e dano composto; os seletores de alvo permanecem no controller, testados por alvos válidos/manuais e escopo em área. O cálculo integrado preserva a regra DSP anterior, incluindo dano por atributos, proteção, affinity, Focus, segundo elemento, variação, crítico, berserk e estágio defensivo. Pierce e dano físico-híbrido já têm regressões de resist/null/drain/repel. Skills marcadas `nocturneUnsupported` como `counter` continuam declaradamente sem handler; não há efeito ativo de counter a integrar sem mudar o contrato/catalogo e sem regra de referência rastreável.
+**Testes:** tabela pura para limites, arredondamento, extremos, modificadores compostos; RNG injetado no controller; integrações core/ataques.
+**Pronto quando:** fórmulas existentes são testáveis sem renderização e arredondamentos ficam explícitos. CTest integral Linux deve passar; Windows segue não testado.
 
-## Fase 5 — Afinidades e Press Turn
-- Primeiro fechar a matriz de afinidades e prioridades; verificar interação com passivas.
-- Auditar `PressTurnSystem` existente, comparar os outcomes `Normal/Pass/Bonus/Penalty/EndPhase` com regras documentadas e só mudar incompatibilidades provadas.
-- Não trocar o sistema inteiro de turnos automaticamente.
-**Testes:** tabela afinidade×categoria×passiva e transições completas de Press Turn, multi-target, erro/crit/weak/null/repel/drain.
-**Pronto quando:** todas as transições e efeitos de turnos têm resultado especificado e testado.
+## Fase 5 — Afinidades e Press Turn (concluída em Linux)
+- Policy pura de resolução de prioridade preserva a ordem observada: barrier → ward → Pierce elegível. Barrier produz repel; ward sobrepõe o resultado para null; Pierce converte resist/null/drain em normal apenas para dano físico/híbrido e continua sem atravessar repel. Almighty não aciona as barreiras.
+- Multiplicador: weak 1.5; resist 0.5 exceto `ignoreResistance`; normal 1. Null é bloqueio de fluxo, repel reflete e termina fase, drain cura e aplica penalty. Efeitos de affinity elemental especial e passivas de defesa continuam em `TeamBattleController::affinity`.
+- `PressTurnSystem` não teve transições substituídas. O policy combina o outcome mais severo na resolução multi-target/hits; tabelas testam transições validas e integração com weak/reflection/null/drain/miss/critical. Sem fonte local que confirme a tabela exata de ícones, números/combinações continuam política DSP preservada do core.
+**Pronto quando:** regra e transições especificadas/testadas, tabela de afinidade cobre escopo e suite Linux integral passa. CTest final desta retomada: 65/65 aprovados, 0 falhas/omissões, 2.404,16 s; roster 266/266 (log `build-linux/Testing/Temporary/LastTest.log`). Windows não testado.
 
-## Fase 6 — Buffs, debuffs e estados
-- Abranger stage/cap/multiplicador, duração, empilhamento, expiração, Dekaja/Dekunda, War Cry/Fog Breath/Taunt/Debilitate.
-- Integrar estados confirmados: poison, panic, charm, bind, mute, sleep, shock, freeze etc.; validar recuperação, bloqueio de ação e afinidade.
-- Rever itens existentes que alteram stats.
-**Testes:** limites, refresh/stack, remoção, resistência, morte/troca/fim de luta e efeito em IA.
-**Pronto quando:** nenhuma condição/modificação vaza entre batalhas indevidamente.
+## Fase 6 — Buffs, debuffs e estados (concluída no Linux)
+- Helpers puros e compartilhados cobrem soma saturada de stage, cap -4..+4, multiplicador e duração DSP de condições; integrações aplicam os helpers a buffs de equipe, evasão/defesa pessoais, dano, itens, status, sleep autoaplicado e berserk.
+- Stages empilham até o cap. Dekaja (`clearPositive`) remove bônus do oponente; Dekunda (`clearNegative`) remove penalidades dos aliados. War Cry, Fog Breath, Taunt e Debilitate usam os mesmos stages. Os skillDetails e itens locais não declaram duração numérica de stage, então eles duram até limpeza ou fim da batalha; o guia geral só corrobora que buffs podem precisar de renovação.
+- Status expira após a ação completa do portador. Um estado de um turno ainda bloqueia/desvia a ação e poison aplica seu tick antes de remover. Poison/sleep usam 3–9 turnos do RNG injetado; absence=2, curse/berserk=3, panic/charm=2, stone indefinido até remoção e os demais estados um turno, salvo duração própria de item.
+- Imunidades e weak/resist/null de estado usam affinity específica, grupos mind/nerve e passiva `pulso de ferro`; `cleanse` remove estados listados no detalhe. Itens de stage usam soma saturada e o mesmo cap. `start` limpa o estado do encontro anterior.
+**Testes:** alvo independente `nocturne-phase6-policies` cobre limites/extremos de stage, multiplicador, durações e poison integrado de um turno; `core` cobre escopo/refresh de condições e comportamento fora da batalha.
+**Pronto quando:** condições e modificadores permanecem limitados ao encontro e expiram/limpam segundo os contratos DSP; timer de stage sem dado ou fonte verificável não é inventado.
 
-## Fase 7 — Catálogo de habilidades e animações
+## Fase 7 — Catálogo de habilidades e animações (concluída no Linux)
 - Auditar campos reais: id/nome, tipo/elemento, potência, custo, alvo, hit/crit, hits, efeito/status, chance/unlock e animação.
 - Preservar nomes/rotas que dão suporte aos personagens. Sem Magatama.
 **Testes:** validar todas as skills e referências, aliases, unlock, animação e efeitos.
-**Pronto quando:** entradas são executáveis ou exceções têm diagnóstico e teste.
+**Entregue:** loader rejeita efeito não suportado e `nocturneUnsupported` em habilidade ativa; 419 passivas marcadas seguem explícitas. A auditoria de catálogo, unlocks, efeitos declarados, rotas/animações e o alvo novo de contrato passaram nos testes direcionados; a suíte integral Linux passou 67/67. IDs e animações existentes foram preservados.
+**Pronto quando:** entradas são executáveis ou exceções têm diagnóstico e teste. Counter e demais passivas marcadas são exceções intencionais documentadas, não regras originais implementadas.
 
-## Fase 8 — Elenco SMT Nocturne e progressão
+## Fase 8 — Elenco SMT Nocturne e progressão (concluída no escopo das fontes disponíveis)
 - Revisar fichas comuns, versões inimigas/chefes e múltiplas aparições; validar níveis/atributos/skills/afinidades.
 - Confrontar números dos docs e marcar divergências.
 **Testes:** auditoria do catálogo todo e cenários representativos de progressão/chefe.
-**Pronto quando:** inconsistências são corrigidas ou justificadas em DECISIONS.
+**Inventário confirmado:** 266 arquivos ativos; 197 declaram `nocturneSource` (177 `compendium`, 15 `internal_boss`, 4 `internal_auxiliary`, 1 `protagonist_existing`), e 69 não têm essa referência. `minLevel` dessas 197 fichas vai de 1 a 99. As categorias registram proveniência declarada, não provam fidelidade. O catálogo inteiro permanece sujeito aos contratos JSON já cobertos por `character-definitions`, `catalog-audit` e `nocturne-roster`.
+**Confrontos disponíveis:** BEST lista Pixie inimiga no level 2, igual à ficha DSP `minLevel: 2`. BEST não informa level do boss Matador (`?`); a ficha DSP level 30 é `compendium`, não confirmação de boss. ENC diferencia Thor (HP/MP 2000/3000 e 8000/3000) e Dante (2400/3000 e 5000/3000); policy e integração usam os dois perfis de vitals por ordinal de aparição. Nenhum level é derivado desses HP.
+**Limite registrado:** os guias disponíveis não apresentam fichas completas por aparição para todo o elenco, nem base uniforme para provar todos os stats/skills DSP. Valores sem confronto específico permanecem DSP e documentados; não são rotulados como originais. Mudanças de elenco amplo aguardam dado rastreável, em vez de inventar correções.
+**Pronto quando:** perfis observáveis no catálogo são inventariados, divergências suportadas são corrigidas ou justificadas, perfis distintos com dado suficiente têm representação e teste. Cumprido com a policy Thor/Dante e regressões de catálogo existentes; Windows não validado.
 
-## Fase 9 — Crossovers
+## Fase 9 — Crossovers (concluída em Linux)
 - Adaptar todos a XP, stats, afinidades, skills e regras compartilhadas; equivalentes Nocturne são referência possível, não conversão automática.
 - Preservar identidade e animações, sem inflar artificialmente.
 **Testes:** invariantes de catálogo, amostras por franquia, combate misto, save e simulação.
-**Pronto quando:** todos usam o contrato comum e exceções têm motivo.
+**Entregue:** novo teste percorre os 69 JSON sem `nocturneSource`, verifica stats/affinities/skills e contrato de progressão comuns, inicia batalha mista Mario/Steve vs Pixie/Imp, escolhe ação física e confirma identidade/HP no round-trip do save. O catálogo geral continua coberto pelos contratos existentes. Sem guias crossover rastreáveis, a decisão D-026 preserva níveis/kits DSP e elimina tuning ou proteção oculta por franquia.
+**Pronto quando:** todos usam o contrato comum e exceções têm motivo. Cumprido no runtime atual e nos invariantes exercitados; Windows não testado.
+**Validação Linux final:** build completo após o alvo crossover passou; `ctest -N` contou 69 e `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou 69/69, 0 falhas, skips ou omissões, em 2.499,71 s. `roster-rendering` aprovou 266/266 em 1.825,82 s. Uma execução anterior teve falha transitória de `revive-no-summon`; o teste existente passou isolado, no par com `rendering-smoke` e nas duas integrais seguintes. Windows não testado.
 
-## Fase 10 — Encontros, campanha e bosses
-- Usar nível do Demi-Fiend para seleção, não composição da equipe; considerar força de inimigo e grupo, progressão e requisito de chefe.
-- Não proteger de resistências/weakness inconvenient e não ajustar ocultamente a favor do player.
-- Definir tratamento de ausência de candidato sem encontro impossível e manter sequência de chefes.
-**Testes:** limites de level, distribuição com seed, composição de grupo, bloqueios, chefes e campanha inicial/média/final.
-**Pronto quando:** progressão é coerente, reproduzível e não softlocka.
+## Fase 10 — Encontros, campanha e bosses (concluída em Linux com aproximações DSP)
+- Espécie: banda do level Demi-Fiend -8/+3 e fallback ao mais próximo, sem ler composição da equipe.
+- Quantidade: policy pura por faixas de level (níveis 1–25: 1; 26–50: 2; 51–75: 3; 76–99: 4), limitada por slots globais.
+- Força coletiva: soma de níveis inimigos limitada a `DF level × requested count`; fallback esparso para uma espécie válida mais próxima se nenhuma cabe. Serviço seleciona até quatro aliados e summons em equipe adversária separada.
+- Progressão de campanha não tem geografia no DSP. Level é proxy e `bossUnlocks` filtra bosses aleatórios bloqueados. Sequências e vitórias de boss permanecem integradas aos cenários desktop já existentes.
+- Não se inspeciona composição, atributos ou afinidades do jogador para proteger a luta ou escolher inimigos; fraquezas e resistências permanecem dados de combate. Isso evita adaptação oculta favorável ao jogador.
+**Aproximação:** curva de quantidade e orçamento coletivo são decisões DSP, sem odds equivalentes confirmadas nos guias. Precisam de simulação de campanha F14. Ausência de mapa/região DSP impede usar localizações do guia; não se inventa uma região.
+**Testes:** policy cobre extremos, fallback, orçamento e RNG bounded; 120.000 amostras com seed fixa ficaram dentro da tolerância absoluta 700. Cenários existentes de progressão e bosses também passaram. Build completo final passou; CTest integral após a implementação final: **70/70**, 0 falhas/skips/omissões, 2.869,85 s. `roster-rendering` 266/266 em 2.158,45 s.
+**Pronto quando:** política não usa composição para escolher inimigos/quantidade, não produz grupo vazio com pool válido e mantém bloqueios/sequências de boss. Cumprido no runtime DSP. A falta de região/campanha espacial conectada e a curva aproximada seguem explícitas para a F14. Windows não testado.
 
-## Fase 11 — Compêndio, morte/revive e persistência
-- Somente desbloqueado/vivo/disponível pode ser invocado; derrota bloqueia até reviver.
-- Migrar save; preservar XP, level, stats, skills e desbloqueios.
-- Resolver via regra explícita recuperação após derrota; sem fusão.
-**Testes:** transições, tentativas inválidas, saves antigos, round-trip, restart e recuperação de progressão.
-**Pronto quando:** sem perda silenciosa ou bloqueio permanente.
+## Fase 11 — Compêndio, morte/revive e persistência (concluída em Linux)
+- Service bloqueia summon de espécie com instância derrotada sem instância viva; boss locks continuam aplicados. Boss já desbloqueado permanece disponível apesar do snapshot temporário derrotado. `revive ID` recupera personagem salvo sem apagar derrota do save.
+- Saves preservam instâncias com HP 0. `DemonManager::revive` mantém ID, level, XP, level gains, MP e stats derivados; rejeita alvo vivo, ID desconhecido, exorcismo e taxa não positiva/não finita.
+- Revive em batalha mantém nova ID após exorcismo visual e copia progressão; revive por interação exige slot e copia level, XP, MP e charged state. Nenhuma fusão.
+- Teste independente cobre filtro, locks, duplicata viva, derrota→save/restore→revive, limites e progressão. Testes existentes não foram editados.
+**Validação Linux:** build completo sem trabalho pendente; CTest integral 71/71, sem falhas/skips/omissões, 2.460,34 s; roster 266/266 em 1.772,44 s; `DSP_ROSTER_FILTER` ausente. Windows não testado.
 
-## Fase 12 — IA inimigos comuns
-- Aplicar NON existente sem preencher lacunas por engenharia reversa nova; condições, prioridade, peso, rejeição, target e fallback.
-- Incorporar recurso, skill, status, afinidade e comportamento particular; não tornar todos perfeitamente inteligentes.
-**Testes:** RNG fixo, prioridade, ponderação, skill inválida, falta de SP, status e fallback.
-**Pronto quando:** comportamento rastreável e determinístico nos fixtures.
+## Fase 12 — IA inimigos comuns (concluída como aproximação DSP; NON exato indisponível)
+- Runtime avalia candidatos por custo, HP/MP, status, afinidade, stages, efeito, tática attack/support e fallback pass; seleciona por pesos derivados dos scores e RNG do encontro.
+- Novo teste independente `nocturne-non-weight-policy` cobre fronteiras, pesos inválidos, entradas duplicadas, proporção 1:3 em 120.000 amostras com seed fixa (±700, cerca de 4,7 desvios-padrão) e integração DSP com RNG reproduzível, skills sem MP e tática attack contra cura.
+- O relatório não contém pares de condição/Ação, tabelas de peso, ordem de tabela, seletores ou fallback executáveis NON. A escolha DSP score-weighted é fallback próprio documentado por D-029 e não alegação de equivalência.
+**Aceitação DSP:** seleção reprodutível, recurso/skill/tática/alvo e fallback cobertos. Build completo `cmake --build build-linux -j"$(nproc)"` passou (`ninja: no work to do`); `ctest --test-dir build-linux -N` listou 72; `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou **72/72**, 0 falhas/skips/omissões, 2.413,65 s. A saída confirmou `roster-rendering` 266/266 em 1.708,20 s; catálogo ativo tinha 266 JSON e filtro estava ausente. Fidelidade NON permanece fora do escopo validável porque tabelas executáveis não estão disponíveis. Windows não testado.
 
-## Fase 13 — IA chefes
+## Fase 13 — IA chefes (dados AISCR executáveis ausentes)
 - Aplicar dados existentes de abertura, fase, HP, reação, summon e seleção de alvo.
 - Usar matriz AISCR já reportada; lacunas viram aproximação documentada.
+- O resumo lista quatro chefes e cobertura histórica de um módulo independente, mas não inclui as sequências nem o código/catálogos; esses números não são cobertura do DSP.
 **Testes:** por chefe/fase/condição, sequência, escolha de alvo e fallback.
-**Pronto quando:** cobertura declarada não excede cenários realmente exercitados.
+**Pronto quando:** cobertura declarada não excede cenários realmente exercitados. Auditoria iniciada em 2026-12-22: o relatório descreve quatro chefes parcialmente executados (Baal Avatar, Ahriman, Noah e Kagutsuchi), mas não contém sequências, thresholds ou IDs; o guia solo é observação comunitária e não fornece tabelas AISCR executáveis. A fase permanece bloqueada para comportamento específico fiel até disponibilização dos artefatos já produzidos. Prosseguir somente com testes/integrações DSP independentes sustentáveis pelas fontes existentes; não inventar script de chefe.
 
 ## Fase 14 — Balanceamento/simulação
 - Definir metas de taxa de vitória, duração, consumo de recursos e ritmo de unlock após baseline.

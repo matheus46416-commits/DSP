@@ -4,9 +4,9 @@ Esta pasta documenta a evolução incremental do sistema já existente do DSP pa
 
 ## Estado
 - Branch: `shared-desktop-renderer`.
-- HEAD auditado: `6031cbeb66ec1986d482acbb8990dd94a502415e`.
-- Fase 0: inventário estático registrado; baseline de execução local ainda pendente.
-- Nenhuma mecânica alterada.
+- HEAD confirmado em 2026-12-22: `988ddc7576ec0554846ea7716246732df0985049` (F11 publicado).
+- Fase 0: inventário documentado; resultados de display indisponível são históricos. Na validação Linux final desta retomada, CTest integral passou 65/65, incluindo `roster-rendering` em 1.748,29 s; tempo total 2.404,16 s. O log reporta 266/266 fichas renderizadas.
+- A reconstrução está em progresso. Fases 1–10 estão concluídas no Linux dentro das regras e aproximações registradas; Fase 10 separa aliados/inimigos, limita quantidade e soma de níveis por política DSP baseada no level do Demi-Fiend. Validação integral Linux após a implementação final: 70/70 testes, roster 266/266 em 2.158,45 s, 2.869,85 s total. Fase 11 concluída em Linux: derrota persistida, espécies dead-only bloqueadas, revive e XP preservados; CTest integral passou 71/71 e roster 266/266. Fase 12 concluída como aproximação DSP: IA comum pontua candidatos e os amostra com RNG injetado; CTest integral passou 72/72 (2.413,65 s), roster 266/266 (1.708,20 s). Fase 13 iniciada com auditoria AISCR: os resumos locais não incluem sequências executáveis dos quatro chefes mencionados. O marcador das passivas counter continua não implementado por decisão rastreada. Windows não foi testado.
 
 ## Índice
 - [ROADMAP](ROADMAP.md) — fases dependentes e portões de conclusão.
@@ -15,7 +15,7 @@ Esta pasta documenta a evolução incremental do sistema já existente do DSP pa
 - [SOURCES](SOURCES.md) — fontes e rastreabilidade.
 - [DECISIONS](DECISIONS.md) — decisões e aproximações.
 - [TEST_PLAN](TEST_PLAN.md) — cobertura e critérios objetivos.
-- [references/nocturne_reverse_engineering_dsp.md](references/nocturne_reverse_engineering_dsp.md) — relatório prévio de engenharia reversa relevante principalmente à IA.
+- [references/nocturne_reverse_engineering_dsp.md](references/nocturne_reverse_engineering_dsp.md) — resumo de achados NON/AISCR e seus limites; não inclui os dados executáveis/tabelas completos.
 
 ## Regras para continuar
 1. Ler este arquivo, ROADMAP, PROGRESS e DECISIONS.
@@ -23,5 +23,5 @@ Esta pasta documenta a evolução incremental do sistema já existente do DSP pa
 3. Usar o código como verdade para o estado atual e fontes fornecidas para orientar regras pretendidas.
 4. Marcar cada item como fato do código, informação de guia, observação comunitária, aproximação ou decisão DSP.
 5. Não continuar engenharia reversa nem depender de pesquisa externa.
-6. O usuário compila/executa localmente e envia logs; não afirmar validação sem evidência.
+6. Registrar comandos e resultados efetivamente observados; baseline informado pelo usuário permanece evidência histórica, separado da execução neste ambiente.
 7. Não alterar expectativas de teste só para obter passe.
