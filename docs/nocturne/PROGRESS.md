@@ -2,9 +2,9 @@
 
 ## Estado
 - Última fase concluída: Fase 14 — amostras determinísticas de combate/microcampanha concluídas no escopo simulável.
-- Fase atual: Fase 15 — aceitação Linux concluída; Windows/manual pendentes.
+- Fase atual: Fase 15 — Linux aprovado; Windows nativo bloqueado por falta de toolchain neste ambiente; inspeção manual pendente.
 - Branch: `shared-desktop-renderer`
-- Estado confirmado antes do commit F14: branch `shared-desktop-renderer`, HEAD local/remoto F13 `73c2cf213a8c591c1fe4a07124c7ac7786c8ac89`; alterações F14 e atualizações documentais ainda locais.
+- Estado confirmado antes do commit F14: branch `shared-desktop-renderer`, HEAD local/remoto F14 `042c0f4f20ca55d5b06dae2939436f4e0c73b12a`; F14 publicado. A validação Linux de F15 foi concluída, mas Windows nativo segue bloqueado.
 - Fases 1–14 estão concluídas em Linux dentro do escopo coberto, com as aproximações/lacunas AISCR e campanha ampla registradas; F12 é aproximação e não alegação de equivalência NON. Fases 1–8 estão concluídas em Linux. F8 build passou; CTest integral 68/68 sem skips/omissões em 2.412,65 s; `roster-rendering` 266/266 em 1.758,20 s. Windows não foi testado.
 - `catalog/characters/DemiFiend.json`, outros arquivos locais e artefatos untracked foram preservados; nenhum entrou no commit F8.
 - CI de GitHub Actions para este commit: não consultado nesta execução; não inferir resultado.
@@ -145,4 +145,4 @@ Registrar a saída sem editar expectativas para esconder falhas. Para Windows, r
 - `nocturne-campaign-balance` passou 1/1 em 17,72 s; execução direta produziu 32 combates espelhados, 16/16 vitórias com iniciativa alternada, média de 25 ações. O teste também completou 8/8 microcampanhas (32 encontros), média de 3 ações; sample de early game, não alegação de equilíbrio de campanha inteira.
 - Não alterei stats/pesos de produção porque o cenário seedado concluiu sem assimetria de lado; o teste explicita limites de generalização.
 - F15: build completo passou (111 passos); `ctest -N`=74; integral `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou **74/74**, 0 falhas/skips/omissões, **2.482,64 s**. Roster `266/266 passed` em 1.742,07 s; 266 JSON ativos; filtro ausente.
-- Uma integral anterior (73 testes) falhou em `herobrine-visibility-recovery` na checagem de borda do item; isolado passou em 34,35 s; integral final passou em 34,02 s. Nenhum teste existente foi modificado. Windows e manual de usuário não testados.
+- Uma integral anterior (73 testes) falhou em `herobrine-visibility-recovery` na checagem de borda do item; isolado passou em 34,35 s; integral final passou em 34,02 s. Nenhum teste existente foi modificado. Windows nativo e manual de usuário não testados. Não há `x86_64-w64-mingw32-g++` nem toolchain Windows; Wine está instalado, mas não prova compatibilidade nativa.

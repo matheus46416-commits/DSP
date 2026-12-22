@@ -112,11 +112,11 @@ Policies puras cobrem custo HP, cura, hit chance, crítico, multi-hit, variaçã
 - Limite: isso cobre microcampanha de early game e combates simétricos, não a campanha inteira, economia de itens/loja, todos os chefes ou toda a curva até level 99. O DSP não oferece uma rota de campanha simulável de ponta a ponta no harness atual; F13 também não tem AISCR executável. Não afirmar balanceamento integral de campanha.
 **Pronto no escopo exercitável:** as amostras fixas concluem e não apresentam viés de lado quando iniciativa é alternada; lacunas amplas ficam explícitas e são classificadas no F15.
 
-## Fase 15 — Aceitação multiplataforma (iniciada)
+## Fase 15 — Aceitação multiplataforma (Linux concluído; Windows bloqueado)
 - Linux, 2026-12-22: build integral passou (111 passos); CTest enumerou 74 e executou todos, **74/74 aprovados**, 0 falhas/skips/omissões, 2.482,64 s. Roster integral: `266/266 passed`; catálogo ativo tem 266 fichas; `DSP_ROSTER_FILTER` ausente.
 - Uma integral anterior de 73 testes teve falha isolada em `herobrine-visibility-recovery` ao verificar a posição do item. A repetição isolada passou e a integral final aprovou o mesmo teste; nenhuma expectativa foi modificada.
-- Windows e validação manual de usuário não foram executados neste ambiente. São pendências explícitas da aceitação multiplataforma; os contratos/build compartilhados foram validados apenas em Linux.
-**Pronto no ambiente atual:** checklist de requisitos classificado e nenhuma falha Linux restante. Windows/manual ficam adiados até ambiente correspondente.
+- Windows nativo e validação manual de usuário não foram executados neste ambiente. `wine` existe, mas não há `x86_64-w64-mingw32-g++` ou toolchain Windows; não é possível produzir/validar aqui um build nativo. Os contratos/build compartilhados foram validados apenas em Linux.
+**Estado:** checklist Linux aprovado. F15 e roadmap global permanecem incompletos até validação nativa Windows e inspeção manual em ambiente correspondente.
 
 ## Portões
 Cada fase exige documentação, testes específicos, regressões relevantes, log local analisado e update de PROGRESS. Mudança de teste só quando comportamento anterior foi deliberadamente substituído e motivo foi anotado. IA não alega compilação/teste local sem evidência do comando.

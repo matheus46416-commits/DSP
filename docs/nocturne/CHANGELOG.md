@@ -46,3 +46,9 @@
 - Teste novo cobre 32 duelos simétricos com iniciativa alternada (16 vitórias por lado; média 25 ações) e oito microcampanhas de quatro encontros (8/8 completas; média 3 ações/encontro). Nenhum dado de produção foi ajustado sem evidência.
 - Linux integral após os alvos F13/F14: build passou; CTest 74/74, 2.482,64 s; roster 266/266 em 1.742,07 s. Windows/manual pendentes.
 - Fase 15 iniciada com a aceitação Linux concluída e pendências multiplataforma registradas.
+
+
+## Fase 15 — aceitação Linux registrada
+- Build Linux e CTest integral passaram: 74/74, zero falhas/skips/omissões, 2.482,64 s; `roster-rendering` passou 266/266 e o filtro estava ausente.
+- Windows nativo não foi validado: ambiente sem toolchain MinGW/Windows. Wine disponível não é evidência de teste nativo. A fase e o roadmap permanecem abertos para essa validação e inspeção manual.
+- F14 publicada em `042c0f4f20ca55d5b06dae2939436f4e0c73b12a`; este registro é documental e não altera código/testes.

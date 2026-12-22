@@ -20,11 +20,11 @@ Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testa
 | F12 IA comum | helper ponderado com RNG fixo; integração de recursos/tática/alvos, condições e fallback DSP; NON original sem tabelas | concluída como aproximação DSP; build passou; CTest integral 72/72, 0 falhas/skips/omissões, 2.413,65 s; roster 266/266 em 1.708,20 s; filtro ausente |
 | F13 chefe IA | fallback comum para Baal Avatar/Ahriman/Noah/Kagutsuchi: ação desbloqueada, recurso, alvo; aberturas/fases/AISCR não disponíveis | `nocturne-boss-ai-fallback` passou direcionado 1/1; não cobre sequências AISCR especiais que não foram fornecidas |
 | F14 balance | 32 duelos espelhados com iniciativa alternada; 8 microcampanhas × 4 encontros; ações, HP/MP e término | 16/16 vitórias no duel sample; 8/8 microcampanhas completas; 32/32 encounters; limites de escopo documentados |
-| F15 aceitação | Linux integral e roster completo; Windows e manual quando disponível | Linux 74/74 e roster 266/266; Windows/manual explicitamente pendentes |
+| F15 aceitação | Linux integral e roster completo; Windows e manual quando disponível | Linux 74/74 e roster 266/266; Windows nativo bloqueado (sem toolchain) e manual pendente |
 
 ## Ambiente atual
 - Há display X11 disponível (`DISPLAY=:0.0`) e os testes desktop rodam; GTK emite avisos de temas, sem impedir a execução.
-- Windows não testado nesta sessão.
+- Windows nativo não testado: ambiente Linux sem `x86_64-w64-mingw32-g++`/toolchain Windows. `wine` está presente, mas não conta como validação nativa.
 
 ## Execução desta sessão (2026-12-21)
 - `cmake --build build-linux -j2`: passou; compilou e vinculou os alvos afetados.
