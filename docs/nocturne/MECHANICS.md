@@ -145,3 +145,9 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 - Fato do runtime: não existe roteador AISCR ou scriptid reconhecido em `CombatAI`/TeamBattleController local.
 - Decisão DSP: usar a mesma policy comum para fichas sem dados especiais, com validação de ação, custo e alvo; não inferir comportamento original dos nomes ou estatísticas. `nocturne-boss-ai-fallback` passou em 1/1 no Linux.
 - AISCR específico segue indisponível sem sequências e catálogos do módulo externo, então nenhum comportamento por fase é alegado.
+
+
+## Fase 14 — medidas de balanceamento DSP
+- `nocturne-campaign-balance` usa seeds fixas e combate real do core, não um modelo numérico separado. Em 32 duelos idênticos de 4v4, o lado com +10 de speed alterna; observou 16 vitórias de cada lado e média de 25 ações. Isso mede paridade desse fixture, não odds globais nem percepção de dificuldade.
+- O micropercurso usa Demi-Fiend, Jack Frost e Pixie em oito seeds, contra Pixie/Preta/Kodama/Shikigami, um oponente por encontro conforme a faixa inicial da policy. As oito sequências de quatro combates completaram; média de 3 ações por encontro. Não há recuperação entre os encontros.
+- Stats/custos de JSON ficam sem alteração, pois a amostra não encontrou falha. Evidência limitada ao catálogo e à composição informados; campanha completa e level 99 não foram simulados.

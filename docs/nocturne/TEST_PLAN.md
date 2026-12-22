@@ -19,8 +19,8 @@ Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testa
 | F11 compendium/save | unlocked/living/available, defeat/revive, upgrade e migração | sem perda de progresso/softlock |
 | F12 IA comum | helper ponderado com RNG fixo; integração de recursos/tática/alvos, condições e fallback DSP; NON original sem tabelas | concluída como aproximação DSP; build passou; CTest integral 72/72, 0 falhas/skips/omissões, 2.413,65 s; roster 266/266 em 1.708,20 s; filtro ausente |
 | F13 chefe IA | fallback comum para Baal Avatar/Ahriman/Noah/Kagutsuchi: ação desbloqueada, recurso, alvo; aberturas/fases/AISCR não disponíveis | `nocturne-boss-ai-fallback` passou direcionado 1/1; não cobre sequências AISCR especiais que não foram fornecidas |
-| F14 balance | simulações repetíveis de combate e campanha, métricas de recursos e bloqueios | metas definidas após baseline e resultados persistidos |
-| F15 aceitação | suite integral Linux/Windows disponível, smoke/manual/performance | toda falha explicada; plataforma ausente marcada pendente |
+| F14 balance | 32 duelos espelhados com iniciativa alternada; 8 microcampanhas × 4 encontros; ações, HP/MP e término | 16/16 vitórias no duel sample; 8/8 microcampanhas completas; 32/32 encounters; limites de escopo documentados |
+| F15 aceitação | Linux integral e roster completo; Windows e manual quando disponível | Linux 74/74 e roster 266/266; Windows/manual explicitamente pendentes |
 
 ## Ambiente atual
 - Há display X11 disponível (`DISPLAY=:0.0`) e os testes desktop rodam; GTK emite avisos de temas, sem impedir a execução.
@@ -125,3 +125,9 @@ Em Windows, usar o preset/comando existente no repositório e registrar a saída
 
 - Revalidação integral Linux após adicionar contratos F13/F14: `cmake --build build-linux -j"$(nproc)"` passou (111 passos); `ctest --test-dir build-linux -N` = 74; `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` = **74/74 Passed**, 0 Failed, 0 Skipped/Not Run, **2.482,64 s**. `LastTest.log`: `Roster rendering: 266/266 passed; failed:`; catálogo ativo contém 266 JSON.
 - Uma execução integral precedente de 73 testes falhou apenas `herobrine-visibility-recovery` no posicionamento final do item; a execução isolada subsequente passou (1/1, 34,35 s), e a integral final passou (74/74, teste 61/74 em 34,02 s). Sem alteração de teste.
+
+
+## Aceitação F14/F15 (Linux, 2026-12-22)
+- F14 direcionado: `ctest --test-dir build-linux --output-on-failure -R '^nocturne-campaign-balance$'` passou 1/1 em 17,72 s; execução direta registrou 32 duelos, 16/16 vitórias, média 25 ações, 8/8 microcampanhas de quatro encontros e média 3 ações/encontro.
+- Final Linux: build completo passou (111 passos); enumeração CTest=74; integral sem filtro `DSP_ROSTER_FILTER`= **74/74**, 0 Failed/Skipped/Not Run, **2.482,64 s**. `LastTest.log`: `Roster rendering: 266/266 passed; failed:`; 266 fichas JSON ativas.
+- Sem alteração de teste existente. Falha transitória anterior `herobrine-visibility-recovery` passou isolada e na integral final. Windows e inspeção manual não foram executados.

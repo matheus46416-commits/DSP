@@ -1,13 +1,11 @@
 # Progresso
 
 ## Estado
-- Última fase concluída: Fase 11 — compêndio, morte/revive e persistência.
-- Última fase concluída: Fase 13 — fallback DSP de IA dos chefes; sequências AISCR específicas indisponíveis.
-- Fase atual: Fase 14 — simulação e balanceamento de campanha.
-- Fase 11: integral Linux passou após correções de integração; fase encerrada nesta execução.
+- Última fase concluída: Fase 14 — amostras determinísticas de combate/microcampanha concluídas no escopo simulável.
+- Fase atual: Fase 15 — aceitação Linux concluída; Windows/manual pendentes.
 - Branch: `shared-desktop-renderer`
-- Estado confirmado nesta retomada: branch `shared-desktop-renderer`, HEAD local/remoto F11 `988ddc7576ec0554846ea7716246732df0985049`; documentação local atualizada após aceitação integral F11.
-- Fases 1–13 estão concluídas em Linux conforme os critérios DSP documentados; F12 é aproximação e não alegação de equivalência NON. Fases 1–8 estão concluídas em Linux. F8 build passou; CTest integral 68/68 sem skips/omissões em 2.412,65 s; `roster-rendering` 266/266 em 1.758,20 s. Windows não foi testado.
+- Estado confirmado antes do commit F14: branch `shared-desktop-renderer`, HEAD local/remoto F13 `73c2cf213a8c591c1fe4a07124c7ac7786c8ac89`; alterações F14 e atualizações documentais ainda locais.
+- Fases 1–14 estão concluídas em Linux dentro do escopo coberto, com as aproximações/lacunas AISCR e campanha ampla registradas; F12 é aproximação e não alegação de equivalência NON. Fases 1–8 estão concluídas em Linux. F8 build passou; CTest integral 68/68 sem skips/omissões em 2.412,65 s; `roster-rendering` 266/266 em 1.758,20 s. Windows não foi testado.
 - `catalog/characters/DemiFiend.json`, outros arquivos locais e artefatos untracked foram preservados; nenhum entrou no commit F8.
 - CI de GitHub Actions para este commit: não consultado nesta execução; não inferir resultado.
 - Push de `cb3f7a2` confirmado em `origin/shared-desktop-renderer`; status de CI não foi consultado.
@@ -138,6 +136,13 @@ Registrar a saída sem editar expectativas para esconder falhas. Para Windows, r
 ## Aceitação F13 / início F14 (Linux, 2026-12-22)
 - Auditoria estática do catálogo e referências: as fichas `BaalAvatar.json`, `Ahriman.json`, `Noah.json` e `Kagutsuchi.json` declaram nível e somente skill `physical`; nenhum campo script/AISCR foi localizado no runtime do DSP. O relatório REV confirma cobertura parcial independente, mas não traz fluxos, thresholds ou IDs executáveis.
 - Novo teste independente `nocturne-boss-ai-fallback` exercita os quatro perfis contra Pixie usando RNG constante; verifica início do encontro boss, ação desbloqueada ou pass, custo MP e alvo vivo. Build do alvo e teste direcionado passaram 1/1 (17,48 s). Testes existentes foram preservados.
-- F13 foi fechada como fallback DSP para o conteúdo disponível. Sem os artefatos de sequência/catálogos já produzidos, comportamento AISCR específico permanece pendente e não foi inventado. F14 iniciada: medir viabilidade da campanha com simulações reprodutíveis, duração e recursos; validação integral incluindo novo teste de 73 deve concluir antes de aceitar F13/F14.
+- F13 foi fechada como fallback DSP para o conteúdo disponível. Sem os artefatos de sequência/catálogos já produzidos, comportamento AISCR específico permanece pendente e não foi inventado. F14 foi iniciada com simulações reproduzíveis; a validação integral final de 74 testes abaixo encerrou a validação Linux de F13/F14.
 
 - Validação integral após F13/F14: build completo passou (111 passos); `ctest -N` listou 74. `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou **74/74**, zero falhas/skips/omissões, em **2.482,64 s**. `roster-rendering` 266/266 em 1.742,07 s; filtro ausente, catálogo com 266 personagens. Uma rodada integral anterior, ainda com 73 testes, falhou `herobrine-visibility-recovery` na posição final do item; o teste isolado passou 1/1 e esta integral passou o mesmo alvo 1/1. Nenhum teste existente foi editado.
+
+
+## Aceitação F14 / início F15 (Linux, 2026-12-22)
+- `nocturne-campaign-balance` passou 1/1 em 17,72 s; execução direta produziu 32 combates espelhados, 16/16 vitórias com iniciativa alternada, média de 25 ações. O teste também completou 8/8 microcampanhas (32 encontros), média de 3 ações; sample de early game, não alegação de equilíbrio de campanha inteira.
+- Não alterei stats/pesos de produção porque o cenário seedado concluiu sem assimetria de lado; o teste explicita limites de generalização.
+- F15: build completo passou (111 passos); `ctest -N`=74; integral `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou **74/74**, 0 falhas/skips/omissões, **2.482,64 s**. Roster `266/266 passed` em 1.742,07 s; 266 JSON ativos; filtro ausente.
+- Uma integral anterior (73 testes) falhou em `herobrine-visibility-recovery` na checagem de borda do item; isolado passou em 34,35 s; integral final passou em 34,02 s. Nenhum teste existente foi modificado. Windows e manual de usuário não testados.

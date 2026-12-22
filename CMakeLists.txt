@@ -276,6 +276,11 @@ target_link_libraries(dsp-nocturne-boss-ai-fallback-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-nocturne-boss-ai-fallback-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME nocturne-boss-ai-fallback COMMAND dsp-nocturne-boss-ai-fallback-tests)
 
+add_executable(dsp-nocturne-campaign-balance-tests tests/nocturne_campaign_balance_tests.cpp)
+target_link_libraries(dsp-nocturne-campaign-balance-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-nocturne-campaign-balance-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-campaign-balance COMMAND dsp-nocturne-campaign-balance-tests)
+
 add_executable(dsp-nocturne-crossover-contract-tests tests/nocturne_crossover_contract_tests.cpp)
 target_link_libraries(dsp-nocturne-crossover-contract-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-nocturne-crossover-contract-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")

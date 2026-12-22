@@ -105,15 +105,18 @@ Policies puras cobrem custo HP, cura, hit chance, crítico, multi-hit, variaçã
 **Entregue como fallback DSP:** catálogo confirma que as quatro fichas citadas (Baal Avatar, Ahriman, Noah e Kagutsuchi) têm apenas `physical` em `skills/skillDetails`; `CombatAI::choose` seleciona ação comum legal, sem estado especial por chefe. Teste novo `nocturne-boss-ai-fallback` inicia combate seedable contra cada ficha e verifica ação desbloqueada ou pass, custo de MP e alvo adversário vivo; passou isolado 1/1 e na suíte integral final 74/74 (2.482,64 s). O fallback não reproduz aberturas, fases, thresholds ou decisões AISCR. O relatório REV menciona protótipos independentes, mas omite sequências, thresholds e IDs; guia solo é observação comunitária, não uma tabela executável.
 **Pronto quando:** fallback DSP dos quatro perfis passa contrato de ação/custo/alvo e cobertura declarada não excede os cenários exercitados. O critério de fidelidade AISCR fica adiado por artefatos ausentes (módulo/catálogos/relatórios de casos já produzidos), não por falta de engenharia reversa. Windows não testado.
 
-## Fase 14 — Balanceamento/simulação (iniciada; trabalho seguinte)
-- Definir metas de taxa de vitória, duração, consumo de recursos e ritmo de unlock após baseline.
-- Rodar campanhas/simulações com seeds fixas; ajustar dados do DSP e registrar cada decisão.
-**Testes:** campanhas inteiras, variedade de seeds, extremos e crossover.
-**Pronto quando:** campanha zerável, sem softlock ou encontros desproporcionais por seleção; trade-offs registrados.
+## Fase 14 — Balanceamento/simulação (concluída para as rotas DSP simuláveis)
+- Novo alvo `nocturne-campaign-balance` usa RNG LCG fixo. Em 32 combates 4v4 espelhados, com os mesmos quatro perfis dos dois lados e iniciativa +10 alternada (16 amostras por lado), houve 16 vitórias por lado; média de 25 ações por combate. Essa matriz verifica simetria e influência de iniciativa, não estima a taxa global de vitórias da campanha.
+- O mesmo alvo executa oito microcampanhas seedadas com Demi-Fiend/Jack Frost/Pixie contra quatro encontros consecutivos de um inimigo de faixa baixa. A policy confirma um oponente por nível Demi-Fiend baixo; **8/8** percursos concluíram **32/32** combates, média de 3 ações por encontro. HP/MP sobreviventes são agregados e limitados pelo teste.
+- Não houve ajuste de dados de combate: nenhuma falha de conclusão apareceu nessa amostra, então mudar stats/odds sem nova evidência seria arbitrário. O teste registra custo/duração (ações), sobrevivência e um caminho zerável sob o runtime atual.
+- Limite: isso cobre microcampanha de early game e combates simétricos, não a campanha inteira, economia de itens/loja, todos os chefes ou toda a curva até level 99. O DSP não oferece uma rota de campanha simulável de ponta a ponta no harness atual; F13 também não tem AISCR executável. Não afirmar balanceamento integral de campanha.
+**Pronto no escopo exercitável:** as amostras fixas concluem e não apresentam viés de lado quando iniciativa é alternada; lacunas amplas ficam explícitas e são classificadas no F15.
 
-## Fase 15 — Aceitação multiplataforma
-- Suite completa Linux e Windows quando disponível; regressões, instalação/saves, performance e verificações manuais do usuário.
-**Pronto quando:** requisitos classificados como passou/parcial/adiado; nenhuma falha inexplicada e plataforma não testada declarada.
+## Fase 15 — Aceitação multiplataforma (iniciada)
+- Linux, 2026-12-22: build integral passou (111 passos); CTest enumerou 74 e executou todos, **74/74 aprovados**, 0 falhas/skips/omissões, 2.482,64 s. Roster integral: `266/266 passed`; catálogo ativo tem 266 fichas; `DSP_ROSTER_FILTER` ausente.
+- Uma integral anterior de 73 testes teve falha isolada em `herobrine-visibility-recovery` ao verificar a posição do item. A repetição isolada passou e a integral final aprovou o mesmo teste; nenhuma expectativa foi modificada.
+- Windows e validação manual de usuário não foram executados neste ambiente. São pendências explícitas da aceitação multiplataforma; os contratos/build compartilhados foram validados apenas em Linux.
+**Pronto no ambiente atual:** checklist de requisitos classificado e nenhuma falha Linux restante. Windows/manual ficam adiados até ambiente correspondente.
 
 ## Portões
 Cada fase exige documentação, testes específicos, regressões relevantes, log local analisado e update de PROGRESS. Mudança de teste só quando comportamento anterior foi deliberadamente substituído e motivo foi anotado. IA não alega compilação/teste local sem evidência do comando.

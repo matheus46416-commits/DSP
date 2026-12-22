@@ -41,3 +41,8 @@
 ## Fase 13 — fallback DSP de IA de chefes
 - Teste independente dos quatro chefes citados no resumo AISCR: ação desbloqueada, custo MP e alvo válido via IA comum. Fichas atuais só declaram `physical`; nenhum script original foi inferido.
 - Teste direcionado passou 1/1 em 17,48 s; a integral final Linux passou 74/74 (2.482,64 s), com roster 266/266. AISCR por fase continua sem material executável; Fase 14 de simulação/balanceamento iniciada.
+
+## Fase 14 — balanceamento seedado no escopo disponível
+- Teste novo cobre 32 duelos simétricos com iniciativa alternada (16 vitórias por lado; média 25 ações) e oito microcampanhas de quatro encontros (8/8 completas; média 3 ações/encontro). Nenhum dado de produção foi ajustado sem evidência.
+- Linux integral após os alvos F13/F14: build passou; CTest 74/74, 2.482,64 s; roster 266/266 em 1.742,07 s. Windows/manual pendentes.
+- Fase 15 iniciada com a aceitação Linux concluída e pendências multiplataforma registradas.
