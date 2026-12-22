@@ -1,5 +1,6 @@
 #include "Service.h"
 #include "SimulationPolicies.h"
+#include "BossAppearancePolicy.h"
 #include "DesktopArena.h"
 #include <QDialog>
 #include <QPlainTextEdit>
@@ -101,6 +102,7 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
         manager.limit = std::max(limit, required);
         manager.findSpawnPosition = {};
         enemies.clear();
+        const auto bossWins = config.values["bossWins"].toObject();
         for (const auto &name : bosses) {
             const auto id = manager.summon(name, QPoint{}, error);
             if (id.isEmpty()) break;
@@ -112,6 +114,10 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
                 level = std::max(level, unlock);
             boss.levelsGained = level - definition->stats.level;
             boss.stats = boss.effectiveStats(*definition);
+            if (const auto vitals = simulation::bossAppearanceVitals(name, bossWins.value(name).toInt())) {
+                boss.stats.hp = vitals->hp;
+                boss.stats.mp = vitals->mp;
+            }
             boss.tactic = "attack";
         }
         manager.limit = limit;

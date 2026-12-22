@@ -410,3 +410,7 @@ add_test(NAME native-item-vision
     COMMAND dsp-item-vision-tests "${CMAKE_CURRENT_BINARY_DIR}/native-item-vision")
 set_tests_properties(native-item-vision PROPERTIES
     RUN_SERIAL TRUE TIMEOUT 900 SKIP_RETURN_CODE 77 LABELS "desktop;vision")
+add_executable(dsp-nocturne-boss-appearance-tests tests/nocturne_boss_appearance_tests.cpp)
+target_include_directories(dsp-nocturne-boss-appearance-tests PRIVATE src)
+target_link_libraries(dsp-nocturne-boss-appearance-tests PRIVATE Qt6::Core)
+add_test(NAME nocturne-boss-appearances COMMAND dsp-nocturne-boss-appearance-tests)
