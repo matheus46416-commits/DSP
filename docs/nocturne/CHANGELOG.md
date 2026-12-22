@@ -13,3 +13,10 @@
 - Adicionado teste independente que valida o schema compartilhado das 69 fichas sem `nocturneSource`, executa uma batalha mista Mario/Steve contra Pixie/Imp e confere identidade/HP após round-trip do save.
 - Mantidos os níveis, kits e regras comuns atuais; sem fontes crossover locais que justifiquem reescala ou bônus de franquia.
 - Validação Linux: build completo aprovado; CTest integral passou 69/69 sem falhas, skips ou omissões em 2.499,71 s. `roster-rendering` aprovou 266/266 em 1.825,82 s. Windows não testado.
+
+
+## Fase 10 — encontros por nível e força coletiva
+
+- O serviço agora mantém o grupo ativo (até quatro combatentes) na equipe aliada e cria adversários separadamente. A quantidade de oponentes depende do level do Demi-Fiend (teto crescente de 1 a 4 por faixas) e slots globais; não lê composição ou afinidades da equipe.
+- A policy amostrada por RNG bounded respeita candidatos -8/+3, limite coletivo de soma de níveis `DF level × count` e fallback mais próximo para catálogos esparsos. Inimigos de boss continuam fora do pool até o desbloqueio, e a sequência de bosses permanece. Thresholds/budget são decisões DSP, sem odds originais confirmadas.
+- Validação Linux: build completo passou; CTest integral passou 70/70 sem skips/omissões/falhas em 2.869,85 s. `roster-rendering` aprovou 266/266 em 2.158,45 s. Windows não testado.

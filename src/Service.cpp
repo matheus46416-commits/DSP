@@ -1,4 +1,5 @@
 #include "Service.h"
+#include "SimulationPolicies.h"
 #include "WanderPolicy.h"
 #include "NocturneInteractions.h"
 #include "BossAudio.h"
@@ -1551,29 +1552,40 @@ void Service::randomEncounter(qint64 now) {
         }
         return;
     }
-    const int capacity = std::min(8, int(group.size()) +
+    const int partySize = std::min(4, int(group.size()));
+    const int opponentCapacity = std::min(4,
         std::max(0, manager.effectiveLimit() - int(manager.instances.size())));
-    if (group.size() > 8 || capacity < 2 || !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
+    if (partySize == 0 || opponentCapacity == 0)
         return;
-
-    const int existing = group.size();
-    const int minimum = std::min(capacity, std::max(2, existing + 1));
-    const int count = random.bounded(minimum, capacity + 1);
-    const auto pool = availableSpecies();
-    while (!pool.isEmpty() && group.size() < count) {
-        const auto id = summonAtDefaultPosition(pool.at(random.bounded(int(pool.size()))));
+    int demiFiendLevel = 1;
+    for (const auto &unit : manager.instances)
+        if (unit.species == "DemiFiend" && !unit.removing && unit.stats.hp > 0) {
+            demiFiendLevel = std::max(demiFiendLevel, unit.stats.level);
+        }
+    const auto available = availableSpecies();
+    if (simulation::encounterSpecies(catalog, available, demiFiendLevel).isEmpty() ||
+        !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
+        return;
+    const int count = simulation::encounterGroupSize(demiFiendLevel, opponentCapacity,
+        random.bounded(opponentCapacity));
+    const auto selected = simulation::encounterParty(catalog, available, demiFiendLevel,
+        count, [&random](quint32 upper) { return random.bounded(upper); });
+    if (selected.isEmpty()) return;
+    QStringList opponents;
+    for (const auto &species : selected) {
+        const auto id = summonAtDefaultPosition(species);
         if (id.isEmpty())
             break;
-        group.append(id);
+        opponents.append(id);
     }
-    const int split = (group.size() + 1) / 2;
-    if (group.size() >= 2 && startBattle(group.mid(0, split), group.mid(split))) {
+    if (opponents.size() == selected.size() && startBattle(group.mid(0, partySize), opponents)) {
         if(itemEncounterRequested){randomSchedule.start(now);itemEncounterRequested=false;}
         dirty = true;
-        logEvent(QString("Random: batalha automática com %1 demônios").arg(group.size()));
+        logEvent(QString("Random: batalha automática, grupo %1 contra %2 demônios")
+                     .arg(partySize).arg(opponents.size()));
         return;
     }
-    for (const auto &id : group.mid(existing))
+    for (const auto &id : opponents)
         manager.instances.remove(id);
 }
 

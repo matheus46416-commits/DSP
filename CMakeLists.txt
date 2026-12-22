@@ -254,6 +254,12 @@ target_link_libraries(dsp-simulation-policy-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-simulation-policy-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME simulation-policies COMMAND dsp-simulation-policy-tests)
 
+add_executable(dsp-nocturne-encounter-group-policy-tests tests/nocturne_encounter_group_policy_tests.cpp)
+target_link_libraries(dsp-nocturne-encounter-group-policy-tests PRIVATE dsp-core)
+target_include_directories(dsp-nocturne-encounter-group-policy-tests PRIVATE src)
+target_compile_definitions(dsp-nocturne-encounter-group-policy-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-encounter-group-policy COMMAND dsp-nocturne-encounter-group-policy-tests)
+
 add_executable(dsp-nocturne-crossover-contract-tests tests/nocturne_crossover_contract_tests.cpp)
 target_link_libraries(dsp-nocturne-crossover-contract-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-nocturne-crossover-contract-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")

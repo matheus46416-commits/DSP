@@ -15,4 +15,39 @@ std::optional<QJsonArray> expireReminders(const QJsonArray &reminders,
 // deliberately discarded, as in the original Service::tick.
 double advanceTickTime(qint64 now, qint64 &previous);
 bool turnDue(bool active, bool busy, double dt, double &elapsed);
+// Candidate band for random encounters, anchored only to the Demi-Fiend level.
+// Keeps nearby lower threats and allows a small upper-level challenge.
+QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &available, int demiFiendLevel);
+// DSP encounter quantity is anchored only to protagonist level and capacity.
+int encounterGroupSize(int demiFiendLevel, int capacity, quint32 boundedRoll);
+using BoundedRoll = std::function<quint32(quint32)>;
+// Select opponents with a collective level budget anchored to Demi-Fiend.
+QStringList encounterParty(const DemonCatalog &catalog, const QStringList &available,
+                           int demiFiendLevel, int opponentCount, const BoundedRoll &roll);
+// DSP approximation: adjust defeated-level reward by the Demi-Fiend level.
+// A missing/nonpositive Demi-Fiend level preserves the base reward.
+int battleExperienceReward(int defeatedLevelTotal, int defeatedCount,
+                           int demiFiendLevel, bool bossEncounter);
+// Existing DSP hit formula isolated from battle presentation for table tests.
+int hitChance(int baseAccuracy, int attackerSpeed, int defenderSpeed,
+              int accuracyStageAdvantage, bool blind, bool fear,
+              bool unstableTerrain, bool ambushed);
+int hpSkillCost(int maximumHp, double percent);
+int healingAmount(int maximumHp, int casterMagic, double rate);
+int hitCount(int minimum, int maximum, quint32 boundedRoll);
+double randomPowerMultiplier(int maximum, quint32 boundedRoll);
+int criticalChance(int base, bool baseSpecified, int luck, int skillBonus);
+int damageAmount(double power, double protection, double strength, double affinity,
+                 double focus, double secondary, double randomPower, double airborne,
+                 double curse, double critical, bool physicalBerserk,
+                 bool defenderBerserk, double defenseStage);
+double affinityDamageMultiplier(const QString &rule, bool ignoreResistance);
+QString resolveAffinityRule(QString innateRule, bool barrier, bool ward,
+                            bool physicalPierce, bool physicalCategory);
+PressOutcome combinePressOutcomes(PressOutcome current, PressOutcome next);
+int stageAfterDelta(int current, int delta);
+double stageMultiplier(int stage);
+// DSP condition turn counts. The bounded roll is expected in [0, 6] for
+// variable poison/sleep duration and is clamped for deterministic callers.
+int conditionDuration(const QString &condition, quint32 boundedRoll = 0);
 }

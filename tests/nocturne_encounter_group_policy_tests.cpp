@@ -1,0 +1,67 @@
+#include "SimulationPolicies.h"
+#include <QCoreApplication>
+#include <QRandomGenerator>
+#include <cstdlib>
+#include <iostream>
+
+static void check(bool condition, const char *message) {
+    if (!condition) {
+        std::cerr << "FAIL: " << message << '\n';
+        std::exit(1);
+    }
+}
+
+static dsp::simulation::BoundedRoll seededRoll(quint32 seed) {
+    auto state = std::make_shared<quint32>(seed);
+    return [state](quint32 upper) {
+        *state = *state * 1664525u + 1013904223u;
+        return upper == 0 ? 0u : *state % upper;
+    };
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    using dsp::simulation::encounterGroupSize;
+    check(encounterGroupSize(1, 4, 0) == 1 && encounterGroupSize(25, 4, 99) == 1,
+          "levels 1 through 25 allow one opponent independent of party size");
+    check(encounterGroupSize(26, 4, 1) == 2, "level band 26 through 50 permits two opponents");
+    check(encounterGroupSize(51, 4, 2) == 3, "level band 51 through 75 permits three opponents");
+    check(encounterGroupSize(76, 4, 99) == 4, "late level band and extreme roll clamp to four");
+    check(encounterGroupSize(99, 2, 99) == 2 && encounterGroupSize(99, 0, 99) == 0,
+          "global capacity caps or suppresses opponent count");
+    check(encounterGroupSize(-50, 3, 0) == 1 && encounterGroupSize(1000, 4, 3) == 4,
+          "out-of-range levels clamp to supported campaign bounds");
+
+    QRandomGenerator rng(0x5eedu);
+    int counts[4]{};
+    constexpr int samples = 120000;
+    for (int i = 0; i < samples; ++i)
+        ++counts[encounterGroupSize(99, 4, rng.bounded(4)) - 1];
+    for (const auto count : counts)
+        check(std::abs(count - samples / 4) <= 700,
+              "seeded four-way group-size distribution stays within 1% tolerance");
+
+    dsp::DemonCatalog catalog;
+    QString error;
+    check(catalog.load(QStringLiteral(DSP_SOURCE_DIR) + "/catalog/logic-test-fixture.json", &error),
+          "encounter fixture loads");
+    const auto available = catalog.ids();
+    const auto first = dsp::simulation::encounterParty(catalog, available, 20, 3, seededRoll(1234));
+    const auto repeat = dsp::simulation::encounterParty(catalog, available, 20, 3, seededRoll(1234));
+    check(first == repeat && first.size() == 3, "fixed seed reproduces multi-opponent selection");
+    int totalLevel = 0;
+    for (const auto &id : first) {
+        const auto *species = catalog.find(id);
+        check(species && species->stats.level >= 12 && species->stats.level <= 23,
+              "selected opponents stay in the protagonist-relative band");
+        totalLevel += species->stats.level;
+    }
+    check(totalLevel <= 60, "collective opponent level respects the Demi-Fiend budget");
+    const auto sparse = dsp::simulation::encounterParty(catalog, {"Thor"}, 1, 4, seededRoll(1));
+    check(sparse == QStringList{"Thor"}, "nearest valid fallback avoids an impossible empty encounter");
+    check(dsp::simulation::encounterParty(catalog, {"missing"}, 20, 3, seededRoll(1)).isEmpty(),
+          "unknown-only candidates remain empty");
+    check(dsp::simulation::encounterParty(catalog, available, 20, 0, seededRoll(1)).isEmpty(),
+          "zero requested opponents remains empty");
+    return 0;
+}
