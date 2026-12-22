@@ -20,3 +20,10 @@
 - O serviço agora mantém o grupo ativo (até quatro combatentes) na equipe aliada e cria adversários separadamente. A quantidade de oponentes depende do level do Demi-Fiend (teto crescente de 1 a 4 por faixas) e slots globais; não lê composição ou afinidades da equipe.
 - A policy amostrada por RNG bounded respeita candidatos -8/+3, limite coletivo de soma de níveis `DF level × count` e fallback mais próximo para catálogos esparsos. Inimigos de boss continuam fora do pool até o desbloqueio, e a sequência de bosses permanece. Thresholds/budget são decisões DSP, sem odds originais confirmadas.
 - Validação Linux: build completo passou; CTest integral passou 70/70 sem skips/omissões/falhas em 2.869,85 s. `roster-rendering` aprovou 266/266 em 2.158,45 s. Windows não testado.
+
+
+## Fase 11 — compêndio, revive e saves (em validação)
+
+- Saves incluem personagens derrotados; novas invocações são bloqueadas para espécies que só possuem instâncias derrotadas. Adicionado `revive ID`, que preserva identidade, level, XP e recursos.
+- Revive em combate e por interação mantém a transição visual existente e copia a progressão do snapshot; o comando direto de revive mantém a ID persistida.
+- Adicionado teste independente para disponibilidade, derrotas, saves, limites e progressão. Build integral e teste novo foram executados; CTest integral desta fase ainda pendente.

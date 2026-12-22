@@ -522,6 +522,23 @@ bool DemonInstance::gainLevel(const DemonSpecies &definition) {
     recalculate(definition);
     return true;
 }
+int DemonInstance::gainExperience(const DemonSpecies &definition, int amount) {
+    if (amount <= 0 || stats.hp <= 0 || stats.level >= 99 || levelsGained >= definition.gainLimit())
+        return 0;
+    int gained = 0;
+    // Bound corrupt or accidental oversized rewards without risking overflow.
+    experience = std::min(100000000, experience + std::min(amount, 100000000));
+    while (stats.level < 99 && levelsGained < definition.gainLimit() &&
+           experience >= experienceForNextLevel()) {
+        experience -= experienceForNextLevel();
+        if (!gainLevel(definition))
+            break;
+        ++gained;
+    }
+    if (stats.level >= 99 || levelsGained >= definition.gainLimit())
+        experience = 0;
+    return gained;
+}
 QJsonObject DemonInstance::json() const {
     return {{"id", id},
             {"species", species},
@@ -538,7 +555,8 @@ QJsonObject DemonInstance::json() const {
             {"magic", stats.magic},
             {"luck", stats.luck},
             {"level", stats.level},
-            {"levelsGained", stats.hp > 0 ? levelsGained : 0},
+            {"levelsGained", levelsGained},
+            {"experience", std::clamp(experience, 0, 100000000)},
             {"chargedCreeper", chargedCreeper},
             {"animation", animation.state()},
             {"wander", wander}, {"manuallyPlaced", manuallyPlaced}, {"automatic", automatic}, {"tactic", tactic}};
@@ -665,6 +683,23 @@ QString DemonManager::summon(const QString &species, QPoint p, QString *e) {
     instances[d.id] = d;
     return d.id;
 }
+bool DemonManager::revive(const QString &id, double hpRate, QString *e) {
+    auto it = instances.find(id);
+    if (it == instances.end()) return fail(e, "Instância não encontrada");
+    if (it->removing) return fail(e, "Instância em exorcismo");
+    if (it->stats.hp > 0) return fail(e, "Este demônio ainda está vivo");
+    const auto *definition = catalog.find(it->species);
+    if (!definition) return fail(e, "Definição do demônio indisponível");
+    if (!std::isfinite(hpRate) || hpRate <= 0.) return fail(e, "Taxa de revive inválida");
+    const int oldMp = it->stats.mp;
+    auto restored = it->effectiveStats(*definition);
+    restored.mp = std::clamp(oldMp, 0, restored.mp);
+    const double rate = std::clamp(hpRate, 0.01, 1.0);
+    restored.hp = std::clamp(int(std::round(double(restored.hp) * rate)), 1, restored.hp);
+    it->stats = restored;
+    it->revivalPending = true;
+    return true;
+}
 bool DemonManager::play(const QString &id, const QString &a, QString *e) {
     auto it = instances.find(id);
     if (it == instances.end())
@@ -769,12 +804,11 @@ bool DemonManager::restore(const QJsonArray &data, QString *e) {
         const bool upgradedSpecies = savedLevel < s->stats.level;
         d.stats.level = s->stats.level;
         d.levelsGained = std::clamp(j["levelsGained"].toInt(), 0, s->gainLimit());
+        d.experience = std::clamp(j["experience"].toInt(), 0, 100000000);
         d.chargedCreeper = s->id == "Creeper" && j["chargedCreeper"].toBool();
         const auto caps = d.effectiveStats(*s);
         d.stats.hp = std::clamp(upgradedSpecies ? caps.hp : j["hp"].toInt(caps.hp), 0, caps.hp);
         d.stats.mp = std::clamp(upgradedSpecies ? caps.mp : j["mp"].toInt(caps.mp), 0, caps.mp);
-        if (!d.stats.hp)
-            d.levelsGained = 0;
         d.recalculate(*s);
         d.wander = j["wander"].toBool(true);
         d.manuallyPlaced = j["manuallyPlaced"].toBool();

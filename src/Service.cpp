@@ -140,12 +140,20 @@ QString Service::endpoint() {
 
 
 QStringList Service::availableSpecies() const {
-    auto ids = catalog.ids();
+    QStringList living, defeated, locked;
     const auto unlocked = config.values["bossUnlocks"].toArray();
+    for (const auto &unit : manager.instances) {
+        if (unit.removing) continue;
+        // A completed boss unlock is the compendium entry; the disposable
+        // defeated encounter copy must not keep that species locked.
+        if (unit.stats.hp <= 0 && bossSpecies.contains(unit.species) && unlocked.contains(unit.species))
+            continue;
+        auto &species = unit.stats.hp > 0 ? living : defeated;
+        if (!species.contains(unit.species)) species.append(unit.species);
+    }
     for (const auto &id : bossSpecies)
-        if (!unlocked.contains(id))
-            ids.removeAll(id);
-    return ids;
+        if (!unlocked.contains(id)) locked.append(id);
+    return simulation::summonableSpecies(catalog.ids(), living, defeated, locked);
 }
 
 QStringList Service::unlockedArenaBosses() const {
@@ -2015,8 +2023,10 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
     }
     for (const auto &actor : std::as_const(reactionsAwaitingRemoval)) {
         const auto unit = manager.instances.constFind(actor);
-        if (unit != manager.instances.cend())
-            interactionFallen.insert(actor, {unit->species, unit->position, now + 8000});
+        if (unit != manager.instances.cend()) {
+            FallenDemon fallen{unit->species, unit->position, now + 8000, {}, *unit};
+            interactionFallen.insert(actor, std::move(fallen));
+        }
         if (auto *window = windows.value(actor))
             window->hide();
         manager.instances.remove(actor);
@@ -2150,7 +2160,7 @@ CommandResult Service::execute(const QStringList &a) {
     if (cmd == "help")
         return ok(
             "DSP — Demon Summoning Program\nhelp | panel | list | list-active | info [ESPÉCIE/ID]\nsummon "
-            "ESPÉCIE [1..8] | summon-random [1..8] | summon-group ESPÉCIE... [vs ESPÉCIE...]\nexorcise ID | "
+            "ESPÉCIE [1..8] | summon-random [1..8] | summon-group ESPÉCIE... [vs ESPÉCIE...]\nrevive ID | exorcise ID | "
             "attack ID | hurt ID | victory ID | idle ID\nanimate ID NOME [VELOCIDADE] [loop]\nmove "
             "ID X Y | mode normal|hit|exorcise|celebrate|command|battle|move\nbattle-team ID [ID…] vs ID [ID…] | "
             "battle ID ID [auto] | battle status|stop|cancel | random status | wander on|off|status | wander ID on|off\nfavorites "
@@ -2168,6 +2178,12 @@ CommandResult Service::execute(const QStringList &a) {
     }
     if (cmd == "list-active" && arity(1, 1))
         return ok(json(manager.json()));
+    if (cmd == "revive" && arity(2, 2)) {
+        if (!manager.revive(arg(1), 1.0, &error)) return err(error);
+        dirty = true;
+        syncWindows();
+        return save(&error) ? ok("Demônio revivido: " + arg(1)) : err(error);
+    }
     if (cmd == "info" && arity(1, 2)) {
         if (a.size() == 1)
             {

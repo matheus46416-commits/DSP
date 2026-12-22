@@ -20,8 +20,8 @@ void Service::applyInteractionDamage(const QString &id, int amount, bool area, q
     if (!unit->stats.hp) {
         const auto *fallenWindow = windows.value(id);
         const auto center = fallenWindow ? fallenWindow->logicalVisualBounds().center() : QPoint();
-        interactionFallen.insert(id, {unit->species, unit->position, now + 8000, unit->position + center});
-        unit->levelsGained = 0;
+        FallenDemon fallen{unit->species, unit->position, now + 8000, unit->position + center, *unit};
+        interactionFallen.insert(id, std::move(fallen));
         unit->recalculate(*species);
         interactions.publish({InteractionEventType::Death, {}, id});
     }
@@ -46,7 +46,17 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
         if (fallen != interactionFallen.cend()) {
             const auto id = manager.summon(fallen->species, fallen->position);
             if (!id.isEmpty()) {
-                manager.instances[id].revivalPending = true;
+                auto &revived = manager.instances[id];
+                revived.levelsGained = fallen->snapshot.levelsGained;
+                revived.experience = fallen->snapshot.experience;
+                revived.chargedCreeper = fallen->snapshot.chargedCreeper;
+                const auto *definition = catalog.find(fallen->species);
+                if (definition) {
+                    const auto maximum = revived.effectiveStats(*definition);
+                    revived.stats = maximum;
+                    revived.stats.mp = std::clamp(fallen->snapshot.stats.mp, 0, maximum.mp);
+                }
+                revived.revivalPending = true;
                 interactionFallen.remove(effect.target);
                 dirty = true;
             }

@@ -39,6 +39,18 @@ bool turnDue(bool active, bool busy, double dt, double &elapsed) {
     }
     return false;
 }
+QStringList summonableSpecies(const QStringList &catalogIds,
+                              const QStringList &livingSpecies,
+                              const QStringList &defeatedSpecies,
+                              const QStringList &lockedSpecies) {
+    QStringList result;
+    for (const auto &id : catalogIds) {
+        if (lockedSpecies.contains(id)) continue;
+        if (defeatedSpecies.contains(id) && !livingSpecies.contains(id)) continue;
+        result.append(id);
+    }
+    return result;
+}
 QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &available, int demiFiendLevel) {
     const int anchor = std::clamp(demiFiendLevel, 1, 99);
     const int minimum = std::max(1, anchor - 8);

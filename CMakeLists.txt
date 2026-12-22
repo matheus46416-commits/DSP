@@ -260,6 +260,12 @@ target_include_directories(dsp-nocturne-encounter-group-policy-tests PRIVATE src
 target_compile_definitions(dsp-nocturne-encounter-group-policy-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME nocturne-encounter-group-policy COMMAND dsp-nocturne-encounter-group-policy-tests)
 
+add_executable(dsp-nocturne-compendium-revival-tests tests/nocturne_compendium_revival_contract_tests.cpp)
+target_link_libraries(dsp-nocturne-compendium-revival-tests PRIVATE dsp-core)
+target_include_directories(dsp-nocturne-compendium-revival-tests PRIVATE src)
+target_compile_definitions(dsp-nocturne-compendium-revival-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-compendium-revival-contract COMMAND dsp-nocturne-compendium-revival-tests)
+
 add_executable(dsp-nocturne-crossover-contract-tests tests/nocturne_crossover_contract_tests.cpp)
 target_link_libraries(dsp-nocturne-crossover-contract-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-nocturne-crossover-contract-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")

@@ -107,11 +107,15 @@ struct DemonInstance {
     bool revivalPending = false;
     double age = 0, nextAction = 10;
     int levelsGained = 0;
+    // Unspent experience toward the next level. Legacy saves default to zero.
+    int experience = 0;
     bool chargedCreeper = false;
     bool chargeFromLightning(const DemonSpecies &definition);
     Stats effectiveStats(const DemonSpecies &definition) const;
     void recalculate(const DemonSpecies &definition);
     bool gainLevel(const DemonSpecies &definition);
+    int experienceForNextLevel() const { return std::max(100, stats.level * 100); }
+    int gainExperience(const DemonSpecies &definition, int amount);
     int maxMp(const DemonSpecies &definition) const;
     int maxHp(const DemonSpecies &definition) const;
     QJsonObject json() const;
@@ -137,6 +141,7 @@ class DemonManager {
     std::function<std::optional<QPoint>(const DemonSpecies &, QPoint)> findSpawnPosition;
     explicit DemonManager(DemonCatalog &c) : catalog(c) {}
     QString summon(const QString &species, QPoint position, QString *error = nullptr);
+    bool revive(const QString &id, double hpRate = 1.0, QString *error = nullptr);
     bool play(const QString &id, const QString &animation, QString *error = nullptr);
     bool playDamage(const QString &id, const QString &animation = QStringLiteral("hurt"));
     void advance(double dt);

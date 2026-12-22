@@ -3,7 +3,8 @@
 namespace dsp {
 bool Service::save(QString *error) {
     QJsonArray persistent;
-    const auto active = manager.json(false);
+    // Defeated members are persistent roster state; omit only temporary bosses.
+    const auto active = manager.json(true);
     for (const auto &entry : active) {
         if (temporaryBossIds().contains(entry.toObject()["id"].toString()))
             continue;

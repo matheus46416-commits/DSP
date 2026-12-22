@@ -15,6 +15,12 @@ std::optional<QJsonArray> expireReminders(const QJsonArray &reminders,
 // deliberately discarded, as in the original Service::tick.
 double advanceTickTime(qint64 now, qint64 &previous);
 bool turnDue(bool active, bool busy, double dt, double &elapsed);
+// A species with defeated-only instances is unavailable for another summon
+// until one of those instances is revived. Boss locks remain authoritative.
+QStringList summonableSpecies(const QStringList &catalogIds,
+                              const QStringList &livingSpecies,
+                              const QStringList &defeatedSpecies,
+                              const QStringList &lockedSpecies);
 // Candidate band for random encounters, anchored only to the Demi-Fiend level.
 // Keeps nearby lower threats and allows a small upper-level challenge.
 QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &available, int demiFiendLevel);

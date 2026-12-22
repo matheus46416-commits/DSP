@@ -163,7 +163,13 @@ class Service : public QObject {
     };
     QMultiMap<QString, InteractionStatus> interactionStatuses;
     QMap<QString, qint64> infectionImmunity;
-    struct FallenDemon { QString species; QPoint position; qint64 expires; QPoint center; };
+    struct FallenDemon {
+        QString species;
+        QPoint position;
+        qint64 expires = 0;
+        QPoint center;
+        DemonInstance snapshot;
+    };
     QMap<QString, FallenDemon> interactionFallen;
     std::vector<InteractionFallen> fallenView;
     QPoint interactionCursor;
