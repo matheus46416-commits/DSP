@@ -37,3 +37,7 @@
 - Seleção score-weighted coberta por teste de proporções seedable e integração em combate, recursos e tática. NON original segue sem tabelas/catálogos executáveis.
 - Linux: build completo passou; CTest integral 72/72 (0 falhas/skips/omissões), 2.413,65 s; roster 266/266 em 1.708,20 s; filtro ausente.
 - Fase 13 iniciada com auditoria das referências AISCR; sequências completas e módulo independente não estão disponíveis neste checkout.
+
+## Fase 13 — fallback DSP de IA de chefes
+- Teste independente dos quatro chefes citados no resumo AISCR: ação desbloqueada, custo MP e alvo válido via IA comum. Fichas atuais só declaram `physical`; nenhum script original foi inferido.
+- Teste direcionado passou 1/1 em 17,48 s; a integral final Linux passou 74/74 (2.482,64 s), com roster 266/266. AISCR por fase continua sem material executável; Fase 14 de simulação/balanceamento iniciada.

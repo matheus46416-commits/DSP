@@ -54,3 +54,5 @@ Os arquivos de guia presentes em `references/` são cópias locais fornecidas pe
 
 - F12 validada: CTest Linux 72/72 em 2.413,65 s; roster 266/266 em 1.708,20 s. Isso verifica apenas a policy DSP e a integração coberta, não NON original.
 - F13: `nocturne_reverse_engineering_dsp.md`, §§5 e 10, afirma quatro chefes com cobertura AISCR parcial e explicitamente não fornece sequências completas, thresholds, pesos/IDs nem o módulo/catálogos. `solo-hard-boss-behavior.md` é guia comunitário de estratégia; `bestiary.md` lista dados/habilidades, não tabelas executáveis de decisão. Não extrapolar esses textos para scripts.
+
+- F13: a inspeção local das quatro fichas confirma somente `physical`; o teste `nocturne-boss-ai-fallback` cobre a policy genérica. O resumo AISCR e o guia solo não sustentam sequências exatas. O estado “fallback DSP concluído” é uma decisão de cobertura do DSP, não reconstrução do Nocturne.

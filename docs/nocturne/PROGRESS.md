@@ -2,12 +2,12 @@
 
 ## Estado
 - Última fase concluída: Fase 11 — compêndio, morte/revive e persistência.
-- Última fase concluída: Fase 12 — IA comum, como aproximação DSP; NON exato indisponível.
-- Fase atual: Fase 13 — IA dos chefes; auditoria dos resultados AISCR e guias locais iniciada, sem sequências executáveis no material disponível.
+- Última fase concluída: Fase 13 — fallback DSP de IA dos chefes; sequências AISCR específicas indisponíveis.
+- Fase atual: Fase 14 — simulação e balanceamento de campanha.
 - Fase 11: integral Linux passou após correções de integração; fase encerrada nesta execução.
 - Branch: `shared-desktop-renderer`
 - Estado confirmado nesta retomada: branch `shared-desktop-renderer`, HEAD local/remoto F11 `988ddc7576ec0554846ea7716246732df0985049`; documentação local atualizada após aceitação integral F11.
-- Fases 1–12 estão concluídas em Linux conforme os critérios DSP documentados; F12 é aproximação e não alegação de equivalência NON. Fases 1–8 estão concluídas em Linux. F8 build passou; CTest integral 68/68 sem skips/omissões em 2.412,65 s; `roster-rendering` 266/266 em 1.758,20 s. Windows não foi testado.
+- Fases 1–13 estão concluídas em Linux conforme os critérios DSP documentados; F12 é aproximação e não alegação de equivalência NON. Fases 1–8 estão concluídas em Linux. F8 build passou; CTest integral 68/68 sem skips/omissões em 2.412,65 s; `roster-rendering` 266/266 em 1.758,20 s. Windows não foi testado.
 - `catalog/characters/DemiFiend.json`, outros arquivos locais e artefatos untracked foram preservados; nenhum entrou no commit F8.
 - CI de GitHub Actions para este commit: não consultado nesta execução; não inferir resultado.
 - Push de `cb3f7a2` confirmado em `origin/shared-desktop-renderer`; status de CI não foi consultado.
@@ -134,3 +134,10 @@ Registrar a saída sem editar expectativas para esconder falhas. Para Windows, r
 - `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure`: **72/72 aprovados**, 0 falhas, 0 skips/Not Run, total **2.413,65 s**. `roster-rendering` aprovou **266/266** em **1.708,20 s**; catálogo ativo contém 266 JSON (>0); filtro ausente.
 - F12 fecha a policy DSP ponderada e suas integrações/táticas com teste seedable. NON original não pode ser validado sem tabelas/catálogos ausentes. Nenhum teste existente foi modificado nesta validação.
 - F13 iniciada: auditoria cruzada do resumo AISCR e guias locais. A fonte lista quatro chefes parciais, mas não tem fluxos, limiares, IDs de habilidade nem código/catálogos executáveis. Guia de estratégia solo é observação comunitária; não é suficiente para codificar o AISCR como fato. Windows não testado.
+
+## Aceitação F13 / início F14 (Linux, 2026-12-22)
+- Auditoria estática do catálogo e referências: as fichas `BaalAvatar.json`, `Ahriman.json`, `Noah.json` e `Kagutsuchi.json` declaram nível e somente skill `physical`; nenhum campo script/AISCR foi localizado no runtime do DSP. O relatório REV confirma cobertura parcial independente, mas não traz fluxos, thresholds ou IDs executáveis.
+- Novo teste independente `nocturne-boss-ai-fallback` exercita os quatro perfis contra Pixie usando RNG constante; verifica início do encontro boss, ação desbloqueada ou pass, custo MP e alvo vivo. Build do alvo e teste direcionado passaram 1/1 (17,48 s). Testes existentes foram preservados.
+- F13 foi fechada como fallback DSP para o conteúdo disponível. Sem os artefatos de sequência/catálogos já produzidos, comportamento AISCR específico permanece pendente e não foi inventado. F14 iniciada: medir viabilidade da campanha com simulações reprodutíveis, duração e recursos; validação integral incluindo novo teste de 73 deve concluir antes de aceitar F13/F14.
+
+- Validação integral após F13/F14: build completo passou (111 passos); `ctest -N` listou 74. `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou **74/74**, zero falhas/skips/omissões, em **2.482,64 s**. `roster-rendering` 266/266 em 1.742,07 s; filtro ausente, catálogo com 266 personagens. Uma rodada integral anterior, ainda com 73 testes, falhou `herobrine-visibility-recovery` na posição final do item; o teste isolado passou 1/1 e esta integral passou o mesmo alvo 1/1. Nenhum teste existente foi editado.

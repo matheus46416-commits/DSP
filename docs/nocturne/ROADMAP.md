@@ -97,14 +97,15 @@ Policies puras cobrem custo HP, cura, hit chance, crítico, multi-hit, variaçã
 - O relatório não contém pares de condição/Ação, tabelas de peso, ordem de tabela, seletores ou fallback executáveis NON. A escolha DSP score-weighted é fallback próprio documentado por D-029 e não alegação de equivalência.
 **Aceitação DSP:** seleção reprodutível, recurso/skill/tática/alvo e fallback cobertos. Build completo `cmake --build build-linux -j"$(nproc)"` passou (`ninja: no work to do`); `ctest --test-dir build-linux -N` listou 72; `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou **72/72**, 0 falhas/skips/omissões, 2.413,65 s. A saída confirmou `roster-rendering` 266/266 em 1.708,20 s; catálogo ativo tinha 266 JSON e filtro estava ausente. Fidelidade NON permanece fora do escopo validável porque tabelas executáveis não estão disponíveis. Windows não testado.
 
-## Fase 13 — IA chefes (dados AISCR executáveis ausentes)
+## Fase 13 — IA chefes (concluída no escopo dos dados DSP disponíveis; AISCR específico indisponível)
 - Aplicar dados existentes de abertura, fase, HP, reação, summon e seleção de alvo.
 - Usar matriz AISCR já reportada; lacunas viram aproximação documentada.
 - O resumo lista quatro chefes e cobertura histórica de um módulo independente, mas não inclui as sequências nem o código/catálogos; esses números não são cobertura do DSP.
 **Testes:** por chefe/fase/condição, sequência, escolha de alvo e fallback.
-**Pronto quando:** cobertura declarada não excede cenários realmente exercitados. Auditoria iniciada em 2026-12-22: o relatório descreve quatro chefes parcialmente executados (Baal Avatar, Ahriman, Noah e Kagutsuchi), mas não contém sequências, thresholds ou IDs; o guia solo é observação comunitária e não fornece tabelas AISCR executáveis. A fase permanece bloqueada para comportamento específico fiel até disponibilização dos artefatos já produzidos. Prosseguir somente com testes/integrações DSP independentes sustentáveis pelas fontes existentes; não inventar script de chefe.
+**Entregue como fallback DSP:** catálogo confirma que as quatro fichas citadas (Baal Avatar, Ahriman, Noah e Kagutsuchi) têm apenas `physical` em `skills/skillDetails`; `CombatAI::choose` seleciona ação comum legal, sem estado especial por chefe. Teste novo `nocturne-boss-ai-fallback` inicia combate seedable contra cada ficha e verifica ação desbloqueada ou pass, custo de MP e alvo adversário vivo; passou isolado 1/1 e na suíte integral final 74/74 (2.482,64 s). O fallback não reproduz aberturas, fases, thresholds ou decisões AISCR. O relatório REV menciona protótipos independentes, mas omite sequências, thresholds e IDs; guia solo é observação comunitária, não uma tabela executável.
+**Pronto quando:** fallback DSP dos quatro perfis passa contrato de ação/custo/alvo e cobertura declarada não excede os cenários exercitados. O critério de fidelidade AISCR fica adiado por artefatos ausentes (módulo/catálogos/relatórios de casos já produzidos), não por falta de engenharia reversa. Windows não testado.
 
-## Fase 14 — Balanceamento/simulação
+## Fase 14 — Balanceamento/simulação (iniciada; trabalho seguinte)
 - Definir metas de taxa de vitória, duração, consumo de recursos e ritmo de unlock após baseline.
 - Rodar campanhas/simulações com seeds fixas; ajustar dados do DSP e registrar cada decisão.
 **Testes:** campanhas inteiras, variedade de seeds, extremos e crossover.

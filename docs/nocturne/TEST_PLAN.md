@@ -18,7 +18,7 @@ Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testa
 | F10 encounters | banda Demi-Fiend, fallback esparso, nível coletivo, quantidade por fase, capacity, RNG seeded/distribuição; integração com sequências e bloqueio de boss | policy pura coberta; 120.000 rolls seed fixada, 4 bins com tolerância absoluta 700 (0,58% de N; >7 desvios-padrão esperado), e cenários boss existentes passam; campanha permanece para F14 |
 | F11 compendium/save | unlocked/living/available, defeat/revive, upgrade e migração | sem perda de progresso/softlock |
 | F12 IA comum | helper ponderado com RNG fixo; integração de recursos/tática/alvos, condições e fallback DSP; NON original sem tabelas | concluída como aproximação DSP; build passou; CTest integral 72/72, 0 falhas/skips/omissões, 2.413,65 s; roster 266/266 em 1.708,20 s; filtro ausente |
-| F13 chefe IA | aberturas/fases/thresholds/alvos/skills especiais/subordinados | relatório menciona quatro chefes parciais sem dados executáveis; cenários específicos ainda não podem ser implementados com rastreabilidade suficiente |
+| F13 chefe IA | fallback comum para Baal Avatar/Ahriman/Noah/Kagutsuchi: ação desbloqueada, recurso, alvo; aberturas/fases/AISCR não disponíveis | `nocturne-boss-ai-fallback` passou direcionado 1/1; não cobre sequências AISCR especiais que não foram fornecidas |
 | F14 balance | simulações repetíveis de combate e campanha, métricas de recursos e bloqueios | metas definidas após baseline e resultados persistidos |
 | F15 aceitação | suite integral Linux/Windows disponível, smoke/manual/performance | toda falha explicada; plataforma ausente marcada pendente |
 
@@ -111,7 +111,7 @@ Em Windows, usar o preset/comando existente no repositório e registrar a saída
 
 ## Fase 12 — IA comum (alvo independente adicionado)
 - `nocturne-non-weight-policy`: pesos vazios/zero/negativos, boundaries, duplicate positions; 120.000 amostras QRandomGenerator seed `0xA17`, pesos `1:3:0`, tolerância absoluta 700 para cada frequência positiva (~4,7σ marginal); integração real do CombatAI com RNG fixo, Bufu/Mabufu proibidos com 0 MP e tactic attack rejeitando Dia. Alvo compilado e passou isolado 1/1 em 17,59 s.
-- Suíte integral de 72 testes precisa ser executada depois da nova adição. O seletor NON original não está disponível para testar; essa lacuna deve continuar explícita.
+- Suíte integral após a adição F12 passou 72/72 em 2.413,65 s (resultado registrado nesta seção). O seletor NON original não está disponível para testar; essa lacuna deve continuar explícita.
 
 
 ## Aceitação F12 / início F13 (Linux, 2026-12-22)
@@ -120,3 +120,8 @@ Em Windows, usar o preset/comando existente no repositório e registrar a saída
 - Roster: saída do processo integral informa `roster-rendering` Passed 1/1 em 1.708,20 s; `LastTest.log` é atualizado por chamadas CTest concorrentes em outro processo e não reteve o stdout desta execução. O CTest stdout integral confirma aprovação; catálogo ativo tem 266 JSON, e o filtro foi unset explicitamente. A linha de progresso do alvo no stdout foi `20/72 ... Passed 1708.20 sec`.
 - Teste novo F12 `nocturne-non-weight-policy` passou dentro da suíte (27/72, 17,28 s); nenhum teste existente foi editado. Windows não testado.
 - F13: testes de sequência, limiar e alvo por chefe só serão acrescentados se a fonte existente fornecer condições/ações concretas; os artefatos citados no relatório não estão disponíveis no checkout.
+
+- Início F14: identificar harness de simulação existente e definir medições seedáveis de progresso, duração, XP, HP/MP e softlocks sem alterar testes preexistentes. A suíte integral atualizada deve executar 73 testes após o novo contrato F13.
+
+- Revalidação integral Linux após adicionar contratos F13/F14: `cmake --build build-linux -j"$(nproc)"` passou (111 passos); `ctest --test-dir build-linux -N` = 74; `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` = **74/74 Passed**, 0 Failed, 0 Skipped/Not Run, **2.482,64 s**. `LastTest.log`: `Roster rendering: 266/266 passed; failed:`; catálogo ativo contém 266 JSON.
+- Uma execução integral precedente de 73 testes falhou apenas `herobrine-visibility-recovery` no posicionamento final do item; a execução isolada subsequente passou (1/1, 34,35 s), e a integral final passou (74/74, teste 61/74 em 34,02 s). Sem alteração de teste.

@@ -138,3 +138,10 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 - Evidência comunitária: `solo-hard-boss-behavior.md` recomenda composição/preparação e descreve ações em encontros, mas não é uma matriz completa de decisão AISCR. `bestiary.md` descreve habilidades/perfis, sem sequência temporizada executável.
 - Estado DSP: a IA comum atual usa a mesma `CombatAI::choose` para candidatos gerais. Não há router AISCR ou estado específico por chefe demonstrado nesta fase. Não atribuir comportamento chefe-específico à IA comum.
 - F13 está em auditoria; cenários fiéis por fase e gatilho permanecem sem base executável suficiente.
+
+
+## Fase 13 — fallback da IA de chefes
+- Fato de catálogo: BaalAvatar, Ahriman, Noah e Kagutsuchi têm uma única ação de habilidade declarada (`physical`); nenhuma abertura ou fase por HP está codificada nessas fichas.
+- Fato do runtime: não existe roteador AISCR ou scriptid reconhecido em `CombatAI`/TeamBattleController local.
+- Decisão DSP: usar a mesma policy comum para fichas sem dados especiais, com validação de ação, custo e alvo; não inferir comportamento original dos nomes ou estatísticas. `nocturne-boss-ai-fallback` passou em 1/1 no Linux.
+- AISCR específico segue indisponível sem sequências e catálogos do módulo externo, então nenhum comportamento por fase é alegado.
