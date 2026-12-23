@@ -88,3 +88,9 @@ Os arquivos de guia presentes em `references/` são cópias locais fornecidas pe
 - O inventário de Fase D é derivado dos JSONs locais: 55 fichas com proveniência `nocturneSource` ausente e não auxiliares. Isso identifica apenas conteúdo crossover/sem proveniência Nocturne declarada, não confirma equivalência de franquia nem balanceamento.
 - Conferência direta das formações do Hospital em ENC A05 L3620–3765 mostrou Kodama/Will o' Wisp nos corredores e Preta, Shikigami, Hua Po em anexos do Hospital. Stage 0 agrega essa região antes de Forneus; Will o' Wisp continua ausente por exclusão do catálogo, não por filtro de capítulo.
 - Validação final após essa correção: CTest 77/77 em 2.568,72 s; roster 250/250 em 1.723,55 s.
+
+## Fase D corretiva — perfis crossover
+- Não foi encontrado guia crossover local nem tabela canônica para os personagens de outras franquias. Seus `baseStats`, afinidades, skillDetails, unlocks e gearProgression vêm exclusivamente dos JSONs DSP; não são fatos de franquia nem Nocturne.
+- `demon-encounter-list.md`, A05, sustenta apenas a preservação da ordem relativa dos encontros originais e o estágio 0 de Hospital. Não sustenta stats ou ranks crossover.
+- A ausência de `nocturneSource` é evidência de metadado ausente, não proveniência crossover. O relatório local de importação identifica o elenco Nocturne importado, mas Alice não aparece em seu perfil canônico; por isso ela fica explicitamente ambígua e fora do pool de capítulos.
+- O critério de estágios 1–7 e deslocamento por HP-base elevado é decisão DSP para crossover, registrada em D-047; nenhuma ficha original Nocturne é alterada.

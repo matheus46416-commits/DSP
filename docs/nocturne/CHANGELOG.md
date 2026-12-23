@@ -11,3 +11,9 @@
 ## Correção de remoção B — arena obsoleta
 
 - Removida a imagem de arena exclusiva do Mewtwo, que ficou fora do primeiro commit por não estar sob `models/` ou `catalog/`.
+
+## Fase D — perfis crossover (concluída no Linux)
+
+- Classificados 55 perfis sem `nocturneSource`: 49 encontros crossover nas etapas 1–7, cinco bosses em gate próprio e Alice ambígua fora dos encontros comuns. Loader valida cobertura; a auditoria detalha atributos, skills de nível-base e affinities por perfil.
+- Build completo passou; CTest integral 78/78 em 2.587,24 s; roster 250/250 em 1.751,66 s. A falha de visão inicial foi reproduzida como obstrução do dock, isolado e integral passaram com painel temporariamente oculto; configuração original restaurada. Nenhum teste existente alterado.
+- Fase E iniciada: revisar XP e crescimento usando as referências já presentes.

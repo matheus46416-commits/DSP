@@ -45,3 +45,23 @@ Estado: rascunho de Fase C (2026-12-23). A tabela converte as regiões listadas 
 - A auditoria D deverá revisar perfil/role de cada espécie e abrir uma etapa de crossover só quando a ficha e a dificuldade forem justificadas.
 - H deverá reconstruir kits e sequências de chefes; a matriz não converte presença em uma área em ficha de boss validada.
 - L deverá testar uma campanha completa; a policy regional não prova, por si só, que todos os capítulos podem ser concluídos.
+
+## Adições crossover por etapa (decisão DSP, Fase D)
+
+
+A etapa 0 permanece com a lista original do Hospital. As espécies abaixo são acréscimos de encontros comuns; sua disponibilidade segue o gate de campanha, level e regras comuns do runtime. Não substituem formações originais.
+
+
+| Etapa | Perfis crossover elegíveis |
+|---:|---|
+| 1 | `Zombieman`, `ShotgunGuy`, `MinecraftZombie`, `Imp`, `LostSoul`, `Squirtle`, `Steve` |
+| 2 | `Chaingunner`, `Pikachu`, `Snowman`, `Spider`, `Pinky`, `MrGameAndWatch`, `CaveSpider`, `Creeper`, `Mario`, `Luigi`, `Spectre` |
+| 3 | `ROB`, `Revenant`, `Sheik`, `Arachnotron`, `ToonLink`, `Marth`, `ZombiePigman`, `Cacodemon`, `Link`, `Crash`, `Sonic` |
+| 4 | `Blaze`, `Charizard`, `Ghast`, `CaptainFalcon`, `Samus`, `DonkeyKong`, `HollowKnight`, `Enderman`, `SolidSnake`, `Zelda`, `BaronOfHell`, `HellKnight`, `Mancubus` |
+| 5 | `MetaKnight`, `DoomMarine`, `IronGolem` |
+| 6 | `Bowser`, `ArchVile`, `Ganondorf` |
+| 7 | `Wither` |
+
+Bosses crossover permanecem em sequência/gate próprio, fora do pool comum: `Cyberdemon`, `EnderDragon`, `Herobrine`, `MasterHand`, `SpiderMastermind`.
+
+`Alice` continua sem colocação: `nocturneSource` está ausente e as referências locais não confirmam os dados/aparição da ficha; ausência de marcador não é evidência suficiente para reclassificá-la como crossover.

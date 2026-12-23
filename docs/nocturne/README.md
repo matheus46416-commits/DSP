@@ -6,7 +6,8 @@ Documentação persistente para aprimorar o sistema existente do DSP em direçã
 
 - Branch: `shared-desktop-renderer`; HEAD observado nesta retomada: `f48714bc5ac97bf49930d89560c000ddb823798b`. Não foi criado commit.
 - Fases corretivas A, B e C concluídas em Linux. C passou build integral e CTest 77/77 em 2.568,72 s; `roster-rendering` confirmou 250/250 fichas elegíveis.
-- Fase D iniciada: inventário factual de 55 personagens independentes sem `nocturneSource` em [CROSSOVER_PROFILE_AUDIT.md](CROSSOVER_PROFILE_AUDIT.md). A classificação de dificuldade e a integração de campanha ainda não foram concluídas.
+- Fase D concluída no Linux: inventário individual de 55 perfis sem `nocturneSource`, com 49 perfis crossover em etapas DSP, cinco chefes em gate próprio e Alice sem classificação por proveniência incerta. CTest passou 78/78 e o roster 250/250; veja a validação e a falha ambiental inicial em `PROGRESS.md`.
+- Fase E iniciada: auditoria da XP e do crescimento contra as referências locais; estado inicial registrado em `PROGRESS.md`.
 - A campanha por etapa regional e os checkpoints persistem `campaignStage`; a lista de testes e limitações observadas está em `PROGRESS.md` e `TEST_PLAN.md`.
 - Windows nativo não foi testado. Alterações locais não relacionadas, incluindo Demi-Fiend e referências, permanecem no working tree.
 
@@ -21,6 +22,7 @@ Documentação persistente para aprimorar o sistema existente do DSP em direçã
 - [CAMPAIGN_ENCOUNTER_MATRIX](CAMPAIGN_ENCOUNTER_MATRIX.md) — etapas lógicas derivadas das regiões A05.
 - [CORRECTIVE_TRACEABILITY](CORRECTIVE_TRACEABILITY.md) — matriz de requisitos corretivos.
 - [CROSSOVER_PROFILE_AUDIT](CROSSOVER_PROFILE_AUDIT.md) — inventário de crossover que iniciou D.
+- [CHANGELOG](CHANGELOG.md) — commits e etapas entregues.
 - [nocturne_reverse_engineering_dsp.md](references/nocturne_reverse_engineering_dsp.md) — achados existentes de NON/AISCR e seus limites.
 
 ## Regras para continuar

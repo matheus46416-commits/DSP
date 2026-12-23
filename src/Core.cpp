@@ -146,11 +146,13 @@ bool DemonCatalog::load(const QString &file, QString *error) {
     }
     QMap<QString, DemonSpecies> loaded;
     QSet<QString> loadedIds;
+    QSet<QString> sourceMarkedIds;
     for (auto v : definitions) {
         auto j = v.toObject();
         DemonSpecies s;
         s.progressionCatalog = modern;
         s.id = j["id"].toString();
+        if (j.value("nocturneSource").isObject()) sourceMarkedIds.insert(s.id);
         const auto role = j.value("catalogRole");
         if (!role.isUndefined() && (!role.isString() || role.toString() != "auxiliary"))
             return fail(error, "catalogRole inválido em " + s.id);
@@ -408,6 +410,58 @@ bool DemonCatalog::load(const QString &file, QString *error) {
                     return fail(error, "Etapa de encontro inválida para " + it.key());
                 loadedStages.insert(it.key(), stage);
             }
+        }
+        QFile profileFile(QFileInfo(file).dir().filePath("crossover-encounter-profiles.json"));
+        if (profileFile.exists()) {
+            if (!profileFile.open(QIODevice::ReadOnly) || profileFile.size() > 262144)
+                return fail(error, "Arquivo de perfis crossover inválido");
+            QJsonParseError profileError;
+            const auto profileDoc = QJsonDocument::fromJson(profileFile.readAll(), &profileError);
+            const auto profileRoot = profileDoc.object();
+            const auto bands = profileRoot.value("stageBands").toObject();
+            const auto roles = profileRoot.value("excludedRoles").toObject();
+            const auto unresolved = profileRoot.value("unresolvedProvenance").toArray();
+            if (profileError.error || !profileDoc.isObject() ||
+                profileRoot.value("version").toInt() != 1 || bands.isEmpty() || roles.isEmpty())
+                return fail(error, "Schema de perfis crossover inválido");
+            QSet<QString> classified;
+            for (auto it = bands.begin(); it != bands.end(); ++it) {
+                bool stageOk = false;
+                const int stage = it.key().toInt(&stageOk);
+                if (!stageOk || stage < 1 || stage > 7 || !it.value().isArray())
+                    return fail(error, "Faixa de etapa crossover inválida");
+                for (const auto &value : it.value().toArray()) {
+                    const QString id = value.toString();
+                    const auto species = loaded.constFind(id);
+                    if (!value.isString() || species == loaded.cend() || !species->combatEligible ||
+                        sourceMarkedIds.contains(id) || classified.contains(id) || loadedStages.contains(id))
+                        return fail(error, "Perfil crossover duplicado ou incompatível: " + id);
+                    classified.insert(id);
+                    loadedStages.insert(id, stage);
+                }
+            }
+            for (auto it = roles.begin(); it != roles.end(); ++it) {
+                if (!it.value().isArray()) return fail(error, "Lista de papel crossover inválida");
+                for (const auto &value : it.value().toArray()) {
+                    const QString id = value.toString();
+                    const auto species = loaded.constFind(id);
+                    if (!value.isString() || species == loaded.cend() || !species->combatEligible ||
+                        sourceMarkedIds.contains(id) || classified.contains(id))
+                        return fail(error, "Papel crossover duplicado ou incompatível: " + id);
+                    classified.insert(id);
+                }
+            }
+            for (const auto &value : unresolved) {
+                const QString id = value.toString();
+                const auto species = loaded.constFind(id);
+                if (!value.isString() || species == loaded.cend() || !species->combatEligible ||
+                    sourceMarkedIds.contains(id) || classified.contains(id))
+                    return fail(error, "Proveniência crossover ambígua inválida: " + id);
+                classified.insert(id);
+            }
+            for (auto it = loaded.cbegin(); it != loaded.cend(); ++it)
+                if (it->combatEligible && !sourceMarkedIds.contains(it.key()) && !classified.contains(it.key()))
+                    return fail(error, "Perfil sem classificação de campanha: " + it.key());
         }
     }
     entries = loaded;

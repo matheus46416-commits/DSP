@@ -72,6 +72,16 @@ Policies puras cobrem custo HP, cura, hit chance, crítico, multi-hit, variaçã
 **Testes:** invariantes de catálogo, amostras por franquia, combate misto, save e simulação.
 **Entregue:** novo teste percorre os 69 JSON sem `nocturneSource`, verifica stats/affinities/skills e contrato de progressão comuns, inicia batalha mista Mario/Steve vs Pixie/Imp, escolhe ação física e confirma identidade/HP no round-trip do save. O catálogo geral continua coberto pelos contratos existentes. Sem guias crossover rastreáveis, a decisão D-026 preserva níveis/kits DSP e elimina tuning ou proteção oculta por franquia.
 **Pronto quando:** todos usam o contrato comum e exceções têm motivo. Cumprido no runtime atual e nos invariantes exercitados; Windows não testado.
+
+### Fase D corretiva — perfis e colocação dos remanescentes (concluída)
+- Recontar somente perfis independentes após a remoção e distinguir ausência de `nocturneSource` de evidência de crossover.
+- Registrar papel de combate, perfil base, skills desbloqueadas no nível-base, afinidades e papel de chefe. Não reescalar ficha original do Nocturne sem referência.
+- Colocar perfis crossover nas etapas após o Hospital; reservar a abertura aos encontros originais do Nocturne. Chefes crossover e proveniência ambígua não entram no pool comum.
+- Dados locais disponíveis para crossover são valores DSP, não fontes canônicas de franquia; critérios de colocação devem ser decisão DSP explícita.
+- Teste aditivo `nocturne-crossover-profiles`: cobertura fechada dos perfis sem marcador, unicidade, roles de chefe/ambíguo, gates de etapa e integração do catálogo.
+- Validação Linux: build completo `cmake --build build-linux -j"$(nproc)"` passou; `ctest --test-dir build-linux -N` listou 78; `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou **78/78**, zero falhas/skips/Not Run, em **2.587,24 s**. `LastTest.log`: `Roster rendering: 250/250 passed` em 1.751,66 s.
+- A primeira integral teve 77/78 por `native-herobrine-vision`: captura revelou dock XFCE sobre o HUD do Creeper. O teste passou isolado 1/1 com o painel em ocultação automática temporária e a repetição integral passou; valor original do painel foi restaurado a 1. Nenhum teste foi modificado na Fase D.
+- **Concluída; commit/push D pendente de criação imediata.** Windows não testado.
 **Validação Linux final:** build completo após o alvo crossover passou; `ctest -N` contou 69 e `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou 69/69, 0 falhas, skips ou omissões, em 2.499,71 s. `roster-rendering` aprovou 266/266 em 1.825,82 s. Uma execução anterior teve falha transitória de `revive-no-summon`; o teste existente passou isolado, no par com `rendering-smoke` e nas duas integrais seguintes. Windows não testado.
 
 ## Fase 10 — Encontros, campanha e bosses (concluída em Linux com aproximações DSP)
@@ -130,8 +140,8 @@ As fases históricas acima descrevem implementações/evidências anteriores. El
 | A | Matriz requisitos-fontes-código-testes e inventário de fontes, dependências, modelos e regressões | Matriz inicial criada; referências e áreas de código correlacionadas. Revisão integrada validada no portão B | Concluída em 2026-12-23 |
 | B | Remover funcionalmente os 15 IDs, migrar saves/checkpoints, preservar assets compartilhados e nenhum personagem extra | 15 removidos; Mosca auxiliar; migração/whitelist cobertas; CTest 76/76 e roster 250/250 | Concluída em 2026-12-23 |
 | C | Campanha por etapas na ordem geográfica documentada, sem mapa, encontros originais preservados | Pool regional externo, filtro de etapa antes do level, transições por marcos Nocturne e checkpoint/save cobertos; build + CTest 77/77 e roster 250/250 | Concluída em 2026-12-23 (Linux) |
-| D | Perfil/eligibilidade dos remanescentes e crossovers, separando combate, chefe, variante e auxiliar | 251 fichas individuais após B; inventário de 55 perfis sem `nocturneSource` criado em `CROSSOVER_PROFILE_AUDIT.md`; balanceamento e etapa crossover ainda pendentes | Em andamento |
-| E | XP/stats usando referências melhores que a curva DSP existente | ENC L65–110 documenta relações/thresholds; XP adicional é relato comunitário incerto. Rever D-008/D-015 | Pendente |
+| D | Perfil/eligibilidade dos remanescentes e crossovers, separando combate, chefe, variante e auxiliar | Auditoria de 55 perfis sem `nocturneSource`; 49 etapas 1–7, cinco boss roles, uma proveniência ambígua; 78/78 e roster 250/250 | Concluída no Linux (2026-12-23) |
+| E | XP/stats usando referências melhores que a curva DSP existente | Fase iniciada: auditar `battleExperienceReward`, `gainExperience`, limites e distribuição perante as fontes; aplicar apenas mudanças justificadas | Em andamento |
 | F | Skills/fórmulas funcionais cobertas, incluindo passivas relevantes | 419 marcadores históricos `nocturneUnsupported`; reenumerar distinções/relevância após B | Pendente |
 | G | Buffs, debuffs, afinidades e estados confrontados com guias | Coeficientes DSP anteriores não provam fórmula original; descrições de habilidades estão disponíveis | Pendente |
 | H | Reconstrução de todos os chefes/aparições, kits e comportamento fundamentado | ENC L3260–3310 lista kits/vitals dos finais e auxiliares; BEST/SOLO cobrem chefes anteriores. AISCR ausente não justifica kits vazios | Pendente e prioritária |

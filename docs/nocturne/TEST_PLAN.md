@@ -169,3 +169,13 @@ Em Windows, usar o preset/comando existente no repositório e registrar a saída
 - `build-linux/Testing/Temporary/LastTest.log`: `Roster rendering: 250/250 passed`, 1.801,64 s. `catalog/characters` recontado: 251 JSON/IDs, 250 elegíveis; filtro ausente.
 - Segunda execução integral anterior teve `herobrine-visibility-recovery` e `native-herobrine-vision` falhando na geometria/floor do item; `herobrine-visibility-recovery` passou isolado e ambos passaram 5/5 em repetição individual, sem mudança de teste/código entre execuções. A integral seguinte passou 77/77.
 - Retificação de conteúdo Hospital: `nocturne-campaign-stages` confirma que Kodama, Preta, Shikigami e Hua Po estão mapeados à etapa 0, mas não exige que todos apareçam simultaneamente na banda de level 1. Integral final após a correção: **77/77** em 2.568,72 s; roster **250/250** em 1.723,55 s.
+
+## Fase D — perfis crossover (concluída no Linux)
+- Novo `nocturne-crossover-profiles`: enumera perfis sem marcador no catálogo efetivo; verifica perfil único e elegível, etapa, cinco papéis boss, Alice ambígua, cobertura completa e que cada pool continue preso à etapa.
+- Critério de campanha: etapa 0 permanece somente original Nocturne; crossovers só surgem em capítulos posteriores; boss e perfil ambíguo não entram em pool normal.
+- Estatísticas/skills seguem o catálogo DSP, sem alterar testes ou fichas originais. Build completo passou; `ctest -N` listou 78; integral com `DSP_ROSTER_FILTER` removido passou 78/78, 0 skips/omissões, 2.587,24 s. Roster: 250/250 em 1.751,66 s.
+- Primeira integral 77/78 foi causada pelo dock XFCE obstruindo HUD do Creeper em `90-unhidden`; captura registra a causa. Teste isolado passou com painel temporariamente oculto (1/1, 37,58 s), painel foi restaurado, e segunda integral com painel temporariamente oculto passou 78/78. Nenhum teste existente alterado.
+
+## Fase E — início de auditoria de XP
+- `experience-distribution.md`: fonte comunitária descreve XP igual aos ativos e curvas de level diferentes; 1/4 ou 1/2 para Watchful são incertos. Fontes Nocturne não confirmam a fórmula geral atual do DSP, logo não copiar relato como fórmula oficial.
+- Revisar reward, thresholds, cap, ganho por nível, distribuição e persistência nos contratos atuais. Nenhum teste/fórmula E foi alterado ainda.

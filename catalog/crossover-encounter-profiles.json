@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "policy": "D decision: stage 0 reserves the documented Hospital opening encounters. Remaining independent profiles are placed by base combat level, with a later chapter for high-HP profiles (base HP >= 600). This is a DSP encounter placement policy, not Nocturne data.",
+  "unresolvedProvenance": [
+    "Alice"
+  ],
+  "excludedRoles": {
+    "boss": [
+      "Cyberdemon",
+      "EnderDragon",
+      "Herobrine",
+      "MasterHand",
+      "SpiderMastermind"
+    ]
+  },
+  "stageBands": {
+    "1": [
+      "Zombieman",
+      "ShotgunGuy",
+      "MinecraftZombie",
+      "Imp",
+      "LostSoul",
+      "Squirtle",
+      "Steve"
+    ],
+    "2": [
+      "Chaingunner",
+      "Pikachu",
+      "Snowman",
+      "Spider",
+      "Pinky",
+      "MrGameAndWatch",
+      "CaveSpider",
+      "Creeper",
+      "Mario",
+      "Luigi",
+      "Spectre"
+    ],
+    "3": [
+      "ROB",
+      "Revenant",
+      "Sheik",
+      "Arachnotron",
+      "ToonLink",
+      "Marth",
+      "ZombiePigman",
+      "Cacodemon",
+      "Link",
+      "Crash",
+      "Sonic"
+    ],
+    "4": [
+      "Blaze",
+      "Charizard",
+      "Ghast",
+      "CaptainFalcon",
+      "Samus",
+      "DonkeyKong",
+      "HollowKnight",
+      "Enderman",
+      "SolidSnake",
+      "Zelda",
+      "BaronOfHell",
+      "HellKnight",
+      "Mancubus"
+    ],
+    "5": [
+      "MetaKnight",
+      "DoomMarine",
+      "IronGolem"
+    ],
+    "6": [
+      "Bowser",
+      "ArchVile",
+      "Ganondorf"
+    ],
+    "7": [
+      "Wither"
+    ]
+  }
+}

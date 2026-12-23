@@ -259,6 +259,12 @@ target_link_libraries(dsp-nocturne-campaign-stage-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-nocturne-campaign-stage-tests PRIVATE DSP_STAGE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME nocturne-campaign-stages COMMAND dsp-nocturne-campaign-stage-tests)
 
+add_executable(dsp-nocturne-crossover-profile-tests tests/nocturne_crossover_profile_tests.cpp)
+target_include_directories(dsp-nocturne-crossover-profile-tests PRIVATE src)
+target_link_libraries(dsp-nocturne-crossover-profile-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-nocturne-crossover-profile-tests PRIVATE DSP_PROFILE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-crossover-profiles COMMAND dsp-nocturne-crossover-profile-tests)
+
 add_executable(dsp-nocturne-encounter-group-policy-tests tests/nocturne_encounter_group_policy_tests.cpp)
 target_link_libraries(dsp-nocturne-encounter-group-policy-tests PRIVATE dsp-core)
 target_include_directories(dsp-nocturne-encounter-group-policy-tests PRIVATE src)

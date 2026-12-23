@@ -186,3 +186,10 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 - Fato observado: build completo passou; CTest integral final passou 77/77 sem omissões em 2.611,82 s; `LastTest.log` reportou `Roster rendering: 250/250 passed`. Uma integral anterior teve duas falhas de apresentação/item que passaram isoladas e em cinco repetições; a integral seguinte passou sem alterações em teste/código de item.
 - O CTest comprova os contratos automatizados regionais/checkpoint, não prova conclusão integral da campanha nem fidelidade exata de odds e salas. As fases D–L permanecem abertas.
 - Retificação da matriz C após conferir A05: Shikigami e Hua Po aparecem em formações internas do Hospital antes de Forneus e, portanto, pertencem ao estágio 0; no primeiro nível o filtro de level pode escolher apenas parte dos candidatos do mesmo estágio. Validação integral final posterior: 77/77; roster 250/250.
+
+## Fase D corretiva — perfis crossover e papéis (em validação)
+- O inventário local conta 55 combatants sem `nocturneSource`; esse campo sozinho não identifica origem. `Alice` permanece sem etapa porque o nome/perfil aponta para conteúdo Nocturne, mas as referências disponíveis não sustentam sua ficha ou aparição. Ela não foi silenciosamente chamada de crossover.
+- Quarenta e nove perfis sem marcador foram classificados como encontros crossover DSP em capítulos 1–7; cinco (Cyberdemon, EnderDragon, Herobrine, MasterHand, SpiderMastermind) têm papel de chefe separado. A etapa 0 permanece reservada aos quatro IDs do Hospital definidos pela matriz Nocturne.
+- Etapas crossover consideram `minLevel`/nível-base e deslocam para capítulo posterior os perfis com HP-base >=600. Isso é política de colocação DSP; não afirma equivalência de poder canônica. Stats, affinities, custos e kits existentes não foram alterados.
+- O loader rejeita perfil ausente, duplicado, auxiliar, com `nocturneSource` ou com role incompatível quando os arquivos de campanha individuais estão presentes. Chefes e a entrada ambígua ficam sem stage, portanto o seletor de encontros comuns os exclui.
+- Validação final D e inspeção de cada perfil ainda pendentes.
