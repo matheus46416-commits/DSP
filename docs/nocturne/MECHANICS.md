@@ -30,7 +30,7 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 - Base por vitória: `max(1, floor(100 * soma(níveis derrotados) / quantidade derrotada))`; sem inimigo derrotado mantém fallback 100. Se Demi-Fiend participou, aplicar `clamp(100 + 5 * (floor(média dos níveis derrotados) - nível do Demi-Fiend), 25, 200)%` à base; sem Demi-Fiend, usar 100%. Chefe vencido multiplica o resultado por 5. Conta em inteiro com truncamento para baixo e saturação segura no limite de `int`. É aproximação DSP: o relato de fórum diz que a diferença de nível influencia XP do protagonista, mas não fornece fórmula.
 - Cada sobrevivente ativo recebe a mesma recompensa; o próprio nível/limite de cada ficha determina quantos níveis pode atravessar. Derrota/empate não dão XP.
 - Recompensa recusada para unidades derrotadas e no cap. Unlocks são avaliados após todas as promoções.
-- Derrota, empate e reviver mantêm `levelsGained` e XP; save/restore de unidade derrotada conserva ambos. Isso substitui o reset anterior de progressão na derrota.
+- Unidades não protagonistas mantêm `levelsGained` e XP em saves/restore e seguem as regras de revive. Se Demi-Fiend é derrotado, a campanha restaura o snapshot do último chefe vencido: elimina XP, níveis, summons e progresso de chefes posteriores ao checkpoint. Empate também causa rollback se Demi-Fiend cair.
 - A curva/recompensa e fator de 5 pontos percentuais por nível são decisões DSP, limitadas a 25–200%; não são fórmula original confirmada. A fonte XP é observação comunitária incerta, não fonte da fórmula.
 - O código não tem roster inativo/compêndio com Growth/Watchful conectado à distribuição. Não criar XP passiva até a rota do compêndio ser especificada.
 - Cobertura inicial: limiar -1/igual, XP negativa, round-trip, multi-level, cap, batalha, diferença de nível, distribuição ativa, empate e revive. Falta calibrar campanha e testar saves de derrotado por persistência.
@@ -113,10 +113,10 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 - `battle-boss-progression` verifica a ordem/IDs das aparições; a policy nova separa vitals de Thor/Dante onde ENC fornece dados, sem afirmar perfil completo para os demais.
 
 
-## Fase 11 — derrota, compêndio, revive e saves (concluída em Linux)
+## Fase 11 — compêndio, derrota, revive e saves (contrato corrigido; validação integral pendente)
 - Fato do código: `DemonManager::json` suporta incluir derrotados; save do Service agora os inclui, exceto bosses temporários. `restore` preserva HP 0, level, level gains, XP, stats, tactic e propriedades já serializadas. Saves legados sem XP seguem default zero.
-- Contrato DSP: espécies com apenas instâncias derrotadas ficam indisponíveis para um novo summon; se existe uma instância viva da mesma espécie, a espécie continua elegível. Bosses não desbloqueados seguem filtrados. A recuperação direta `revive ID` usa a instância salva para evitar bloqueio permanente.
-- `DemonManager::revive` exige unidade conhecida, não removendo e derrotada; taxa finita positiva é limitada a 1%–100%, HP é arredondado e fica em 1..máximo, MP é preservado/clampado. Isso é política DSP, não fórmula Nocturne confirmada por guia.
+- Contrato DSP: uma campanha nova cria somente Demi-Fiend e só o deixa invocável no elenco; outras espécies exigem checkpoint de chefe e nível-base não superior ao Demi-Fiend, e chefes exigem unlock próprio. Instâncias derrotadas não podem ser invocadas enquanto só existirem cópias derrotadas. Demi-Fiend nunca entra no Time B e não pode ser exorcizado/revivido isoladamente.
+- `DemonManager::revive` mantém o contrato para aliados derrotados: unidade conhecida, não removendo e derrotada; taxa finita positiva é limitada a 1%–100%, HP arredondado para 1..máximo, MP preservado/clampado. Demi-Fiend não usa esse caminho; sua queda restaura o checkpoint completo. Isso é política DSP, não fórmula Nocturne confirmada por guia.
 - Revive de combate continua criando nova ID depois do exorcismo visual e copia level/XP/charged state/MP antes de restaurar HP pelo `reviveRate` da skill. Revive de interação cria nova instância e exige slot; copia level, XP, MP e charged state do snapshot. Morte por interação não apaga mais `levelsGained`.
 - `nocturne-compendium-revival-contract` verifica save/restore e casos inválidos; integral final passou 71/71 em 2.460,34 s. `LastTest.log` confirmou `Roster rendering: 266/266 passed; failed:`.
 
@@ -151,3 +151,11 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 - `nocturne-campaign-balance` usa seeds fixas e combate real do core, não um modelo numérico separado. Em 32 duelos idênticos de 4v4, o lado com +10 de speed alterna; observou 16 vitórias de cada lado e média de 25 ações. Isso mede paridade desse fixture, não odds globais nem percepção de dificuldade.
 - O micropercurso usa Demi-Fiend, Jack Frost e Pixie em oito seeds, contra Pixie/Preta/Kodama/Shikigami, um oponente por encontro conforme a faixa inicial da policy. As oito sequências de quatro combates completaram; média de 3 ações por encontro. Não há recuperação entre os encontros.
 - Stats/custos de JSON ficam sem alteração, pois a amostra não encontrou falha. Evidência limitada ao catálogo e à composição informados; campanha completa e level 99 não foram simulados.
+
+
+## Correção de campanha/protagonista (2026-12-23)
+- Decisão explícita do usuário: Demi-Fiend é obrigatório no Time A, nunca pode ser adversário, campanha nova começa apenas com ele, e sua derrota perde o progresso posterior ao último chefe vencido. Isso substitui o contrato anterior de preservar o progresso do protagonista após derrota.
+- Implementação DSP: a lista de summons é somente Demi-Fiend antes do primeiro checkpoint; depois disso, espécies não-chefe exigem nível-base `<=` ao nível atual do protagonista; chefes seguem `bossUnlocks`. O pool de encontros é separado do pool de summons do jogador e exclui Demi-Fiend.
+- Snapshot de checkpoint persiste roster vivo e estado de bosses. Vitória de chefe atualiza-o; derrota do protagonista restaura-o, removendo unidades/progresso posteriores. Saves sem checkpoint e sem protagonista são inicializados com Demi-Fiend base; saves legados com protagonista vivo recebem checkpoint de migração no estado atual.
+- `nocturne-campaign-protagonist` cobre elenco inicial, bloqueio da ficha nível 44, proibição de duplicar/exorcizar/atribuir Demi-Fiend ao Time B, correção de lado do combate e rollback de XP/roster/estado de chefes. A regra de nível-base é decisão DSP, não fórmula de Nocturne confirmada por guia.
+- Validação após a correção: campanha limpa cria apenas Demi-Fiend; `Service::startBattle` o move para o Time A e remove-o do Time B; a derrota restaura roster e progressão serializados no checkpoint. Os cenários de benchmark controlado usam uma exceção explícita separada, sem mudar o runtime normal.

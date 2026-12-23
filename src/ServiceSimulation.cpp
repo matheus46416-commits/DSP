@@ -23,6 +23,18 @@ void Service::tick() {
     advanceInstances(dt);
     advanceInteractionDamage(now);
     advanceBattle();
+    if (!battle.active() && !battle.busy() &&
+        qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1 && protagonistWasDefeated()) {
+        const QString checkpointName = config.values["checkpointBoss"].toString();
+        if (restoreCampaignCheckpoint()) {
+            lastBattleReport = QString("Demi-Fiend foi derrotado. Retorno ao checkpoint %1.")
+                                   .arg(checkpointName.isEmpty() ? QStringLiteral("inicial") : checkpointName);
+            logEvent(lastBattleReport);
+            if (panel)
+                panel->findChild<QPlainTextEdit *>("latestBattle")->setPlainText(lastBattleReport);
+            dirty = true;
+        }
+    }
     updateBattlePresentation(now);
     recoverInstances(dt);
     scheduleBattleTurn(dt);

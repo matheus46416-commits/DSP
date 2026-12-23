@@ -8,9 +8,11 @@
 #include <QRandomGenerator>
 #include <QSet>
 #include <QStringList>
+#include <QVector>
 #include <array>
 #include <functional>
 #include <optional>
+namespace dsp::simulation { int stageAfterDelta(int current, int delta); }
 namespace dsp {
 struct Stats {
     int hp = 100, mp = 30, attack = 18, defense = 10, speed = 12, level = 1;
@@ -278,10 +280,10 @@ class TeamBattleController {
     bool applyItemStage(const QString &id,const QString &stat,int delta,bool personal=false) {
         const int team=active_?teamOf(id):-1;
         if(team<0) return false;
-        if(stat=="evasion") personalEvasion[id]=std::clamp(personalEvasion.value(id)+delta,-4,4);
+        if(stat=="evasion") personalEvasion[id]=simulation::stageAfterDelta(personalEvasion.value(id),delta);
         else if(stat=="defense" && personal)
-            personalDefense[id]=std::clamp(personalDefense.value(id)+delta,-4,4);
-        else teams[team].stages[stat]=std::clamp(teams[team].stages.value(stat)+delta,-4,4);
+            personalDefense[id]=simulation::stageAfterDelta(personalDefense.value(id),delta);
+        else teams[team].stages[stat]=simulation::stageAfterDelta(teams[team].stages.value(stat),delta);
         return true;
     }
     QMap<QString, BattleReport> reports;

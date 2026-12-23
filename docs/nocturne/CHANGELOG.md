@@ -52,3 +52,14 @@
 - Build Linux e CTest integral passaram: 74/74, zero falhas/skips/omissões, 2.482,64 s; `roster-rendering` passou 266/266 e o filtro estava ausente.
 - Windows nativo não foi validado: ambiente sem toolchain MinGW/Windows. Wine disponível não é evidência de teste nativo. A fase e o roadmap permanecem abertos para essa validação e inspeção manual.
 - F14 publicada em `042c0f4f20ca55d5b06dae2939436f4e0c73b12a`; este registro é documental e não altera código/testes.
+
+
+## Correção: protagonista e checkpoint (2026-12-23)
+- Nova campanha passa a iniciar apenas com Demi-Fiend. Summons de elenco exigem checkpoint e nível compatível; chefes usam unlocks. Pool de encontros não inclui Demi-Fiend.
+- Demi-Fiend fica sempre no Time A, não pode ser duplicado/exorcizado/revivido isoladamente, e sua derrota retorna roster/XP/progresso de chefes ao snapshot persistido do último chefe vencido.
+- Novo cenário desktop valida bloqueio de Dionysus nível 44, lado de batalha e rollback. Build direcionado passou; dois testes direcionados passaram. Suíte integral ainda pendente.
+
+## Validação e integração de protagonista/checkpoint (2026-12-23)
+- Corrigido gate de summons para funcionar no runtime de campanha e manter catálogos sem protagonista/fixtures de harness isolados; exceções de benchmark são explícitas e não alteram produção.
+- Sob autorização do usuário, fixtures conflitantes agora modelam checkpoint e nível de Michael corretamente; cenários sintéticos de fade/Herobrine identificam seus modos controlados.
+- Build Linux completo passou; CTest integral passou 75/75 em 2.571,97 s; roster 266/266 em 1.762,62 s; sem skips ou filtros. Windows não testado.

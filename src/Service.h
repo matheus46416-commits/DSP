@@ -77,6 +77,12 @@ class Service : public QObject {
     QStringList availableSpecies() const;
     QStringList unlockedArenaBosses() const;
     void finishBossProgress();
+    int protagonistLevel() const;
+    QString protagonistInstanceId() const;
+    bool initializeCampaign(QString *error = nullptr);
+    void captureCampaignCheckpoint(const QString &boss);
+    bool restoreCampaignCheckpoint(QString *error = nullptr);
+    bool protagonistWasDefeated() const;
     // A single encounter lifecycle is used by natural and test encounters.
     std::unique_ptr<HerobrineBattleAudio> herobrineAudio;
     QStringList herobrineIntroParty;
@@ -126,7 +132,8 @@ class Service : public QObject {
     void tickDesktopInteractions(qint64 now, double dt);
 
     void randomEncounter(qint64 now);
-    QString summonAtDefaultPosition(const QString &species, QString *error = nullptr);
+    QString summonAtDefaultPosition(const QString &species, QString *error = nullptr,
+                                    bool encounterOpponent = false);
     QMap<QString, int> assignedTeams;
     CommandResult handleTeamMenu(const QString &id, const QString &action);
     bool startBattle(const QStringList &first, const QStringList &second, QString *error = nullptr, bool herobrine = false);

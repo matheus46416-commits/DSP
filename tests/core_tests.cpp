@@ -1,5 +1,6 @@
 #include "WanderPolicy.h"
 #include "Core.h"
+#include "SimulationPolicies.h"
 #include <QCoreApplication>
 #include <QFile>
 #include <QJsonDocument>
@@ -17,6 +18,10 @@ static void check(bool v, const char *m) {
 }
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    check(weightedChoiceIndex({1, 3}, 0) == 0 && weightedChoiceIndex({1, 3}, 1) == 1 &&
+          weightedChoiceIndex({1, 3}, 3) == 1 && weightedChoiceIndex({1, 3}, 4) == 0 &&
+          weightedChoiceIndex({0, -4, 2}, 0) == 2 && weightedChoiceIndex({0, -4, 0}, 8) == -1,
+          "weighted AI choices respect relative weights and invalid entries");
     // Nominal body fits; tall body must land higher with room for both vitals.
     const QRect groundBounds(QPoint(0,0), QPoint(500,700));
     check(hudSafeGround(groundBounds, 1023, 280) == 710, "normal landing uses common anatomical floor");
@@ -298,6 +303,35 @@ int main(int argc, char **argv) {
     check(turns.full == 2 && turns.half == 0, "null or drain spends two attacker icons");
     turns.consume(PressOutcome::EndPhase);
     check(turns.empty(), "reflection ends phase");
+    for (int full = 0; full <= 4; ++full) {
+        for (int half = 0; half <= 1 && full + half <= 4; ++half) {
+            for (const auto outcome : {PressOutcome::Normal, PressOutcome::Pass,
+                                       PressOutcome::Bonus, PressOutcome::Penalty,
+                                       PressOutcome::EndPhase}) {
+                PressTurnSystem table;
+                table.full = full;
+                table.half = half;
+                int expectedFull = full, expectedHalf = half;
+                if (outcome == PressOutcome::EndPhase) {
+                    expectedFull = expectedHalf = 0;
+                } else if ((outcome == PressOutcome::Bonus ||
+                            (outcome == PressOutcome::Pass && expectedHalf == 0)) && expectedFull > 0) {
+                    --expectedFull;
+                    ++expectedHalf;
+                } else {
+                    const int spent = std::min(expectedHalf,
+                        outcome == PressOutcome::Penalty ? 2 : 1);
+                    expectedHalf -= spent;
+                    expectedFull = std::max(0, expectedFull -
+                        (outcome == PressOutcome::Penalty ? 2 : 1) + spent);
+                }
+                table.consume(outcome);
+                check(table.full == expectedFull && table.half == expectedHalf &&
+                      table.full >= 0 && table.half >= 0,
+                      "Press Turn transition table keeps every valid icon state nonnegative");
+            }
+        }
+    }
     TeamBattleController battle(m, c, [](quint32) { return 0u; });
     m.instances[a].stats.mp = 0;
     check(!battle.start({a}, {a}, &e), "self battle rejected");
@@ -316,6 +350,199 @@ int main(int argc, char **argv) {
     m.advance(.65);
     battle.advance();
     battle.cancel();
+    check(!battle.active() && battle.result() == "Interrompida" && battle.step().actor.isEmpty(),
+          "cancel closes the resolved presentation and prevents another action");
+
+    // Reproducible area-effect harness: battle rules resolve once, while HP
+    // remains deferred until every independent presentation has finished.
+    DemonManager areaManager(c);
+    areaManager.limit = 3;
+    const auto areaCaster = areaManager.summon("JackFrost", {});
+    const auto areaOne = areaManager.summon("Zombieman", {});
+    const auto areaTwo = areaManager.summon("Steve", {});
+    check(!areaCaster.isEmpty() && !areaOne.isEmpty() && !areaTwo.isEmpty(), "area fixture summons");
+    auto &casterUnit = areaManager.instances[areaCaster];
+    casterUnit.stats.level = 20;
+    casterUnit.stats.speed = 99;
+    casterUnit.tactic = "manual";
+    areaManager.instances[areaOne].stats.speed = 1;
+    areaManager.instances[areaTwo].stats.speed = 1;
+    TeamBattleController areaBattle(areaManager, c, [](quint32) { return 0u; });
+    check(areaBattle.start({areaCaster}, {areaOne, areaTwo}, &e) && areaBattle.currentActor() == areaCaster,
+          "manual area battle starts reproducibly");
+    const auto legalMoves = areaBattle.manualMoves();
+    check(legalMoves.value("mabufu").contains(areaOne) && legalMoves.value("mabufu").contains(areaTwo) &&
+              !legalMoves.value("mabufu").contains(areaCaster), "area skill offers every opposing target only");
+    const int areaHpOne = areaManager.instances[areaOne].stats.hp;
+    const int areaHpTwo = areaManager.instances[areaTwo].stats.hp;
+    const auto action = areaBattle.step(CombatChoice{"mabufu", areaOne});
+    check(action.actor == areaCaster && action.target == areaOne, "manual area target accepted");
+    QSet<QString> activeVisuals;
+    for (int i = 0; i < 30 && activeVisuals.size() < 2; ++i) {
+        areaManager.advance(.5);
+        areaBattle.advance([&](const CombatImpact &impact) { activeVisuals.insert(impact.target); },
+                           [&](const QString &id) { return activeVisuals.contains(id); });
+    }
+    check(activeVisuals == QSet<QString>{areaOne, areaTwo} &&
+              areaManager.instances[areaOne].stats.hp == areaHpOne &&
+              areaManager.instances[areaTwo].stats.hp == areaHpTwo,
+          "all area effects start before deferred HP is committed");
+    activeVisuals.remove(areaOne);
+    check(!areaBattle.advance({}, [&](const QString &id) { return activeVisuals.contains(id); }) &&
+              areaManager.instances[areaOne].stats.hp == areaHpOne &&
+              areaManager.instances[areaTwo].stats.hp == areaHpTwo,
+          "one unfinished area effect holds all impact feedback");
+    areaBattle.cancel();
+    check(areaBattle.result() == "Interrompida" && !areaBattle.active() &&
+              (areaManager.instances[areaOne].stats.hp < areaHpOne ||
+               areaManager.instances[areaTwo].stats.hp < areaHpTwo),
+          "cancel commits already-resolved deferred area damage");
+
+    QFile pierceSource(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/legacy-test-fixture.json");
+    check(pierceSource.open(QIODevice::ReadOnly), "pierce fixture open");
+    auto pierceDefinitions = QJsonDocument::fromJson(pierceSource.readAll()).array();
+    for (qsizetype i = 0; i < pierceDefinitions.size(); ++i) {
+        auto definition = pierceDefinitions[i].toObject();
+        if (definition["id"] == "JackFrost") {
+            auto skills = definition["skills"].toArray();
+            skills.append("pierce");
+            definition["skills"] = skills;
+            auto details = definition["skillDetails"].toObject();
+            details["pierce"] = QJsonObject{{"effect", "passive"}, {"cost", 0}};
+            details["piercing shot"] = QJsonObject{{"effect", "damage"}, {"element", "almighty"},
+                {"physicalPower", true}, {"power", 1.0}, {"cost", 0}, {"target", "enemy"}};
+            definition["skillDetails"] = details;
+            skills.append("piercing shot");
+            definition["skills"] = skills;
+        } else if (definition["id"] == "BlackFrost") {
+            auto affinities = definition["elementalRules"].toObject();
+            affinities["physical"] = "null";
+            affinities["almighty"] = "null";
+            definition["elementalRules"] = affinities;
+        }
+        pierceDefinitions[i] = definition;
+    }
+    QTemporaryDir pierceDir;
+    QFile pierceFile(pierceDir.filePath("pierce.json"));
+    check(pierceDir.isValid() && pierceFile.open(QIODevice::WriteOnly) &&
+          pierceFile.write(QJsonDocument(pierceDefinitions).toJson()) > 0, "pierce fixture write");
+    pierceFile.close();
+    DemonCatalog pierceCatalog;
+    check(pierceCatalog.load(pierceFile.fileName(), &e), "pierce catalog load");
+    DemonManager pierceManager(pierceCatalog);
+    const auto pierceActor = pierceManager.summon("JackFrost", {});
+    const auto nulledTarget = pierceManager.summon("BlackFrost", {});
+    pierceManager.instances[pierceActor].stats.speed = 99;
+    pierceManager.instances[pierceActor].tactic = "manual";
+    TeamBattleController pierceBattle(pierceManager, pierceCatalog, [](quint32) { return 0u; });
+    check(pierceBattle.start({pierceActor}, {nulledTarget}) &&
+          pierceBattle.manualMoves().contains("physical"), "Pierce battle starts");
+    const int beforePierce = pierceManager.instances[nulledTarget].stats.hp;
+    check(pierceBattle.step(CombatChoice{"physical", nulledTarget}).actor == pierceActor,
+          "Pierce physical attack selected");
+    pierceManager.advance(1.2);
+    const auto pierced = pierceBattle.advance();
+    check(pierced && pierced->damage > 0 && pierceManager.instances[nulledTarget].stats.hp < beforePierce,
+          "Pierce bypasses null physical affinity");
+    pierceBattle.cancel();
+    DemonManager hybridManager(pierceCatalog);
+    const auto hybridActor = hybridManager.summon("JackFrost", {});
+    const auto hybridTarget = hybridManager.summon("BlackFrost", {});
+    hybridManager.instances[hybridActor].stats.speed = 99;
+    hybridManager.instances[hybridActor].tactic = "manual";
+    TeamBattleController hybridBattle(hybridManager, pierceCatalog, [](quint32) { return 0u; });
+    check(hybridBattle.start({hybridActor}, {hybridTarget}) &&
+          hybridBattle.step(CombatChoice{"piercing shot", hybridTarget}).actor == hybridActor,
+          "physical Almighty hybrid action selected");
+    const int hybridTargetHp = hybridManager.instances[hybridTarget].stats.hp;
+    hybridManager.advance(1.2);
+    const auto hybridImpact = hybridBattle.advance();
+    check(hybridImpact && hybridImpact->damage > 0 && hybridManager.instances[hybridTarget].stats.hp < hybridTargetHp,
+          "Pierce applies to physical Almighty hybrid");
+    hybridBattle.cancel();
+    for (const auto &affinity : QStringList{"resist", "drain", "repel"}) {
+        auto definitions = pierceDefinitions;
+        for (qsizetype i = 0; i < definitions.size(); ++i) {
+            auto definition = definitions[i].toObject();
+            if (definition["id"] == "BlackFrost") {
+                auto rules = definition["elementalRules"].toObject();
+                rules["physical"] = affinity;
+                definition["elementalRules"] = rules;
+                definitions[i] = definition;
+                break;
+            }
+        }
+        QFile scenarioFile(pierceDir.filePath(affinity + ".json"));
+        check(scenarioFile.open(QIODevice::WriteOnly) &&
+              scenarioFile.write(QJsonDocument(definitions).toJson()) > 0, "Pierce affinity fixture write");
+        scenarioFile.close();
+        check(pierceCatalog.load(scenarioFile.fileName(), &e), "Pierce affinity catalog reload");
+        DemonManager scenarioManager(pierceCatalog);
+        const auto source = scenarioManager.summon("JackFrost", {});
+        const auto destination = scenarioManager.summon("BlackFrost", {});
+        scenarioManager.instances[source].stats.speed = 99;
+        scenarioManager.instances[source].tactic = "manual";
+        TeamBattleController scenarioBattle(scenarioManager, pierceCatalog, [](quint32) { return 0u; });
+        check(scenarioBattle.start({source}, {destination}) &&
+              scenarioBattle.step(CombatChoice{"physical", destination}).actor == source,
+              "Pierce affinity battle starts");
+        const int targetHp = scenarioManager.instances[destination].stats.hp;
+        const int sourceHp = scenarioManager.instances[source].stats.hp;
+        scenarioManager.advance(1.2);
+        const auto impact = scenarioBattle.advance();
+        if (affinity == "repel")
+            check(impact && scenarioManager.instances[source].stats.hp < sourceHp &&
+                  scenarioManager.instances[destination].stats.hp == targetHp,
+                  "Pierce preserves Repel");
+        else
+            check(impact && scenarioManager.instances[destination].stats.hp < targetHp,
+                  affinity == "drain" ? "Pierce bypasses Drain" : "Pierce bypasses Resist");
+        scenarioBattle.cancel();
+    }
+    for (const auto &affinity : QStringList{"null", "drain"}) {
+        auto definitions = pierceDefinitions;
+        for (qsizetype i = 0; i < definitions.size(); ++i) {
+            auto definition = definitions[i].toObject();
+            if (definition["id"] == "BlackFrost") {
+                auto rules = definition["elementalRules"].toObject();
+                rules["physical"] = affinity;
+                definition["elementalRules"] = rules;
+                definitions[i] = definition;
+                break;
+            }
+        }
+        const QString fileName = pierceDir.filePath("ordinary-" + affinity + ".json");
+        QFile scenarioFile(fileName);
+        check(scenarioFile.open(QIODevice::WriteOnly) &&
+              scenarioFile.write(QJsonDocument(definitions).toJson()) > 0,
+              "non-Pierce affinity fixture write");
+        scenarioFile.close();
+        check(pierceCatalog.load(fileName, &e), "non-Pierce affinity catalog reload");
+        DemonManager scenarioManager(pierceCatalog);
+        const auto source = scenarioManager.summon("Zombieman", {});
+        const auto destination = scenarioManager.summon("BlackFrost", {});
+        scenarioManager.instances[source].stats.speed = 99;
+        scenarioManager.instances[source].tactic = "manual";
+        if (affinity == "drain") scenarioManager.instances[destination].stats.hp -= 30;
+        TeamBattleController scenarioBattle(scenarioManager, pierceCatalog, [](quint32) { return 0u; });
+        check(scenarioBattle.start({source}, {destination}) &&
+              scenarioBattle.step(CombatChoice{"physical", destination}).actor == source,
+              "non-Pierce affinity attack starts");
+        const int targetBefore = scenarioManager.instances[destination].stats.hp;
+        scenarioManager.advance(1.2);
+        const auto impact = scenarioBattle.advance();
+        if (affinity == "null")
+            check(impact && impact->indicator == "NULO" && impact->damage == 0 &&
+                  scenarioManager.instances[destination].stats.hp == targetBefore &&
+                  scenarioBattle.fullIcons() == 0 && scenarioBattle.halfIcons() == 0,
+                  "Null blocks ordinary physical damage and spends two Press Turns");
+        else
+            check(impact && impact->indicator == "GOLPE ABSORVIDO" &&
+                  scenarioManager.instances[destination].stats.hp > targetBefore &&
+                  scenarioBattle.fullIcons() == 0 && scenarioBattle.halfIcons() == 0,
+                  "Drain absorbs ordinary physical damage and spends two Press Turns");
+        scenarioBattle.cancel();
+    }
 
     DemonManager chargedTest(c);
     const auto chargedId = chargedTest.summon("Creeper", {});
@@ -438,6 +665,8 @@ int main(int argc, char **argv) {
     };
     const auto teamA = summon({"JackFrost", "Slime", "Thor", "Pixie"});
     const auto teamB = summon({"Cerberus", "DoomMarine", "HellBiker", "Cyberdemon"});
+    QMap<QString, int> initialLevels;
+    for (const auto &id : teamA + teamB) initialLevels[id] = arena.instances[id].stats.level;
     TeamBattleController duel(arena, c, [](quint32) { return 0u; });
     check(arena.instances[teamA[0]].stats.magic == 9 &&
               arena.instances[teamA[2]].stats.hp == 2000, "specified catalog stats");
@@ -463,8 +692,117 @@ int main(int argc, char **argv) {
     check(actions > 4 && !duel.active() && !duel.result().isEmpty(),
           "seeded CPU 4v4 completes");
     check(arena.instances.size() < 8, "defeated units leave the desktop");
-    for (const auto &unit : arena.instances)
-        check(unit.levelsGained == 1, "survivor gains a level");
+    for (const auto &unit : arena.instances) {
+        const bool fromA = teamA.contains(unit.id);
+        const auto &opponents = fromA ? teamB : teamA;
+        int defeatedLevelSum = 0;
+        for (const auto &id : opponents) defeatedLevelSum += initialLevels.value(id);
+        const int expectedBattleXp = defeatedLevelSum * 100 / opponents.size();
+        const auto *definition = c.find(unit.species);
+        check(definition != nullptr, "rewarded unit species exists");
+        int expectedLevel = definition->stats.level;
+        int expectedRemainder = expectedBattleXp;
+        while (expectedLevel < 99 && expectedRemainder >= std::max(100, expectedLevel * 100)) {
+            expectedRemainder -= std::max(100, expectedLevel * 100);
+            ++expectedLevel;
+        }
+        check(unit.stats.level == expectedLevel && unit.experience == expectedRemainder,
+              "battle reward follows defeated level curve without direct level grant");
+    }
+    DemonManager bossRewardManager(c);
+    const auto bossRewardActor = bossRewardManager.summon("JackFrost", {});
+    const auto bossRewardEnemy = bossRewardManager.summon("BlackFrost", {});
+    bossRewardManager.instances[bossRewardActor].stats.speed = 99;
+    bossRewardManager.instances[bossRewardActor].stats.attack = 99;
+    bossRewardManager.instances[bossRewardActor].tactic = "manual";
+    bossRewardManager.instances[bossRewardEnemy].stats.speed = 1;
+    bossRewardManager.instances[bossRewardEnemy].stats.hp = 1;
+    const int bossRewardLevel = bossRewardManager.instances[bossRewardEnemy].stats.level;
+    TeamBattleController bossRewardBattle(bossRewardManager, c, [](quint32) { return 0u; });
+    check(bossRewardBattle.start({bossRewardActor}, {bossRewardEnemy}, &e, false, true),
+          "boss XP fixture starts");
+    check(bossRewardBattle.step(CombatChoice{"physical", bossRewardEnemy}).actor == bossRewardActor,
+          "boss XP attack selected");
+    for (int i = 0; i < 30 && (bossRewardBattle.active() || bossRewardBattle.busy()); ++i) {
+        bossRewardManager.advance(2.5);
+        bossRewardBattle.advance();
+    }
+    int expectedBossLevel = c.find("JackFrost")->stats.level;
+    int expectedBossXp = bossRewardLevel * 500;
+    const int bossGainLimit = c.find("JackFrost")->gainLimit();
+    int bossGains = 0;
+    while (expectedBossLevel < 99 && bossGains < bossGainLimit &&
+           expectedBossXp >= std::max(100, expectedBossLevel * 100)) {
+        expectedBossXp -= std::max(100, expectedBossLevel * 100);
+        ++expectedBossLevel;
+        ++bossGains;
+    }
+    if (bossGains >= bossGainLimit) expectedBossXp = 0;
+    check(!bossRewardBattle.active() &&
+          bossRewardManager.instances[bossRewardActor].stats.level == expectedBossLevel &&
+          bossRewardManager.instances[bossRewardActor].experience == expectedBossXp,
+          "boss reward applies documented fivefold XP");
+    DemonCatalog levelAdjustedCatalog;
+    check(levelAdjustedCatalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &e),
+          "level-difference XP catalog loads");
+    DemonManager levelAdjustedManager(levelAdjustedCatalog);
+    levelAdjustedManager.limit = 4;
+    const auto levelAdjustedJack = levelAdjustedManager.summon("JackFrost", {});
+    const auto levelAdjustedHero = levelAdjustedManager.summon("DemiFiend", {});
+    const auto levelAdjustedEnemy = levelAdjustedManager.summon("BlackFrost", {});
+    const auto reserve = levelAdjustedManager.summon("Pixie", {});
+    levelAdjustedManager.instances[levelAdjustedJack].stats.speed = 99;
+    levelAdjustedManager.instances[levelAdjustedJack].stats.attack = 99;
+    levelAdjustedManager.instances[levelAdjustedJack].tactic = "manual";
+    auto &hero = levelAdjustedManager.instances[levelAdjustedHero];
+    const auto *heroDefinition = levelAdjustedCatalog.find("DemiFiend");
+    check(heroDefinition && heroDefinition->stats.level <= 50, "Demi-Fiend progression definition");
+    hero.levelsGained = 50 - heroDefinition->stats.level;
+    hero.recalculate(*heroDefinition);
+    levelAdjustedManager.instances[levelAdjustedHero].stats.speed = 1;
+    levelAdjustedManager.instances[levelAdjustedEnemy].stats.speed = 1;
+    levelAdjustedManager.instances[levelAdjustedEnemy].stats.hp = 1;
+    const int levelAdjustedEnemyLevel = levelAdjustedManager.instances.value(levelAdjustedEnemy).stats.level;
+    const int heroStartLevel = levelAdjustedManager.instances.value(levelAdjustedHero).stats.level;
+    const int reserveStartXp = levelAdjustedManager.instances.value(reserve).experience;
+    const auto initialAdjustedJack = levelAdjustedManager.instances.value(levelAdjustedJack);
+    const auto initialAdjustedHero = levelAdjustedManager.instances.value(levelAdjustedHero);
+    TeamBattleController levelAdjustedBattle(levelAdjustedManager, levelAdjustedCatalog, [](quint32) { return 0u; });
+    check(levelAdjustedBattle.start({levelAdjustedJack, levelAdjustedHero}, {levelAdjustedEnemy}, &e) &&
+              levelAdjustedBattle.currentActor() == levelAdjustedJack,
+          "level-difference XP encounter starts with reproducible actor");
+    check(levelAdjustedBattle.step(CombatChoice{"physical", levelAdjustedEnemy}).actor == levelAdjustedJack,
+          "level-difference XP defeat is selected manually");
+    for (int i = 0; i < 30 && (levelAdjustedBattle.active() || levelAdjustedBattle.busy()); ++i) {
+        levelAdjustedManager.advance(2.5);
+        levelAdjustedBattle.advance();
+    }
+    const int expectedAdjustedXp = simulation::battleExperienceReward(
+        levelAdjustedEnemyLevel, 1, heroStartLevel, false);
+    auto expectedJackState = initialAdjustedJack;
+    auto expectedHeroState = initialAdjustedHero;
+    expectedJackState.gainExperience(*levelAdjustedCatalog.find("JackFrost"), expectedAdjustedXp);
+    expectedHeroState.gainExperience(*heroDefinition, expectedAdjustedXp);
+    check(!levelAdjustedBattle.active() &&
+              levelAdjustedManager.instances.value(levelAdjustedJack).stats.level == expectedJackState.stats.level &&
+              levelAdjustedManager.instances.value(levelAdjustedHero).stats.level == expectedHeroState.stats.level &&
+              levelAdjustedManager.instances.value(levelAdjustedJack).experience == expectedJackState.experience &&
+              levelAdjustedManager.instances.value(levelAdjustedHero).experience == expectedHeroState.experience,
+          "Demi-Fiend level difference adjusts and equally distributes active survivor XP");
+    check(levelAdjustedBattle.learnedSkills.value(levelAdjustedJack).size() > 1,
+          "one battle reward reports multiple skills unlocked across levels");
+    check(!reserve.isEmpty() && levelAdjustedManager.instances.value(reserve).experience == reserveStartXp,
+          "uninvoked reserve does not receive active party XP");
+    DemonManager lossManager(c);
+    const auto fallenWinner = lossManager.summon("Sandbag", {});
+    const auto enemyWinner = lossManager.summon("Sandbag", {});
+    TeamBattleController lossBattle(lossManager, c, [](quint32) { return 0u; });
+    check(lossBattle.start({fallenWinner}, {enemyWinner}, &e), "defeat XP fixture starts");
+    lossManager.instances[fallenWinner].stats.hp = 0;
+    lossBattle.step();
+    check(lossBattle.result() == "Time B venceu" && lossManager.instances[fallenWinner].experience == 0 &&
+              lossManager.instances[enemyWinner].experience == 100,
+          "defeat awards only the winning survivors");
     DemonManager stalled(c);
     const auto left = stalled.summon("Sandbag", {100, 50});
     const auto right = stalled.summon("Sandbag", {300, 50});
@@ -478,8 +816,8 @@ int main(int argc, char **argv) {
     }
     check(draw.result() == "Empate" && draw.busy() && !draw.drawReady(), "turn limit queues both defeats");
     for (const auto &unit : stalled.instances)
-        check(unit.stats.hp == 0 && unit.levelsGained == 0 && unit.removing,
-              "draw clears progression and plays defeat");
+        check(unit.stats.hp == 0 && unit.levelsGained == 1 && unit.experience == 0 && unit.removing,
+              "draw preserves progression and plays defeat");
     stalled.advance(2.);
     draw.advance();
     check(stalled.instances.isEmpty() && draw.drawReady() == QPoint(340, 237),
@@ -492,8 +830,10 @@ int main(int argc, char **argv) {
     const auto victim = rescue.summon("Corpse", {25, 30});
     const auto assailant = rescue.summon("Zombieman", {});
     rescue.instances[assailant].stats.speed = 99;
+    rescue.instances[assailant].tactic = "manual";
     const auto &victimSpecies = *c.find("Corpse");
     check(rescue.instances[victim].gainLevel(victimSpecies), "gain a level before defeat");
+    rescue.instances[victim].experience = 31;
     const auto oldStats = rescue.instances[victim].effectiveStats(victimSpecies);
     rescue.instances[victim].stats.hp = 1;
     rescue.instances[victim].stats.mp = 7;
@@ -501,7 +841,8 @@ int main(int argc, char **argv) {
     check(revival.start({arch, victim}, {assailant}), "revival battle starts");
     check(revival.applyItemCondition(arch, "poison", "self", 4) == QStringList{arch},
           "reviver poison fixture");
-    check(revival.step().target == victim, "opponent targets the weakened ally");
+    check(revival.step(CombatChoice{"physical", victim}).target == victim,
+          "controlled attack targets the weakened ally");
     rescue.advance(2.);
     revival.advance();
     rescue.advance(2.);
@@ -535,7 +876,7 @@ int main(int argc, char **argv) {
     for (const auto &instance : rescue.instances)
         if (instance.species == "Corpse")
             revived = instance.stats.hp == oldStats.hp / 2 && instance.stats.level == oldStats.level &&
-                      instance.levelsGained == 1 && instance.stats.mp == 7 &&
+                      instance.levelsGained == 1 && instance.experience == 31 && instance.stats.mp == 7 &&
                       instance.position == QPoint(25, 30) && revival.displayTeam(instance.id) == 1 &&
                       instance.revivalPending;
     check(revived && rescue.instances[arch].stats.mp == 360, "Recarm restores half HP and preserves team and MP");

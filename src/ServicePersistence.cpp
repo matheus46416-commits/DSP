@@ -1,6 +1,113 @@
 #include "Service.h"
 
 namespace dsp {
+QString Service::protagonistInstanceId() const {
+    for (auto it = manager.instances.cbegin(); it != manager.instances.cend(); ++it)
+        if (it->species == "DemiFiend" && !it->removing && it->stats.hp > 0)
+            return it.key();
+    return {};
+}
+
+int Service::protagonistLevel() const {
+    const auto id = protagonistInstanceId();
+    if (!id.isEmpty()) return manager.instances.value(id).stats.level;
+    const auto *definition = catalog.find("DemiFiend");
+    for (const auto &value : config.values["instances"].toArray()) {
+        const auto snapshot = value.toObject();
+        if (snapshot["species"].toString() == "DemiFiend") {
+            const int base = definition ? definition->stats.level : 1;
+            return std::clamp(base + snapshot["levelsGained"].toInt(), 1, 99);
+        }
+    }
+    const auto checkpoint = config.values["checkpoint"].toObject();
+    for (const auto &value : checkpoint["instances"].toArray()) {
+        const auto snapshot = value.toObject();
+        if (snapshot["species"].toString() == "DemiFiend")
+            return std::clamp(snapshot["level"].toInt(1), 1, 99);
+    }
+    return definition ? std::clamp(definition->stats.level, 1, 99) : 1;
+}
+
+bool Service::protagonistWasDefeated() const {
+    bool found = false;
+    for (auto it = manager.instances.cbegin(); it != manager.instances.cend(); ++it)
+        if (it->species == "DemiFiend") {
+            found = true;
+            if (it->stats.hp <= 0 || battle.wasDefeated(it.key())) return true;
+        }
+    return !found && !config.values["checkpoint"].toObject().isEmpty();
+}
+
+void Service::captureCampaignCheckpoint(const QString &boss) {
+    QJsonArray roster;
+    const auto temporary = temporaryBossIds();
+    for (const auto &value : manager.json(false)) {
+        const auto snapshot = value.toObject();
+        if (!temporary.contains(snapshot["id"].toString()))
+            roster.append(snapshot);
+    }
+    if (roster.isEmpty() || protagonistInstanceId().isEmpty()) return;
+    config.values["checkpoint"] = QJsonObject{
+        {"instances", roster},
+        {"bossWins", config.values["bossWins"]},
+        {"bossUnlocks", config.values["bossUnlocks"]},
+        {"boss", boss}};
+    config.values["checkpointBoss"] = boss;
+    dirty = true;
+}
+
+bool Service::restoreCampaignCheckpoint(QString *error) {
+    const auto checkpoint = config.values["checkpoint"].toObject();
+    const auto roster = checkpoint["instances"].toArray();
+    bool hasProtagonist = false;
+    for (const auto &value : roster)
+        hasProtagonist = hasProtagonist ||
+            (value.toObject()["species"].toString() == "DemiFiend" && value.toObject()["hp"].toInt() > 0);
+    if (roster.isEmpty() || !hasProtagonist)
+        return false;
+    if (!manager.restore(roster, error)) return false;
+    config.values["bossWins"] = checkpoint["bossWins"].isObject()
+        ? checkpoint["bossWins"] : QJsonObject{};
+    config.values["bossUnlocks"] = checkpoint["bossUnlocks"].isArray()
+        ? checkpoint["bossUnlocks"] : QJsonArray{};
+    config.values["checkpointBoss"] = checkpoint["boss"].toString();
+    config.values["bossStreaks"] = QJsonObject{};
+    assignedTeams.clear();
+    encounterBossId.clear();
+    encounterBossSpecies.clear();
+    encounterBossTeam.clear();
+    encounterFirst.clear();
+    encounterSecond.clear();
+    dirty = true;
+    return true;
+}
+
+bool Service::initializeCampaign(QString *error) {
+    if (qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") == 1 || !catalog.find("DemiFiend"))
+        return true;
+
+    if (protagonistInstanceId().isEmpty()) {
+        QString checkpointError;
+        if (!restoreCampaignCheckpoint(&checkpointError)) {
+            manager.instances.clear();
+            config.values["bossWins"] = QJsonObject{};
+            config.values["bossUnlocks"] = QJsonArray{};
+            config.values["bossStreaks"] = QJsonObject{};
+            config.values["checkpoint"] = QJsonObject{};
+            config.values["checkpointBoss"] = QString{};
+            const auto id = summonAtDefaultPosition("DemiFiend", error);
+            if (id.isEmpty()) return false;
+            captureCampaignCheckpoint({});
+            return true;
+        }
+        return true;
+    }
+
+    if (config.values["checkpoint"].toObject().isEmpty())
+        captureCampaignCheckpoint({});
+    return true;
+}
+
 bool Service::save(QString *error) {
     QJsonArray persistent;
     // Defeated members are persistent roster state; omit only temporary bosses.

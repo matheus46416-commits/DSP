@@ -125,6 +125,25 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
     } else {
         party = first;
     }
+    if (qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1) {
+        const QString protagonist = protagonistInstanceId();
+        if (protagonist.isEmpty()) {
+            if (error) *error = "Demi-Fiend indisponível; restaure o último checkpoint antes da batalha.";
+            return false;
+        }
+        party.removeAll(protagonist);
+        party.prepend(protagonist);
+        enemies.removeAll(protagonist);
+        for (auto it = manager.instances.cbegin(); it != manager.instances.cend(); ++it) {
+            if (it.key() == protagonist || it->species != "DemiFiend") continue;
+            party.removeAll(it.key());
+            enemies.removeAll(it.key());
+        }
+        if (enemies.isEmpty()) {
+            if (error) *error = "O Time 2 precisa conter pelo menos um adversário que não seja Demi-Fiend.";
+            return false;
+        }
+    }
     if ((!bosses.isEmpty() && enemies.size() != bosses.size()) ||
         !battle.start(party, enemies, error, !demonsHidden, !bosses.isEmpty())) {
         if (!bosses.isEmpty())
@@ -195,7 +214,26 @@ void Service::advanceBattle() {
     dirty = dirty || battle.turn() != previousTurn;
     if (wasActive && !battle.active() && !battle.result().isEmpty()) {
         stopHerobrineAudio();
+        if (protagonistWasDefeated()) {
+            const QString checkpointName = config.values["checkpointBoss"].toString();
+            const auto pendingLevels = battle.levelUpPending();
+            const auto pendingCelebrations = battle.postBattlePending();
+            for (const auto &id : pendingLevels) battle.completeLevelUp(id);
+            for (const auto &id : pendingCelebrations) battle.completeLevelUp(id);
+            if (battle.drawPresentationPending()) battle.completeDraw();
+            if (!restoreCampaignCheckpoint())
+                initializeCampaign();
+            lastBattleReport = QString("Demi-Fiend foi derrotado. O progresso posterior foi perdido; retorno ao checkpoint %1.")
+                                   .arg(checkpointName.isEmpty() ? QStringLiteral("inicial") : checkpointName);
+            logEvent(lastBattleReport);
+            syncWindows();
+            dirty = true;
+            if (desktopArena) desktopArena->fadeOut();
+            return;
+        }
         finishBossProgress();
+        if (!encounterBossId.isEmpty() && battle.result() == "Time A venceu")
+            captureCampaignCheckpoint(encounterBossSpecies);
         logEvent(battle.result());
         lastBattleReport = battleReportText();
         if (panel)

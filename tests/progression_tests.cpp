@@ -14,6 +14,11 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     dsp::DemonCatalog catalog;
     check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "load");
+    const auto *demiFiend = catalog.find("DemiFiend");
+    check(demiFiend && !demiFiend->skillUnlocked("pierce", 79) &&
+          demiFiend->skillUnlocked("pierce", 80) &&
+          demiFiend->skillDetails.value("pierce").toObject().value("effect").toString() == "passive",
+          "DSP unlocks late-game Pierce without Magatama");
     // Exercise progression and serialization independently for every active ID.
     for (const auto &speciesId : catalog.ids()) {
         const auto *species = catalog.find(speciesId);
@@ -55,6 +60,61 @@ int main(int argc, char **argv) {
     const auto &steveSpecies = *catalog.find("Steve");
     check(frost.stats.level == frostSpecies.stats.level && frost.stats.hp == frostSpecies.stats.hp &&
           frost.stats.mp == frostSpecies.stats.mp, "base stats");
+    dsp::DemonManager xpManager(catalog), xpRoundTrip(catalog);
+    const auto xpId = xpManager.summon("JackFrost", {});
+    auto &xpFrost = xpManager.instances[xpId];
+    const int firstThreshold = xpFrost.experienceForNextLevel();
+    check(xpFrost.gainExperience(frostSpecies, firstThreshold - 1) == 0 &&
+          xpFrost.stats.level == frostSpecies.stats.level && xpFrost.experience == firstThreshold - 1,
+          "experience below level threshold");
+    dsp::DemonManager partialRoundTrip(catalog);
+    check(partialRoundTrip.restore(xpManager.json()) &&
+          partialRoundTrip.instances.value(xpId).experience == firstThreshold - 1,
+          "partial experience round trip");
+    const auto fallenId = xpManager.summon("JackFrost", {});
+    auto &fallenXp = xpManager.instances[fallenId];
+    check(fallenXp.gainExperience(frostSpecies, fallenXp.experienceForNextLevel()) == 1,
+          "fallen save fixture levels through experience");
+    fallenXp.experience = 23;
+    fallenXp.stats.hp = 0;
+    dsp::DemonManager fallenRoundTrip(catalog);
+    check(fallenRoundTrip.restore(xpManager.json()) &&
+          fallenRoundTrip.instances.value(fallenId).stats.hp == 0 &&
+          fallenRoundTrip.instances.value(fallenId).levelsGained == fallenXp.levelsGained &&
+          fallenRoundTrip.instances.value(fallenId).experience == 23,
+          "fallen save preserves level and partial experience");
+    auto legacySnapshot = xpManager.json();
+    for (int i = 0; i < legacySnapshot.size(); ++i) {
+        auto oldUnit = legacySnapshot[i].toObject();
+        oldUnit.remove("experience");
+        legacySnapshot[i] = oldUnit;
+    }
+    dsp::DemonManager legacyRestore(catalog);
+    check(legacyRestore.restore(legacySnapshot) &&
+          legacyRestore.instances.value(fallenId).levelsGained == fallenXp.levelsGained &&
+          legacyRestore.instances.value(fallenId).experience == 0,
+          "legacy save defaults XP without losing levels");
+    check(xpFrost.gainExperience(frostSpecies, 1) == 1 &&
+          xpFrost.stats.level == frostSpecies.stats.level + 1 && xpFrost.experience == 0,
+          "experience crosses level threshold");
+    for (int level = 0; level < 99 && !frostSpecies.skillUnlocked("mabufu", xpFrost.stats.level); ++level)
+        check(xpFrost.gainExperience(frostSpecies, xpFrost.experienceForNextLevel()) > 0,
+              "experience advances toward skill unlock");
+    check(frostSpecies.skillUnlocked("mabufu", xpFrost.stats.level),
+          "experience level unlocks catalog skill");
+    check(xpFrost.gainExperience(frostSpecies, -100) == 0 && xpFrost.experience == 0,
+          "negative experience ignored");
+    const int multiLevels = xpFrost.gainExperience(frostSpecies, 1000000);
+    check(multiLevels > 1 && xpFrost.stats.level == 99 && xpFrost.experience == 0 &&
+          xpFrost.gainExperience(frostSpecies, 500) == 0,
+          "large reward reaches cap without retaining spendable XP");
+    check(frostSpecies.skillUnlocked("mabufu", xpFrost.stats.level) &&
+          frostSpecies.skillUnlocked("ice breath", xpFrost.stats.level) &&
+          frostSpecies.skillUnlocked("bufudyne", xpFrost.stats.level),
+          "multi-level experience crosses every intervening skill unlock");
+    check(xpRoundTrip.restore(xpManager.json()) &&
+          xpRoundTrip.instances.value(xpId).experience == xpFrost.experience,
+          "experience round trip");
     if (frostSpecies.stats.level == 7)
         check(frost.stats.hp == 78 && frost.stats.mp == 45 && frostSpecies.unlockLevels.value("mabufu") == 8, "Nocturne Jack Frost profile");
     check(miner.stats.level == 1 && steveSpecies.gearVisual(1).isEmpty(), "Steve base visual");

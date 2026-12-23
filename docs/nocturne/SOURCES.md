@@ -58,3 +58,8 @@ Os arquivos de guia presentes em `references/` são cópias locais fornecidas pe
 - F13: a inspeção local das quatro fichas confirma somente `physical`; o teste `nocturne-boss-ai-fallback` cobre a policy genérica. O resumo AISCR e o guia solo não sustentam sequências exatas. O estado “fallback DSP concluído” é uma decisão de cobertura do DSP, não reconstrução do Nocturne.
 
 - F14: os números 16/16 em 32 duelos e 8/8 microcampanhas são observações geradas pelo teste DSP seedado; não vêm de guia e não estimam campanha completa. F15: CTest Linux 74/74, roster 266/266; Windows/manual pendentes.
+
+
+- Regra de campanha de 2026-12-23 (fonte: instrução explícita do usuário, não guia Nocturne): apenas Demi-Fiend disponível no começo; protagonista obrigatório no Time A; morte retorna ao último chefe vencido e remove progresso posterior. O limite de summon pelo nível-base do Demi-Fiend é uma decisão DSP documentada em D-033.
+- A campanha/checkpoint e o bloqueio de level foram verificados no runtime de `Service`, `ServiceCombat`, `ServicePersistence` e `ServiceSimulation`; o comportamento não é atribuído aos guias Nocturne. Flags de benchmark controlado e catálogos sem protagonista só afetam harnesses/fixtures isolados.
+- Validação final da correção: CTest Linux 75/75 e `Roster rendering: 266/266 passed`; a fonte da regra de campanha continua sendo o requisito explícito do usuário. Nenhuma pesquisa externa foi usada.

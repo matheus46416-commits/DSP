@@ -1,4 +1,5 @@
 #include "Core.h"
+#include "SimulationPolicies.h"
 #include "VisualSettings.h"
 #include "MoveTiming.h"
 #include <assimp/Importer.hpp>
@@ -18,6 +19,25 @@ static bool fail(QString *e, const QString &m) {
     if (e)
         *e = m;
     return false;
+}
+static bool jsonIntegerInRange(const QJsonValue &value, int minimum, int maximum) {
+    if (!value.isDouble()) return false;
+    const double number = value.toDouble();
+    return std::isfinite(number) && std::floor(number) == number &&
+           number >= minimum && number <= maximum;
+}
+static bool jsonNumberInRange(const QJsonValue &value, double minimum, double maximum) {
+    if (!value.isDouble()) return false;
+    const double number = value.toDouble();
+    return std::isfinite(number) && number >= minimum && number <= maximum;
+}
+static bool supportedSkillEffect(const QString &effect) {
+    static const QSet<QString> supported{
+        "damage", "passive", "status", "stage", "heal", "focus", "magicFocus", "death",
+        "cleanse", "barrier", "tetraja", "revive", "clearPositive", "clearNegative",
+        "summon", "summonLostSouls", "temporaryResistance", "copySkill", "drainMp",
+        "extraTurn", "berserk"};
+    return supported.contains(effect);
 }
 QJsonObject DemonSpecies::json() const {
     QJsonObject a, unlocks;
@@ -118,7 +138,7 @@ bool DemonCatalog::load(const QString &file, QString *error) {
             QJsonParseError parseError;
             const auto parsed = QJsonDocument::fromJson(character.readAll(), &parseError);
             const auto definition = parsed.object();
-            if (parseError.error || !parsed.isObject() || definition["version"].toInt() != 1 ||
+            if (parseError.error || !parsed.isObject() || !jsonIntegerInRange(definition.value("version"), 1, 1) ||
                 definition["id"].toString() + ".json" != name)
                 return fail(error, "Definição de personagem inválida: " + name);
             definitions.append(definition);
@@ -174,6 +194,64 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.viewportScale = std::clamp(float(j["viewportScale"].toDouble(1)), .75F, 4.F);
         s.interaction = j["interaction"].toObject();
         s.skillDetails = j["skillDetails"].toObject();
+        if (modern) {
+            for (auto it = s.skillDetails.cbegin(); it != s.skillDetails.cend(); ++it) {
+                const auto detail = it.value().toObject();
+                static const QSet<QString> targets{"enemy", "enemies", "ally", "allies", "self", "random"};
+                static const QSet<QString> stringFields{
+                    "target", "effect", "element", "secondaryElement", "status", "stage", "barrier", "summon"};
+                static const QSet<QString> booleanFields{
+                    "physical", "nocturneUnsupported", "provoke", "priorityRevive", "charge", "ignoreEvasion",
+                    "ignoreResistance", "sacrifice", "elecChargeBoost", "lightBurn", "physicalResistBoost",
+                    "teamIceProtect", "initiativeBonus", "openingFear", "victoryCry", "clear"};
+                static const QSet<QString> arrayFields{"statuses", "stages", "immunities"};
+                if (!it.value().isObject() ||
+                    (detail.contains("cost") && !jsonIntegerInRange(detail.value("cost"), 0, 100000)) ||
+                    (detail.contains("target") &&
+                     (!detail.value("target").isString() || !targets.contains(detail.value("target").toString()))) ||
+                    (detail.contains("effect") &&
+                     (!detail.value("effect").isString() ||
+                      !supportedSkillEffect(detail.value("effect").toString()))))
+                    return fail(error, "skillDetails inválido em " + s.id + ": " + it.key());
+                if (detail["nocturneUnsupported"].toBool() &&
+                    detail["effect"].toString("damage") != "passive")
+                    return fail(error, "skill marcada nocturneUnsupported deve ser passiva em " +
+                                      s.id + ": " + it.key());
+                for (const auto &key : stringFields)
+                    if (detail.contains(key) && !detail.value(key).isString())
+                        return fail(error, "skillDetails string inválida em " + s.id + ": " + it.key() + "/" + key);
+                for (const auto &key : booleanFields)
+                    if (detail.contains(key) && !detail.value(key).isBool())
+                        return fail(error, "skillDetails boolean inválido em " + s.id + ": " + it.key() + "/" + key);
+                for (const auto &key : arrayFields) {
+                    if (!detail.contains(key)) continue;
+                    if (!detail.value(key).isArray())
+                        return fail(error, "skillDetails array inválido em " + s.id + ": " + it.key() + "/" + key);
+                    for (const auto &value : detail.value(key).toArray())
+                        if (!value.isString())
+                            return fail(error, "skillDetails array deve conter strings em " + s.id + ": " + it.key() + "/" + key);
+                }
+                static const QMap<QString, QPair<int, int>> integerRanges{
+                    {"chance", {0, 100}}, {"baseAccuracy", {0, 100}}, {"baseCritical", {0, 100}},
+                    {"critical", {0, 100}}, {"hpPercent", {0, 100}}, {"deathChance", {0, 100}},
+                    {"buffClearChance", {0, 100}}, {"delta", {-4, 4}}, {"hits", {1, 100}},
+                    {"maxHits", {1, 100}}, {"duration", {1, 100}}, {"count", {1, 8}}};
+                for (auto range = integerRanges.cbegin(); range != integerRanges.cend(); ++range)
+                    if (detail.contains(range.key()) &&
+                        !jsonIntegerInRange(detail.value(range.key()), range.value().first, range.value().second))
+                        return fail(error, "skillDetails campo inválido em " + s.id + ": " + it.key() + "/" + range.key());
+                static const QMap<QString, QPair<double, double>> numberRanges{
+                    {"power", {0., 100.}}, {"heal", {0., 100.}}, {"mpDrain", {0., 1.}},
+                    {"hpDrain", {0., 1.}}, {"reviveRate", {0., 1.}}, {"healOnDefeat", {0., 1.}},
+                    {"lifeAid", {0., 1.}}, {"recoil", {0., 1.}}, {"deathBelowRatio", {0., 1.}}};
+                for (auto range = numberRanges.cbegin(); range != numberRanges.cend(); ++range)
+                    if (detail.contains(range.key()) &&
+                        !jsonNumberInRange(detail.value(range.key()), range.value().first, range.value().second))
+                        return fail(error, "skillDetails campo inválido em " + s.id + ": " + it.key() + "/" + range.key());
+            }
+        }
+        if (modern && !j.value("affinities").isObject())
+            return fail(error, "affinities inválido em " + s.id);
         s.elementalRules = j[modern ? "affinities" : "elementalRules"].toObject();
         s.pitch = float(j["pitch"].toDouble());
         s.yaw = float(j["yaw"].toDouble());
@@ -184,7 +262,8 @@ bool DemonCatalog::load(const QString &file, QString *error) {
             const auto name = modern ? rule["name"].toString() : value.toString();
             if (modern) {
                 const int level = rule["unlockLevel"].toInt(-1);
-                if (name.isEmpty() || level < 1 || level > 99 || s.unlockLevels.contains(name) ||
+                if (name.isEmpty() || !jsonIntegerInRange(rule.value("unlockLevel"), 1, 99) ||
+                    level < 1 || level > 99 || s.unlockLevels.contains(name) ||
                     !s.skillDetails.value(name).isObject())
                     return fail(error, "Skill inválida em " + s.id);
                 s.unlockLevels.insert(name, level);
@@ -260,12 +339,25 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         s.stats.luck = t["luck"].toInt();
         if (modern) {
             const auto base = j["baseStats"].toObject();
-            for (const auto &key : {"hp", "sp", "str", "mag", "vit", "agi", "luk"})
-                if (base.value(key).toInt(-1) < 0)
+            if (!jsonIntegerInRange(j.value("minLevel"), 1, 99))
+                return fail(error, "minLevel inválido em " + s.id + " (inteiro de 1 a 99)");
+            for (const auto &key : {"hp", "sp", "str", "mag", "vit", "agi", "luk"}) {
+                const QString statKey = QString::fromLatin1(key);
+                const bool resource = statKey == "hp" || statKey == "sp";
+                const int minimum = statKey == "hp" ? 1 : 0;
+                if (!jsonIntegerInRange(base.value(key), resource ? minimum : 1,
+                                        resource ? 100000 : 99))
                     return fail(error, "Atributo base inválido em " + s.id);
+            }
             s.stats = {base["hp"].toInt(), base["sp"].toInt(), base["str"].toInt(),
                        base["vit"].toInt(), base["agi"].toInt(), j["minLevel"].toInt(),
                        base["mag"].toInt(), base["luk"].toInt()};
+            static const QSet<QString> allowedAffinities{
+                "normal", "weak", "resist", "null", "repel", "drain"};
+            const auto affinityData = j.value("affinities").toObject();
+            for (auto it = affinityData.begin(); it != affinityData.end(); ++it)
+                if (!it.value().isString() || !allowedAffinities.contains(it.value().toString()))
+                    return fail(error, "Afinidade inválida em " + s.id + ": " + it.key());
         }
         if (!s.animationClips.isEmpty()) {
             for (auto it = s.animationClips.begin(); it != s.animationClips.end(); ++it)
@@ -564,6 +656,7 @@ QJsonObject DemonInstance::json() const {
 ConfigurationManager::ConfigurationManager(QString file) : file_(std::move(file)) {
     values = {{"restore", false},
               {"herobrineSightings", 0}, {"bossUnlocks", QJsonArray{}}, {"bossStreaks", QJsonObject{}}, {"bossWins", QJsonObject{}},
+              {"checkpoint", QJsonObject{}}, {"checkpointBoss", QString{}},
               {"limit", 8},
               {"wander", true}, {"automatic", false},
               {"frequency", 15},
@@ -874,7 +967,7 @@ const DemonSpecies &TeamBattleController::species(const QString &id) const {
 }
 
 int TeamBattleController::hpCost(const QString &id, const QJsonObject &skill) const {
-    return int(std::ceil(manager.instances.value(id).maxHp(species(id)) * skill["hpPercent"].toDouble() / 100.));
+    return simulation::hpSkillCost(manager.instances.value(id).maxHp(species(id)), skill["hpPercent"].toDouble());
 }
 
 QJsonObject TeamBattleController::skillFor(const QString &id, const QString &name) const {
@@ -1451,9 +1544,9 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
     const auto scope = skill["target"].toString("enemy");
     const auto element = skill["element"].toString("physical");
     const auto roll = [&](int chance) { return int(random(100)) < std::clamp(chance, 0, 100); };
-    const auto stage = [](int n) { return 1. + .15 * n; };
+    const auto stage = [](int n) { return simulation::stageMultiplier(n); };
     auto outcome = PressOutcome::Normal;
-    const auto worsen = [&](PressOutcome value) { outcome = std::max(outcome, value); };
+    const auto worsen = [&](PressOutcome value) { outcome = simulation::combinePressOutcomes(outcome, value); };
     QString visual = QMap<QString, QString>{{"physical", "impact"}, {"bless", "light"},
         {"curse", "dark"}, {"mind", "psychic"}}.value(element, element);
     if (effect == "status")
@@ -1487,7 +1580,6 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
         if (unit.stats.hp == 0) {
             teams[teamOf(id)].fallen.insert(id, unit);
             defeated_.insert(id);
-            unit.levelsGained = 0;
             unit.recalculate(species(id));
             if (id != actor && teamOf(id) != side && skillFor(id, "rotten flesh")["poisonOnDefeat"].toInt() > 0)
                 poisonedByDefeat.append(id);
@@ -1525,13 +1617,13 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
             return false;
         if (rule == "repel")
             worsen(PressOutcome::EndPhase);
-        conditions[receiver] = {status, status == "poison" || status == "sleep" ? 3 + int(random(7)) :
-                                  status == "absence" ? 2 : status == "curse" ? 3 : status == "stone" ? -1 : status == "panic" || status == "charm" ? 2 : 1,
+        conditions[receiver] = {status, simulation::conditionDuration(status,
+                                  status == "poison" || status == "sleep" ? random(7) : 0),
                                   rule == "repel" ? id : source};
         return true;
     };
     const auto setStage = [](Team &team, const QString &name, int delta) {
-        team.stages[name] = std::clamp(team.stages.value(name) + delta, -4, 4);
+        team.stages[name] = simulation::stageAfterDelta(team.stages.value(name), delta);
     };
     const auto clear = [](Team &team, bool positive) {
         for (auto it = team.stages.begin(); it != team.stages.end(); ++it)
@@ -1546,8 +1638,6 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
     expire(temporaryMagicBarrier);
     expire(physicalResistance);
     const auto condition = conditions.value(actor);
-    if (condition.turns > 0 && --conditions[actor].turns == 0)
-        conditions.remove(actor);
     const bool windingUp = skill["charge"].toBool() && charging.value(actor).skill != choice.skill;
     if (windingUp)
         charging[actor] = choice;
@@ -1581,7 +1671,7 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                 auto &unit = manager.instances[id];
                 const auto max = unit.effectiveStats(species(id));
                 const double rate = skill["heal"].toDouble();
-                const int amount = rate >= 1. ? max.hp : int(std::round(max.hp * rate + 2 * attacker.stats.magic));
+                const int amount = simulation::healingAmount(max.hp, attacker.stats.magic, rate);
                 healedAlly |= id != actor && unit.stats.hp < max.hp;
                 const int before = unit.stats.hp;
                 unit.stats.hp = std::min(max.hp, unit.stats.hp + amount);
@@ -1593,7 +1683,7 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                 attacker.stats.mp = std::min(manager.instances.value(actor).maxMp(species(actor)), attacker.stats.mp + bonus);
             }
             if (skill["selfStatus"] == "sleep")
-                conditions[actor] = {"sleep", 3 + int(random(7))};
+                conditions[actor] = {"sleep", simulation::conditionDuration("sleep", random(7))};
         } else if (effect == "temporaryResistance") {
             physicalResistance[actor] = skill["duration"].toInt(3);
         } else if (effect == "copySkill") {
@@ -1630,7 +1720,7 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
             const int delta = skill["delta"].toInt();
             const auto stages = skill["stages"].toArray();
             if (scope == "self" && skill["stage"] == "evasion")
-                personalEvasion[actor] = std::min(4, personalEvasion.value(actor) + delta);
+                personalEvasion[actor] = simulation::stageAfterDelta(personalEvasion.value(actor), delta);
             else if (stages.isEmpty())
                 setStage(delta > 0 ? own : enemy, skill["stage"].toString(), delta);
             else
@@ -1643,7 +1733,7 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
         } else if (effect == "focus" || effect == "magicFocus") {
             (effect == "focus" ? focused : magicFocused).insert(actor);
         } else if (effect == "berserk") {
-            conditions[actor] = {"berserk", 3};
+            conditions[actor] = {"berserk", simulation::conditionDuration("berserk")};
         } else if (effect == "summonLostSouls" || effect == "summon") {
             const auto origin = attacker.position;
             const int count = effect == "summon" ? skill["count"].toInt(1) : 1 + int(random(2));
@@ -1666,6 +1756,7 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                     revived.revivalPending = true;
                     const auto &definition = species(id);
                     revived.levelsGained = fallen->levelsGained;
+                    revived.experience = fallen->experience;
                     revived.chargedCreeper = fallen->chargedCreeper;
                     const auto stats = revived.effectiveStats(definition);
                     revived.stats = stats;
@@ -1685,10 +1776,12 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                         recipients.append(id);
             }
             const int minimumHits = skill["hits"].toInt(1);
-            const int extraHits = std::max(0, skill["maxHits"].toInt(minimumHits) - minimumHits);
-            const int hits = minimumHits + (extraHits ? int(random(quint32(extraHits + 1))) : 0);
+            const int maximumHits = std::max(minimumHits, skill["maxHits"].toInt(minimumHits));
+            const int hits = simulation::hitCount(minimumHits, maximumHits,
+                maximumHits > minimumHits ? random(quint32(maximumHits - minimumHits + 1)) : 0);
             const int maxPower = skill["randomPowerMax"].toInt(1);
-            const double randomPower = maxPower > 1 ? 1 + random(quint32(maxPower)) : 1;
+            const double randomPower = simulation::randomPowerMultiplier(maxPower,
+                maxPower > 1 ? random(quint32(maxPower)) : 0);
             int recoilDamage = 0;
             for (int i = 0; i < hits; ++i) {
                 if (scope == "random") {
@@ -1711,12 +1804,11 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                         impacts[id].target = id;
                         impacts[id].missed = true;
                     };
-                    const int accuracy = std::clamp(skill["baseAccuracy"].toInt(92) + 2 * (attacker.stats.speed - defender.stats.speed) +
-                                                    7 * (own.stages.value("accuracy") - defense.value("accuracy") - personalEvasion.value(id)) -
-                                                    (condition.name == "blind" ? 30 : 0) -
-                                                    (condition.name == "fear" ? 15 : 0) -
-                                                    (own.unstableTerrainTurns > 0 ? 12 : 0) -
-                                                    (ambushed ? 18 : 0), 25, 99);
+                    const int accuracy = simulation::hitChance(
+                        skill["baseAccuracy"].toInt(92), attacker.stats.speed, defender.stats.speed,
+                        own.stages.value("accuracy") - defense.value("accuracy") - personalEvasion.value(id),
+                        condition.name == "blind", condition.name == "fear",
+                        own.unstableTerrainTurns > 0, ambushed);
                     const auto state = conditions.value(id).name;
                     if (effect == "death" && skill["conditional"].toBool() && state.isEmpty()) {
                         reportMiss();
@@ -1727,12 +1819,15 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                         continue;
                     }
                     auto &guarded = physical ? teams[teamOf(id)].physicalBarrier : teams[teamOf(id)].magicBarrier;
-                    if ((effect == "damage" || effect == "death") && element != "almighty" && (guarded.remove(id) || (!physical && temporaryMagicBarrier.remove(id))))
-                        rule = "repel";
+                    const bool barrierTriggered = (effect == "damage" || effect == "death") && element != "almighty" &&
+                        (guarded.remove(id) || (!physical && temporaryMagicBarrier.remove(id)));
                     own.known[id][effect == "status" ? QStringLiteral("ailments") : element] = knownRule;
                     show(id, visual);
-                    if ((element == "light" || (effect == "death" && element == "dark")) && lightWard.remove(id))
-                        rule = "null";
+                    const bool wardTriggered = (element == "light" || (effect == "death" && element == "dark")) && lightWard.remove(id);
+                    const auto pierce = skillFor(actor, "pierce");
+                    rule = simulation::resolveAffinityRule(rule, barrierTriggered, wardTriggered,
+                        effect == "damage" && pierce["effect"] == "passive",
+                        physical || skill["physicalPower"].toBool());
                     if (rule == "null") {
                         impacts[id].indicator = "NULO";
                         worsen(PressOutcome::Penalty);
@@ -1786,7 +1881,8 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                     const bool critical = physical && (state == "freeze" ||
                         (choice.skill == "physical" && phase_ % 8 == 0 && species(actor).skillUnlocked("dark might", attacker.stats.level)) ||
                         (choice.skill == "physical" && phase_ % 8 == 4 && species(actor).skillUnlocked("bright might", attacker.stats.level)) ||
-                        roll(skill["baseCritical"].toInt(5 + attacker.stats.luck / 3 + skill["critical"].toInt())));
+                        roll(simulation::criticalChance(skill["baseCritical"].toInt(), skill.contains("baseCritical"), attacker.stats.luck,
+                                                        skill["critical"].toInt())));
                     if (!drained && (critical || rule == "weak")) {
                         if (rule == "weak")
                             impacts[id].indicator = critical ? "WEAK / CRÍTICO" : "WEAK";
@@ -1794,7 +1890,7 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                             impacts[id].indicator = "CRÍTICO";
                         worsen(PressOutcome::Bonus);
                     }
-                    const double resistance = rule == "weak" ? 1.5 : rule == "resist" && !skill["ignoreResistance"].toBool() ? .5 : 1.;
+                    const double resistance = simulation::affinityDamageMultiplier(rule, skill["ignoreResistance"].toBool());
                     const auto &receiverStages = teams[teamOf(receiver)].stages;
                     const double power = ((physical || skill["physicalPower"].toBool()) ? attacker.stats.attack : attacker.stats.magic) * skill["power"].toDouble(1);
                     const bool ignore = skill["ignoreDefense"].toBool();
@@ -1808,12 +1904,12 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                     const double mix = secondary.isEmpty() ? 1. : (.65 + .35 * secondaryRate);
                     const double airborne = species(receiver).airborne ? skill["airborneMultiplier"].toDouble(1.) : 1.;
                     const double curse = element == "curse" ? skillFor(receiver, "medo da escuridão")["curseDamageMultiplier"].toDouble(1.) : 1.;
-                    const int damage = std::max(1, int(std::round(std::max(1., 4. * power - protection) *
-                        strength * resistance * focus * mix * randomPower * airborne * curse *
-                        (critical ? skill["criticalMultiplier"].toDouble(1.5) : 1.) *
-                        (physical && condition.name == "berserk" ? 1.3 : 1.) /
-                        (conditions.value(receiver).name == "berserk" ? 1.3 : 1.) /
-                        (ignore ? 1. : stage(receiverStages.value("defense") + personalDefense.value(receiver)) /* DSP_ITEMS_UPDATE_V1 */))));
+                    const int damage = simulation::damageAmount(power, protection, strength, resistance,
+                        focus, mix, randomPower, airborne, curse,
+                        critical ? skill["criticalMultiplier"].toDouble(1.5) : 1.,
+                        physical && condition.name == "berserk",
+                        conditions.value(receiver).name == "berserk",
+                        ignore ? 1. : stage(receiverStages.value("defense") + personalDefense.value(receiver)));
                     if (drained) {
                         const auto &definition = species(id);
                         if (element == "elec")
@@ -1881,6 +1977,14 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
         hitPoints(actor, std::max(1, manager.instances.value(actor).maxHp(species(actor)) / 12));
     if (condition.name == "poison")
         hitPoints(actor, 5 + int(random(6)));
+    // A status must affect one complete actor turn before its timer decreases.
+    // Do not decrement a different status reapplied during this action.
+    auto activeCondition = conditions.find(actor);
+    if (activeCondition != conditions.end() && activeCondition->name == condition.name &&
+        activeCondition->turns == condition.turns && activeCondition->source == condition.source &&
+        activeCondition->turns > 0 &&
+        --activeCondition->turns == 0)
+        conditions.erase(activeCondition);
     // Keep the pre-hit HP/progression on screen during the full VFX.
     // The final values above still drive all rolls, drains, deaths and reports.
     for (auto it = beforeDamage.cbegin(); it != beforeDamage.cend(); ++it) {
@@ -1926,7 +2030,6 @@ void TeamBattleController::finish() {
                 if (unit != manager.instances.end()) {
                     lastPositions[id] = unit->position + QPoint(140, 187);
                     unit->stats.hp = 0;
-                    unit->levelsGained = 0;
                     unit->recalculate(species(id));
                     if (!unit->removing)
                         manager.play(id, "exorcise");
@@ -1944,13 +2047,32 @@ void TeamBattleController::finish() {
     result_ = a ? "Time A venceu" : "Time B venceu";
     celebrating = living(a ? 0 : 1);
     postBattle = QSet<QString>(celebrating.begin(), celebrating.end());
+    int defeatedLevelTotal = 0, defeatedCount = 0;
+    const auto &losers = teams[a ? 1 : 0];
+    for (const auto &enemyId : losers.members) {
+        if (!defeated_.contains(enemyId)) continue;
+        const auto it = losers.fallen.constFind(enemyId);
+        if (it == losers.fallen.cend()) continue;
+        defeatedLevelTotal += std::max(1, it->stats.level);
+        ++defeatedCount;
+    }
+    int demiFiendLevel = 0;
+    for (const auto &team : teams) {
+        for (const auto &member : team.members) {
+            if (manager.instances.contains(member) && manager.instances.value(member).species == "DemiFiend")
+                demiFiendLevel = std::max(demiFiendLevel, manager.instances.value(member).stats.level);
+            else if (team.fallen.contains(member) && team.fallen.value(member).species == "DemiFiend")
+                demiFiendLevel = std::max(demiFiendLevel, team.fallen.value(member).stats.level);
+        }
+    }
+    const int battleXp = simulation::battleExperienceReward(
+        defeatedLevelTotal, defeatedCount, demiFiendLevel, bossEncounter_ && a);
     for (const auto &id : celebrating) {
         auto &unit = manager.instances[id];
         auto &stats = unit.stats;
         const auto &definition = species(id);
         const int oldLevel = stats.level;
-        const int reward = bossEncounter_ && a ? 5 : 1;
-        for (int i = 0; i < reward && unit.gainLevel(definition); ++i) {}
+        unit.gainExperience(definition, battleXp);
         if (stats.level > oldLevel) {
             levelUps.insert(id);
             for (const auto &skill : definition.unlockedSkills(stats.level))

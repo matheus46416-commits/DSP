@@ -142,6 +142,10 @@ QString Service::endpoint() {
 QStringList Service::availableSpecies() const {
     QStringList living, defeated, locked;
     const auto unlocked = config.values["bossUnlocks"].toArray();
+    const int level = protagonistLevel();
+    const bool hasCheckpoint = !config.values["checkpointBoss"].toString().isEmpty();
+    const bool enforceCampaignGate = (catalog.find("DemiFiend") || hasCheckpoint) &&
+        qEnvironmentVariableIntValue("DSP_BENCHMARK_ALLOW_LOCKED_SUMMONS") != 1;
     for (const auto &unit : manager.instances) {
         if (unit.removing) continue;
         // A completed boss unlock is the compendium entry; the disposable
@@ -151,8 +155,21 @@ QStringList Service::availableSpecies() const {
         auto &species = unit.stats.hp > 0 ? living : defeated;
         if (!species.contains(unit.species)) species.append(unit.species);
     }
-    for (const auto &id : bossSpecies)
-        if (!unlocked.contains(id)) locked.append(id);
+    for (const auto &id : catalog.ids()) {
+        if (id == "DemiFiend") continue;
+        if (bossSpecies.contains(id)) {
+            if (!unlocked.contains(id)) locked.append(id);
+            continue;
+        }
+        if (living.contains(id)) continue;
+        const auto *species = catalog.find(id);
+        // A new campaign starts with the protagonist alone. After the first
+        // boss checkpoint, the party can summon catalog entries up to the
+        // Demi-Fiend's current level. Existing living members remain usable.
+        if (enforceCampaignGate &&
+            (!hasCheckpoint || !species || species->stats.level > level))
+            locked.append(id);
+    }
     return simulation::summonableSpecies(catalog.ids(), living, defeated, locked);
 }
 
@@ -347,6 +364,8 @@ bool Service::start(QString *error) {
         }
         return best;
     };
+    if (!initializeCampaign(error))
+        return false;
     server.setSocketOptions(QLocalServer::UserAccessOption);
     QLocalServer::removeServer(endpoint());
     if (!server.listen(endpoint())) {
@@ -1295,14 +1314,18 @@ void Service::configureShortcuts(OverlayWidget *w) {
                 [this, m = it.key()] { execute({"mode", m}); });
     }
 }
-QString Service::summonAtDefaultPosition(const QString &species, QString *error) {
+QString Service::summonAtDefaultPosition(const QString &species, QString *error, bool encounterOpponent) {
     const int slot = manager.instances.size();
     const auto area = QGuiApplication::primaryScreen()->availableGeometry();
     const QPoint position(area.left() + 28 + (slot % 4) * 180, area.bottom() - 403 - (slot / 4) * 35);
     const auto *definition = catalog.find(species);
-    if (definition && !availableSpecies().contains(definition->id)) {
+    if (definition && !encounterOpponent && !availableSpecies().contains(definition->id)) {
         if (error)
-            *error = "Derrote o chefe antes de invocá-lo.";
+            *error = "Esta espécie ainda não foi liberada pela progressão do Demi-Fiend.";
+        return {};
+    }
+    if (definition && definition->id == "DemiFiend" && !protagonistInstanceId().isEmpty()) {
+        if (error) *error = "Demi-Fiend já está invocado como protagonista.";
         return {};
     }
     return manager.summon(species, OverlayWidget::constrainPosition(position), error);
@@ -1329,6 +1352,8 @@ CommandResult Service::handleTeamMenu(const QString &id, const QString &action) 
         const int team = action.back().digitValue();
         if (team < 0 || team > 2)
             return err("Time inválido.");
+        if (manager.instances.value(id).species == "DemiFiend" && team != 1)
+            return err("Demi-Fiend é o protagonista e deve permanecer no Time A.");
         if (team && !teams[team - 1].contains(id) && teams[team - 1].size() >= 4)
             return err("Esse time já tem quatro demônios.");
         if (team)
@@ -1570,7 +1595,12 @@ void Service::randomEncounter(qint64 now) {
         if (unit.species == "DemiFiend" && !unit.removing && unit.stats.hp > 0) {
             demiFiendLevel = std::max(demiFiendLevel, unit.stats.level);
         }
-    const auto available = availableSpecies();
+    QStringList available;
+    const auto unlockedBosses = config.values["bossUnlocks"].toArray();
+    for (const auto &species : catalog.ids())
+        if (species != "DemiFiend" &&
+            (!bossSpecies.contains(species) || unlockedBosses.contains(species)))
+            available.append(species);
     if (simulation::encounterSpecies(catalog, available, demiFiendLevel).isEmpty() ||
         !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
         return;
@@ -1581,7 +1611,7 @@ void Service::randomEncounter(qint64 now) {
     if (selected.isEmpty()) return;
     QStringList opponents;
     for (const auto &species : selected) {
-        const auto id = summonAtDefaultPosition(species);
+        const auto id = summonAtDefaultPosition(species, nullptr, true);
         if (id.isEmpty())
             break;
         opponents.append(id);
@@ -2179,6 +2209,8 @@ CommandResult Service::execute(const QStringList &a) {
     if (cmd == "list-active" && arity(1, 1))
         return ok(json(manager.json()));
     if (cmd == "revive" && arity(2, 2)) {
+        if (manager.instances.contains(arg(1)) && manager.instances.value(arg(1)).species == "DemiFiend")
+            return err("A morte do Demi-Fiend restaura o último checkpoint; ele não pode ser revivido isoladamente.");
         if (!manager.revive(arg(1), 1.0, &error)) return err(error);
         dirty = true;
         syncWindows();
@@ -2240,6 +2272,8 @@ CommandResult Service::execute(const QStringList &a) {
         }
         if (manager.instances.size() + species.size() > manager.effectiveLimit())
             return err("Limite de demônios atingido; nenhum foi criado");
+        if (species.contains("DemiFiend") && !protagonistInstanceId().isEmpty())
+            return err("Demi-Fiend já está invocado como protagonista.");
         for (const auto &s : species)
             if (const auto *definition = catalog.find(s); !definition || !availableSpecies().contains(definition->id))
                 return err("Espécie indisponível: " + s);
@@ -2263,6 +2297,9 @@ CommandResult Service::execute(const QStringList &a) {
         cmd == "idle") {
         if (!arity(2, 2))
             return err(cmd + " ID");
+        if (cmd == "exorcise" && manager.instances.contains(arg(1)) &&
+            manager.instances.value(arg(1)).species == "DemiFiend")
+            return err("Demi-Fiend só pode deixar a equipe pela derrota e retorno ao checkpoint.");
         if (battle.busy())
             return err("Aguarde o fim das animações");
         if (battle.active())
@@ -2277,6 +2314,8 @@ CommandResult Service::execute(const QStringList &a) {
         if (!arity(3, 5) || !manager.instances.contains(arg(1)))
             return err("animate ID NOME [VELOCIDADE] [loop]");
         auto &d = manager.instances[arg(1)];
+        if (arg(2) == "exorcise" && d.species == "DemiFiend")
+            return err("Demi-Fiend só pode deixar a equipe pela derrota e retorno ao checkpoint.");
         if (d.removing || battle.active() || battle.busy())
             return err("Instância ocupada");
         bool valid = true;
@@ -2420,7 +2459,8 @@ CommandResult Service::execute(const QStringList &a) {
         auto doc = QJsonDocument::fromJson(("[" + arg(3) + "]").toUtf8(), &pe);
         if (pe.error || doc.array().size() != 1)
             return err("Valor JSON inválido; strings precisam de aspas JSON");
-        if (QStringList{"instances", "reminders", "notes", "favorites", "bossUnlocks", "bossStreaks", "bossWins", "herobrineSightings"}.contains(arg(2)))
+        if (QStringList{"instances", "reminders", "notes", "favorites", "bossUnlocks", "bossStreaks", "bossWins",
+                        "checkpoint", "checkpointBoss", "herobrineSightings"}.contains(arg(2)))
             return err("Use o comando específico para esses dados");
         if (arg(2) == "limit" && doc.array()[0].toInt() < manager.instances.size())
             return err("Limite menor que a quantidade ativa");

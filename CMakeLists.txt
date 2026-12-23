@@ -281,6 +281,21 @@ target_link_libraries(dsp-nocturne-campaign-balance-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-nocturne-campaign-balance-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME nocturne-campaign-balance COMMAND dsp-nocturne-campaign-balance-tests)
 
+add_executable(dsp-nocturne-phase6-policy-tests tests/nocturne_phase6_policy_tests.cpp)
+target_link_libraries(dsp-nocturne-phase6-policy-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-nocturne-phase6-policy-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-phase6-policies COMMAND dsp-nocturne-phase6-policy-tests)
+
+add_executable(dsp-nocturne-skill-contract-tests tests/nocturne_skill_contract_tests.cpp)
+target_link_libraries(dsp-nocturne-skill-contract-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-nocturne-skill-contract-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-skill-contract COMMAND dsp-nocturne-skill-contract-tests)
+
+add_executable(dsp-nocturne-boss-appearance-tests tests/nocturne_boss_appearance_tests.cpp)
+target_include_directories(dsp-nocturne-boss-appearance-tests PRIVATE src)
+target_link_libraries(dsp-nocturne-boss-appearance-tests PRIVATE Qt6::Core)
+add_test(NAME nocturne-boss-appearances COMMAND dsp-nocturne-boss-appearance-tests)
+
 add_executable(dsp-nocturne-crossover-contract-tests tests/nocturne_crossover_contract_tests.cpp)
 target_link_libraries(dsp-nocturne-crossover-contract-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-nocturne-crossover-contract-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
@@ -348,7 +363,7 @@ foreach(case IN ITEMS level-center facing unlock-visible unlock-layout unlock-sk
 endforeach()
 
 # Additional cross-platform battle lifecycle regressions.
-foreach(case IN ITEMS formation-line formation-crowded boss-progression boss-manual boss-random boss-next-locked arena-fade arena-fade-stop report-timeout-sync report-click-sync)
+foreach(case IN ITEMS formation-line formation-crowded boss-progression boss-manual boss-random boss-next-locked arena-fade arena-fade-stop report-timeout-sync report-click-sync campaign-protagonist)
     add_test(NAME battle-${case} COMMAND dsp-desktop-tests --presentation-regression ${case})
     set_tests_properties(battle-${case} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 LABELS "desktop;presentation")
 endforeach()
@@ -442,7 +457,3 @@ add_test(NAME native-item-vision
     COMMAND dsp-item-vision-tests "${CMAKE_CURRENT_BINARY_DIR}/native-item-vision")
 set_tests_properties(native-item-vision PROPERTIES
     RUN_SERIAL TRUE TIMEOUT 900 SKIP_RETURN_CODE 77 LABELS "desktop;vision")
-add_executable(dsp-nocturne-boss-appearance-tests tests/nocturne_boss_appearance_tests.cpp)
-target_include_directories(dsp-nocturne-boss-appearance-tests PRIVATE src)
-target_link_libraries(dsp-nocturne-boss-appearance-tests PRIVATE Qt6::Core)
-add_test(NAME nocturne-boss-appearances COMMAND dsp-nocturne-boss-appearance-tests)

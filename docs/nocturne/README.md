@@ -25,3 +25,8 @@ Esta pasta documenta a evolução incremental do sistema já existente do DSP pa
 5. Não continuar engenharia reversa nem depender de pesquisa externa.
 6. Registrar comandos e resultados efetivamente observados; baseline informado pelo usuário permanece evidência histórica, separado da execução neste ambiente.
 7. Não alterar expectativas de teste só para obter passe.
+
+## Correção de campanha validada (2026-12-23)
+- Demi-Fiend inicia a campanha sozinho, permanece no Time A, nunca aparece no Time B, e a morte restaura o último checkpoint de chefe.
+- Após checkpoint, summons comuns respeitam o nível-base do protagonista; chefes continuam sob `bossUnlocks`. Esta regra é uma aproximação DSP documentada em D-033.
+- Build Linux completo passou; CTest integral passou 75/75 em 2.571,97 s; o roster ativo passou 266/266 em 1.762,62 s. Windows não testado; artefatos locais não relacionados permanecem no working tree.
