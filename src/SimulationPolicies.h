@@ -23,13 +23,18 @@ QStringList summonableSpecies(const QStringList &catalogIds,
                               const QStringList &lockedSpecies);
 // Candidate band for random encounters, anchored only to the Demi-Fiend level.
 // Keeps nearby lower threats and allows a small upper-level challenge.
-QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &available, int demiFiendLevel);
+QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &available,
+                             int demiFiendLevel, int campaignStage = -1);
 // DSP encounter quantity is anchored only to protagonist level and capacity.
 int encounterGroupSize(int demiFiendLevel, int capacity, quint32 boundedRoll);
 using BoundedRoll = std::function<quint32(quint32)>;
 // Select opponents with a collective level budget anchored to Demi-Fiend.
 QStringList encounterParty(const DemonCatalog &catalog, const QStringList &available,
-                           int demiFiendLevel, int opponentCount, const BoundedRoll &roll);
+                           int demiFiendLevel, int opponentCount, const BoundedRoll &roll,
+                           int campaignStage = -1);
+// Original Nocturne milestones advance the DSP's linear encounter chapter.
+// Unknown and crossover-only bosses leave the chapter unchanged.
+int campaignStageAfterBoss(int currentStage, const QString &bossId);
 // DSP approximation: adjust defeated-level reward by the Demi-Fiend level.
 // A missing/nonpositive Demi-Fiend level preserves the base reward.
 int battleExperienceReward(int defeatedLevelTotal, int defeatedCount,

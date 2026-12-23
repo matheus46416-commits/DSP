@@ -63,3 +63,28 @@ Os arquivos de guia presentes em `references/` são cópias locais fornecidas pe
 - Regra de campanha de 2026-12-23 (fonte: instrução explícita do usuário, não guia Nocturne): apenas Demi-Fiend disponível no começo; protagonista obrigatório no Time A; morte retorna ao último chefe vencido e remove progresso posterior. O limite de summon pelo nível-base do Demi-Fiend é uma decisão DSP documentada em D-033.
 - A campanha/checkpoint e o bloqueio de level foram verificados no runtime de `Service`, `ServiceCombat`, `ServicePersistence` e `ServiceSimulation`; o comportamento não é atribuído aos guias Nocturne. Flags de benchmark controlado e catálogos sem protagonista só afetam harnesses/fixtures isolados.
 - Validação final da correção: CTest Linux 75/75 e `Roster rendering: 266/266 passed`; a fonte da regra de campanha continua sendo o requisito explícito do usuário. Nenhuma pesquisa externa foi usada.
+- Remoção corretiva: IDs excluídos e whitelist vêm da solicitação explícita do usuário, não de guia. O inventário 251 JSON/250 elegíveis e a filtragem de restore são fatos observados no checkout/runtime; não usar a antiga contagem 266 como estado atual. ENC/BEST seguem como fontes para a próxima fase C, que ainda não está implementada.
+## Auditoria corretiva (2026-12-23)
+
+- `bestiary.md` (BEST): tabelas por área com nível, HP/MP, kit, affinity e classificação de boss; usado para progressão regional e perfis. Ex.: Pixie inimiga na seção inicial e Forneus/Matador/Thor nas seções de chefe. Dados do guia precisam ser separados de perfis DSP.
+- `demon-encounter-list.md` (ENC): fonte mais completa presente para regiões e sequências de encontros, dados de inimigos/chefes e regras gerais. L12–36 enumera regiões; L44–110 descreve fundamentos e XP scaling; L2619–2789 e L3280–3304 contêm tabelas de encontros/chefes, inclusive as duas fases dos finais e os Hallel. Ainda é necessário mapear os intervalos exatos por chefe/aparição durante H.
+- `spell-skill-list.md` (SKILL): entradas individuais com tipo, custo/efeito e observações de habilidades; consultá-lo por skill antes de implementar, sem copiar o guia.
+- `protagonist-skills.md` (PROTAG): habilidades do Demi-Fiend, estratégia/avaliação; Pierce documentado como atravessando resistências físicas abaixo de repel e não barreiras. Observações avaliativas não são fórmula universal.
+- `solo-hard-boss-behavior.md` (SOLO): walkthrough de uma estratégia de dificuldade Hard e protagonista solo. Útil como evidência comunitária de perfis/táticas observadas, mas não demonstra política universal de IA.
+- `experience-distribution.md` (XP): discussão comunitária de fórum, não guia primário. Relata mesma XP para aliados ativos; reconhece incerteza na fração de reserva. Não deve definir curva isoladamente.
+- A versão atual de `nocturne_reverse_engineering_dsp.md` está legível, 12.748 bytes; §§5 e 10 deixam claro que não há sequências AISCR completas no resumo. A própria ENC fornece kits/vitals dos chefes finais; não atribuir a AISCR lacunas que os guias resolvem.
+- Todos os arquivos acima estão no checkout como guias fornecidos pelo usuário e untracked. Foram lidos sem edição; não stage/commit junto às mudanças da reconstrução sem solicitação separada.
+- Fato de checkout contado por script Python somente leitura: `catalog/characters/*.json` = 266, 266 IDs únicos, zero erro de parse. Os 15 IDs removidos aparecem em `catalog/demons.json`; `ProtagonistMosca` existe como JSON. Estes são dados DSP, não evidência de Nocturne.
+- Referência rastreável da auditoria: [CORRECTIVE_TRACEABILITY.md](CORRECTIVE_TRACEABILITY.md).
+
+## Fase C corretiva — pools regionais
+- **ENC, `demon-encounter-list.md`, Contents L12–36 e Encounter List A05 a partir de L3586:** fonte principal para ordem de áreas e formações. O trecho de Hospital começa em L3620; Shibuya L3774; Great Underpass L3939; Ikebukuro L4018; Nihilo L4191; Kabukichou L4293; Tunnel L4529; Asakusa L4657; Obelisk L4725; Yoyogi L5005; Amala Temple L5162; Mifunashiro L5342; Diet L5461; Tower L5560. As seções da mesma área têm revisitas/condições; juntá-las em capítulos é decisão DSP.
+- **BEST, `bestiary.md`:** corrobora regiões e espécies, mas não fornece no checkout probabilidades de todos os encontros.
+- **Fato de catálogo:** `catalog/nocturne-import-report.json` marca Will o' Wisp, Mou-Ryo, Lucifer, Shadow, Phantom e Specter como excluídos; não foram reintroduzidos. `catalog/nocturne-encounter-stages.json` limita-se a IDs individuais disponíveis e elegíveis.
+- **Decisão DSP:** transições por chefes Forneus/Matador/Thor/Mizuchi/Sakahagi/Surt/Mada são marcos lineares adotados para esta campanha. A ordem regional vem do guia; a equivalência exata de cada vitória a uma flag interna do jogo não é afirmada.
+
+## Validação final da Fase C e inventário de D
+- Build Linux completo e CTest integral final 77/77 em 2.611,82 s; `LastTest.log` indica `Roster rendering: 250/250 passed` em 1.801,64 s. A saída CTest inclui todos os 77 testes; `DSP_ROSTER_FILTER` foi removido.
+- O inventário de Fase D é derivado dos JSONs locais: 55 fichas com proveniência `nocturneSource` ausente e não auxiliares. Isso identifica apenas conteúdo crossover/sem proveniência Nocturne declarada, não confirma equivalência de franquia nem balanceamento.
+- Conferência direta das formações do Hospital em ENC A05 L3620–3765 mostrou Kodama/Will o' Wisp nos corredores e Preta, Shikigami, Hua Po em anexos do Hospital. Stage 0 agrega essa região antes de Forneus; Will o' Wisp continua ausente por exclusão do catálogo, não por filtro de capítulo.
+- Validação final após essa correção: CTest 77/77 em 2.568,72 s; roster 250/250 em 1.723,55 s.

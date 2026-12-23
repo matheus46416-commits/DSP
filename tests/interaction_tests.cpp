@@ -1,6 +1,5 @@
 #include "interactions/Pixie.h"
 #include "interactions/Cacodemon.h"
-#include "interactions/Sandbag.h"
 #include "interactions/Snowman.h"
 #include "interactions/Enderman.h"
 #include "interactions/Slime.h"
@@ -10,7 +9,6 @@
 #include "interactions/Steve.h"
 #include "interactions/DoomPlatoon.h"
 #include "interactions/SolidSnake.h"
-#include "interactions/Mewtwo.h"
 #include "interactions/CaptainFalcon.h"
 #include "interactions/HellKnightRivalry.h"
 #include "interactions/DoomGuy.h"
@@ -537,27 +535,6 @@ int main() {
     feud.tick(feudContext, .5, true, false, 3, allowed);
     check(blows.size() == 2 && feud.activeCount() == 0);
 
-    std::fprintf(stderr, "interactions: motion\n");
-    std::fflush(stderr);
-    auto motionStorage = std::make_unique<InteractionManager>();
-    auto &motion = *motionStorage;
-    auto psychic = mewtwoInteraction(motion);
-    motion.add(psychic);
-    std::array lifted{
-        InteractionDemon{"mew", "Mewtwo", QRect(0, 70, 20, 20)},
-        InteractionDemon{"ally", "Pixie", QRect(65, 70, 20, 20)}};
-    InteractionContext telekinesis{lifted, {}, {}, QPoint(10,75)};
-    int illusions = 0;
-    telekinesis.randomInclusive = [](int minimum,int) { return minimum; };
-    telekinesis.applyEffect = [&](const auto &effect) {
-        check(effect.target == "mew" && effect.type == InteractionEffect::DesktopIllusion);
-        ++illusions;
-    };
-    motion.tick(telekinesis, .1, true, false, 2, allowed);
-    check(motion.isActive("mew"));
-    telekinesis.cursor = QPoint(500,500);
-    motion.tick(telekinesis, .1, true, false, 2, allowed);
-    check(illusions == 0 && !motion.isActive("mew"));
 
     std::fprintf(stderr, "interactions: aliceManager\n");
     std::fflush(stderr);
@@ -939,54 +916,5 @@ int main() {
     check(capacity.particles.front().kind == InteractionParticle::Kind::Snow);
     check(capacity.particles.front().age == 0. && capacity.particles.front().position == QPointF(3,7));
 
-
-    std::fprintf(stderr, "interactions: kickManager\n");
-    std::fflush(stderr);
-    auto kickManagerStorage = std::make_unique<InteractionManager>();
-    auto &kickManager = *kickManagerStorage;
-    SandbagInteraction kick(kickManager);
-    std::array bags{InteractionDemon{"bag", "Sandbag", QRect(160, 360, 30, 40)}};
-    const std::array kickArea{QRect(0, 0, 700, 400)};
-    InteractionContext kickContext{bags,kickArea,kickArea,QPoint(161,380)};
-    bool reacted = false;
-    int floorContacts = 0;
-    bool previouslyOnFloor = true;
-    kickContext.applyEffect = [&](const EffectRequest &effect) {
-        if (effect.type == InteractionEffect::PlayAttack) {
-            reacted = effect.variant == "hurt";
-            return;
-        }
-        bags[0].body.translate(effect.position);
-        const bool onFloor = bags[0].body.bottom() == kickArea.front().bottom();
-        floorContacts += onFloor && !previouslyOnFloor;
-        previouslyOnFloor = onFloor;
-        check(kickArea.front().contains(bags[0].body));
-    };
-    kick.start(kickContext,bags[0]);
-    check(kick.update(kickContext,bags[0],InteractionPhase::Armed,.016) == InteractionPhase::Running);
-    check(reacted && bags[0].body.x() > 160 && bags[0].body.y() < 360);
-    const std::array kickAgain{InteractionEvent{InteractionEventType::Click, "bag", "bag"}};
-    check(bags[0].body.bottom() < kickArea.front().bottom());
-    for (int i = 0; i < 120; ++i) {
-        const bool clicked = i % 12 == 0;
-        const auto center = bags[0].body.center();
-        if (clicked)
-            kickContext.events = kickAgain;
-        check(kick.update(kickContext,bags[0],InteractionPhase::Running,.016) == InteractionPhase::Running);
-        if (clicked && i < 24) {
-            check(bags[0].body.center().y() < center.y());
-            check((bags[0].body.center().x() - center.x()) * (i == 0 ? -1 : 1) > 0);
-        }
-        kickContext.events = {};
-        check(bags[0].body.bottom() < kickArea.front().bottom());
-    }
-    check(floorContacts == 0);
-    auto state = InteractionPhase::Running;
-    for (int i = 0; i < 200 && state == InteractionPhase::Running; ++i)
-        state = kick.update(kickContext,bags[0],InteractionPhase::Running,.016);
-    check(state == InteractionPhase::Cooldown && floorContacts > 0 &&
-          bags[0].body.bottom() == kickArea.front().bottom());
-    kick.cancel("bag",InteractionCancel::Drag);
-    check(kick.update(kickContext,bags[0],InteractionPhase::Running,.016) == InteractionPhase::Cooldown);
 
 }

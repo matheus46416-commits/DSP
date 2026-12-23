@@ -33,6 +33,7 @@ struct DemonSpecies {
     QMap<QString, int> unlockLevels;
     QMap<int, QJsonObject> gearProgression;
     bool progressionCatalog = false;
+    bool combatEligible = true;
     bool skillUnlocked(const QString &name, int level) const;
     QStringList unlockedSkills(int level) const;
     int gainLimit() const;
@@ -45,13 +46,18 @@ struct DemonSpecies {
 };
 class DemonCatalog {
     QMap<QString, DemonSpecies> entries;
+    QMap<QString, int> encounterStages;
 
   public:
     bool load(const QString &file, QString *error = nullptr);
     const DemonSpecies *find(const QString &id) const;
     QJsonArray json() const;
+    int encounterStage(const QString &id) const { return encounterStages.value(id, -1); }
     QStringList ids() const {
-        return entries.keys();
+        QStringList result;
+        for (auto it = entries.cbegin(); it != entries.cend(); ++it)
+            if (it->combatEligible) result.append(it.key());
+        return result;
     }
 };
 class AnimationController {

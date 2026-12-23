@@ -4,13 +4,10 @@
 #include "NocturneInteractions.h"
 #include "BossAudio.h"
 #include "HerobrineDesktop.h"
-#include "interactions/Sandbag.h"
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QTextBrowser>
-#include <QSettings>
 #include "interactions/MasterHand.h"
-#include "interactions/Mewtwo.h"
 #include "interactions/IronGolem.h"
 #include "interactions/Alice.h"
 #include "interactions/Ghast.h"
@@ -104,33 +101,6 @@ void Service::logEvent(const QString &message) {
         file.write(message.toUtf8() + '\n');
 }
 
-void Service::applyDesktopIllusion() {
-    if (!config.values["allowDesktopActions"].toBool(true))
-        return;
-#ifdef Q_OS_WIN
-    QSettings association("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice",
-                          QSettings::NativeFormat);
-    const auto id = association.value("ProgId").toString();
-    if (!id.isEmpty() && !id.contains('\\') && !id.contains('/')) {
-        QSettings command("HKEY_CLASSES_ROOT\\" + id + "\\shell\\open\\command",QSettings::NativeFormat);
-        const auto args = QProcess::splitCommand(command.value("Default").toString());
-        if (!args.isEmpty()) {
-            const QString exe = args.front();
-            const auto name = QFileInfo(exe).baseName().toLower();
-            const auto url = QMap<QString,QString>{{"chrome","chrome://history"},{"msedge","edge://history"},
-                                                   {"brave","brave://history"}}.value(name);
-            if (!url.isEmpty() && QFileInfo(exe).isAbsolute() && QFileInfo(exe).isFile())
-                QProcess::startDetached(exe, {url});
-            if (url.isEmpty())
-                logEvent("Mewtwo: navegador sem URL de histórico conhecida.");
-        }
-    }
-#else
-    logEvent("Mewtwo: efeito visual executado. Ação de desktop disponível no Windows.");
-#endif
-    return;
-}
-
 QString Service::endpoint() {
     const auto identity = QDir::homePath() + "|" + dataPath();
     return "DSP-" + QString(QCryptographicHash::hash(identity.toUtf8(), QCryptographicHash::Sha256)
@@ -157,12 +127,16 @@ QStringList Service::availableSpecies() const {
     }
     for (const auto &id : catalog.ids()) {
         if (id == "DemiFiend") continue;
+        const auto *species = catalog.find(id);
+        if (!species || !species->combatEligible) {
+            locked.append(id);
+            continue;
+        }
         if (bossSpecies.contains(id)) {
             if (!unlocked.contains(id)) locked.append(id);
             continue;
         }
         if (living.contains(id)) continue;
-        const auto *species = catalog.find(id);
         // A new campaign starts with the protagonist alone. After the first
         // boss checkpoint, the party can summon catalog entries up to the
         // Demi-Fiend's current level. Existing living members remain usable.
@@ -1601,13 +1575,14 @@ void Service::randomEncounter(qint64 now) {
         if (species != "DemiFiend" &&
             (!bossSpecies.contains(species) || unlockedBosses.contains(species)))
             available.append(species);
-    if (simulation::encounterSpecies(catalog, available, demiFiendLevel).isEmpty() ||
+    const int campaignStage = std::clamp(config.values.value("campaignStage").toInt(0), 0, 7);
+    if (simulation::encounterSpecies(catalog, available, demiFiendLevel, campaignStage).isEmpty() ||
         !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
         return;
     const int count = simulation::encounterGroupSize(demiFiendLevel, opponentCapacity,
         random.bounded(opponentCapacity));
     const auto selected = simulation::encounterParty(catalog, available, demiFiendLevel,
-        count, [&random](quint32 upper) { return random.bounded(upper); });
+        count, [&random](quint32 upper) { return random.bounded(upper); }, campaignStage);
     if (selected.isEmpty()) return;
     QStringList opponents;
     for (const auto &species : selected) {
@@ -1865,14 +1840,10 @@ void Service::configureInteractions() {
     // Frost spells are battle-only; do not register autonomous desktop frost rules.
     customInteractions.push_back(std::make_unique<MotionInteraction>(bowserInteraction(interactions)));
     customInteractions.push_back(std::make_unique<MotionInteraction>(rescueInteraction(interactions)));
-    for (const QString &species : {"Slime", "MagmaCube"}) {
-        customInteractions.push_back(std::make_unique<MotionInteraction>(slimeInteraction(interactions, species)));
-        customInteractions.push_back(std::make_unique<MotionInteraction>(slimeSplit(interactions, species)));
-    }
+    customInteractions.push_back(std::make_unique<MotionInteraction>(slimeInteraction(interactions, "Slime")));
+    customInteractions.push_back(std::make_unique<MotionInteraction>(slimeSplit(interactions, "Slime")));
     customInteractions.push_back(std::make_unique<MotionInteraction>(cacodemonInteraction(interactions)));
-    customInteractions.push_back(std::make_unique<SandbagInteraction>(interactions));
     customInteractions.push_back(std::make_unique<MotionInteraction>(masterHandInteraction(interactions)));
-    customInteractions.push_back(std::make_unique<MotionInteraction>(mewtwoInteraction(interactions)));
     customInteractions.push_back(std::make_unique<MotionInteraction>(ironGolemInteraction(interactions)));
     for (const auto &definition : customInteractions)
         interactions.add(*definition);
@@ -1897,9 +1868,8 @@ void Service::tickDesktopInteractions(qint64 now, double dt) {
         window->shotPoseLocked = performing && (unit.species == "Ghast" || unit.species == "Cacodemon");
         window->ghastMouthOpen &= performing && unit.species == "Ghast";
         const double time = now / 1000.;
-        window->outsideTilt = performing && unit.species == "Alice" ? std::sin(time*8.)*6. :
-                              performing && unit.species == "Sandbag" ? std::sin(time*10.)*6. : 0.;
-        window->outsideLift = performing && unit.species == "Mewtwo" ? 6.*std::sin(time*4.) : 0.;
+        window->outsideTilt = performing && unit.species == "Alice" ? std::sin(time*8.)*6. : 0.;
+        window->outsideLift = 0.;
         for (auto it = interactionStatuses.constFind(unit.id);
              it != interactionStatuses.cend() && it.key() == unit.id; ++it) {
             const auto type = it.value().type;

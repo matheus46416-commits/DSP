@@ -10,7 +10,7 @@ inline MotionInteraction robInteraction(InteractionManager &manager) {
                 return;
             const auto center = actor.body.bottomLeft();
             const bool team = std::any_of(ctx.demons.begin(), ctx.demons.end(), [&](const auto &d) {
-                return d.available && d.id != actor.id && (d.species == "ROB" || d.species == "MegaMan") &&
+                return d.available && d.id != actor.id && d.species == "ROB" &&
                        (d.body.center() - actor.body.center()).manhattanLength() < 130;
             });
             for (int column = 0; column < (team ? 2 : 1); ++column)

@@ -7,7 +7,13 @@ import pathlib
 import re
 
 RETIRED_NAMES = {"shadow", "phantom", "specter", "mou-ryo", "will o' wisp"}
-RETIRED_IDS = {"JackFrost2D", "Shadow", "ShadowSMT", "Phantom", "SpecterSMT", "MouRyo", "WillOWisp"}
+RETIRED_IDS = {
+    "JackFrost2D", "Shadow", "ShadowSMT", "Phantom", "SpecterSMT", "MouRyo", "WillOWisp",
+    # User-selected DSP removals: keep imports/restoration from reintroducing them.
+    "Lucina", "MegaMan", "Mewtwo", "Sandbag", "YoungLink", "Mario8Bit", "Poltergeist",
+    "Eggmobile", "Knuckles", "RougeTheBat", "Tails", "MagmaCube", "Evoker", "Morgana",
+    "StationStaff",
+}
 RETIRED_NOTICES = ["Shadow (0x84, 0x152)", "Phantom (0xb2)", "Specter (0x101, 0x126, 0x127, 0x128)", "Mou-Ryo (0x88)", "Will o' Wisp (0x89)"]
 
 PIXIES = {"Pixie", "HighPixie"}

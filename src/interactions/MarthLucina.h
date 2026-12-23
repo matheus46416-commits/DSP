@@ -1,8 +1,7 @@
 #pragma once
 #include "Motion.h"
 namespace dsp {
-inline MotionInteraction swordMirror(InteractionManager &manager, QString species) {
-    const QString partner = species == "Marth" ? "Lucina" : "Marth";
+inline MotionInteraction swordMirror(InteractionManager &manager, QString species, QString partner) {
     return {std::move(species), 10000, 1.5, interactionTrigger::nearby(130, partner),
         [partner](const auto &ctx, const auto &actor) -> const InteractionDemon * {
             for (const auto &d : ctx.demons)

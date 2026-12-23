@@ -143,3 +143,29 @@ Em Windows, usar o preset/comando existente no repositório e registrar a saída
 - Windows nativo e inspeção manual continuam pendentes.
 - Regressão de posição pós-derrota: `battle-campaign-protagonist` agora força cache nativo obsoleto no canto, restaura o checkpoint, compara posição do modelo/janela, executa callback de arrasto e confirma que a posição arrastada persiste. O teste passou isolado 1/1 em 19,17 s e na integral final.
 - Validação integral após o ajuste visual: build completo `cmake --build build-linux -j"$(nproc)"` passou; `ctest --test-dir build-linux -N` listou 75; `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` passou **75/75**, 0 falhas/skips/Not Run, em **2.599,51 s**. `LastTest.log`: `Roster rendering: 266/266 passed; failed:` (1.791,57 s). Windows nativo não testado.
+## Portão de auditoria corretiva
+
+- Matriz de aceitação: `docs/nocturne/CORRECTIVE_TRACEABILITY.md`.
+- Auditoria de fontes não altera os testes existentes. Para a remoção dos 15 IDs, o usuário autorizou apenas os testes diretamente dependentes, preservando a função de regressão; não estender essa autorização a fixtures sem dependência.
+- Evidências confirmadas: 266 JSON válidos/266 IDs distintos; 15/15 IDs selecionados aparecem no catálogo ativo; `ProtagonistMosca` existe como ficha JSON. O número deve ser recontado depois das mudanças, nunca hardcoded.
+- Resultado Linux de 75/75 e roster 266/266 em 2.599,51 s pertence ao HEAD anterior `f48714b` e antecede a trilha corretiva. Não valida alterações futuras nem os critérios recém-adicionados.
+- Fase A deverá rodar build, enumeração e CTest integral com roster sem filtro; `LastTest.log` deverá mostrar X/Y e Y corresponder ao total pós-alteração. Fases com VFX exigem capturas multi-frame e inspeção real.
+- Fase B deverá cobrir catálogo, invocação, CLI, encontros, campanhas, assets, save/checkpoint legado e whitelist de preservação (Master Hand, Mario convencional, Sonic, elenco Brawl e demais explicitamente não removidos). Alterações de testes limitam-se a dependências autorizadas.
+- Fases A/B (2026-12-23): build Linux integral passou; `ctest -N` = 76; recorte direcionado = 12/12; roster isolado = 250/250; CTest integral sem filtro = 76/76 em 2.310,84 s, zero falhas/skips/Not Run. Log final: `Roster rendering: 250/250 passed`, 1.497,68 s. `DSP_ROSTER_FILTER` foi removido do ambiente.
+- Casos existentes alterados sob autorização e somente por dependência direta: remover expectativas/fixtures de Sandbag/Mewtwo; recomputar o total de aparições de chefe (71 entradas/67 espécies); o teste de empate usa fixture inerte que mantém a asserção de draw; o teste de definição compara IDs de combate e exclui explicitamente a ficha auxiliar Mosca.
+- Validação integral inicial (76 testes) teve falhas em `summon-anatomy-regression` e `battle-boss-progression`. O primeiro passou isolado e na repetição final; o segundo passou após atualizar apenas as contagens diretamente afetadas pela remoção de Mewtwo. A repetição integral final passou 76/76.
+- Windows nativo não validado. Manter a validação de catálogo/inventário sem contar `ProtagonistMosca` como personagem independente.
+- Fases C–L adicionam progressão de campanha completa; o antigo teste de 8×4 encontros é microcampanha e não é aceitação de campanha integral.
+
+## Fase C corretiva — etapas de campanha
+- Novo alvo `nocturne-campaign-stages`: catálogo de produção, pool Hospital, separação por etapa, nível alto sem vazamento, espécie de crossover/Mosca fora do pool, seleção seedada, transições de chefe monotônicas e clamps.
+- `battle-campaign-protagonist`: verifica início no estágio 0, checkpoint de chefe serializa o capítulo e restaura-o junto com o snapshot do protagonista.
+- O portão da fase deve executar build completo, enumerar todos os testes, executar CTest integral com `DSP_ROSTER_FILTER` removido e conferir no log `Roster rendering: X/Y passed`, com `X=Y` e `Y` igual ao número atual de personagens de combate no catálogo. O resultado dos recortes (2/2) não substitui esse portão.
+
+### Portão final da Fase C (Linux, 2026-12-23)
+- `cmake --build build-linux -j"$(nproc)"`: passou; repetição final reportou `ninja: no work to do` após o build inicial completo.
+- `ctest --test-dir build-linux -N`: 77 casos registrados.
+- `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure`: 77/77 aprovados, 0 falhas/skips/Not Run, 2.611,82 s.
+- `build-linux/Testing/Temporary/LastTest.log`: `Roster rendering: 250/250 passed`, 1.801,64 s. `catalog/characters` recontado: 251 JSON/IDs, 250 elegíveis; filtro ausente.
+- Segunda execução integral anterior teve `herobrine-visibility-recovery` e `native-herobrine-vision` falhando na geometria/floor do item; `herobrine-visibility-recovery` passou isolado e ambos passaram 5/5 em repetição individual, sem mudança de teste/código entre execuções. A integral seguinte passou 77/77.
+- Retificação de conteúdo Hospital: `nocturne-campaign-stages` confirma que Kodama, Preta, Shikigami e Hua Po estão mapeados à etapa 0, mas não exige que todos apareçam simultaneamente na banda de level 1. Integral final após a correção: **77/77** em 2.568,72 s; roster **250/250** em 1.723,55 s.

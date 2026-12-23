@@ -160,3 +160,29 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 - `nocturne-campaign-protagonist` cobre elenco inicial, bloqueio da ficha nível 44, proibição de duplicar/exorcizar/atribuir Demi-Fiend ao Time B, correção de lado do combate e rollback de XP/roster/estado de chefes. A regra de nível-base é decisão DSP, não fórmula de Nocturne confirmada por guia.
 - Validação após a correção: campanha limpa cria apenas Demi-Fiend; `Service::startBattle` o move para o Time A e remove-o do Time B; a derrota restaura roster e progressão serializados no checkpoint. Os cenários de benchmark controlado usam uma exceção explícita separada, sem mudar o runtime normal.
 - Ao restaurar o snapshot, coordenadas são limitadas ao desktop atual e a janela compartilhada invalida o cache da última posição nativa solicitada. Isso evita que o `DemonManager` e a janela visual mantenham posições divergentes; o callback de arrasto continua atualizando ambos.
+## Requisitos corretivos reabertos — análise ainda não implementada
+
+- **Evidência de guia:** `demon-encounter-list.md` lista áreas e ordem de progressão; seção Game Basics (L57–110) registra relações de HP/MP, dano físico, variação, precisão, stat points e thresholds qualitativos/quantitativos de XP do inimigo em relação ao Demi-Fiend. Isso precisa substituir ou justificar explicitamente as políticas DSP atuais, sem tratá-las como fórmula original.
+- **Evidência de guia:** ENC L3280–3304 fornece múltiplas habilidades e vitals por fase para Ahriman, Noah, Baal Avatar e Kagutsuchi, além de Flauros Hallel/Ose Hallel. O perfil atual genérico/`physical` não satisfaz a reconstrução; sequências exatas AISCR não são necessárias para implementar os kits e uma política de fase fundamentada no guia.
+- **Fato do checkout:** política de encontro existente usa principalmente level (`SimulationPolicies.cpp`), enquanto `catalog/demons.json` e `catalog/characters` incluem os 15 IDs que o usuário mandou remover. É necessário adicionar elegibilidade por etapa e filtrar saves/checkpoints obsoletos.
+- **Regra do usuário:** crossover é conteúdo adicional e adaptável; dados originais do Nocturne não serão reescalados para acomodá-lo.
+- **Regra do usuário:** `ProtagonistMosca` é preservado como asset/modelo auxiliar; não é personagem independente. A associação de transformação ainda precisa de evidência local.
+- **Regra do usuário:** efeitos elétricos devem atingir o tronco e alternar temporariamente o alvo entre cor original e branco. A qualidade só será declarada recuperada após comparação com histórico e capturas temporais reais.
+- Veja a matriz [CORRECTIVE_TRACEABILITY.md](CORRECTIVE_TRACEABILITY.md) para itens/referências/estado. Não considerar os pontos acima como implementação.
+
+## Elenco após remoção corretiva (2026-12-23)
+- Foram removidas apenas as quinze fichas solicitadas. O loader usa `catalogRole: auxiliary` para `ProtagonistMosca`: a definição fica consultável pelo renderer, mas não entra em `ids()`, `json()`, summons, compêndio nem pools que usem IDs elegíveis. O asset GLB continua presente.
+- Contagem observada: 251 arquivos JSON de personagem; 250 elegíveis para combate. O manifesto de importação tem 80 entradas e não representa a contagem completa do catálogo runtime.
+- Saves/checkpoints legados com IDs removidos, inexistentes ou auxiliares são filtrados durante restore; membros válidos preservam os dados. Não existe migração que reintroduza IDs aposentados.
+- A campanha por etapas ainda não foi reconstruída nesta fase; elegibilidade correta não determina por si só a progressão regional ou dificuldade dos encontros.
+
+## Progressão regional de encontros corretiva (Fase C, 2026-12-23)
+- **Dado de guia (ENC A05):** encontros comuns aparecem sob regiões/visitas ordenadas; algumas áreas e encontros dependem de eventos, revisitas e rotas opcionais. O guia não oferece uma sequência linear DSP nem probabilidades completas por sala.
+- **Decisão DSP:** o arquivo externo `catalog/nocturne-encounter-stages.json` mapeia as espécies Nocturne elegíveis em oito etapas lógicas. O estágio é filtro primário; o nível do Demi-Fiend e o orçamento coletivo existentes operam dentro do pool. O nível do jogador não abre sozinho uma região posterior.
+- **Persistência:** o marco de chefe atualiza `campaignStage` no checkpoint. A restauração reverte também o estágio; checkpoint legado usa a tabela de chefes reconhecidos, e um save sem marco começa em estágio 0. Crossovers, chefes não mapeados e `ProtagonistMosca` não avançam nem entram em pools Nocturne comuns.
+- **Limite:** os oito capítulos agregam áreas e visitas descritas em A05. Não simulam salas, odds de follow-up, eventos de exploração, recrutamento/fusão ou todas as rotas opcionais; isto é adaptação do DSP, não reprodução exata. Espécies Nocturne ausentes no catálogo importado não são inventadas.
+
+### Resultado do portão C
+- Fato observado: build completo passou; CTest integral final passou 77/77 sem omissões em 2.611,82 s; `LastTest.log` reportou `Roster rendering: 250/250 passed`. Uma integral anterior teve duas falhas de apresentação/item que passaram isoladas e em cinco repetições; a integral seguinte passou sem alterações em teste/código de item.
+- O CTest comprova os contratos automatizados regionais/checkpoint, não prova conclusão integral da campanha nem fidelidade exata de odds e salas. As fases D–L permanecem abertas.
+- Retificação da matriz C após conferir A05: Shikigami e Hua Po aparecem em formações internas do Hospital antes de Forneus e, portanto, pertencem ao estágio 0; no primeiro nível o filtro de level pode escolher apenas parte dos candidatos do mesmo estágio. Validação integral final posterior: 77/77; roster 250/250.

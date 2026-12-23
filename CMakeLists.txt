@@ -254,6 +254,11 @@ target_link_libraries(dsp-simulation-policy-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-simulation-policy-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME simulation-policies COMMAND dsp-simulation-policy-tests)
 
+add_executable(dsp-nocturne-campaign-stage-tests tests/nocturne_campaign_stage_tests.cpp)
+target_link_libraries(dsp-nocturne-campaign-stage-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-nocturne-campaign-stage-tests PRIVATE DSP_STAGE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-campaign-stages COMMAND dsp-nocturne-campaign-stage-tests)
+
 add_executable(dsp-nocturne-encounter-group-policy-tests tests/nocturne_encounter_group_policy_tests.cpp)
 target_link_libraries(dsp-nocturne-encounter-group-policy-tests PRIVATE dsp-core)
 target_include_directories(dsp-nocturne-encounter-group-policy-tests PRIVATE src)
@@ -321,6 +326,10 @@ add_executable(dsp-character-definition-tests tests/character_definition_tests.c
 target_link_libraries(dsp-character-definition-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-character-definition-tests PRIVATE JACKFROST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME character-definitions COMMAND dsp-character-definition-tests)
+add_executable(dsp-catalog-removal-tests tests/catalog_removal_tests.cpp)
+target_link_libraries(dsp-catalog-removal-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-catalog-removal-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME catalog-removals COMMAND dsp-catalog-removal-tests)
 
 add_executable(dsp-arena-catalog-tests tests/arena_catalog_tests.cpp)
 target_include_directories(dsp-arena-catalog-tests PRIVATE src)

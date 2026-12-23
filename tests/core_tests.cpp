@@ -108,7 +108,7 @@ int main(int argc, char **argv) {
           !c.find("Slime")->airborne, "wander flight classification");
     check(WanderState::speedFor(1) < WanderState::speedFor(12) &&
           WanderState::speedFor(30) < WanderState::speedFor(99), "agility scales wander speed");
-    for (const QString id : {"IronGolem", "Sandbag", "Sandman"}) {
+    for (const QString id : {"IronGolem", "Slime", "Sandman"}) {
         const auto *species = c.find(id);
         check(species && !species->airborne, "grounded regression fixture");
         WanderState drop;
@@ -156,8 +156,11 @@ int main(int argc, char **argv) {
     DemonManager petRestored(c);
     check(petRestored.restore(petManager.json()) && !petRestored.instances[petId].wander,
           "individual wander persists");
-    for (const auto &id : c.ids()) {
-        const auto *species = c.find(id);
+    DemonCatalog activeRoster;
+    check(activeRoster.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &e),
+          "active catalog for model verification");
+    for (const auto &id : activeRoster.ids()) {
+        const auto *species = activeRoster.find(id);
         check(species && !species->isStatic() && species->animations.contains("attack") &&
                   species->animations.contains("hurt") && species->animations.contains("victory"),
               "roster combat animations available");
@@ -794,21 +797,47 @@ int main(int argc, char **argv) {
     check(!reserve.isEmpty() && levelAdjustedManager.instances.value(reserve).experience == reserveStartXp,
           "uninvoked reserve does not receive active party XP");
     DemonManager lossManager(c);
-    const auto fallenWinner = lossManager.summon("Sandbag", {});
-    const auto enemyWinner = lossManager.summon("Sandbag", {});
+    const auto fallenWinner = lossManager.summon("Slime", {});
+    const auto enemyWinner = lossManager.summon("Slime", {});
     TeamBattleController lossBattle(lossManager, c, [](quint32) { return 0u; });
     check(lossBattle.start({fallenWinner}, {enemyWinner}, &e), "defeat XP fixture starts");
+    // This fixture marks an existing combatant defeated directly, so the
+    // controller has no recorded defeated enemy from which to derive a reward.
+    const int expectedWinnerXp = simulation::battleExperienceReward(0, 0, 0, false);
+    auto expectedWinnerState = lossManager.instances.value(enemyWinner);
+    expectedWinnerState.gainExperience(*c.find("Slime"), expectedWinnerXp);
     lossManager.instances[fallenWinner].stats.hp = 0;
     lossBattle.step();
     check(lossBattle.result() == "Time B venceu" && lossManager.instances[fallenWinner].experience == 0 &&
-              lossManager.instances[enemyWinner].experience == 100,
+              lossManager.instances[fallenWinner].levelsGained == 0 &&
+              lossManager.instances[enemyWinner].experience == expectedWinnerState.experience &&
+              lossManager.instances[enemyWinner].levelsGained == expectedWinnerState.levelsGained &&
+              lossManager.instances[enemyWinner].stats.level == expectedWinnerState.stats.level,
           "defeat awards only the winning survivors");
-    DemonManager stalled(c);
-    const auto left = stalled.summon("Sandbag", {100, 50});
-    const auto right = stalled.summon("Sandbag", {300, 50});
+    // Keep the 400-turn draw deterministic without using a removed character:
+    // these inert units have no skills and cannot damage one another.
+    QTemporaryDir drawFixtureDir;
+    check(drawFixtureDir.isValid(), "draw fixture directory");
+    const QString drawFixturePath = drawFixtureDir.filePath("draw-fixture.json");
+    QFile drawFixture(drawFixturePath);
+    check(drawFixture.open(QIODevice::WriteOnly), "draw fixture opens");
+    const QJsonObject inertUnit{{"id", "TurnLimitDummy"}, {"name", "Turn Limit Dummy"},
+        {"description", "Deterministic no-action battle fixture."}, {"skills", QJsonArray{}},
+        {"model", "turn-limit-dummy.png"}, {"animations", QJsonArray{"idle"}},
+        {"skillDetails", QJsonObject{}}, {"stats", QJsonObject{
+            {"level", 1}, {"hp", 1000}, {"mp", 0}, {"strength", 1},
+            {"magic", 1}, {"vitality", 1}, {"agility", 1}, {"luck", 1}}}};
+    check(drawFixture.write(QJsonDocument(QJsonArray{inertUnit}).toJson()) > 0,
+          "draw fixture writes");
+    drawFixture.close();
+    DemonCatalog drawCatalog;
+    check(drawCatalog.load(drawFixturePath, &e), "draw fixture catalog loads");
+    DemonManager stalled(drawCatalog);
+    const auto left = stalled.summon("TurnLimitDummy", {100, 50});
+    const auto right = stalled.summon("TurnLimitDummy", {300, 50});
     for (const auto &id : {left, right})
-        check(stalled.instances[id].gainLevel(*c.find("Sandbag")), "draw fixture promoted");
-    TeamBattleController draw(stalled, c, [](quint32) { return 0u; });
+        check(stalled.instances[id].gainLevel(*drawCatalog.find("TurnLimitDummy")), "draw fixture promoted");
+    TeamBattleController draw(stalled, drawCatalog, [](quint32) { return 0u; });
     check(draw.start({left}, {right}), "draw battle starts");
     for (int i = 0; i < 400; ++i) {
         draw.step();

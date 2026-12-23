@@ -125,7 +125,7 @@ int main(int argc,char **argv) {
               !catalog.available({"Herobrine"}).contains("another-boss"),"unlock by declared boss");
         check(catalog.select("Herobrine") && catalog.select("Herobrine")->id=="red-night",
               "boss selection uses JSON association rather than naming");
-        check(!catalog.select("Mewtwo"),"missing boss arena does not select a different boss");
+        check(!catalog.select("missing-boss"),"missing boss arena does not select a different boss");
         const auto *sheetDef=catalog.find("sheet");
         check(sheetDef && sheetDef->canvasSize==QSize(2,2),"sheet canvas is one cell");
         const auto sheetTimeline=dsp::decodeArenaAnimation(sheetDef->background);

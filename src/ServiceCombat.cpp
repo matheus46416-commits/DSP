@@ -20,7 +20,7 @@ const QList<QStringList> Service::bossEncounters{
     {"Bishamonten"}, {"Surt"}, {"Mada"}, {"Mot"}, {"Mitra"}, {"Beelzebub"}, {"Metatron"},
     {"Samael"}, {"Ahriman"}, {"Noah"}, {"Bishamonten", "Zouchouten", "Jikokuten", "Koumokuten"},
     {"Thor"}, {"BaalAvatar", "OseHallel", "FlaurosHallel"}, {"Kagutsuchi"},
-    {"EnderDragon"}, {"MasterHand"}, {"Cyberdemon"}, {"SpiderMastermind"}, {"Mewtwo"}
+    {"EnderDragon"}, {"MasterHand"}, {"Cyberdemon"}, {"SpiderMastermind"}
 };
 
 // Keep repetitions for the number of victories required by each species.

@@ -243,6 +243,8 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "the initial character is Demi-Fiend");
         check(s.availableSpecies() == QStringList{"DemiFiend"},
               "the fresh summon list contains only the protagonist");
+        check(s.config.values.value("campaignStage").toInt(-1) == 0,
+              "a new campaign starts in the Hospital encounter stage");
         check(!s.execute({"summon", "Dionysus"}).ok, "level-44 character is locked at a fresh checkpoint");
         check(!s.execute({"summon", "DemiFiend"}).ok, "the protagonist cannot be duplicated");
         check(!s.execute({"exorcise", hero}).ok, "the protagonist cannot be exorcised manually");
@@ -250,6 +252,12 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         s.config.values["bossWins"] = QJsonObject{{"Thor", 1}};
         s.config.values["bossUnlocks"] = QJsonArray{QStringLiteral("Thor")};
         s.captureCampaignCheckpoint("Thor");
+        check(s.config.values.value("campaignStage").toInt(-1) == 3 &&
+              s.config.values["checkpoint"].toObject().value("campaignStage").toInt(-1) == 3,
+              "original boss checkpoint persists the unlocked regional stage");
+        auto legacyCheckpoint = s.config.values["checkpoint"].toObject();
+        legacyCheckpoint.remove("campaignStage");
+        s.config.values["checkpoint"] = legacyCheckpoint;
         const QPoint checkpointPosition = s.manager.instances.value(hero).position;
         check(s.availableSpecies().contains("Steve"), "a low-level crossover can unlock after a boss checkpoint");
         check(!s.availableSpecies().contains("Dionysus"), "checkpoint does not unlock a level-44 character early");
@@ -276,6 +284,8 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         s.manager.instances[enemy].stats.hp = 0;
         s.advanceBattle();
         check(!s.battle.active(), "protagonist defeat ends the encounter");
+        check(s.config.values.value("campaignStage").toInt(-1) == 3,
+              "legacy checkpoint derives its stage from the recognized boss");
         check(s.protagonistInstanceId() == hero && s.manager.instances.value(hero).stats.hp > 0,
               "protagonist is restored from the last boss checkpoint");
         check(s.manager.instances.value(hero).experience == checkpointXp,
@@ -323,7 +333,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                     ++appearances[species];
                 }
             }
-            check(appearanceCount == 72 && appearances.size() == 68,
+            check(appearanceCount == 71 && appearances.size() == 67,
                   "current DSP boss appearance data resolves all species");
             for (const auto &species : QStringList{"Thor", "Dante", "RaidouKuzunohaXIV", "Bishamonten"})
                 check(appearances.value(species) == 2, "repeated boss appearance is recorded separately");

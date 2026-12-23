@@ -1,7 +1,7 @@
 {
-  "models": 197,
+  "models": 196,
   "canonical": true,
-  "replaced": 197,
+  "replaced": 196,
   "new": 0,
   "removed": [],
   "excluded": [
@@ -15,7 +15,7 @@
   "profiles": {
     "protagonist_existing": 1,
     "compendium": 177,
-    "internal_auxiliary": 4,
+    "internal_auxiliary": 3,
     "internal_boss": 15
   },
   "pendingVisualReview": [
@@ -3177,23 +3177,6 @@
       "id": "Masakado",
       "name": "Masakado",
       "code": "14a",
-      "profile": "internal_auxiliary",
-      "level": 99,
-      "replaced": true,
-      "missingExact": [
-        "hurt",
-        "idle_low_hp",
-        "attack",
-        "special_attack",
-        "victory"
-      ],
-      "unsupported": [],
-      "visualReview": false
-    },
-    {
-      "id": "StationStaff",
-      "name": "Station Staff",
-      "code": "14b",
       "profile": "internal_auxiliary",
       "level": 99,
       "replaced": true,

@@ -103,8 +103,13 @@ int main(int argc, char **argv) {
     // The live roster must match the external files exactly, without a minimum.
     const QDir liveDir(QFileInfo(source).dir().filePath("characters"));
     QStringList expectedIds;
-    for (const auto &filename : liveDir.entryList({"*.json"}, QDir::Files, QDir::Name))
-        expectedIds << QFileInfo(filename).completeBaseName();
+    for (const auto &filename : liveDir.entryList({"*.json"}, QDir::Files, QDir::Name)) {
+        QFile definition(liveDir.filePath(filename));
+        check(definition.open(QIODevice::ReadOnly));
+        const auto object = QJsonDocument::fromJson(definition.readAll()).object();
+        if (object.value("catalogRole").toString() != "auxiliary")
+            expectedIds << QFileInfo(filename).completeBaseName();
+    }
     expectedIds.sort();
     auto actualIds = shippedIds;
     actualIds.sort();

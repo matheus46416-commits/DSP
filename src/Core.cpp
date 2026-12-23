@@ -151,6 +151,10 @@ bool DemonCatalog::load(const QString &file, QString *error) {
         DemonSpecies s;
         s.progressionCatalog = modern;
         s.id = j["id"].toString();
+        const auto role = j.value("catalogRole");
+        if (!role.isUndefined() && (!role.isString() || role.toString() != "auxiliary"))
+            return fail(error, "catalogRole inválido em " + s.id);
+        s.combatEligible = role.toString() != "auxiliary";
         s.name = j["name"].toString();
         s.description = j["description"].toString();
         s.lore = j["lore"].toString();
@@ -383,7 +387,31 @@ bool DemonCatalog::load(const QString &file, QString *error) {
     }
     if (!individual && loaded.isEmpty())
         return fail(error, "Catálogo de teste/importação vazio");
+    QMap<QString, int> loadedStages;
+    if (individual) {
+        QFile stageFile(QFileInfo(file).dir().filePath("nocturne-encounter-stages.json"));
+        if (stageFile.exists()) {
+            if (!stageFile.open(QIODevice::ReadOnly) || stageFile.size() > 262144)
+                return fail(error, "Arquivo de etapas de encontro inválido");
+            QJsonParseError stageError;
+            const auto stageDoc = QJsonDocument::fromJson(stageFile.readAll(), &stageError);
+            const auto stageRoot = stageDoc.object();
+            const auto stageMap = stageRoot.value("speciesStages").toObject();
+            if (stageError.error || !stageDoc.isObject() || stageRoot.value("version").toInt() != 1 ||
+                stageMap.isEmpty())
+                return fail(error, "Mapa de etapas de encontro inválido");
+            for (auto it = stageMap.begin(); it != stageMap.end(); ++it) {
+                const int stage = it.value().toInt(-1);
+                const auto species = loaded.constFind(it.key());
+                if (!it.value().isDouble() || stage < 0 || stage > 7 || species == loaded.cend() ||
+                    !species->combatEligible || (stage > 0 && it.key() == "DemiFiend"))
+                    return fail(error, "Etapa de encontro inválida para " + it.key());
+                loadedStages.insert(it.key(), stage);
+            }
+        }
+    }
     entries = loaded;
+    encounterStages = loadedStages;
     return true;
 }
 const DemonSpecies *DemonCatalog::find(const QString &id) const {
@@ -399,7 +427,7 @@ const DemonSpecies *DemonCatalog::find(const QString &id) const {
 QJsonArray DemonCatalog::json() const {
     QJsonArray a;
     for (const auto &s : entries)
-        a << s.json();
+        if (s.combatEligible) a << s.json();
     return a;
 }
 bool AnimationController::play(const QString &name, const QStringList &available, bool interrupt,
@@ -756,6 +784,10 @@ QString DemonManager::summon(const QString &species, QPoint p, QString *e) {
         fail(e, "Demônio desconhecido: " + species);
         return {};
     }
+    if (!s->combatEligible) {
+        fail(e, "Este modelo auxiliar não pode ser invocado como personagem");
+        return {};
+    }
     if (instances.size() >= effectiveLimit()) {
         fail(e, "Limite de demônios atingido");
         return {};
@@ -880,7 +912,11 @@ bool DemonManager::restore(const QJsonArray &data, QString *e) {
             s = catalog.find("ZombieSMT");
         auto id = j["id"].toString();
         const bool shortForm = shortFormat.match(id).hasMatch();
-        if (!s || (!shortForm && QUuid(id).isNull()) || oldIds.contains(id) || restored.size() >= effectiveLimit())
+        // Unknown/retired and auxiliary species are obsolete roster entries,
+        // not a reason to discard valid members from the rest of an old save.
+        if (!s || !s->combatEligible)
+            continue;
+        if ((!shortForm && QUuid(id).isNull()) || oldIds.contains(id) || restored.size() >= effectiveLimit())
             return fail(e, "Snapshot de instâncias inválido");
         oldIds.insert(id);
         if (!shortForm) {

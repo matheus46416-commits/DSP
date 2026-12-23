@@ -3,7 +3,7 @@
 
 namespace dsp {
 inline bool ghostSpecies(const QString &species) {
-    return species == "Poltergeist" || species == "Poltergeist2D" || species == "Spectre";
+    return species == "Poltergeist2D" || species == "Spectre";
 }
 
 inline ImmediateInteraction ghostInteraction(InteractionManager &manager, QString species,

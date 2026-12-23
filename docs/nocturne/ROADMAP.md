@@ -120,3 +120,37 @@ Policies puras cobrem custo HP, cura, hit chance, crítico, multi-hit, variaçã
 
 ## Portões
 Cada fase exige documentação, testes específicos, regressões relevantes, log local analisado e update de PROGRESS. Mudança de teste só quando comportamento anterior foi deliberadamente substituído e motivo foi anotado. IA não alega compilação/teste local sem evidência do comando.
+
+## Trilha corretiva A–L (reaberta por rejeição explícita de aceitação)
+
+As fases históricas acima descrevem implementações/evidências anteriores. Elas não satisfazem automaticamente os novos critérios do usuário. Não alterar a sequência do brief; cada fase deve passar build, CTest integral e validação visual/roster aplicável sem falhas. Testes existentes seguem protegidos; o usuário autorizou atualizar apenas casos diretamente dependentes dos 15 IDs.
+
+| Fase | Critério corretivo resumido | Evidência disponível/pendência | Estado |
+|---|---|---|---|
+| A | Matriz requisitos-fontes-código-testes e inventário de fontes, dependências, modelos e regressões | Matriz inicial criada; referências e áreas de código correlacionadas. Revisão integrada validada no portão B | Concluída em 2026-12-23 |
+| B | Remover funcionalmente os 15 IDs, migrar saves/checkpoints, preservar assets compartilhados e nenhum personagem extra | 15 removidos; Mosca auxiliar; migração/whitelist cobertas; CTest 76/76 e roster 250/250 | Concluída em 2026-12-23 |
+| C | Campanha por etapas na ordem geográfica documentada, sem mapa, encontros originais preservados | Pool regional externo, filtro de etapa antes do level, transições por marcos Nocturne e checkpoint/save cobertos; build + CTest 77/77 e roster 250/250 | Concluída em 2026-12-23 (Linux) |
+| D | Perfil/eligibilidade dos remanescentes e crossovers, separando combate, chefe, variante e auxiliar | 251 fichas individuais após B; inventário de 55 perfis sem `nocturneSource` criado em `CROSSOVER_PROFILE_AUDIT.md`; balanceamento e etapa crossover ainda pendentes | Em andamento |
+| E | XP/stats usando referências melhores que a curva DSP existente | ENC L65–110 documenta relações/thresholds; XP adicional é relato comunitário incerto. Rever D-008/D-015 | Pendente |
+| F | Skills/fórmulas funcionais cobertas, incluindo passivas relevantes | 419 marcadores históricos `nocturneUnsupported`; reenumerar distinções/relevância após B | Pendente |
+| G | Buffs, debuffs, afinidades e estados confrontados com guias | Coeficientes DSP anteriores não provam fórmula original; descrições de habilidades estão disponíveis | Pendente |
+| H | Reconstrução de todos os chefes/aparições, kits e comportamento fundamentado | ENC L3260–3310 lista kits/vitals dos finais e auxiliares; BEST/SOLO cobrem chefes anteriores. AISCR ausente não justifica kits vazios | Pendente e prioritária |
+| I | IA comum por perfil, guiada por evidência de espécies | IA atual é genérica DSP; NON executável ausente, mas guias sustentam perfis, skills e algumas táticas | Pendente |
+| J | Mosquito como modelo auxiliar, menor que Pixie; auditoria de auxiliares | JSON/renderer `ProtagonistMosca` existem; associação exata precisa de prova em código/assets/histórico | Pendente |
+| K | Recuperar qualidade de efeitos, especialmente raio/impacto e flash localizado | Relato do usuário; histórico Git e capturas temporais não auditados | Pendente |
+| L | Campanha reproduzível de Demi-Fiend L1 até último chefe | 8×4 microcampanha anterior não representa campanha completa; harness e etapas reais faltam | Pendente |
+
+### Saída inicial da Fase A (2026-12-23)
+- Branch/HEAD: `shared-desktop-renderer` / `f48714bc5ac97bf49930d89560c000ddb823798b`.
+- Guias locais consultados: `bestiary.md`, `demon-encounter-list.md`, `experience-distribution.md`, `protagonist-skills.md`, `spell-skill-list.md`, `solo-hard-boss-behavior.md` e REV. Guia/comunidade não é fato do código.
+- `catalog/characters` tem 266 JSON válidos/266 IDs distintos; os 15 IDs removidos estão em `catalog/demons.json` e cada um tem ficha individual. Inventário pós-remoção deve ser calculado, não hardcoded.
+- O usuário autorizou alteração restrita aos testes diretamente dependentes dos IDs. Nenhum teste foi alterado na Fase A.
+- A matriz detalha divergências confirmadas; a validação da Fase A ainda deve ser executada antes de concluir a fase.
+
+### Implementação da Fase C (2026-12-23)
+- `catalog/nocturne-encounter-stages.json` declara pools regionais Nocturne por etapa lógica; `DemonCatalog` valida IDs, elegibilidade e faixa de etapa ao carregar o catálogo de produção. Crossovers e o mosquito não entram por ausência de mapeamento; pools vazios não recorrem a candidatos globais.
+- `encounterSpecies` e `encounterParty` aplicam etapa antes da banda de nível. Demi-Fiend continua sendo a única âncora de nível; formação/equipe atual não muda a etapa nem a elegibilidade.
+- Vitórias/checkpoints dos marcos originais Forneus, Matador, Thor, Mizuchi, Sakahagi, Surt e Mada avançam monotonicamente a etapa; chefes crossover não avançam. `campaignStage` é persistido no checkpoint e saves/checkpoints legados derivam o estágio do chefe reconhecido ou iniciam no 0.
+- Fato do guia: A05 lista encontros por região, inclusive áreas revisitadas e conteúdo opcional. Adaptação DSP: oito capítulos lógicos, sem reprodução de coordenadas, tabelas de follow-up ou odds de cada sala. Will o' Wisp e outras espécies explicitamente excluídas do catálogo importado ficam documentadas como ausentes; nenhuma espécie nova foi criada.
+- Testes: alvo aditivo `nocturne-campaign-stages` e extensão do cenário autorizado `battle-campaign-protagonist`; verificam pool inicial/laterais, nível alto sem vazamento, crossover/auxiliar excluídos, seleção determinística, transição monotônica, persistência e rollback. Build completo e portão integral final passaram: CTest 77/77, roster 250/250, sem filtros, skips ou omissões (2.568,72 s).
+- Depois do portão integral, D começa com auditoria dos perfis individuais; isto não significa que o elenco esteja balanceado ou que a campanha completa já tenha sido demonstrada como zerável.

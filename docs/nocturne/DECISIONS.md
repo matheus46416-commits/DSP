@@ -44,3 +44,22 @@
 | D-032 | Não ajustar stats nem recompensas pela primeira amostra F14 | 32 duelos espelhados e 8 microcampanhas seedadas terminaram; os resultados não justificam correção numérica e não representam campanha/endgame completos. Mudança arbitrária poderia enviesar o catálogo | F14 concluída no escopo medido; simulações completas ficam como limitação |
 
 | D-033 | Demi-Fiend é o único summon inicial e presença obrigatória no Time A; sua derrota restaura snapshot persistido do último chefe vencido | Correção explícita do usuário. Para summons comuns após o primeiro checkpoint, nível-base `<=` ao nível atual do protagonista; chefes usam `bossUnlocks`. A regra de nível é aproximação DSP necessária para bloquear fichas altas sem negociação/fusão, não regra original confirmada | Implementada; CTest Linux 75/75 e roster 266/266 aprovados |
+## Decisões corretivas
+
+| ID | Decisão | Evidência e limite | Estado |
+|---|---|---|---|
+| D-034 | Reabrir critérios de conteúdo mesmo com testes históricos verdes; resultados anteriores são histórico, não aceitação | Rejeição explícita do usuário; os guias agora disponíveis mostram dados não usados antes | Aceita |
+| D-035 | A ordem de encontro do Nocturne será reconstruída por etapas regionais lógicas do DSP; crossover adiciona encontros, sem substituir arbitrariamente os originais | ENC apresenta regiões e suas formações; DSP não tem exploração geográfica. Adaptar estrutura, não conteúdo-base | A aplicar em C |
+| D-036 | Revisar o scaling de XP DSP +5%/chefe ×5 contra os thresholds descritos em ENC antes de qualquer balanceamento | ENC L98–110 registra multiplicadores de diferença de nível; é guia/observação do jogo, enquanto XP forum é incerta. A fórmula atual não será mantida por inércia | A aplicar em E |
+| D-037 | Kit documentado de chefe é obrigatório mesmo sem script AISCR; fase/seleção não documentadas podem usar máquina de estados aproximada com rótulo DSP | ENC lista habilidades/vitals; REV omite sequências executáveis, não os kits do guia | A aplicar em H |
+| D-038 | Nenhuma ficha ou comportamento original do Nocturne será alterado apenas para equilibrar crossover | Diretriz expressa; adaptações criativas se restringem aos IDs de outras franquias que permanecerem | Aceita |
+| D-039 | Remover somente a lista fechada de 15 IDs; não remover assets compartilhados nem auxiliares preservados | Lista explícita do usuário; inventário ativo atual confirma todos presentes | A aplicar em B |
+| D-040 | Atualizar testes existentes somente nos casos que dependem diretamente dos IDs removidos e somente preservando intenção/cobertura | Autorização explícita do usuário recebida em 2026-12-23 | Autorizada dentro desse limite |
+| D-041 | `ProtagonistMosca` permanece como asset auxiliar; elegibilidade de combate/compêndio deve ser negada sem apagar modelo/animação | Requisito explícito; associação ainda não provada por código nesta auditoria | A aplicar em B/J |
+| D-042 | A correção de VFX não restaura arquivo histórico inteiro: comparar commits e recuperar somente a mudança responsável | Evita perder melhorias e assets atuais; validação exige frames reais | A aplicar em K |
+| D-043 | Remover apenas os 15 IDs listados; preservar o mosquito como auxiliar e filtrar IDs aposentados de saves/checkpoints | Requisito explícito do usuário; `catalogRole` separa elegibilidade de combate da disponibilidade do asset | Implementada; CTest 76/76, roster 250/250 |
+| D-044 | Teste de empate usa espécie inerte de fixture, não personagem retirado | Preserva o contrato dos 400 turnos sem testar conteúdo deletado; a ficha antiga Sandbag não pode continuar sendo fixture de runtime | Implementada e validada em `core` |
+
+| D-045 | Filtrar encontros comuns primeiro por capítulo regional e depois pelo nível do Demi-Fiend | ENC A05 organiza formações por área/visita; o DSP não tem geografia. A etapa linear e os marcos de checkpoint são adaptação DSP; IDs sem perfil elegível (crossover, auxiliar, espécie ausente) não recebem fallback global | Implementada e validada: CTest 77/77; roster 250/250 |
+
+| D-046 | Crossover será encaixado depois de auditar perfil de combate e boss-role, sem alterar ficha/ordem original do Nocturne | Catálogo local tem 55 fichas independentes sem `nocturneSource`; minLevel sozinho não descreve dificuldade. Fase D precisa considerar stats, afinidades, skills/efeitos e função antes de fixar etapa | Em andamento |

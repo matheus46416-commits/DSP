@@ -1,4 +1,5 @@
 #include "Service.h"
+#include "SimulationPolicies.h"
 
 namespace dsp {
 QString Service::protagonistInstanceId() const {
@@ -47,11 +48,15 @@ void Service::captureCampaignCheckpoint(const QString &boss) {
             roster.append(snapshot);
     }
     if (roster.isEmpty() || protagonistInstanceId().isEmpty()) return;
+    const int stage = simulation::campaignStageAfterBoss(
+        config.values.value("campaignStage").toInt(0), boss);
+    config.values["campaignStage"] = stage;
     config.values["checkpoint"] = QJsonObject{
         {"instances", roster},
         {"bossWins", config.values["bossWins"]},
         {"bossUnlocks", config.values["bossUnlocks"]},
-        {"boss", boss}};
+        {"boss", boss},
+        {"campaignStage", stage}};
     config.values["checkpointBoss"] = boss;
     dirty = true;
 }
@@ -83,6 +88,10 @@ bool Service::restoreCampaignCheckpoint(QString *error) {
     config.values["bossUnlocks"] = checkpoint["bossUnlocks"].isArray()
         ? checkpoint["bossUnlocks"] : QJsonArray{};
     config.values["checkpointBoss"] = checkpoint["boss"].toString();
+    const int storedStage = checkpoint.value("campaignStage").toInt(-1);
+    const int migratedStage = storedStage >= 0 && storedStage <= 7
+        ? storedStage : simulation::campaignStageAfterBoss(0, checkpoint["boss"].toString());
+    config.values["campaignStage"] = migratedStage;
     config.values["bossStreaks"] = QJsonObject{};
     assignedTeams.clear();
     encounterBossId.clear();
@@ -107,6 +116,7 @@ bool Service::initializeCampaign(QString *error) {
             config.values["bossStreaks"] = QJsonObject{};
             config.values["checkpoint"] = QJsonObject{};
             config.values["checkpointBoss"] = QString{};
+            config.values["campaignStage"] = 0;
             const auto id = summonAtDefaultPosition("DemiFiend", error);
             if (id.isEmpty()) return false;
             captureCampaignCheckpoint({});

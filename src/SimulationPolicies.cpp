@@ -51,7 +51,8 @@ QStringList summonableSpecies(const QStringList &catalogIds,
     }
     return result;
 }
-QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &available, int demiFiendLevel) {
+QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &available,
+                             int demiFiendLevel, int campaignStage) {
     const int anchor = std::clamp(demiFiendLevel, 1, 99);
     const int minimum = std::max(1, anchor - 8);
     const int maximum = std::min(99, anchor + 3);
@@ -60,6 +61,7 @@ QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &ava
     for (const auto &id : available) {
         const auto *species = catalog.find(id);
         if (!species) continue;
+        if (campaignStage >= 0 && catalog.encounterStage(id) != campaignStage) continue;
         const int difference = std::abs(species->stats.level - anchor);
         nearest = std::min(nearest, difference);
         if (species->stats.level >= minimum && species->stats.level <= maximum)
@@ -69,6 +71,7 @@ QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &ava
     // A sparse external roster must still produce a reachable fallback.
     for (const auto &id : available) {
         const auto *species = catalog.find(id);
+        if (campaignStage >= 0 && catalog.encounterStage(id) != campaignStage) continue;
         if (species && std::abs(species->stats.level - anchor) == nearest)
             candidates.append(id);
     }
@@ -84,10 +87,11 @@ int encounterGroupSize(int demiFiendLevel, int capacity, quint32 boundedRoll) {
     return 1 + int(std::min<quint32>(boundedRoll, quint32(maximum - 1)));
 }
 QStringList encounterParty(const DemonCatalog &catalog, const QStringList &available,
-                           int demiFiendLevel, int opponentCount, const BoundedRoll &roll) {
+                           int demiFiendLevel, int opponentCount, const BoundedRoll &roll,
+                           int campaignStage) {
     if (!roll || opponentCount <= 0) return {};
     const int anchor = std::clamp(demiFiendLevel, 1, 99);
-    const auto pool = encounterSpecies(catalog, available, anchor);
+    const auto pool = encounterSpecies(catalog, available, anchor, campaignStage);
     if (pool.isEmpty()) return {};
     QStringList result;
     qint64 totalLevel = 0;
@@ -123,6 +127,14 @@ QStringList encounterParty(const DemonCatalog &catalog, const QStringList &avail
         totalLevel += catalog.find(id)->stats.level;
     }
     return result;
+}
+int campaignStageAfterBoss(int currentStage, const QString &bossId) {
+    static const QMap<QString, int> milestones{
+        {"Forneus", 1}, {"Matador", 2}, {"Thor", 3}, {"Mizuchi", 4},
+        {"Sakahagi", 5}, {"Surt", 6}, {"Mada", 7}
+    };
+    const int current = std::clamp(currentStage, 0, 7);
+    return std::max(current, milestones.value(bossId, current));
 }
 int battleExperienceReward(int defeatedLevelTotal, int defeatedCount,
                            int demiFiendLevel, bool bossEncounter) {
