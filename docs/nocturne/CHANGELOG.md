@@ -63,3 +63,8 @@
 - Corrigido gate de summons para funcionar no runtime de campanha e manter catálogos sem protagonista/fixtures de harness isolados; exceções de benchmark são explícitas e não alteram produção.
 - Sob autorização do usuário, fixtures conflitantes agora modelam checkpoint e nível de Michael corretamente; cenários sintéticos de fade/Herobrine identificam seus modos controlados.
 - Build Linux completo passou; CTest integral passou 75/75 em 2.571,97 s; roster 266/266 em 1.762,62 s; sem skips ou filtros. Windows não testado.
+
+## Corrige posição do Demi-Fiend após checkpoint (2026-12-23)
+- Ao restaurar checkpoint, posições são limitadas ao desktop atual e o cache de posição nativa do overlay é invalidado antes de reaplicar a coordenada restaurada.
+- A regressão simula overlay stale no canto, derrota, restore e arrasto subsequente; modelo e janela permanecem sincronizados.
+- Build Linux passou; CTest integral passou 75/75 em 2.599,51 s; `roster-rendering` 266/266 em 1.791,57 s. Windows não testado.

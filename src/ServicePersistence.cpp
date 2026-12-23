@@ -66,6 +66,18 @@ bool Service::restoreCampaignCheckpoint(QString *error) {
     if (roster.isEmpty() || !hasProtagonist)
         return false;
     if (!manager.restore(roster, error)) return false;
+    // Restore replaces the model instances but reuses desktop overlays keyed by
+    // instance ID. Rebase both positions and each overlay's native-position
+    // cache so a stale window cannot pin the restored character in a corner.
+    for (auto it = manager.instances.begin(); it != manager.instances.end(); ++it) {
+        const auto *definition = catalog.find(it->species);
+        if (!definition) continue;
+        it->position = OverlayWidget::constrainPosition(it->position, nullptr, definition->viewportScale);
+        it->pet = {};
+        it->wanderClip.clear();
+        if (auto *window = windows.value(it.key()))
+            window->resetDesktopPosition(it->position);
+    }
     config.values["bossWins"] = checkpoint["bossWins"].isObject()
         ? checkpoint["bossWins"] : QJsonObject{};
     config.values["bossUnlocks"] = checkpoint["bossUnlocks"].isArray()

@@ -209,6 +209,7 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
     const QImage &bodyBeforeHudForTest() const { return m_testBodyBeforeHud; }
     QPoint hudFrameOriginForTest() const { return m_testHudOrigin; }
     void setDesktopPosition(QPoint logical);
+    void resetDesktopPosition(QPoint logical);
     int presentedLogicalY() const {
         return m_renderedLogicalY.value_or(mapToGlobal(canvasOriginOffset()).y()-m_appliedVitalsLift);
     }

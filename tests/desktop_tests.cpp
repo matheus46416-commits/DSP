@@ -250,6 +250,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         s.config.values["bossWins"] = QJsonObject{{"Thor", 1}};
         s.config.values["bossUnlocks"] = QJsonArray{QStringLiteral("Thor")};
         s.captureCampaignCheckpoint("Thor");
+        const QPoint checkpointPosition = s.manager.instances.value(hero).position;
         check(s.availableSpecies().contains("Steve"), "a low-level crossover can unlock after a boss checkpoint");
         check(!s.availableSpecies().contains("Dionysus"), "checkpoint does not unlock a level-44 character early");
         const QString ally = s.summonAtDefaultPosition("Steve");
@@ -264,7 +265,13 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "Demi-Fiend is moved to the player side and never fights on team 2");
 
         const auto checkpointXp = s.manager.instances.value(hero).experience;
+        auto *heroWindow = s.windows.value(hero);
+        check(heroWindow && bool(heroWindow->onMoved), "protagonist desktop window and drag callback exist");
+        // Simulate the native window being left at a stale corner while its
+        // cached requested position still equals the checkpoint coordinate.
+        heroWindow->move(QPoint(0, 0));
         s.manager.instances[hero].experience = checkpointXp + 500;
+        s.manager.instances[hero].position = QPoint(-10000, -10000);
         s.manager.instances[hero].stats.hp = 0;
         s.manager.instances[enemy].stats.hp = 0;
         s.advanceBattle();
@@ -273,6 +280,20 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "protagonist is restored from the last boss checkpoint");
         check(s.manager.instances.value(hero).experience == checkpointXp,
               "experience gained after the checkpoint is lost on protagonist defeat");
+        const auto *heroDefinition = s.catalog.find("DemiFiend");
+        const QPoint restoredPosition = OverlayWidget::constrainPosition(
+            checkpointPosition, nullptr, heroDefinition->viewportScale);
+        check(s.manager.instances.value(hero).position == restoredPosition,
+              "checkpoint position is restored inside the active desktop bounds");
+        check(heroWindow->pos() + heroWindow->canvasOriginOffset() == restoredPosition,
+              "native overlay cache is forcibly synchronized to checkpoint position");
+        const QPoint draggedPosition = OverlayWidget::constrainPosition(
+            restoredPosition + QPoint(80, 40), nullptr, heroDefinition->viewportScale);
+        heroWindow->onMoved(draggedPosition - heroWindow->canvasOriginOffset());
+        s.syncWindows();
+        check(s.manager.instances.value(hero).position == draggedPosition &&
+                  heroWindow->pos() + heroWindow->canvasOriginOffset() == draggedPosition,
+              "drag after checkpoint restore persists without snapping back");
         check(!s.manager.instances.contains(ally) && !s.manager.instances.contains(enemy),
               "post-checkpoint party changes and encounter opponents are rolled back");
         check(s.config.values["bossWins"].toObject().value("Thor").toInt() == 1 &&

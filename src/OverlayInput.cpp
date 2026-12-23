@@ -118,6 +118,12 @@ void OverlayWidget::setDesktopPosition(QPoint logical) {
         move(target);
     }
 }
+void OverlayWidget::resetDesktopPosition(QPoint logical) {
+    m_desktopPosition = logical;
+    m_lastRequestedWindowPos.reset();
+    if (!isDragging())
+        setDesktopPosition(logical);
+}
 void OverlayWidget::expandCanvasIfNeeded(const QRectF &projected) {
     if(!projected.isValid()) return;
     const double over=std::max({0.,-projected.left(),-projected.top(),
