@@ -150,6 +150,8 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             for (const auto &id : enemies) manager.instances.remove(id);
         return false;
     }
+    for (const auto &id : enemies)
+        if (manager.instances.contains(id)) manager.instances[id].playerOwned = false;
     encounterBossId = bosses.isEmpty() ? QString{} : enemies.first();
     encounterBossSpecies = bossName;
     encounterBossTeam = bosses;

@@ -4,10 +4,10 @@ Documentação persistente para aprimorar o sistema existente do DSP em direçã
 
 ## Estado atual
 
-- Branch: `shared-desktop-renderer`; HEAD observado nesta retomada: `f48714bc5ac97bf49930d89560c000ddb823798b`. Não foi criado commit.
+- Branch: `shared-desktop-renderer`; HEAD confirmado na retomada: `b76c7183fa33c78e278e660475e31f36359bf343`. O estado do working tree também contém dois arquivos protegidos e alterações desktop sem relação; nenhum deles integra esta fase.
 - Fases corretivas A, B e C concluídas em Linux. C passou build integral e CTest 77/77 em 2.568,72 s; `roster-rendering` confirmou 250/250 fichas elegíveis.
 - Fase D concluída no Linux: inventário individual de 55 perfis sem `nocturneSource`, com 49 perfis crossover em etapas DSP, cinco chefes em gate próprio e Alice sem classificação por proveniência incerta. CTest passou 78/78 e o roster 250/250; veja a validação e a falha ambiental inicial em `PROGRESS.md`.
-- Fase E iniciada: auditoria da XP e do crescimento contra as referências locais; estado inicial registrado em `PROGRESS.md`.
+- Fase E concluída em Linux: limiares de XP ENC, curva aproximada por nível-base, crescimento de atributos e Watchful de reserva. Build e CTest 78/78 aprovados; roster 250/250. Fase F iniciada com inventário corretivo das passivas restantes.
 - A campanha por etapa regional e os checkpoints persistem `campaignStage`; a lista de testes e limitações observadas está em `PROGRESS.md` e `TEST_PLAN.md`.
 - Windows nativo não foi testado. Alterações locais não relacionadas, incluindo Demi-Fiend e referências, permanecem no working tree.
 

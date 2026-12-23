@@ -28,7 +28,7 @@ int main(int argc, char **argv) {
     dsp::DemonManager manager(catalog);
     const auto id = manager.summon(species->id, {});
     auto &unit = manager.instances[id];
-    const int threshold = unit.experienceForNextLevel();
+    const int threshold = unit.experienceForNextLevel(*catalog.find("JackFrost"));
     ok &= check(unit.gainExperience(*species, threshold) == 1, "XP crosses one threshold");
     unit.experience = 37;
     unit.stats.hp = 0;

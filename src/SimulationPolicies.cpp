@@ -144,11 +144,32 @@ int battleExperienceReward(int defeatedLevelTotal, int defeatedCount,
     const qint64 base = defeatedCount > 0
         ? std::max<qint64>(1, total * 100 / defeatedCount) : 100;
     const qint64 difference = defeatedCount > 0 && demiFiendLevel > 0
-        ? average - demiFiendLevel : 0;
-    const qint64 percent = std::clamp<qint64>(100 + difference * 5, 25, 200);
-    const qint64 adjusted = std::max<qint64>(1, base * percent / 100);
-    const qint64 result = bossEncounter ? adjusted * 5 : adjusted;
-    return int(std::min<qint64>(result, std::numeric_limits<int>::max()));
+        ? qint64(demiFiendLevel) - average : 0;
+    // ENC documents 10/13 when DF is >5 levels above the enemy and 5/9
+    // when >11 levels above. For a mixed group, its integer average is a DSP
+    // approximation. Enemy levels above DF keep the unscaled DSP baseline.
+    const qint64 numerator = difference >= 12 ? 5 : difference >= 6 ? 10 : 13;
+    const qint64 denominator = difference >= 12 ? 9 : difference >= 6 ? 13 : 13;
+    const qint64 adjusted = difference >= 6
+        ? std::max<qint64>(1, base * numerator / denominator) : base;
+    Q_UNUSED(bossEncounter);
+    return int(std::min<qint64>(adjusted, std::numeric_limits<int>::max()));
+}
+int experienceRequiredForNextLevel(int currentLevel, int defaultLevel,
+                                   bool demiFiend) {
+    const qint64 level = std::clamp(currentLevel, 1, 99);
+    const qint64 base = std::max<qint64>(100, level * 100);
+    if (demiFiend)
+        return int(base);
+    const qint64 baseLevel = std::clamp(defaultLevel, 1, 99);
+    const qint64 numerator = 160 - baseLevel;
+    // The source calls the multiplier rough. Ceiling is the explicit DSP
+    // rounding choice so a demon never levels below its stated ratio.
+    const qint64 scaled = (base * numerator + 59) / 60;
+    return int(std::clamp<qint64>(scaled, 1, std::numeric_limits<int>::max()));
+}
+int watchfulReserveExperience(int activeReward) {
+    return std::max(0, activeReward) / 2;
 }
 int hitChance(int baseAccuracy, int attackerSpeed, int defenderSpeed,
               int accuracyStageAdvantage, bool blind, bool fear,

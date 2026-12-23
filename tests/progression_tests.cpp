@@ -63,17 +63,19 @@ int main(int argc, char **argv) {
     dsp::DemonManager xpManager(catalog), xpRoundTrip(catalog);
     const auto xpId = xpManager.summon("JackFrost", {});
     auto &xpFrost = xpManager.instances[xpId];
-    const int firstThreshold = xpFrost.experienceForNextLevel();
+    xpFrost.playerOwned = false;
+    const int firstThreshold = xpFrost.experienceForNextLevel(frostSpecies);
     check(xpFrost.gainExperience(frostSpecies, firstThreshold - 1) == 0 &&
           xpFrost.stats.level == frostSpecies.stats.level && xpFrost.experience == firstThreshold - 1,
           "experience below level threshold");
     dsp::DemonManager partialRoundTrip(catalog);
     check(partialRoundTrip.restore(xpManager.json()) &&
-          partialRoundTrip.instances.value(xpId).experience == firstThreshold - 1,
-          "partial experience round trip");
+          partialRoundTrip.instances.value(xpId).experience == firstThreshold - 1 &&
+          !partialRoundTrip.instances.value(xpId).playerOwned,
+          "partial experience and ownership round trip");
     const auto fallenId = xpManager.summon("JackFrost", {});
     auto &fallenXp = xpManager.instances[fallenId];
-    check(fallenXp.gainExperience(frostSpecies, fallenXp.experienceForNextLevel()) == 1,
+    check(fallenXp.gainExperience(frostSpecies, fallenXp.experienceForNextLevel(frostSpecies)) == 1,
           "fallen save fixture levels through experience");
     fallenXp.experience = 23;
     fallenXp.stats.hp = 0;
@@ -98,13 +100,13 @@ int main(int argc, char **argv) {
           xpFrost.stats.level == frostSpecies.stats.level + 1 && xpFrost.experience == 0,
           "experience crosses level threshold");
     for (int level = 0; level < 99 && !frostSpecies.skillUnlocked("mabufu", xpFrost.stats.level); ++level)
-        check(xpFrost.gainExperience(frostSpecies, xpFrost.experienceForNextLevel()) > 0,
+        check(xpFrost.gainExperience(frostSpecies, xpFrost.experienceForNextLevel(frostSpecies)) > 0,
               "experience advances toward skill unlock");
     check(frostSpecies.skillUnlocked("mabufu", xpFrost.stats.level),
           "experience level unlocks catalog skill");
     check(xpFrost.gainExperience(frostSpecies, -100) == 0 && xpFrost.experience == 0,
           "negative experience ignored");
-    const int multiLevels = xpFrost.gainExperience(frostSpecies, 1000000);
+    const int multiLevels = xpFrost.gainExperience(frostSpecies, 10000000);
     check(multiLevels > 1 && xpFrost.stats.level == 99 && xpFrost.experience == 0 &&
           xpFrost.gainExperience(frostSpecies, 500) == 0,
           "large reward reaches cap without retaining spendable XP");
@@ -134,8 +136,9 @@ int main(int argc, char **argv) {
     battle.cancel();
     for (int i = 0; i < 9; ++i)
         check(miner.gainLevel(steveSpecies), "Steve equipment levels");
-    check(miner.stats.attack == steveSpecies.stats.attack + 3 + 2 &&
-          miner.stats.speed == steveSpecies.stats.speed + 3 + 2, "cumulative gear");
+    check(miner.stats.attack == steveSpecies.stats.attack + 3 &&
+          miner.stats.speed == steveSpecies.stats.speed + 3,
+          "gear bonuses stack with the one-point demon growth policy");
     while (miner.gainLevel(steveSpecies)) {}
     check(miner.stats.level == 99 && miner.levelsGained == 98, "cap");
     dsp::DemonManager restored(catalog);

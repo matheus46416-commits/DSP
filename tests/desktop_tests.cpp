@@ -999,6 +999,15 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     const QString enemy=summon("TestShort",550,200);
     QStringList winners{first,second};
     if(test=="level-center")winners.append(summon("TestTall",100,340));
+    // These presentation regressions require a real reward to cross the new
+    // default-level demon XP curve. Seed only partial XP; the battle still
+    // must grant the level and unlocks through its normal result path.
+    for(const auto &id:winners) {
+        auto &unit=s.manager.instances[id];
+        const auto *definition=s.catalog.find(unit.species);
+        const int threshold=unit.experienceForNextLevel(*definition);
+        unit.experience=std::max(0,threshold-100);
+    }
     s.manager.instances[first].stats.speed=90;
     s.manager.instances[first].stats.attack=999;
     s.manager.instances[second].stats.speed=20;

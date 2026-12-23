@@ -92,17 +92,18 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 10; ++i)
         check(promoted.gainLevel(sample), "level is granted");
     check(promoted.maxHp(sample) == 109 && promoted.maxMp(sample) == 59 &&
-          promoted.stats.attack == 9 && promoted.stats.magic == 12 &&
-          promoted.stats.defense == 9 && promoted.stats.speed == 10 &&
-          promoted.stats.luck == 7 && promoted.stats.hp == 81, "Jack Frost bonus table");
+          promoted.stats.attack == 7 && promoted.stats.magic == 15 &&
+          promoted.stats.defense == 7 && promoted.stats.speed == 8 &&
+          promoted.stats.luck == 7 && promoted.stats.hp == 81, "one-point favored demon growth wheel");
     check(!promoted.gainLevel(sample), "ten-level cap");
-    sample.stats = {744, 387, 32, 29, 24, 95, 34, 16};
+    sample.stats = {744, 387, 32, 29, 35, 95, 34, 16};
     const auto capped = promoted.effectiveStats(sample);
     check(capped.level == 99 && capped.hp == 863 && capped.mp == 433, "level 99 limits effective bonuses");
     sample.stats.level = 89;
     const auto full = promoted.effectiveStats(sample);
-    check(full.hp == 1042 && full.mp == 503 && full.attack == 42 && full.magic == 44 &&
-          full.defense == 38 && full.speed == 31 && full.luck == 18, "Metatron example at g=10");
+    check(full.hp == 1042 && full.mp == 503 && full.attack == 33 && full.magic == 35 &&
+          full.defense == 30 && full.speed == 40 && full.luck == 17,
+          "ten demon levels grant ten capped stat points with favored growth");
     check(c.find("Pixie")->airborne && c.find("Cacodemon")->airborne &&
           c.find("Metatron")->airborne && !c.find("Sonic")->airborne &&
           !c.find("Slime")->airborne, "wander flight classification");
@@ -731,12 +732,15 @@ int main(int argc, char **argv) {
         bossRewardBattle.advance();
     }
     int expectedBossLevel = c.find("JackFrost")->stats.level;
-    int expectedBossXp = bossRewardLevel * 500;
+    int expectedBossXp = simulation::battleExperienceReward(
+        bossRewardLevel, 1, bossRewardManager.instances[bossRewardActor].stats.level, true);
     const int bossGainLimit = c.find("JackFrost")->gainLimit();
     int bossGains = 0;
     while (expectedBossLevel < 99 && bossGains < bossGainLimit &&
-           expectedBossXp >= std::max(100, expectedBossLevel * 100)) {
-        expectedBossXp -= std::max(100, expectedBossLevel * 100);
+           expectedBossXp >= simulation::experienceRequiredForNextLevel(
+               expectedBossLevel, c.find("JackFrost")->stats.level, false)) {
+        expectedBossXp -= simulation::experienceRequiredForNextLevel(
+            expectedBossLevel, c.find("JackFrost")->stats.level, false);
         ++expectedBossLevel;
         ++bossGains;
     }
@@ -744,16 +748,27 @@ int main(int argc, char **argv) {
     check(!bossRewardBattle.active() &&
           bossRewardManager.instances[bossRewardActor].stats.level == expectedBossLevel &&
           bossRewardManager.instances[bossRewardActor].experience == expectedBossXp,
-          "boss reward applies documented fivefold XP");
+          "boss reward follows the same documented level-scaling policy");
     DemonCatalog levelAdjustedCatalog;
     check(levelAdjustedCatalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &e),
           "level-difference XP catalog loads");
     DemonManager levelAdjustedManager(levelAdjustedCatalog);
-    levelAdjustedManager.limit = 4;
+    levelAdjustedManager.limit = 8;
     const auto levelAdjustedJack = levelAdjustedManager.summon("JackFrost", {});
     const auto levelAdjustedHero = levelAdjustedManager.summon("DemiFiend", {});
     const auto levelAdjustedEnemy = levelAdjustedManager.summon("BlackFrost", {});
     const auto reserve = levelAdjustedManager.summon("Pixie", {});
+    const auto watchfulReserve = levelAdjustedManager.summon("KoppaTengu", {});
+    const auto defeatedWatchfulReserve = levelAdjustedManager.summon("KoppaTengu", {});
+    const auto enemyOwnedReserve = levelAdjustedManager.summon("KoppaTengu", {});
+    const auto *watchfulDefinition = levelAdjustedCatalog.find("KoppaTengu");
+    for (const auto &watchfulId : {watchfulReserve, defeatedWatchfulReserve, enemyOwnedReserve}) {
+        auto &unit = levelAdjustedManager.instances[watchfulId];
+        unit.levelsGained = std::max(0, 20 - watchfulDefinition->stats.level);
+        unit.recalculate(*watchfulDefinition);
+    }
+    levelAdjustedManager.instances[defeatedWatchfulReserve].stats.hp = 0;
+    levelAdjustedManager.instances[enemyOwnedReserve].playerOwned = false;
     levelAdjustedManager.instances[levelAdjustedJack].stats.speed = 99;
     levelAdjustedManager.instances[levelAdjustedJack].stats.attack = 99;
     levelAdjustedManager.instances[levelAdjustedJack].tactic = "manual";
@@ -768,6 +783,9 @@ int main(int argc, char **argv) {
     const int levelAdjustedEnemyLevel = levelAdjustedManager.instances.value(levelAdjustedEnemy).stats.level;
     const int heroStartLevel = levelAdjustedManager.instances.value(levelAdjustedHero).stats.level;
     const int reserveStartXp = levelAdjustedManager.instances.value(reserve).experience;
+    const auto initialWatchfulReserve = levelAdjustedManager.instances.value(watchfulReserve);
+    const int defeatedReserveStartXp = levelAdjustedManager.instances.value(defeatedWatchfulReserve).experience;
+    const int enemyReserveStartXp = levelAdjustedManager.instances.value(enemyOwnedReserve).experience;
     const auto initialAdjustedJack = levelAdjustedManager.instances.value(levelAdjustedJack);
     const auto initialAdjustedHero = levelAdjustedManager.instances.value(levelAdjustedHero);
     TeamBattleController levelAdjustedBattle(levelAdjustedManager, levelAdjustedCatalog, [](quint32) { return 0u; });
@@ -784,8 +802,10 @@ int main(int argc, char **argv) {
         levelAdjustedEnemyLevel, 1, heroStartLevel, false);
     auto expectedJackState = initialAdjustedJack;
     auto expectedHeroState = initialAdjustedHero;
+    auto expectedWatchfulState = initialWatchfulReserve;
     expectedJackState.gainExperience(*levelAdjustedCatalog.find("JackFrost"), expectedAdjustedXp);
     expectedHeroState.gainExperience(*heroDefinition, expectedAdjustedXp);
+    expectedWatchfulState.gainExperience(*watchfulDefinition, expectedAdjustedXp / 2);
     check(!levelAdjustedBattle.active() &&
               levelAdjustedManager.instances.value(levelAdjustedJack).stats.level == expectedJackState.stats.level &&
               levelAdjustedManager.instances.value(levelAdjustedHero).stats.level == expectedHeroState.stats.level &&
@@ -796,6 +816,12 @@ int main(int argc, char **argv) {
           "one battle reward reports multiple skills unlocked across levels");
     check(!reserve.isEmpty() && levelAdjustedManager.instances.value(reserve).experience == reserveStartXp,
           "uninvoked reserve does not receive active party XP");
+    check(levelAdjustedManager.instances.value(watchfulReserve).stats.level == expectedWatchfulState.stats.level &&
+              levelAdjustedManager.instances.value(watchfulReserve).experience == expectedWatchfulState.experience,
+          "living owned reserve with Watchful receives half active reward and levels normally");
+    check(levelAdjustedManager.instances.value(defeatedWatchfulReserve).experience == defeatedReserveStartXp &&
+              levelAdjustedManager.instances.value(enemyOwnedReserve).experience == enemyReserveStartXp,
+          "defeated or enemy-owned Watchful instances receive no reserve XP");
     DemonManager lossManager(c);
     const auto fallenWinner = lossManager.summon("Slime", {});
     const auto enemyWinner = lossManager.summon("Slime", {});

@@ -67,24 +67,40 @@ int main(int argc, char **argv) {
           "unknown encounter candidates are ignored");
     check(simulation::battleExperienceReward(100, 10, 10, false) == 1000,
           "equal Demi-Fiend and enemy levels keep base XP");
-    check(simulation::battleExperienceReward(100, 10, 14, false) == 800,
-          "lower-level enemies reduce XP by five percent per level difference");
-    check(simulation::battleExperienceReward(140, 10, 10, false) == 1680,
-          "higher-level enemies increase XP and retain base average reward");
+    check(simulation::battleExperienceReward(100, 10, 16, false) == 769 &&
+          simulation::battleExperienceReward(100, 10, 21, false) == 769,
+          "six through eleven level deficits use the documented 10/13 multiplier");
+    check(simulation::battleExperienceReward(100, 10, 22, false) == 555,
+          "twelve level deficit uses the documented 5/9 multiplier");
+    check(simulation::battleExperienceReward(140, 10, 10, false) == 1400,
+          "higher-level enemies retain the DSP baseline without an unsupported bonus");
     check(simulation::battleExperienceReward(101, 10, 10, false) == 1010 &&
           simulation::battleExperienceReward(109, 10, 10, false) == 1090,
           "fractional enemy averages use integer truncation in the difference and base");
-    check(simulation::battleExperienceReward(100, 10, 99, false) == 250 &&
-          simulation::battleExperienceReward(990, 10, 1, false) == 19800,
-          "level-difference adjustment clamps to twenty-five through two hundred percent");
-    check(simulation::battleExperienceReward(100, 10, 10, true) == 5000,
-          "boss reward is fivefold");
+    check(simulation::battleExperienceReward(100, 10, 99, false) == 555 &&
+          simulation::battleExperienceReward(990, 10, 1, false) == 9900,
+          "documented level thresholds cap scaling and never boost for higher enemies");
+    check(simulation::battleExperienceReward(100, 10, 10, true) == 1000,
+          "boss flag does not apply an unsupported fivefold reward");
     check(simulation::battleExperienceReward(0, 0, 10, false) == 100,
           "empty defeated set has the legacy fallback");
     check(simulation::battleExperienceReward(100, 10, 0, false) == 1000,
           "missing Demi-Fiend level leaves base XP unchanged");
     check(simulation::battleExperienceReward(std::numeric_limits<int>::max(), 1, 1, true) ==
               std::numeric_limits<int>::max(), "extreme XP reward saturates safely");
+    check(simulation::experienceRequiredForNextLevel(1, 7, false) == 255 &&
+          simulation::experienceRequiredForNextLevel(1, 64, false) == 160,
+          "demon XP threshold uses default-level guide ratio with ceiling");
+    check(simulation::experienceRequiredForNextLevel(12, 7, false) == 3060 &&
+          simulation::experienceRequiredForNextLevel(12, 1, true) == 1200,
+          "threshold scales by current level and keeps protagonist at DSP baseline");
+    check(simulation::experienceRequiredForNextLevel(-100, -100, false) == 265 &&
+          simulation::experienceRequiredForNextLevel(1000, 1000, false) == 10065,
+          "invalid levels clamp and extreme level threshold remains bounded");
+    check(simulation::watchfulReserveExperience(5) == 2 &&
+          simulation::watchfulReserveExperience(1) == 0 &&
+          simulation::watchfulReserveExperience(-5) == 0,
+          "Watchful halves active XP with nonnegative integer truncation");
     check(simulation::hitChance(92, 10, 10, 0, false, false, false, false) == 92,
           "base hit chance at equal speed and neutral stages");
     check(simulation::hitChance(92, 13, 10, 0, false, false, false, false) == 98,

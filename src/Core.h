@@ -109,6 +109,9 @@ struct DemonInstance {
     QString id, species;
     QPoint position;
     Stats stats;
+    // Distinguishes the player's owned roster from persistent enemy instances.
+    // Older saves have no ownership bit and retain the legacy player default.
+    bool playerOwned = true;
     AnimationController animation;
     bool removing = false, automatic = false;
     bool exorciseAfterHurt = false;
@@ -122,7 +125,7 @@ struct DemonInstance {
     Stats effectiveStats(const DemonSpecies &definition) const;
     void recalculate(const DemonSpecies &definition);
     bool gainLevel(const DemonSpecies &definition);
-    int experienceForNextLevel() const { return std::max(100, stats.level * 100); }
+    int experienceForNextLevel(const DemonSpecies &definition) const;
     int gainExperience(const DemonSpecies &definition, int amount);
     int maxMp(const DemonSpecies &definition) const;
     int maxHp(const DemonSpecies &definition) const;

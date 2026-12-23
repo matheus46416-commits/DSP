@@ -35,10 +35,15 @@ QStringList encounterParty(const DemonCatalog &catalog, const QStringList &avail
 // Original Nocturne milestones advance the DSP's linear encounter chapter.
 // Unknown and crossover-only bosses leave the chapter unchanged.
 int campaignStageAfterBoss(int currentStage, const QString &bossId);
-// DSP approximation: adjust defeated-level reward by the Demi-Fiend level.
-// A missing/nonpositive Demi-Fiend level preserves the base reward.
+// Uses the two documented Nocturne level-difference thresholds over the DSP
+// defeated-level baseline. Group average and integer rounding are DSP rules.
 int battleExperienceReward(int defeatedLevelTotal, int defeatedCount,
                            int demiFiendLevel, bool bossEncounter);
+// Guide approximation for the per-level demon XP curve. Demi-Fiend uses the
+// DSP baseline; demon default level scales the requirement by (160-Lv)/60.
+int experienceRequiredForNextLevel(int currentLevel, int defaultLevel,
+                                   bool demiFiend);
+int watchfulReserveExperience(int activeReward);
 // Existing DSP hit formula isolated from battle presentation for table tests.
 int hitChance(int baseAccuracy, int attackerSpeed, int defenderSpeed,
               int accuracyStageAdvantage, bool blind, bool fear,

@@ -608,9 +608,6 @@ void WanderState::advance(QPoint &current, const QRect &bounds, bool airborne, b
 Stats DemonInstance::effectiveStats(const DemonSpecies &definition) const {
     auto base = definition.stats;
     const int g = std::clamp(levelsGained, 0, definition.gainLimit());
-    const auto boost = [g](int value) {
-        return std::min(99, value + std::max(g / 3, (value * 3 * g + 50) / 100));
-    };
     base.level += g;
     if(definition.id=="DemiFiend" && definition.progressionModel=="nocturne_protagonist" && definition.stats.level==1) {
         // Fixed balanced allocation: one stat point per gained level, as the
@@ -622,11 +619,25 @@ Stats DemonInstance::effectiveStats(const DemonSpecies &definition) const {
     }
     base.hp += (base.hp * 4LL * g + 50) / 100;
     base.mp += (base.mp * 3LL * g + 50) / 100;
-    base.attack = boost(base.attack);
-    base.magic = boost(base.magic);
-    base.defense = boost(base.defense);
-    base.speed = boost(base.speed);
-    base.luck = std::min(99, base.luck + (base.luck * 15 * g + 500) / 1000);
+    // The local guide says demons spend one stat point per level, with a
+    // preferred stat receiving points more often, but does not give weights.
+    // DSP uses a deterministic 8-level wheel: four points favor the highest
+    // base stat, one point visits each other stat. This is not original RNG.
+    int *primary[] = {&base.attack, &base.magic, &base.defense, &base.speed, &base.luck};
+    const int baseValues[] = {definition.stats.attack, definition.stats.magic,
+                              definition.stats.defense, definition.stats.speed,
+                              definition.stats.luck};
+    int favored = 0;
+    for (int i = 1; i < 5; ++i)
+        if (baseValues[i] > baseValues[favored]) favored = i;
+    int wheel[8] = {favored, favored, favored, favored};
+    int cursor = 4;
+    for (int i = 0; i < 5; ++i)
+        if (i != favored) wheel[cursor++] = i;
+    for (int i = 0; i < g; ++i) {
+        int *stat = primary[wheel[i % 8]];
+        if (*stat < 40) ++*stat;
+    }
     for (auto it = definition.gearProgression.cbegin();
          it != definition.gearProgression.cend() && it.key() <= base.level; ++it) {
         const auto bonus = it.value()["bonus"].toObject();
@@ -679,6 +690,12 @@ bool DemonInstance::recoverOutsideBattle(double dt, bool inBattle, const DemonSp
 
 int DemonInstance::maxHp(const DemonSpecies &definition) const { return effectiveStats(definition).hp; }
 int DemonInstance::maxMp(const DemonSpecies &definition) const { return effectiveStats(definition).mp; }
+int DemonInstance::experienceForNextLevel(const DemonSpecies &definition) const {
+    const bool protagonist = definition.id == "DemiFiend" &&
+        definition.progressionModel == "nocturne_protagonist";
+    return simulation::experienceRequiredForNextLevel(stats.level,
+        definition.stats.level, protagonist);
+}
 void DemonInstance::recalculate(const DemonSpecies &definition) {
     auto updated = effectiveStats(definition);
     updated.hp = std::clamp(stats.hp, 0, updated.hp);
@@ -703,8 +720,8 @@ int DemonInstance::gainExperience(const DemonSpecies &definition, int amount) {
     // Bound corrupt or accidental oversized rewards without risking overflow.
     experience = std::min(100000000, experience + std::min(amount, 100000000));
     while (stats.level < 99 && levelsGained < definition.gainLimit() &&
-           experience >= experienceForNextLevel()) {
-        experience -= experienceForNextLevel();
+           experience >= experienceForNextLevel(definition)) {
+        experience -= experienceForNextLevel(definition);
         if (!gainLevel(definition))
             break;
         ++gained;
@@ -716,6 +733,7 @@ int DemonInstance::gainExperience(const DemonSpecies &definition, int amount) {
 QJsonObject DemonInstance::json() const {
     return {{"id", id},
             {"species", species},
+            {"playerOwned", playerOwned},
             {"x", position.x()},
             {"y", position.y()},
             {"hp", stats.hp},
@@ -980,6 +998,7 @@ bool DemonManager::restore(const QJsonArray &data, QString *e) {
         DemonInstance d;
         d.id = id;
         d.species = s->id;
+        d.playerOwned = j.value("playerOwned").toBool(true);
         d.position = {std::clamp(j["x"].toInt(), -100000, 100000),
                       std::clamp(j["y"].toInt(), -100000, 100000)};
         d.stats = s->stats;
@@ -2178,6 +2197,24 @@ void TeamBattleController::finish() {
             stats.hp = std::min(caps.hp, stats.hp + caps.hp / 10);
         }
         manager.play(id, "victory");
+    }
+    if (a) {
+        QSet<QString> participants;
+        for (const auto &team : teams)
+            for (const auto &id : team.members)
+                participants.insert(id);
+        for (auto it = manager.instances.begin(); it != manager.instances.end(); ++it) {
+            auto &unit = it.value();
+            if (!unit.playerOwned || participants.contains(it.key()) || unit.stats.hp <= 0 ||
+                unit.removing || unit.stats.level >= 99 || unit.levelsGained >= species(it.key()).gainLimit())
+                continue;
+            const auto &definition = species(it.key());
+            if (!definition.skillUnlocked("watchful", unit.stats.level))
+                continue;
+            const int reserveXp = simulation::watchfulReserveExperience(battleXp);
+            if (reserveXp > 0)
+                unit.gainExperience(definition, reserveXp);
+        }
     }
 }
 

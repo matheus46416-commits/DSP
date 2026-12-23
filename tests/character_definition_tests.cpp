@@ -94,7 +94,7 @@ int main(int argc, char **argv) {
     check(instance.stats.attack+instance.stats.defense+instance.stats.magic+instance.stats.speed+instance.stats.luck==108);
     DemonInstance experienceProtagonist;
     experienceProtagonist.stats = protagonist.stats;
-    check(experienceProtagonist.gainExperience(protagonist, experienceProtagonist.experienceForNextLevel()) == 1 &&
+    check(experienceProtagonist.gainExperience(protagonist, experienceProtagonist.experienceForNextLevel(protagonist)) == 1 &&
           experienceProtagonist.stats.level == 2 && experienceProtagonist.stats.attack == protagonist.stats.attack + 1);
     QTemporaryDir temp; check(temp.isValid()); QDir dir(temp.path()); check(dir.mkdir("characters"));
     QFile original(QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/logic-test-fixture.json"); check(original.open(QIODevice::ReadOnly));
