@@ -61,7 +61,6 @@
     },
     "might": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "mazandyne": {
@@ -72,7 +71,6 @@
     },
     "force repel": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "dark pledge": {
@@ -81,13 +79,16 @@
       "cost": 0
     },
     "thunderclap": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemy",
+      "power": 1.0,
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
       "cost": 12
     },
     "mana aid": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "wind cutter": {

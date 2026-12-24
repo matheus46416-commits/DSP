@@ -79,7 +79,6 @@
     },
     "anti-dark": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "sonic wave": {
@@ -99,7 +98,6 @@
     },
     "drain attack": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

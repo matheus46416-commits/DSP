@@ -130,18 +130,20 @@
       "cost": 25
     },
     "holy star": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "clearNegative",
+      "target": "allies",
       "cost": 10
     },
     "provoke": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "stage",
+      "target": "enemies",
+      "stage": "defense",
+      "delta": -1,
+      "provoke": true,
       "cost": 0
     },
     "never yield": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "intimidate": {
@@ -162,13 +164,19 @@
       "cost": 10
     },
     "stinger": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "almighty",
+      "target": "enemy",
+      "physical": true,
+      "power": 2.2,
+      "hpPercent": 12,
+      "deathChance": 1,
+      "deathChancePerLevel": 0.25,
+      "deathIgnoresAffinity": true,
       "cost": 0
     },
     "son's oath": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "showtime": {
@@ -216,7 +224,8 @@
     "roundtrip": "special_attack",
     "whirlwind": "special_attack",
     "twosome time": "special_attack",
-    "showtime": "special_attack"
+    "showtime": "special_attack",
+    "stinger": "special_attack"
   },
   "renderSize": 2.0,
   "viewportScale": 1.0,

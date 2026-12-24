@@ -68,7 +68,6 @@
     },
     "ice boost": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "wing buffet": {
@@ -79,7 +78,6 @@
     },
     "anti-phys": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "iron claw": {
@@ -100,7 +98,6 @@
     },
     "elec repel": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

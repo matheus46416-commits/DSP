@@ -61,7 +61,6 @@
     },
     "watchful": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "mahama": {
@@ -73,7 +72,6 @@
     },
     "mana gain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "dekunda": {

@@ -56,8 +56,12 @@
       "target": "enemy"
     },
     "thunderclap": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemy",
+      "power": 1.0,
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
       "cost": 12
     },
     "charisma": {
@@ -80,7 +84,6 @@
     },
     "attack all": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

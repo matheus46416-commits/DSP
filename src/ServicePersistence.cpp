@@ -100,6 +100,44 @@ bool Service::restoreCampaignCheckpoint(QString *error) {
     encounterFirst.clear();
     encounterSecond.clear();
     dirty = true;
+    for (auto it = manager.instances.cbegin(); it != manager.instances.cend(); ++it)
+        if (it->species == "Pixie" && !it->removing && it->stats.hp > 0)
+            assignedTeams[it.key()] = 1;
+    return true;
+}
+
+bool Service::ensureStarterPixie(QString *error) {
+    const int stage = std::clamp(config.values.value("campaignStage").toInt(0), 0, 7);
+    const bool progressed = stage > 0 || !config.values.value("checkpointBoss").toString().isEmpty();
+    const bool alreadyGranted = config.values.value("starterPixieGranted").toBool();
+    if (progressed || alreadyGranted) {
+        if (!alreadyGranted) {
+            config.values["starterPixieGranted"] = true;
+            dirty = true;
+        }
+        for (auto it = manager.instances.cbegin(); it != manager.instances.cend(); ++it)
+            if (it->species == "Pixie" && !it->removing && it->stats.hp > 0)
+                assignedTeams[it.key()] = 1;
+        return true;
+    }
+
+    QString pixieId;
+    for (auto it = manager.instances.cbegin(); it != manager.instances.cend(); ++it) {
+        if (it->species == "Pixie" && !it->removing) {
+            pixieId = it.key();
+            break;
+        }
+    }
+    if (pixieId.isEmpty()) {
+        pixieId = summonAtDefaultPosition("Pixie", error);
+        if (pixieId.isEmpty()) return false;
+    }
+    const auto pixie = manager.instances.constFind(pixieId);
+    if (pixie != manager.instances.cend() && pixie->stats.hp > 0)
+        assignedTeams[pixieId] = 1;
+    config.values["starterPixieGranted"] = true;
+    dirty = true;
+    captureCampaignCheckpoint({});
     return true;
 }
 
@@ -119,12 +157,14 @@ bool Service::initializeCampaign(QString *error) {
             config.values["campaignStage"] = 0;
             const auto id = summonAtDefaultPosition("DemiFiend", error);
             if (id.isEmpty()) return false;
+            if (!ensureStarterPixie(error)) return false;
             captureCampaignCheckpoint({});
             return true;
         }
-        return true;
+        return ensureStarterPixie(error);
     }
 
+    if (!ensureStarterPixie(error)) return false;
     if (config.values["checkpoint"].toObject().isEmpty())
         captureCampaignCheckpoint({});
     return true;

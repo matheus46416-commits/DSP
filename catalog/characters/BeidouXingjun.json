@@ -62,7 +62,6 @@
     },
     "mana aid": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "stasis blade": {
@@ -79,8 +78,12 @@
       "hpPercent": 22
     },
     "thunderclap": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemy",
+      "power": 1.0,
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
       "cost": 12
     },
     "hell gaze": {
@@ -103,8 +106,12 @@
       "chance": 30
     },
     "holy wrath": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemies",
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
+      "ignoreResistance": true,
       "cost": 36
     }
   },

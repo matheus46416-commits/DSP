@@ -52,13 +52,15 @@
       "physical": true
     },
     "paraladi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["shock"],
       "cost": 5
     },
     "me patra": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "allies",
+      "statuses": ["bind", "sleep", "panic"],
       "cost": 12
     },
     "plead": {

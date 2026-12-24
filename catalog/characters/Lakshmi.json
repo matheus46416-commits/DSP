@@ -73,7 +73,6 @@
     },
     "mana aid": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "stone gaze": {
@@ -83,7 +82,6 @@
     },
     "mana surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "samarecarm": {
@@ -92,8 +90,11 @@
       "cost": 35
     },
     "recarmdra": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "heal",
+      "target": "allies",
+      "heal": 1.0,
+      "restoreMp": 1.0,
+      "sacrifice": true,
       "cost": 0
     }
   },

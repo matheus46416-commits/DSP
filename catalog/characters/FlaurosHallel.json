@@ -23,6 +23,46 @@
     {
       "name": "physical",
       "unlockLevel": 70
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 70
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 70
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 70
+    },
+    {
+      "name": "hassohappa",
+      "unlockLevel": 70
+    },
+    {
+      "name": "tarukaja",
+      "unlockLevel": 70
+    },
+    {
+      "name": "makakaja",
+      "unlockLevel": 70
+    },
+    {
+      "name": "rakukaja",
+      "unlockLevel": 70
+    },
+    {
+      "name": "sukukaja",
+      "unlockLevel": 70
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 70
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 70
     }
   ],
   "skillDetails": {
@@ -32,6 +72,71 @@
       "cost": 0,
       "target": "enemy",
       "physical": true
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 15,
+      "heal": 1
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "hassohappa": {
+      "element": "physical",
+      "power": 1.75,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true,
+      "hpPercent": 35
+    },
+    "tarukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "attack",
+      "delta": 1
+    },
+    "makakaja": {
+      "effect": "stage",
+      "cost": 12,
+      "target": "allies",
+      "stage": "magic",
+      "delta": 1
+    },
+    "rakukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": 1
+    },
+    "sukukaja": {
+      "effect": "stage",
+      "target": "allies",
+      "cost": 12,
+      "stage": "accuracy",
+      "delta": 1
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
     }
   },
   "id": "FlaurosHallel",
@@ -63,7 +168,17 @@
     "special_attack": "b04"
   },
   "skillAnimations": {
-    "physical": "attack"
+    "physical": "attack",
+    "diarahan": "special_attack",
+    "dekaja": "special_attack",
+    "tetrakarn": "special_attack",
+    "hassohappa": "special_attack",
+    "tarukaja": "special_attack",
+    "makakaja": "special_attack",
+    "rakukaja": "special_attack",
+    "sukukaja": "special_attack",
+    "maragidyne": "special_attack",
+    "mazandyne": "special_attack"
   },
   "renderSize": 2.0,
   "viewportScale": 1.0,

@@ -59,7 +59,6 @@
     },
     "drain attack": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "tarukaja": {
@@ -71,7 +70,6 @@
     },
     "counter": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "shock": {
@@ -105,7 +103,6 @@
     },
     "null fire": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

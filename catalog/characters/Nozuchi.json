@@ -70,7 +70,6 @@
     },
     "counter": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "flatter": {

@@ -3,6 +3,12 @@
 ## Regras
 Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testar limites, inválidos e interações. Não enfraquecer expectativas para obter aprovação; mudança deliberada de regra exige atualizar justificativa e teste. Testes do usuário registram comando, plataforma, configuração, quantidade e falhas. A apresentação visual não substitui validação da regra.
 
+## Regressão de grupo inicial (incremento atual)
+
+- `battle-campaign-protagonist` verifica Demi-Fiend e Pixie vivos no início, Pixie atribuída ao Time A, disponibilidade inicial somente dos dois, checkpoint contendo Pixie e restauração da aliada após derrota do protagonista.
+- `campaign-starter-headless` exercita `initializeCampaign()` sem abrir overlays GL; com `QT_QPA_PLATFORM=offscreen`, passou e cobre a equipe, Time A, checkpoint inicial e segunda inicialização sem duplicação.
+- `battle-campaign-protagonist` foi tentado com tema GTK normal e não conectou a `:0.0`; sem sandbox de socket, offscreen chegou a `DSP_STARTUP ready` e depois terminou em segfault ao destruir `QOpenGLWidget` sem contexto. Assim, asserções de rollback/arrasto do teste desktop seguem sem validação nesta sessão. Nenhuma asserção foi removida ou reduzida.
+
 | Fase | Testes a criar/estender | Critério |
 |---|---|---|
 | F0 baseline | CTest completo e repetição direcionada de falhas | saída e ambiente registrados; nada declarado sem log |
@@ -11,7 +17,8 @@ Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testa
 | F3 XP | limiar -1/igual, XP negativa, multi-level/cap, round-trip parcial/derrotado/legado, unlock de skill, recompensa normal e chefe X5, diferença Demi-Fiend/enemy, reserva fora da luta | validada: todos os casos direcionados e CTest integral Linux 65/65; balance de campanha permanece na F14 |
 | F4 cálculos | políticas puras para dano, cura, HP cost, hit/evasion/crit, variance, hit count; alvos/controller; integração Focus/Pierce; invalid/extremos e composição | concluída após CTest integral Linux; counter explicitamente unsupported no catálogo não recebe regra inventada; reabrir se for suportado |
 | F5 afinidades | tabela affinity damage/resolução, barrier/ward/Pierce, físico/híbrido, Null/Drain/Repel, multi-target e estados de ícones Press Turn | concluída após validação integral Linux; F6 em andamento |
-| F6 statuses/buffs | max/min stage, stack, duração, limpa, imunidade, morte/troca e itens | helper e policy testados; poison 1 turno integrado; build completo; CTest integral 66/66; roster 266/266 |
+| G-corr | Anti/Void/Drain/Repel com unlock e tier inato, Anti-Elec e Anti-Mind integrados, aliases physical/light/dark, stages Kaja/Nda separados, Dekaja/Dekunda, precisão/evasão e stack combinado | build passou; CTest particionado passou 77/77 distintos fora roster, sem falha final; `roster-rendering` omitido a pedido explícito |
+| F6 statuses/buffs | max/min stage, stack, duração, limpa, imunidade, morte/troca e itens | estado e duração DSP validados; coeficientes/stacks reabertos na fase corretiva G conforme PROTAG L415–452 |
 | F7 skill catalog | campos e efeitos, unlock, custo, target e rota de animação | concluída: alvo de contrato e regressões de catálogo/rotas/efeitos; CTest integral 67/67, roster 266/266 |
 | F8 elenco/aparições | validador de todos os JSON; aliados vs inimigos/chefes | policy Thor/Dante cobre quatro valores HP/MP por ordinal, fallback preserva catálogo; novo teste cobre ordinal 0/1, inválido e fallback. Linux: build completo passou, CTest 68/68 (2.412,65 s), roster 266/266 (1.758,20 s), zero skip/omissão |
 | F9 crossover | invariantes JSON e amostras por franquia; combate misto e saves | `nocturne-crossover-contract` percorre os 69 sem `nocturneSource`, valida contrato comum, luta Mario/Steve vs Pixie/Imp, ação física e save. Build completo; CTest integral 69/69, 2.499,71 s, roster 266/266 em 1.825,82 s. Uma falha visual transitória passou isolada e nas duas integrais seguintes |
@@ -20,11 +27,27 @@ Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testa
 | F12 IA comum | helper ponderado com RNG fixo; integração de recursos/tática/alvos, condições e fallback DSP; NON original sem tabelas | concluída como aproximação DSP; build passou; CTest integral 72/72, 0 falhas/skips/omissões, 2.413,65 s; roster 266/266 em 1.708,20 s; filtro ausente |
 | F13 chefe IA | fallback comum para Baal Avatar/Ahriman/Noah/Kagutsuchi: ação desbloqueada, recurso, alvo; aberturas/fases/AISCR não disponíveis | `nocturne-boss-ai-fallback` passou direcionado 1/1; não cobre sequências AISCR especiais que não foram fornecidas |
 | F14 balance | 32 duelos espelhados com iniciativa alternada; 8 microcampanhas × 4 encontros; ações, HP/MP e término | 16/16 vitórias no duel sample; 8/8 microcampanhas completas; 32/32 encounters; limites de escopo documentados |
-| F15 aceitação | Linux integral e roster completo; Windows e manual quando disponível | Linux 74/74 e roster 266/266; Windows nativo bloqueado (sem toolchain) e manual pendente |
+| F15 aceitação | Linux integral e roster completo; Windows e manual quando disponível | Histórico anterior registrou Linux 74/74 e roster 266/266; janela atual usa 251 JSON/250 elegíveis; Windows nativo e manual pendentes |
 
 ## Ambiente atual
 - Há display X11 disponível (`DISPLAY=:0.0`) e os testes desktop rodam; GTK emite avisos de temas, sem impedir a execução.
 - Windows nativo não testado: ambiente Linux sem `x86_64-w64-mingw32-g++`/toolchain Windows. `wine` está presente, mas não conta como validação nativa.
+
+## Fase corretiva F — habilidades
+- Direcionados desta fase: `core`, `simulation-policies`, `nocturne-skill-contract`; cobrir catálogo real, unlock, alvos, custos, limite current-HP, counters e comportamento de sacrifício no controller.
+- Recontar marcadores diretamente dos JSONs elegíveis e comparar cada ID com `PASSIVE_SKILL_AUDIT.md`; uma contagem antiga não serve como aceitação.
+- Antes do resultado abaixo, build/portão integral e roster desta mudança estavam pendentes; o usuário depois autorizou omitir apenas o roster longo.
+
+### Resultado efetivo do portão F (2026-12-23)
+- Build integral passou; `ctest -N` registrou 78 testes.
+- A pedido explícito do usuário, somente `roster-rendering` foi interrompido/omitido. O CTest restante foi dividido sem sobreposição: `DISPLAY=:99 env -u DSP_ROSTER_FILTER ctest --test-dir build-linux -LE 'desktop|vision' -E '^roster-rendering$' -j4 --output-on-failure` passou 56/56 em 193,01 s; `DISPLAY=:99 env -u DSP_ROSTER_FILTER ctest --test-dir build-linux -L 'desktop|vision' -E '^roster-rendering$' --output-on-failure` passou 20/21 em 348,56 s. O único restante, `native-item-vision`, falhou em Xvfb; repetido no display X real `:0.0`, passou 1/1 em 105,74 s.
+- Portanto, 77/77 testes distintos não omitidos terminaram aprovados, zero falhas finais; uma omissão solicitada (roster). A contagem 77 não é aprovação de CTest integral. O roster foi observado ativo por 9m27s, sem filtro, antes da interrupção do usuário; não há linha X/Y final nesta rodada. `DSP_ROSTER_FILTER` estava ausente.
+- Xvfb comum não acessa o display real; os testes visuais foram executados com escalonamento no display real quando necessário. Windows não testado.
+
+## Fase corretiva F — habilidades do catálogo
+- Após alterações de skills: build completo, enumeração CTest e `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure`, sem filtros ou skips; verificar `LastTest.log` e cobertura total do elenco elegível.
+- Cobrir todos os handlers e declarações alterados no loader e no combate real; tabela de políticas para percentagem de HP; integrações de afinidades/counter/Endure, efeitos ativos de cura/sacrifício, custo/alvo/unlock e persistência relevante.
+- Recontar `nocturneUnsupported` nos JSONs ativos e comparar cada ID com `PASSIVE_SKILL_AUDIT.md`. Nomes sem semântica de guia suficiente ficam marcados como lacuna específica; efeitos de afinidade seguem para Fase G e os kits de chefe para H.
 
 ## Execução desta sessão (2026-12-21)
 - `cmake --build build-linux -j2`: passou; compilou e vinculou os alvos afetados.
@@ -81,6 +104,22 @@ Em Windows, usar o preset/comando existente no repositório e registrar a saída
 - `build-linux/Testing/Temporary/LastTest.log`: `Roster rendering: 266/266 passed; failed:`. Total de arquivos JSON ativos em `catalog/characters/`: 266; nenhum filtro de roster aplicado.
 - `native-herobrine-vision` passou 13 screenshots em 36,78 s; `native-item-vision` passou 29 itens/329 amostras, 0 falhas, em 106,22 s.
 - Uma execução integral anterior falhou uma vez no cleanup de temp do native Herobrine vision; a repetição isolada passou, e a suíte integral final também. Teste não foi alterado.
+
+## Fase H corretiva — incremento de catálogo/phase (Linux)
+- Novo teste aditivo `nocturne-boss-catalog`: exige ações ativas documentadas com handler nas seis fichas de chefes/auxiliares; confere vitals das fases de Ahriman, Noah e Kagutsuchi e força um golpe letal na abertura do Ahriman através de `TeamBattleController`, verificando que a segunda fase mantém a luta.
+- O mesmo teste cria um encontro real Mot vs Noah e confirma que a fase elemental inicial expõe Maragidyne e bloqueia Mazandyne na lista manual. A sequência completa de quatro rodadas ainda precisa de uma regressão adicional.
+- `nocturne-boss-catalog` também confere Beast/Dragon Eye, Hell's Call, Tentacle e os ataques Almighty de Kagutsuchi, além de usar Beast Eye no controlador e verificar que os meio-ícones mantêm a vez do boss.
+- Build completo e teste focal foram repetidos após a transição no runtime. A bateria integral atual desta retomada ainda deve rodar, excluindo apenas `roster-rendering` por pedido explícito recente do usuário. Essa exclusão não equivale a sucesso do roster.
+- Windows não testado. Captura visual/validação manual de apresentação de fase ainda pendente.
+
+### Fase H — vitais documentados e portão atual (2026-12-24)
+- O teste afetado `nocturne-boss-appearances` agora exige Forneus/Matador e cobre valores repetidos de Thor; `nocturne-boss-catalog` cobre Forneus, Matador, Thor/Bishamonten, índice negativo, ordinal além do documentado e ausência de política para crossover. Ambos passaram 2/2, 17,22 s. A expectativa anterior que dizia Matador desconhecido foi substituída pelos HP/MP diretamente listados em ENC; as verificações de desconhecido/índice inválido continuam.
+- `cmake --build build-linux -j"$(nproc)"` passou (39 alvos recompilados após `BossAppearancePolicy.h`; build incremental do teste alterado passou depois). `git diff --check` passou nos arquivos da policy e dos dois testes.
+- `ctest --test-dir build-linux -N`: 79 testes. A pedido explícito, somente `roster-rendering` foi excluído. No display real, `ctest ... -E '^roster-rendering$'` terminou 77/78 em 881,95 s: `native-herobrine-vision` falhou no HUD do Creeper porque o dock XFCE cobriu a área. Captura `90-unhidden.png` registra a sobreposição; o Xvfb sem dock passou isolado 1/1 em 33,46 s.
+- A execução completa em Xvfb teve `battle-formation-crowded` falhando com OpenGL `GL_DEPTH_BITS=0`; o caso passou no display real, isolado 1/1 em 25,09 s e também na integral do display real. `native-item-vision` passou com compositor ativo no Xvfb 1/1 (102,62 s) e no display real durante integral (105,76 s), cobrindo 29 itens e 329 amostras. `nocturne-boss-catalog` passou direcionado e na integral.
+- Síntese sem inflar a contagem: os 78 casos diferentes fora roster tiveram ao menos uma execução aprovada, distribuídos entre ambientes; não houve uma invocação consolidada de CTest 78/78. Roster: 0 executado/0 aprovado/não contado. Windows não testado.
+- O incremento seguinte integra o dado de ENC L2600: `pressTurnIconsForTeam` cobre zero, equipe comum, boss single e boss group; o cenário real `nocturne-boss-catalog` executa uma ação física de boss e exige que o mesmo chefe mantenha a segunda ação. Após esse incremento, build completo passou; `core`, `nocturne-boss-appearances`, `nocturne-boss-catalog` passaram 3/3 em 70,09 s; `git diff --check` passou nos arquivos de policy/teste. A suíte de 79 ainda precisa ser repetida para validar esse código final, omitindo apenas roster por pedido.
+- **Portão final atualizado para o mesmo código:** build `cmake --build build-linux -j"$(nproc)"` encerrou com `ninja: no work to do`; `ctest --test-dir build-linux -N` listou 79; CTest com único `-E '^roster-rendering$'` passou **78/78 em 870,93 s**, sem falhas ou skips. `DSP_ROSTER_FILTER` foi removido. O caso roster foi omitido a pedido e não contado; sem linha `Roster rendering: X/Y passed`. Painel XFCE foi temporariamente auto-hide e restaurado ao estado 1 pelo trap. Windows não testado.
 
 ## Aceitação F6 / início F7 (Linux, 2026-12-22)
 - `cmake --build build-linux -j"$(nproc)"`: passou, 111 passos.
@@ -181,4 +220,122 @@ Em Windows, usar o preset/comando existente no repositório e registrar a saída
 - Alvos de E: `core`, `progression`, `simulation-policies`, `character-definitions`, `nocturne-compendium-revival-contract`; cobrem fronteiras, extremos, save ownership, crescimento, empate/revive, multi-level/cap, distribuição ativa e Watchful, inclusive truncamento de XP ímpar. CTest integral Linux ainda é portão obrigatório.
 - Sete fixtures de apresentação (`battle-presentation-level-center`, `battle-presentation-unlock-visible/layout/skip`, `battle-arena-fade`, `battle-report-timeout-sync/click-sync`) também dependem de um level-up real. A única mudança foi pré-carregar XP parcial do fixture sintético para ficar 100 abaixo do novo limiar, preservando todas as assertions de level-up/unlock/visibilidade. Autorização explícita do usuário para testes afetados. Recorte passou 7/7; depois CTest integral passou 78/78.
 - Portão integral E: Linux build completo; `ctest -N` = 78; `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure` = 78/78, 0 falhas/omissões, 2612,41 s. `LastTest.log`: `Roster rendering: 250/250 passed` (1785,53 s), total 250 elegíveis/251 JSONs. Painel XFCE foi ocultado durante o portão por diagnóstico ambiental anterior e restaurado depois.
+- F inicial: `nocturne-skill-contract` carrega catálogo real e confere Watchful/Life Aid nos nove perfis. `core` vence batalha real e verifica cura Life Aid. O restante dos 410 marcadores requer análise específica, sem inferir handler pela simples aceitação do loader.
 - Revisar reward, thresholds, cap, ganho por nível, distribuição e persistência nos contratos atuais. Nenhum teste/fórmula E foi alterado ainda.
+
+- F: policy pura `mightCriticalBonus` (com/sem Might, ataque básico vs skill) e contrato de catálogo para oito perfis Might funcionais e cinco Bright/ cinco Dark Might explicitamente pendentes por ausência do estado Kagutsuchi. Rodar build completo, os alvos core/simulation-policies/nocturne-skill-contract e depois CTest integral antes de fechar F.
+- Incremento F validado em Linux: build completo passou (66 passos); CTest integral sem filtros 78/78 em 2306,08 s, sem skips/Not Run; `LastTest.log` confirma `Roster rendering: 250/250 passed` de 250 elegíveis/251 JSONs. Alvos dirigidos core/simulation-policies/nocturne-skill-contract: 3/3 em 52,48 s. F continua aberta; o próximo incremento deve cobrir passivas restantes e efeitos/metadados funcionais antes de nova suíte integral de portão.
+- Segundo incremento F: `progression` e `nocturne-skill-contract` passaram 2/2 depois de corrigir o setup do fixture e a declaração dupla Bright/Dark de Pale Rider. Pendentes `core`/`simulation-policies`, build completo final e nova integral após alterações em Boost/máximos.
+
+- Terceiro incremento F: testar Endure em lethal/nonlethal, bloqueio, já consumido e HP zero; testar escopo single/all para Attack All e catálogo nas 17 declarações. Alvos core, simulation-policies, skill-contract e CTest integral Linux são obrigatórios antes de fechar F.
+
+- Quarto incremento F acrescenta teste de teto/rounding do Aid, contrato Mana Aid em todas as declarações e regressão real Life Aid já existente; testar combinação Mana Aid + Life Aid + Victory Cry se houver fixture para ela.
+
+- Quinto incremento F: testar chance/relação Counter→Retaliate→Avenge e retorno físico real com seed 0, além de afinidade/reflexão. Depois build completo, core/simulation-policies/skill-contract e CTest integral.
+
+### H — Death Flies
+- `nocturne-boss-catalog` verifica campos da policy e fronteiras de elegibilidade, disponibilização real ao chefe Beelzebub e ausência na ficha comum; execução dirigida passou 1/1 em 17,23 s após build do alvo.
+- A validação integral final da H ainda está pendente para os incrementos subsequentes; por instrução do usuário, exclui-se só `roster-rendering`, que não será contabilizado como aprovado.
+- A extensão do kit Beelzebub foi recompilada em build completo (34 passos) e `nocturne-boss-catalog` passou 1/1 em 17,22 s. A tentativa de CTest fora roster abortou por ausência de `DISPLAY=:0.0`; Xvfb `:99` não conseguiu criar listener UNIX no diretório de socket gerido pelo host. Resultado integral atual: não obtido.
+- Metatron: `nocturne-boss-catalog` verifica as ações listadas no guia, incluindo cleanses injetadas e Holy Wrath/Fire of Sinai existentes no nível de chefe; passou 1/1 em 17,30 s. O teste é aditivo e mantido, com fixture de boss-level explícito.
+- Validação dirigida após Beelzebub + Metatron: build completo passou (34 passos); 5/5 (`core`, AI fallback, skill contract, appearances, boss catalog) passaram em 104,79 s. `git diff --check` passou. CTest amplo continua sem resultado devido à infraestrutura gráfica, não por falha de mecânica.
+- Pale Rider: novo cenário verifica Dragon Eye/Call Evil na lista real e executa Call Evil pelo `TeamBattleController`, confirmando duas instâncias Loa e limite de slots; `nocturne-boss-catalog` passou 1/1 em 17,23 s. Rebuild completo final e conjunto de cinco testes ainda precisam repetir.
+- Black Frost: policy e controlador confirmam Bufudyne na lista boss e ausência de alteração da skillDetails base; `nocturne-boss-catalog` passou 1/1 em 17,34 s. Repetir build completo + grupo dirigido após esse incremento.
+- Thor: fixture passa appearance ordinal 0/1 ao controller e verifica kits distintos, inclusive ausência de Dragon Eye na primeira e de Mazio na posterior; `nocturne-boss-catalog` passou 1/1 em 17,31 s. Build completo/5 regressões ainda devem repetir para a nova assinatura e integração de Service.
+- Daisoujou/Mother Harlot: verifica Startle/Dragon Eye em ação real, vitals de Mother Harlot e preservação do restante da ficha; `nocturne-boss-catalog` passou 1/1 em 17,31 s. Build completo e 5 regressões ainda pendentes após este incremento.
+- Forneus: verifica Bufu/Mabufu na lista real de ações. Icy Death continua pendente por ambiguidade do efeito em fontes disponíveis, não por falha de build. Build completo + 5 testes dirigidos pendentes após esse novo caso.
+- Revalidação após Forneus: build completo passou (39 passos); grupo dirigido de cinco passou 5/5 em 104,50 s; `git diff --check` passou. O portão CTest fora roster continua sem execução final no ambiente sem display.
+- Portão após todos os incrementos H atuais: build completo passou (34 passos); grupo de cinco testes passou 5/5 em 104,72 s; `git diff --check` passou. CTest integral fora roster continua sem resultado para o código atual; tentativa abortou por display X indisponível. Não chamar esse grupo dirigido de suíte completa.
+
+### Fase H — regressão adicional de Ose, Hell Biker e Mizuchi
+- `cmake --build build-linux -j"$(nproc)"` — passou, 39 passos, 2026-12-24.
+- `env -u DISPLAY -u QT_QPA_PLATFORM ctest --test-dir build-linux --output-on-failure -R '^nocturne-boss-catalog$'` — 1/1 passou em 17,20 s; inclui assertions das policies novas.
+- `git diff --check -- src/BossAppearancePolicy.h tests/nocturne_boss_catalog_tests.cpp docs/nocturne` — passou sem saída.
+- A suíte ampla não foi executada nesta rodada. `roster-rendering` permanece deliberadamente omitido a pedido do usuário; não contar como aprovado.
+
+### Fase H — suíte fora do roster e restrição de display (2026-12-24)
+- `ctest --test-dir build-linux -N` — listou 79 testes.
+- `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure -E '^roster-rendering$'` — executou 78/78, 42 passaram, 36 falharam por não conseguir conectar a `:0.0`; duração total 280,84 s. Roster foi a única exclusão explícita e não foi contado como aprovado.
+- Tentativa controlada `env -u DISPLAY QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=generic QT_STYLE_OVERRIDE=Fusion ctest --test-dir build-linux --output-on-failure -R '^controlled-start$'` terminou funcionalmente reprovada (`controlled service starts`), portanto offscreen não substitui a validação desktop.
+- Xvfb com transporte UNIX desabilitado e TCP habilitado também não conseguiu abrir listeners (sandbox bloqueou bind/listener). Isso é limitação do ambiente; os testes existentes permaneceram inalterados.
+
+### Fase H — Surt, Mada, Mot e Mitra (2026-12-24)
+- Build completo passou (40 passos) após policy e integração do Avenge da aparição de Mot.
+- Grupo focal `^(core|nocturne-boss-catalog|nocturne-boss-ai-fallback|nocturne-skill-contract|simulation-policies)$` passou 5/5 em 104,88 s. `nocturne-boss-catalog` valida que os movimentos dos seis chefes do último incremento aparecem na ação manual do controller.
+- CTest amplo fora roster foi repetido após a extensão anterior: 42/78 aprovaram, 36 abortaram por `could not connect to display :0.0`; o novo incremento foi validado pelos cinco alvos focais. O build/teste visual amplo segue bloqueado pelo display.
+
+### Fase H — Rider summons (2026-12-24)
+- Build completo passou (39 passos).
+- `env -u DISPLAY -u QT_QPA_PLATFORM ctest --test-dir build-linux --output-on-failure -R '^nocturne-boss-catalog$'` passou 1/1 em 17,18 s; teste confirma disponibilidade das ações e summons de Virtue/Power.
+- O resultado não substitui o CTest amplo: desktop/vision dependem de um display X acessível, indisponível ao processo atual. Roster segue omitido conforme instrução.
+
+### Fase H — Icy Death e Mirage (2026-12-24)
+- Build completo passou (39 passos).
+- `env -u DISPLAY -u QT_QPA_PLATFORM ctest --test-dir build-linux --output-on-failure -R '^(core|nocturne-boss-catalog)$'` passou 2/2 em 69,98 s; `nocturne-boss-catalog` verifica a disponibilidade no controller.
+- `git diff --check` passou em policy, teste e docs.
+- Os 20% Freeze/30% Panic são aproximações DSP explícitas. Não se inferiu morte instantânea para Icy Death.
+
+### Fase H — Matador (2026-12-24)
+- Build completo passou (39 passos); `nocturne-boss-catalog` passou 1/1 em 17,25 s, incluindo disponibilidade de Beast Eye na aparição.
+- `git diff --check` passou.
+
+### Fase H — Noah Aurora/Domination e afinidade temporária (2026-12-24)
+- Build completo: passou, 116 passos; warnings observados são avisos `nodiscard` antigos de `QFile::open` em `tests/core_tests.cpp`.
+- `core`, `nocturne-boss-ai-fallback`, `nocturne-boss-catalog`: 3/3 passaram em 86,59 s.
+- Contrato do catálogo verifica Aurora e Domination (gated pela fase 2) na lista efetiva de skills de Noah. CTest desktop amplo continua bloqueado pela conexão X; roster explicitamente omitido.
+
+### Fase H — regressão de gate por fase em Noah
+- Primeiro teste de integração falhou: depois de passar o limiar de HP, Domination ainda não era validada corretamente. Inspeção mostrou o caminho de skills copiadas retornando antes do gate `bossPhase`; o runtime foi corrigido.
+- `cmake --build build-linux -j"$(nproc)"` passou incrementalmente após o gate.
+- `env -u DISPLAY -u QT_QPA_PLATFORM ctest --test-dir build-linux --output-on-failure -R '^nocturne-boss-catalog$'` passou 1/1 em 17,25 s; a fixture determinística confirma HP fase 2 e move Domination/Aurora após a transição real.
+
+### Fase H — Gathering e Evil Melody (2026-12-24)
+- Build completo passou (39 passos); `nocturne-boss-catalog` passou 1/1 em 17,30 s.
+- Teste executa Mada Gathering até criar Pazuzu e verifica Evil Melody de Trumpeter no action list do boss.
+- `git diff --check` passou. A suite ampla fora roster ainda está bloqueada por display e não foi reaprovada após este incremento.
+
+### Fase H — Quatro Oni
+- Build completo passou (39 passos); `nocturne-boss-catalog` passou 1/1 em 17,25 s.
+- Teste do catálogo verifica listas de ação de Kin-Ki, Sui-Ki, Fuu-Ki e Ongyo-Ki na batalha de chefe real.
+- `git diff --check` passou. Potências e custos sem valor de referência são aproximações documentadas.
+
+### Fase H — transições de Kagutsuchi e gates de fase
+- `nocturne-boss-catalog` passou 1/1 em 17,35 s; verifica transições de Ahriman, Noah e Kagutsuchi por HP real. Noah Domination e Kagutsuchi Infinite Light ficam ausentes no começo e disponíveis após transição.
+- Build incremental passou; `git diff --check` aplicado ao conjunto de arquivos da fase.
+
+### Fase H — Dragon Eye de Kagutsuchi
+- Build completo passou (39 passos); `core` e `nocturne-boss-catalog` passaram 2/2 em 69,32 s.
+- Teste real verifica Dragon Eye e Infinite Light indisponíveis na fase inicial e disponíveis após a transição de HP.
+
+### Fase H — aparições de Bishamonten
+- Build completo passou (39 passos); `nocturne-boss-catalog` passou 1/1 em 17,26 s.
+- Controller test verifica que o ordinal 0 e 1 expõem kits distintos documentados.
+
+### Fase H — regressões de aparição, suporte e recursos máximos (2026-12-24)
+
+- `cmake --build build-linux -j"$(nproc)"` passou em 72 passos na revisão com repertórios de Matador, Dante, Raidou e Bishamonten e invocação automática de White, Red e Black Rider.
+- `ctest --test-dir build-linux --output-on-failure -j 3 -R '^nocturne-boss-(catalog|appearances|ai-fallback)$'` passou 3/3 em 17,35 s. O teste aditivo cobre presença e ausência de ações por aparição, seleção automática respeitando SP, invocações inimigas e máximos da segunda fase de Ahriman.
+- Focal anterior, antes da correção de Provoke de Raidou, passou 2/3 em 53,19 s (`core` e `nocturne-boss-ai-fallback`). O catálogo reprovou por Provoke ausente. A correção acima não alterou a expectativa do teste.
+- O portão amplo em X11 usa o build de 72 passos e exclui somente `roster-rendering`, conforme solicitação do usuário. A rodada posterior de ações especiais dos Riders tem verificação própria em build isolado.
+- Build isolado Release em `/tmp/dsp-h-riders.3QnOOp` e teste `nocturne-boss-catalog` passaram (1/1, 17,43 s). A regressão verifica Soul Divide com 1.000 HP correntes, God's Bow contra alvo vulnerável e imune a Expel, Eternal Rest com e sem Sleep, Pestilence com e sem Poison e invocação de Loa. Este teste roda sem display e não interfere na sessão visual do build principal.
+- Fase H Moirae. O build isolado recompilou o controlador e o teste `nocturne-boss-catalog` passou 1/1 em 17,56 s. Verifica os dois repertórios disponíveis, seleção do perfil coletivo mesmo no primeiro confronto e ações automáticas coerentes com as três funções.
+- Portão do build inicial do incremento H em X11: 78/78 aprovados em 869,38 s; `roster-rendering` foi a única omissão. Registro completo em `build-linux/phase-h-ctest.log`. A sessão ampla foi executada enquanto as mudanças subsequentes eram testadas em build isolado. Os 78 passes valem para o executável anterior aos Riders completos, Moirae, arcanjos, Bael's Bane e Phase Shift.
+- Isolado, arcanjos, Provoke e afinidades: `nocturne-boss-catalog` 1/1 em 17,47 s. Bael's Bane: 1/1 em 17,41 s. São validações de combate sem display.
+- Build principal com Phase Shift passou em 122 passos; `core`, `nocturne-boss-catalog`, `nocturne-boss-appearances`, `nocturne-boss-ai-fallback` e `nocturne-skill-contract` passaram 5/5 em 53,92 s. A rodada seguinte de perfis e gates por corpo passou `nocturne-boss-catalog` isolado 1/1 em 17,56 s.
+- `git -c core.whitespace=cr-at-eol diff --check -- CMakeLists.txt src docs/nocturne catalog tests vfx ':!catalog/characters/DemiFiend.json' ':!docs/nocturne/references/nocturne_reverse_engineering_dsp.md'` terminou sem erros. O comando reconhece os finais de linha CRLF preexistentes e não os modifica.
+- Portão completo H anterior à mudança de Eligor: build Linux completo 122 passos; CTest fora `roster-rendering` executado e aprovado 78/78 (0 falhas, 0 skips, 1 omissão solicitada), 870,76 s. `native-item-vision`: 105,27 s. Essa evidência não cobre a alteração Eligor abaixo.
+- Eligor: após integração do perfil e teste aditivo, build do alvo `dsp-nocturne-boss-catalog-tests` passou; `ctest --test-dir build-linux --output-on-failure -R '^nocturne-boss-catalog$'` passou 1/1 em 17,43 s. O build geral e a mesma bateria de 78 testes serão repetidos antes de concluir H.
+- Portão posterior a Eligor (não cobre a mudança Nekomata/Hallel): build completo (34 passos) e CTest fora do roster 78/78 em 874,32 s, 0 falhas/0 skips/uma omissão solicitada. `native-item-vision` passou em 105,54 s. Log: `build-linux/phase-h-eligor-ctest.log`.
+- Nekomata/Hallel: o build focal de `dsp-nocturne-boss-catalog-tests` passou e o teste CTest `nocturne-boss-catalog` passou 1/1 em 17,22 s. A validação completa desses deltas ainda precisa ser executada.
+
+- **Portão final H após todos os deltas H:** build completo terminou com `ninja: no work to do`; `ctest -N` registrou 79 testes; com `DSP_ROSTER_FILTER` removido e exclusão única solicitada `-E '^roster-rendering$'`, CTest passou **78/78**, 0 falhas, 0 skips/Not Run, uma omissão, em **871,38 s**. `native-item-vision` passou em 105,45 s. Nenhum total de roster foi produzido.
+- **Primeiro teste Fase I:** após o portão H, alvo `dsp-nocturne-non-weight-policy-tests` compilou; `ctest --test-dir build-linux --output-on-failure -R '^nocturne-non-weight-policy$'` passou 1/1 em 17,34 s. A nova verificação cobre uma decisão de inimigo comum e alvo/repertório legal. CTest amplo ainda pendente para alterações futuras de I.
+- Depois de estender a regressão para 128 escolhas com LCG fixo e HP crítico, `nocturne-non-weight-policy` passou novamente 1/1 em 17,27 s. O teste confirma que o self-heal acessível entra na amostragem, sem exigir escolha gulosa em cada chamada.
+- Portão amplo I em `:0.0`: build completo passou; `ctest -N` listou 79; comando com `DSP_ROSTER_FILTER` ausente e `-E '^roster-rendering$'` tentou 78 casos, **42 passaram e 36 falharam em 280,83 s**. 35 abortaram na inicialização Qt por `could not connect to display :0.0`; `native-herobrine-vision` não validou visão e falhou. Roster foi a única exclusão intencional.
+- Alternativa `xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX'`: mesma contagem 42/78 e 36 falhas em 281,40 s, com conexão recusada a `:99`; o próprio `Xvfb` terminou sem listeners porque `/tmp/.X11-unix` não pertence a root. Não alterei permissões/ownership do host.
+- Tentativa `QT_QPA_PLATFORM=offscreen` no `controlled-start` abriu Qt, mas falhou em `controlled service starts`; `rendering-smoke` deu `QOpenGLWidget: Failed to create context` e segfault. Estes não são passes funcionais.
+- `QT_QPA_PLATFORM=minimalegl` no `rendering-smoke` falhou com `Could not initialize egl display`; Xvfb de sessão elevada também não foi conectável pelo cliente Qt. Nenhuma evidência visual foi produzida.
+- O comando de diagnóstico `ctest -LE 'desktop|vision'` selecionou 58 casos porque `roster-rendering` não tem esses labels; portanto iniciou o roster e ele abortou imediatamente por falta de X. Não produziu linha `Roster rendering: X/Y passed`. Evitar esse filtro; usar exclusão nominal explícita quando houver display novamente.
+- Fase J: após integrar `battleForm()` no `Service::syncWindows` e definir mosquito 48 px/Pixie 72 px, `cmake --build build-linux -j"$(nproc)"` passou em 24 passos. `nocturne-non-weight-policy` e `nocturne-boss-catalog` passaram 2/2 em 34,67 s depois de corrigir o valor inicial 44 (rejeitado pelo schema que exige 48–260). O comparativo visual foi compilado, mas não pôde ser executado por falta de X/OpenGL.
+- `python3 tools/test_nocturne_visual_fixes.py`: 5/5 passou; `ctest --test-dir build-linux --output-on-failure -R '^nocturne-visual-assets$'`: 1/1 passou em 0,12 s. Ambos validam metadata 48<72 e auxiliary, não bounds visuais.
+- A rodada completa depois de Nekomata/Hallel terminou 77/78; `herobrine-visibility-recovery` falhou uma vez na comparação da janela do item com o pixel inferior, enquanto os outros 77 passaram. Em seguida, o teste isolado passou e o mesmo teste passou 5/5 repetições antes e 5/5 depois de adicionar diagnóstico de falha condicional (sem mudar a assertion). Isso não comprova a causa nem substitui a repetição integral após a alteração. O teste usa X11 1920x1080.

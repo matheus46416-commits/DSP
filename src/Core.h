@@ -121,6 +121,9 @@ struct DemonInstance {
     // Unspent experience toward the next level. Legacy saves default to zero.
     int experience = 0;
     bool chargedCreeper = false;
+    // Temporary encounter maxima are intentionally excluded from saves.
+    std::optional<QPair<int, int>> encounterVitals;
+    void setEncounterVitals(int hp, int mp);
     bool chargeFromLightning(const DemonSpecies &definition);
     Stats effectiveStats(const DemonSpecies &definition) const;
     void recalculate(const DemonSpecies &definition);
@@ -202,6 +205,7 @@ class TeamBattleController {
     struct Team {
         QStringList members;
         QMap<QString, DemonInstance> fallen;
+        QMap<QString, int> positiveStages, negativeStages;
         QMap<QString, int> stages;
         QMap<QString, QMap<QString, QString>> known;
         int cursor = 0, unstableTerrainTurns = 0;
@@ -217,6 +221,7 @@ class TeamBattleController {
     quint64 encounterSerial_ = 0;
     bool bossEncounter_ = false;
     QSet<QString> defeated_;
+    QSet<QString> endureUsed_;
     QString actor, target, playing;
     QStringList celebrating;
     QSet<QString> levelUps, postBattle, drawDefeats;
@@ -238,16 +243,28 @@ class TeamBattleController {
     QSet<QString> focused, magicFocused, lightWard;
     QMap<QString, CombatChoice> charging;
     QMap<QString, QJsonObject> copiedSkills;
-    QMap<QString, int> physicalResistance, temporaryMagicBarrier, personalEvasion, personalDefense, extraTurnPhase;
+    QMap<QString, QMap<QString, QJsonObject>> bossSkills;
+    QMap<QString, QString> mirrorOwners;
+    QSet<QString> fixedBossKits;
+    QMap<QString, int> physicalResistance, temporaryMagicBarrier, affinityShiftDuration,
+        personalEvasion, personalDefense, extraTurnPhase, flyFormTurns;
+    QMap<QString, int> bossPhases;
+    bool noahElementRestriction = false;
+    int noahElementCycle = 0;
+    bool kagutsuchiCycle = false;
+    int kagutsuchiTick = 0;
     bool repeatActor = false;
     bool snowWard[2] = {};
     QJsonObject skillFor(const QString &id, const QString &name) const;
+    QStringList battleSkillNames(const QString &id) const;
     std::function<quint32(quint32)> random;
 
     bool canTargetStatus(const QString &id, const QJsonObject &skill) const;
+    bool canTakeFlyForm(const QString &id) const;
     int teamOf(const QString &id) const;
     bool animating(const QString &id) const;
-    QStringList living(int team) const;
+    QStringList living(int team, bool includeMirrors = true) const;
+    void discardMirrors();
     const DemonSpecies &species(const QString &id) const;
     int hpCost(const QString &id, const QJsonObject &skill) const;
     QString affinity(const QString &id, const QString &element) const;
@@ -256,7 +273,8 @@ class TeamBattleController {
     void finish();
   public:
     TeamBattleController(DemonManager &m, DemonCatalog &c, std::function<quint32(quint32)> rng = {});
-    bool start(QStringList a, QStringList b, QString *error = nullptr, bool protectFromIce = false, bool bossEncounter = false);
+    bool start(QStringList a, QStringList b, QString *error = nullptr, bool protectFromIce = false,
+               bool bossEncounter = false, int bossAppearance = 0);
     BattleEvent step(std::optional<CombatChoice> manual = {});
     bool awaitingManual() const;
     QMap<QString, QStringList> manualMoves() const;
@@ -267,7 +285,7 @@ class TeamBattleController {
     QStringList applyItemCondition(const QString &collector,const QString &condition,const QString &scope,int turns) {
         const int team=active_?teamOf(collector):-1;
         if(team<0 || turns<1 || turns>10 ||
-           !QStringList{"charm","sleep","poison","shock","freeze","panic","mute","fear","burn","curse","berserk"}.contains(condition)) return {};
+           !QStringList{"charm","sleep","poison","shock","freeze","panic","mute","fear","burn","curse","berserk","bind","stun"}.contains(condition)) return {};
         QStringList targets;
         if(scope=="self") targets={collector};
         else if(scope=="allies") targets=living(team);
@@ -292,7 +310,15 @@ class TeamBattleController {
         if(stat=="evasion") personalEvasion[id]=simulation::stageAfterDelta(personalEvasion.value(id),delta);
         else if(stat=="defense" && personal)
             personalDefense[id]=simulation::stageAfterDelta(personalDefense.value(id),delta);
-        else teams[team].stages[stat]=simulation::stageAfterDelta(teams[team].stages.value(stat),delta);
+        else {
+            auto &target = teams[team];
+            if (delta > 0)
+                target.positiveStages[stat] = simulation::stageAfterDelta(target.positiveStages.value(stat), delta);
+            else
+                target.negativeStages[stat] = simulation::stageAfterDelta(
+                    target.negativeStages.value(stat), int(std::min<qint64>(4, -qint64(delta))));
+            target.stages[stat] = target.positiveStages.value(stat) - target.negativeStages.value(stat);
+        }
         return true;
     }
     QMap<QString, BattleReport> reports;
@@ -318,6 +344,11 @@ class TeamBattleController {
     QString currentActor() const { return actor; }
     QString opponent(const QString &id) const;
     QString status(const QString &id) const { return active_ ? conditions.value(id).name : QString(); }
+    QString battleForm(const QString &id) const {
+        const auto unit = manager.instances.constFind(id);
+        return active_ && flyFormTurns.contains(id) && unit != manager.instances.cend() && unit->stats.hp > 0
+            ? QStringLiteral("ProtagonistMosca") : QString{};
+    }
     std::array<int, 3> combatModifiers(const QString &id) const {
         const int team = active_ ? teamOf(id) : -1;
         if (team < 0)
@@ -329,6 +360,7 @@ class TeamBattleController {
     int displayTeam(const QString &id) const { return active_ ? teamOf(id) + 1 : 0; }
     bool isFirst(const QString &id) const { return teamOf(id) == 0; }
     int activeTeam() const { return side; }
+    int kagutsuchiPhase() const { return active_ && kagutsuchiCycle ? std::min(kagutsuchiTick, 16 - kagutsuchiTick) : -1; }
     int fullIcons() const { return icons.full; }
     int halfIcons() const { return icons.half; }
     int turn() const { return turn_; }

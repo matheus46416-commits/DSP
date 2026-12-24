@@ -74,6 +74,7 @@
     },
     "bright might": {
       "effect": "passive",
+      "nocturneUnsupported": true,
       "cost": 0
     },
     "analyze": {
@@ -83,7 +84,6 @@
     },
     "life aid": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "life refill": {
@@ -93,7 +93,6 @@
     },
     "counter": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "lunge": {

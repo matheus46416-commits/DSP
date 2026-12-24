@@ -59,8 +59,12 @@
       "barrier": "physical"
     },
     "thunderclap": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemy",
+      "power": 1.0,
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
       "cost": 12
     },
     "radiance": {

@@ -23,6 +23,46 @@
     {
       "name": "physical",
       "unlockLevel": 80
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 80
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 80
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 80
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 80
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 80
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 80
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 80
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 80
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 80
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 80
     }
   ],
   "skillDetails": {
@@ -32,6 +72,77 @@
       "cost": 0,
       "target": "enemy",
       "physical": true
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10,
+      "bossPhase": 1
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10,
+      "bossPhase": 1
     }
   },
   "id": "Noah",
@@ -61,7 +172,17 @@
     "special_attack": "b04"
   },
   "skillAnimations": {
-    "physical": "attack"
+    "physical": "attack",
+    "agidyne": "special_attack",
+    "maragidyne": "special_attack",
+    "bufudyne": "special_attack",
+    "mabufudyne": "special_attack",
+    "ziodyne": "special_attack",
+    "maziodyne": "special_attack",
+    "zandyne": "special_attack",
+    "mazandyne": "special_attack",
+    "dekunda": "special_attack",
+    "dekaja": "special_attack"
   },
   "renderSize": 2.0,
   "viewportScale": 1.0,

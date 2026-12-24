@@ -65,7 +65,6 @@
     },
     "life aid": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "mamudo": {
@@ -101,7 +100,6 @@
     },
     "endure": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

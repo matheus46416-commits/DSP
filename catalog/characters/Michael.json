@@ -68,7 +68,6 @@
     },
     "endure": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "victory cry": {
@@ -84,7 +83,6 @@
     },
     "mana surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "megidolaon": {

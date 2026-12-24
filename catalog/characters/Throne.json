@@ -93,8 +93,12 @@
       "cost": 5
     },
     "holy wrath": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemies",
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
+      "ignoreResistance": true,
       "cost": 36
     },
     "debilitate": {

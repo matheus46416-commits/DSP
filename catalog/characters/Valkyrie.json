@@ -65,12 +65,10 @@
     },
     "counter": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "might": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

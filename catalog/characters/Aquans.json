@@ -69,7 +69,6 @@
     },
     "anti-light": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "mabufu": {
@@ -82,12 +81,10 @@
     },
     "anti-nerve": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "life bonus": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "bufula": {

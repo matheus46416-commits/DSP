@@ -64,7 +64,6 @@
     },
     "attack all": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "panic voice": {
@@ -89,12 +88,10 @@
     },
     "retaliate": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "ice repel": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "hades blast": {

@@ -98,7 +98,6 @@
     },
     "anti-elec": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "mabufula": {

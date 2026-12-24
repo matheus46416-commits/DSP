@@ -179,6 +179,16 @@ int hitChance(int baseAccuracy, int attackerSpeed, int defenderSpeed,
         (unstableTerrain ? 12 : 0) - (ambushed ? 18 : 0);
     return int(std::clamp<qint64>(raw, 25, 99));
 }
+int hitChanceWithStages(int baseAccuracy, int attackerSpeed, int defenderSpeed,
+                        int attackerBuff, int attackerDebuff,
+                        int defenderBuff, int defenderDebuff,
+                        bool blind, bool fear, bool unstableTerrain, bool ambushed) {
+    const int base = hitChance(baseAccuracy, attackerSpeed, defenderSpeed, 0,
+                               blind, fear, unstableTerrain, ambushed);
+    const double accuracy = combinedStageMultiplier(attackerBuff, attackerDebuff);
+    const double evasion = combinedStageMultiplier(defenderBuff, defenderDebuff);
+    return int(std::clamp(std::lround(double(base) * accuracy / evasion), 25L, 99L));
+}
 int hpSkillCost(int maximumHp, double percent) {
     if (maximumHp <= 0 || !std::isfinite(percent) || percent <= 0.) return 0;
     const double cost = std::ceil(double(maximumHp) * percent / 100.);
@@ -205,6 +215,70 @@ int criticalChance(int base, bool baseSpecified, int luck, int skillBonus) {
         qint64(5) + qint64(luck) / 3 + skillBonus;
     return int(std::clamp<qint64>(chance, 0, 100));
 }
+int mightCriticalBonus(bool basicPhysicalAttack, bool hasMight) {
+    // The guide confirms the direction and scope, but gives no numeric bonus.
+    // Five percentage points is an explicit, conservative DSP approximation.
+    return basicPhysicalAttack && hasMight ? 5 : 0;
+}
+double passiveElementBoostMultiplier(const QString &passive, const QString &element, bool unlocked) {
+    if (!unlocked) return 1.;
+    const bool matches = (passive == "fire boost" && element == "fire") ||
+                         (passive == "ice boost" && element == "ice") ||
+                         (passive == "elec boost" && element == "elec") ||
+                         (passive == "force boost" && element == "force");
+    return matches ? 1.5 : 1.;
+}
+double passivePhysicalMultiplier(bool physicalAttack, bool unlocked) {
+    return physicalAttack && unlocked ? 1.5 : 1.;
+}
+int passiveMaximum(int base, bool bonus, bool gain, bool surge) {
+    const int percent = surge ? 30 : gain ? 20 : bonus ? 10 : 0;
+    const qint64 scaled = (qint64(std::max(0, base)) * (100 + percent) + 50) / 100;
+    return int(std::min<qint64>(scaled, std::numeric_limits<int>::max()));
+}
+bool shouldEndure(int hp, int damage, bool unlocked, bool used) {
+    return hp > 0 && damage >= hp && unlocked && !used;
+}
+QString basicAttackTargetScope(bool attackAllUnlocked) {
+    return attackAllUnlocked ? QStringLiteral("enemies") : QStringLiteral("enemy");
+}
+int postBattleAidAmount(int maximum) {
+    return std::max(0, maximum) / 10;
+}
+int passiveDrainAttackAmount(int damage, bool unlocked) {
+    if (!unlocked || damage <= 0) return 0;
+    return std::max(1, damage / 10);
+}
+int currentHpPercentageDamage(int currentHp, int percent) {
+    if (currentHp <= 0 || percent <= 0) return 0;
+    const qint64 product = qint64(currentHp) * std::clamp(percent, 0, 100);
+    return std::max(1, int(product / 100));
+}
+int damageToLeaveHp(int currentHp, int remainingHp) {
+    return currentHp > 0 ? std::max(0, currentHp - std::clamp(remainingHp, 0, currentHp)) : 0;
+}
+int levelScaledDeathChance(int baseChance, double chancePerLevel, int level) {
+    if (!std::isfinite(chancePerLevel)) chancePerLevel = 0.;
+    const double scaled = std::max(0, level) * std::clamp(chancePerLevel, 0., 100.);
+    return std::clamp(std::max(0, baseChance) + int(std::min(100., std::floor(scaled))), 0, 100);
+}
+int lowestHpRatioIndex(const QVector<QPair<int, int>> &hpAndMaximum) {
+    int best = -1;
+    for (qsizetype i = 0; i < hpAndMaximum.size(); ++i) {
+        const auto [hp, maximum] = hpAndMaximum[i];
+        if (maximum <= 0 || hp <= 0) continue;
+        if (best < 0 || qint64(hp) * hpAndMaximum[best].second <
+                            qint64(hpAndMaximum[best].first) * maximum)
+            best = int(i);
+    }
+    return best;
+}
+int counterattackChance() { return 50; }
+double counterattackMultiplier(bool counter, bool retaliate, bool avenge) {
+    if (avenge) return 2.;
+    if (retaliate) return 1.5;
+    return counter ? 1. : 0.;
+}
 int damageAmount(double power, double protection, double strength, double affinity,
                  double focus, double secondary, double randomPower, double airborne,
                  double curse, double critical, bool physicalBerserk,
@@ -224,6 +298,33 @@ double affinityDamageMultiplier(const QString &rule, bool ignoreResistance) {
     // Repel and drain are resolved before damage; their direct multiplier is neutral.
     return 1.;
 }
+QString affinityWithPassives(const QString &innateRule, const QString &element,
+                             const QStringList &unlockedPassives) {
+    const QString base = innateRule.isEmpty() ? QStringLiteral("normal") : innateRule;
+    const QHash<QString, QString> elementNames{
+        {"physical", "phys"}, {"fire", "fire"}, {"ice", "ice"},
+        {"elec", "elec"}, {"force", "force"}, {"expel", "light"},
+        {"death", "dark"}, {"curse", "curse"}, {"mind", "mind"},
+        {"nerve", "nerve"}
+    };
+    const auto alias = elementNames.value(element);
+    if (alias.isEmpty()) return base;
+    // The guide gives a 50% reduction for Anti, then Void, Drain, Repel.
+    // This affinity model represents those tiers as resist/null/drain/repel.
+    const QHash<QString, int> rank{{"weak", 0}, {"normal", 1}, {"resist", 2},
+                                   {"null", 3}, {"drain", 4}, {"repel", 5}};
+    QString resolved = base;
+    for (const auto &passive : unlockedPassives) {
+        QString candidate;
+        if (passive == QStringLiteral("anti-") + alias) candidate = "resist";
+        else if (passive == QStringLiteral("null ") + alias) candidate = "null";
+        else if (passive == alias + QStringLiteral(" drain")) candidate = "drain";
+        else if (passive == alias + QStringLiteral(" repel")) candidate = "repel";
+        if (rank.value(candidate, -1) > rank.value(resolved, -1))
+            resolved = candidate;
+    }
+    return resolved;
+}
 QString resolveAffinityRule(QString innateRule, bool barrier, bool ward,
                             bool physicalPierce, bool physicalCategory) {
     QString resolved = barrier ? QStringLiteral("repel") : std::move(innateRule);
@@ -240,7 +341,12 @@ int stageAfterDelta(int current, int delta) {
     return int(std::clamp<qint64>(qint64(current) + delta, -4, 4));
 }
 double stageMultiplier(int stage) {
-    return 1. + .15 * std::clamp(stage, -4, 4);
+    stage = std::clamp(stage, -4, 4);
+    return stage >= 0 ? 1. + .25 * stage : 1. + .125 * stage;
+}
+double combinedStageMultiplier(int positiveStages, int negativeStages) {
+    return (1. + .25 * std::clamp(positiveStages, 0, 4)) *
+           (1. - .125 * std::clamp(negativeStages, 0, 4));
 }
 int conditionDuration(const QString &condition, quint32 boundedRoll) {
     if (condition == "poison" || condition == "sleep")

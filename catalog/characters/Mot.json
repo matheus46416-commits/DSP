@@ -93,7 +93,6 @@
     },
     "force drain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "megidolaon": {

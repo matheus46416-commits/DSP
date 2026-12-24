@@ -23,6 +23,38 @@
     {
       "name": "physical",
       "unlockLevel": 90
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 90
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 90
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 90
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 90
+    },
+    {
+      "name": "megidola",
+      "unlockLevel": 90
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 90
+    },
+    {
+      "name": "vast light",
+      "unlockLevel": 90
+    },
+    {
+      "name": "infinite light",
+      "unlockLevel": 90
     }
   ],
   "skillDetails": {
@@ -32,6 +64,70 @@
       "cost": 0,
       "target": "enemy",
       "physical": true
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "megidola": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 37
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "vast light": {
+      "effect": "damage",
+      "element": "almighty",
+      "power": 2.25,
+      "cost": 1,
+      "target": "enemies",
+      "baseAccuracy": 100,
+      "physical": false
+    },
+    "infinite light": {
+      "effect": "damage",
+      "element": "almighty",
+      "power": 6.0,
+      "cost": 1,
+      "target": "enemies",
+      "baseAccuracy": 100,
+      "physical": false,
+      "bossPhase": 1
     }
   },
   "id": "Kagutsuchi",
@@ -61,7 +157,15 @@
     "special_attack": "b04"
   },
   "skillAnimations": {
-    "physical": "attack"
+    "physical": "attack",
+    "maragidyne": "special_attack",
+    "mabufudyne": "special_attack",
+    "maziodyne": "special_attack",
+    "mazandyne": "special_attack",
+    "megidola": "special_attack",
+    "dekunda": "special_attack",
+    "vast light": "special_attack",
+    "infinite light": "special_attack"
   },
   "renderSize": 2.4,
   "viewportScale": 1.25,

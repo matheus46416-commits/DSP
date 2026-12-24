@@ -98,7 +98,6 @@
     },
     "life aid": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

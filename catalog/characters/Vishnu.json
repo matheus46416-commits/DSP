@@ -67,13 +67,20 @@
       "physical": true
     },
     "prayer": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "heal",
+      "target": "allies",
+      "heal": 1.0,
+      "restoreMp": 1.0,
+      "cleansesAll": true,
       "cost": 50
     },
     "holy wrath": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemies",
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
+      "ignoreResistance": true,
       "cost": 36
     },
     "hell gaze": {
@@ -112,7 +119,6 @@
     },
     "phys repel": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

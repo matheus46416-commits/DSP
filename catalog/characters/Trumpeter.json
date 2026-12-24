@@ -70,8 +70,10 @@
       "physical": true
     },
     "holy melody": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "heal",
+      "target": "lowest",
+      "heal": 1.0,
+      "restoreMp": 1.0,
       "cost": 1
     },
     "maragidyne": {
@@ -124,8 +126,11 @@
       "target": "enemies"
     },
     "evil melody": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "death",
+      "element": "almighty",
+      "target": "lowest",
+      "deathChance": 100,
+      "deathIgnoresAffinity": true,
       "cost": 1
     }
   },

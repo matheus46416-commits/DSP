@@ -70,7 +70,6 @@
     },
     "life bonus": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "brutal slash": {

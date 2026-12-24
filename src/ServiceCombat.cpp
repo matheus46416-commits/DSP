@@ -11,9 +11,9 @@ namespace dsp {
 const QList<QStringList> Service::bossEncounters{
     {"Forneus"}, {"Nekomata"}, {"Troll"}, {"Matador"}, {"Orthrus"}, {"Yaksini"},
     {"Thor"}, {"Dante"}, {"RaidouKuzunohaXIV"}, {"Daisoujou"}, {"KoppaTengu", "Incubus"},
-    {"Eligor"}, {"Berith"}, {"Kaiwan"}, {"Ose"}, {"HellBiker"}, {"Mizuchi"},
+    {"Eligor"}, {"Berith"}, {"Kaiwan", "Kaiwan", "Kaiwan"}, {"Ose"}, {"HellBiker"}, {"Mizuchi"},
     {"SuiKi"}, {"KinKi"}, {"FuuKi"}, {"OngyoKi"}, {"WhiteRider"}, {"RedRider"},
-    {"Clotho", "Lachesis", "Atropos"}, {"BlackRider"}, {"PaleRider"},
+    {"Clotho"}, {"Lachesis"}, {"Atropos"}, {"Clotho", "Lachesis", "Atropos"}, {"BlackRider"}, {"PaleRider"},
     {"Dante"}, {"RaidouKuzunohaXIV"}, {"Girimekhala"}, {"Sakahagi"}, {"MotherHarlot"},
     {"Mara"}, {"BlackFrost"}, {"Aciel"}, {"Albion", "Luvah", "Urizen", "Tharmus", "Urthona"},
     {"Skadi"}, {"Futomimi"}, {"Uriel", "Gabriel", "Raphael"}, {"Trumpeter"},
@@ -53,7 +53,11 @@ QStringList Service::nextBossTeam() const {
 
 QStringList Service::temporaryBossIds() const {
     if (encounterBossId.isEmpty()) return {};
-    return encounterSecond.isEmpty() ? QStringList{encounterBossId} : encounterSecond;
+    auto ids = encounterSecond.isEmpty() ? QStringList{encounterBossId} : encounterSecond;
+    for (auto it = manager.instances.cbegin(); it != manager.instances.cend(); ++it)
+        if (!it->playerOwned && battle.encounterTeam(it.key()) == 2 && !ids.contains(it.key()))
+            ids.append(it.key());
+    return ids;
 }
 
 bool Service::startBattle(const QStringList &first, const QStringList &second, QString *error, bool herobrine) {
@@ -114,10 +118,9 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
                 level = std::max(level, unlock);
             boss.levelsGained = level - definition->stats.level;
             boss.stats = boss.effectiveStats(*definition);
-            if (const auto vitals = simulation::bossAppearanceVitals(name, bossWins.value(name).toInt())) {
-                boss.stats.hp = vitals->hp;
-                boss.stats.mp = vitals->mp;
-            }
+            const int appearance = simulation::bossAppearanceForFormation(name, bosses, bossWins.value(name).toInt());
+            if (const auto vitals = simulation::bossAppearanceVitals(name, appearance))
+                boss.setEncounterVitals(vitals->hp, vitals->mp);
             boss.tactic = "attack";
         }
         manager.limit = limit;
@@ -144,8 +147,10 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             return false;
         }
     }
+    const int bossAppearance = bosses.isEmpty() ? 0 :
+        config.values["bossWins"].toObject().value(bossName).toInt();
     if ((!bosses.isEmpty() && enemies.size() != bosses.size()) ||
-        !battle.start(party, enemies, error, !demonsHidden, !bosses.isEmpty())) {
+        !battle.start(party, enemies, error, !demonsHidden, !bosses.isEmpty(), bossAppearance)) {
         if (!bosses.isEmpty())
             for (const auto &id : enemies) manager.instances.remove(id);
         return false;

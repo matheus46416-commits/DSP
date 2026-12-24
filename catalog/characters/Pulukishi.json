@@ -71,7 +71,6 @@
     },
     "watchful": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "scout": {
@@ -101,7 +100,6 @@
     },
     "force boost": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "chaos blade": {

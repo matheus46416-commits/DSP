@@ -84,22 +84,18 @@
     },
     "anti-force": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "anti-ice": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "anti-elec": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "anti-fire": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

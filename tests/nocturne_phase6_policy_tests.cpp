@@ -23,9 +23,12 @@ int main(int argc, char **argv) {
           "extreme stage deltas saturate without overflow");
     check(stageAfterDelta(99, 0) == 4 && stageAfterDelta(-99, 0) == -4,
           "out of range stages are normalized");
-    check(stageMultiplier(-4) == .4 && stageMultiplier(0) == 1. &&
-          stageMultiplier(4) == 1.6 && stageMultiplier(99) == 1.6,
-          "stage multiplier uses normalized limits");
+    check(stageMultiplier(-4) == .5 && stageMultiplier(0) == 1. &&
+          stageMultiplier(4) == 2. && stageMultiplier(99) == 2. &&
+          combinedStageMultiplier(4, 4) == 1. &&
+          combinedStageMultiplier(4, 0) == 2. &&
+          combinedStageMultiplier(0, 4) == .5,
+          "separate positive and negative stage limits compose multiplicatively");
 
     check(conditionDuration("poison", 0) == 3 && conditionDuration("poison", 6) == 9,
           "poison duration endpoints");

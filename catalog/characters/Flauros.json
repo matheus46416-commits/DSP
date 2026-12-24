@@ -96,7 +96,6 @@
     },
     "endure": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "hades blast": {
@@ -112,7 +111,6 @@
     },
     "life surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "hassohappa": {

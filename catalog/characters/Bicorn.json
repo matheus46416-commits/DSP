@@ -88,11 +88,11 @@
     },
     "bright might": {
       "effect": "passive",
+      "nocturneUnsupported": true,
       "cost": 0
     },
     "anti-nerve": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "pulinpa": {

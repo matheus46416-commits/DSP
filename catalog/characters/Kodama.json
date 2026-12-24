@@ -85,7 +85,6 @@
     },
     "anti-force": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

@@ -127,6 +127,9 @@ QStringList Service::availableSpecies() const {
     }
     for (const auto &id : catalog.ids()) {
         if (id == "DemiFiend") continue;
+        const bool starterPixieEligible = id == "Pixie" &&
+            (config.values.value("campaignStage").toInt(0) == 0 ||
+             config.values.value("starterPixieGranted").toBool());
         const auto *species = catalog.find(id);
         if (!species || !species->combatEligible) {
             locked.append(id);
@@ -141,7 +144,7 @@ QStringList Service::availableSpecies() const {
         // boss checkpoint, the party can summon catalog entries up to the
         // Demi-Fiend's current level. Existing living members remain usable.
         if (enforceCampaignGate &&
-            (!hasCheckpoint || !species || species->stats.level > level))
+            (!starterPixieEligible && (!hasCheckpoint || !species || species->stats.level > level)))
             locked.append(id);
     }
     return simulation::summonableSpecies(catalog.ids(), living, defeated, locked);
@@ -971,8 +974,9 @@ void Service::syncWindows() {
     for (auto it = manager.instances.begin(); it != manager.instances.end(); ++it) {
         const auto id = it.key();
         auto &d = it.value();
-        QString appearance = d.species;
-        if (!interactionPresentationActive()) {
+        const QString battleForm = battle.battleForm(id);
+        QString appearance = battleForm.isEmpty() ? d.species : battleForm;
+        if (battleForm.isEmpty() && !interactionPresentationActive()) {
             for (auto status = interactionStatuses.constFind(id);
                  status != interactionStatuses.cend() && status.key() == id; ++status)
                 if (status->type == InteractionEffect::Disguise && catalog.find(status->variant))

@@ -90,8 +90,9 @@
       "cost": 10
     },
     "me patra": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "allies",
+      "statuses": ["bind", "sleep", "panic"],
       "cost": 12
     }
   },

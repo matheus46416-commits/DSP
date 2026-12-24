@@ -112,12 +112,10 @@
     },
     "null force": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "null elec": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

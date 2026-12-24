@@ -64,7 +64,6 @@
     },
     "null fire": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "wine party": {

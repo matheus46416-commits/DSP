@@ -63,7 +63,6 @@
     },
     "elec repel": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "earthquake": {

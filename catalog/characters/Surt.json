@@ -91,12 +91,10 @@
     },
     "elec drain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "attack all": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "wooing": {

@@ -113,7 +113,6 @@
     },
     "fire drain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

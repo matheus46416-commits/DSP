@@ -77,7 +77,6 @@
     },
     "null force": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "arid needle": {

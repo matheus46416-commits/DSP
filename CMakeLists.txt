@@ -307,6 +307,11 @@ target_include_directories(dsp-nocturne-boss-appearance-tests PRIVATE src)
 target_link_libraries(dsp-nocturne-boss-appearance-tests PRIVATE Qt6::Core)
 add_test(NAME nocturne-boss-appearances COMMAND dsp-nocturne-boss-appearance-tests)
 
+add_executable(dsp-nocturne-boss-catalog-tests tests/nocturne_boss_catalog_tests.cpp)
+target_link_libraries(dsp-nocturne-boss-catalog-tests PRIVATE dsp-core)
+target_compile_definitions(dsp-nocturne-boss-catalog-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME nocturne-boss-catalog COMMAND dsp-nocturne-boss-catalog-tests)
+
 add_executable(dsp-nocturne-crossover-contract-tests tests/nocturne_crossover_contract_tests.cpp)
 target_link_libraries(dsp-nocturne-crossover-contract-tests PRIVATE dsp-core)
 target_compile_definitions(dsp-nocturne-crossover-contract-tests PRIVATE DSP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
@@ -382,6 +387,11 @@ foreach(case IN ITEMS formation-line formation-crowded boss-progression boss-man
     add_test(NAME battle-${case} COMMAND dsp-desktop-tests --presentation-regression ${case})
     set_tests_properties(battle-${case} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 LABELS "desktop;presentation")
 endforeach()
+add_test(NAME campaign-starter-headless
+    COMMAND dsp-desktop-tests --presentation-regression campaign-starter-headless)
+set_tests_properties(campaign-starter-headless PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
+    LABELS "campaign;nocturne")
 
 add_test(NAME herobrine-visibility-recovery
     COMMAND dsp-desktop-tests --presentation-regression herobrine-visibility)

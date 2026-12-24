@@ -14,6 +14,29 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     dsp::DemonCatalog catalog;
     check(catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json"), "load");
+    dsp::DemonSpecies passiveFixture;
+    passiveFixture.id = "PassiveFixture";
+    passiveFixture.stats.level = 1;
+    passiveFixture.stats.hp = 101;
+    passiveFixture.stats.mp = 51;
+    passiveFixture.skills = {"life bonus", "life gain", "mana bonus"};
+    passiveFixture.unlockLevels = {{"life bonus", 1}, {"life gain", 2}, {"mana bonus", 2}};
+    dsp::DemonInstance passiveUnit;
+    passiveUnit.species = passiveFixture.id;
+    passiveUnit.stats = passiveFixture.stats;
+    check(passiveUnit.maxHp(passiveFixture) == 111 && passiveUnit.maxMp(passiveFixture) == 51,
+          "Life Bonus changes the effective maximum without changing HP growth model");
+    passiveUnit.stats.hp = passiveUnit.maxHp(passiveFixture);
+    const int hpAtFirstTier = passiveUnit.maxHp(passiveFixture);
+    const bool tierLevelUp = passiveUnit.gainLevel(passiveFixture);
+    if (!tierLevelUp || passiveUnit.maxHp(passiveFixture) <= hpAtFirstTier ||
+        passiveUnit.stats.hp != passiveUnit.maxHp(passiveFixture) || passiveUnit.maxMp(passiveFixture) != 58)
+        std::cerr << "tiers: levelUp=" << tierLevelUp << " hp=" << passiveUnit.stats.hp
+                  << '/' << passiveUnit.maxHp(passiveFixture) << " old=" << hpAtFirstTier
+                  << " mp=" << passiveUnit.maxMp(passiveFixture) << '\n';
+    check(tierLevelUp && passiveUnit.maxHp(passiveFixture) > hpAtFirstTier &&
+          passiveUnit.stats.hp == passiveUnit.maxHp(passiveFixture) && passiveUnit.maxMp(passiveFixture) == 58,
+          "unlocking higher HP/MP passive tiers recalculates current and maximum resources");
     const auto *demiFiend = catalog.find("DemiFiend");
     check(demiFiend && !demiFiend->skillUnlocked("pierce", 79) &&
           demiFiend->skillUnlocked("pierce", 80) &&

@@ -69,8 +69,9 @@
       "cost": 0
     },
     "mutudi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["mute"],
       "cost": 5
     },
     "mazio": {
@@ -83,7 +84,6 @@
     },
     "anti-mind": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "makajam": {

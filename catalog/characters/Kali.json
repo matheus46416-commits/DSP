@@ -75,7 +75,6 @@
     },
     "avenge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "fog breath": {
@@ -87,7 +86,6 @@
     },
     "life surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "dark sword": {

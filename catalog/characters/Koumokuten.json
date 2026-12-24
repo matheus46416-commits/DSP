@@ -72,7 +72,6 @@
     },
     "life gain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "beseech": {
@@ -82,7 +81,6 @@
     },
     "mana bonus": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "tetraja": {

@@ -101,7 +101,6 @@
     },
     "mana gain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

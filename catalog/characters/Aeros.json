@@ -90,7 +90,6 @@
     },
     "anti-mind": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "toxic sting": {

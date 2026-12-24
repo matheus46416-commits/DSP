@@ -232,17 +232,57 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         qunsetenv("DSP_BENCHMARK_ALLOW_OVERLAP");
     }
     Service s;
+    if (test == "campaign-starter-headless") {
+        QString startupError;
+        const auto catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
+        check(s.catalog.load(catalogPath, &startupError), qPrintable(startupError));
+        s.manager.limit = s.config.values.value("limit").toInt(8);
+        check(s.initializeCampaign(&startupError), qPrintable(startupError));
+        check(s.manager.instances.size() == 2, "fresh headless campaign has Demi-Fiend and Pixie");
+        const auto hero = s.protagonistInstanceId();
+        QString pixie;
+        for (auto it = s.manager.instances.cbegin(); it != s.manager.instances.cend(); ++it)
+            if (it->species == "Pixie") pixie = it.key();
+        check(!hero.isEmpty() && !pixie.isEmpty(), "starter instances exist");
+        check(s.assignedTeams.value(pixie) == 1, "starter Pixie is assigned to Time A");
+        check(s.availableSpecies() == QStringList{"DemiFiend", "Pixie"},
+              "fresh headless summon list contains only protagonist and Pixie");
+        bool checkpointHasBoth = false;
+        int checkpointCharacters = 0;
+        for (const auto &snapshot : s.config.values["checkpoint"].toObject()["instances"].toArray()) {
+            ++checkpointCharacters;
+            const auto species = snapshot.toObject()["species"].toString();
+            checkpointHasBoth = checkpointHasBoth || species == "Pixie";
+        }
+        check(checkpointHasBoth && checkpointCharacters == 2,
+              "initial headless checkpoint stores both player characters");
+        check(s.initializeCampaign(&startupError) && s.manager.instances.size() == 2,
+              "campaign initialization does not duplicate starter Pixie");
+        std::cout << checks << " starter campaign checks passed\n";
+        return 0;
+    }
     if (test == "campaign-protagonist") {
         qunsetenv("DSP_BENCHMARK_CONTROLLED");
         QString startupError;
-        check(s.start(&startupError), qPrintable(startupError));
+        const bool started = s.start(&startupError);
+        check(started, qPrintable(startupError));
         for (auto *timer : s.findChildren<QTimer *>(QString(), Qt::FindDirectChildrenOnly)) timer->stop();
-        check(s.manager.instances.size() == 1, "fresh campaign starts with one character");
+        check(s.manager.instances.size() == 2, "fresh campaign starts with Demi-Fiend and Pixie");
         const QString hero = s.protagonistInstanceId();
         check(!hero.isEmpty() && s.manager.instances.value(hero).species == "DemiFiend",
               "the initial character is Demi-Fiend");
-        check(s.availableSpecies() == QStringList{"DemiFiend"},
-              "the fresh summon list contains only the protagonist");
+        QString pixie;
+        for (auto it = s.manager.instances.cbegin(); it != s.manager.instances.cend(); ++it)
+            if (it->species == "Pixie") pixie = it.key();
+        check(!pixie.isEmpty() && s.manager.instances.value(pixie).stats.hp > 0 &&
+                  s.assignedTeams.value(pixie) == 1,
+              "starter Pixie is alive and assigned to the player team");
+        check(s.availableSpecies() == QStringList{"DemiFiend", "Pixie"},
+              "the fresh summon list contains the protagonist and starter Pixie");
+        bool checkpointHasPixie = false;
+        for (const auto &snapshot : s.config.values["checkpoint"].toObject()["instances"].toArray())
+            checkpointHasPixie = checkpointHasPixie || snapshot.toObject()["species"].toString() == "Pixie";
+        check(checkpointHasPixie, "initial checkpoint preserves the starter Pixie");
         check(s.config.values.value("campaignStage").toInt(-1) == 0,
               "a new campaign starts in the Hospital encounter stage");
         check(!s.execute({"summon", "Dionysus"}).ok, "level-44 character is locked at a fresh checkpoint");
@@ -306,6 +346,11 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "drag after checkpoint restore persists without snapping back");
         check(!s.manager.instances.contains(ally) && !s.manager.instances.contains(enemy),
               "post-checkpoint party changes and encounter opponents are rolled back");
+        bool restoredPixie = false;
+        for (auto it = s.manager.instances.cbegin(); it != s.manager.instances.cend(); ++it)
+            restoredPixie = restoredPixie || (it->species == "Pixie" && it->stats.hp > 0 &&
+                                               s.assignedTeams.value(it.key()) == 1);
+        check(restoredPixie, "checkpoint defeat restores Pixie as a living player ally");
         check(s.config.values["bossWins"].toObject().value("Thor").toInt() == 1 &&
                   s.config.values["checkpointBoss"].toString() == "Thor",
               "boss progress returns to the saved checkpoint");
@@ -333,10 +378,19 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                     ++appearances[species];
                 }
             }
-            check(appearanceCount == 71 && appearances.size() == 67,
+            check(appearanceCount == 76 && appearances.size() == 67,
                   "current DSP boss appearance data resolves all species");
-            for (const auto &species : QStringList{"Thor", "Dante", "RaidouKuzunohaXIV", "Bishamonten"})
+            for (const auto &species : QStringList{"Thor", "Dante", "RaidouKuzunohaXIV", "Bishamonten",
+                                                    "Clotho", "Lachesis", "Atropos"})
                 check(appearances.value(species) == 2, "repeated boss appearance is recorded separately");
+            const auto &encounters = s.bossEncounters;
+            check(appearances.value("Kaiwan") == 3 && encounters.contains(QStringList{"Kaiwan", "Kaiwan", "Kaiwan"}),
+                  "the three Kaiwan appear in one documented formation");
+            const auto clotho = encounters.indexOf(QStringList{"Clotho"});
+            check(clotho >= 0 && encounters.value(clotho + 1) == QStringList{"Lachesis"} &&
+                      encounters.value(clotho + 2) == QStringList{"Atropos"} &&
+                      encounters.value(clotho + 3) == QStringList{"Clotho", "Lachesis", "Atropos"},
+                  "the individual Moirae fights lead to their combined encounter");
         }
         // Use the production spawn-position callback with isolated synthetic species.
         if (!visibility) s.arenaCatalog.load(dir.path());
@@ -662,7 +716,20 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         }
         check(s.fallingItems.size()==1,"item still on desktop");
         auto &item=*s.fallingItems.front();
-        check(item.fall.landedAge>0. && item.window->geometry().bottom()==monitor.bottom(),
+        const bool itemAtGround=item.fall.landedAge>0. && item.window->geometry().bottom()==monitor.bottom();
+        if (!itemAtGround) {
+            std::cerr << "ITEM FLOOR DEBUG"
+                      << " landedAge=" << item.fall.landedAge
+                      << " position=" << item.fall.position.x() << ',' << item.fall.position.y()
+                      << " size=" << item.fall.size
+                      << " windowGeometry=" << item.window->geometry().x() << ','
+                      << item.window->geometry().y() << ',' << item.window->geometry().width() << ','
+                      << item.window->geometry().height()
+                      << " itemAreaBottom=" << item.area.bottom()
+                      << " monitorBottom=" << monitor.bottom()
+                      << std::endl;
+        }
+        check(itemAtGround,
               "item lands at same final pixel as the SP panel");
         checkpoint("92-floor-item",party,true);
         return 0;

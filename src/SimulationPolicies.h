@@ -48,21 +48,42 @@ int watchfulReserveExperience(int activeReward);
 int hitChance(int baseAccuracy, int attackerSpeed, int defenderSpeed,
               int accuracyStageAdvantage, bool blind, bool fear,
               bool unstableTerrain, bool ambushed);
+int hitChanceWithStages(int baseAccuracy, int attackerSpeed, int defenderSpeed,
+                        int attackerBuff, int attackerDebuff,
+                        int defenderBuff, int defenderDebuff,
+                        bool blind, bool fear, bool unstableTerrain, bool ambushed);
 int hpSkillCost(int maximumHp, double percent);
 int healingAmount(int maximumHp, int casterMagic, double rate);
 int hitCount(int minimum, int maximum, quint32 boundedRoll);
 double randomPowerMultiplier(int maximum, quint32 boundedRoll);
 int criticalChance(int base, bool baseSpecified, int luck, int skillBonus);
+int mightCriticalBonus(bool basicPhysicalAttack, bool hasMight);
+double passiveElementBoostMultiplier(const QString &passive, const QString &element, bool unlocked);
+double passivePhysicalMultiplier(bool physicalAttack, bool unlocked);
+int passiveMaximum(int base, bool bonus, bool gain, bool surge);
+bool shouldEndure(int hp, int damage, bool unlocked, bool used);
+QString basicAttackTargetScope(bool attackAllUnlocked);
+int postBattleAidAmount(int maximum);
+int passiveDrainAttackAmount(int damage, bool unlocked);
+int currentHpPercentageDamage(int currentHp, int percent);
+int damageToLeaveHp(int currentHp, int remainingHp);
+int levelScaledDeathChance(int baseChance, double chancePerLevel, int level);
+int lowestHpRatioIndex(const QVector<QPair<int, int>> &hpAndMaximum);
+int counterattackChance();
+double counterattackMultiplier(bool counter, bool retaliate, bool avenge);
 int damageAmount(double power, double protection, double strength, double affinity,
                  double focus, double secondary, double randomPower, double airborne,
                  double curse, double critical, bool physicalBerserk,
                  bool defenderBerserk, double defenseStage);
 double affinityDamageMultiplier(const QString &rule, bool ignoreResistance);
+QString affinityWithPassives(const QString &innateRule, const QString &element,
+                             const QStringList &unlockedPassives);
 QString resolveAffinityRule(QString innateRule, bool barrier, bool ward,
                             bool physicalPierce, bool physicalCategory);
 PressOutcome combinePressOutcomes(PressOutcome current, PressOutcome next);
 int stageAfterDelta(int current, int delta);
 double stageMultiplier(int stage);
+double combinedStageMultiplier(int positiveStages, int negativeStages);
 // DSP condition turn counts. The bounded roll is expected in [0, 6] for
 // variable poison/sleep duration and is clamped for deterministic callers.
 int conditionDuration(const QString &condition, quint32 boundedRoll = 0);

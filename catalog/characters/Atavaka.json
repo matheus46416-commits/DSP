@@ -58,7 +58,6 @@
     },
     "might": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "mighty gust": {
@@ -70,7 +69,6 @@
     },
     "endure": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "binding cry": {
@@ -82,7 +80,6 @@
     },
     "retaliate": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "chaos blade": {

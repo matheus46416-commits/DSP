@@ -79,7 +79,6 @@
     },
     "anti-curse": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "tarukaja": {

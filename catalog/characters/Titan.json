@@ -91,12 +91,10 @@
     },
     "life surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "retaliate": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "fire breath": {

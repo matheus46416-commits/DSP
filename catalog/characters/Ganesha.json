@@ -49,12 +49,10 @@
     },
     "endure": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "force drain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "debilitate": {

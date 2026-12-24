@@ -69,8 +69,9 @@
       "cost": 0
     },
     "paraladi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["shock"],
       "cost": 5
     },
     "stun bite": {
@@ -88,7 +89,6 @@
     },
     "null nerve": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "marin karin": {

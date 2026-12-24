@@ -23,6 +23,46 @@
     {
       "name": "physical",
       "unlockLevel": 70
+    },
+    {
+      "name": "diarahan",
+      "unlockLevel": 70
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 70
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 70
+    },
+    {
+      "name": "tetrakarn",
+      "unlockLevel": 70
+    },
+    {
+      "name": "makarakarn",
+      "unlockLevel": 70
+    },
+    {
+      "name": "rakunda",
+      "unlockLevel": 70
+    },
+    {
+      "name": "chaos blade",
+      "unlockLevel": 70
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 70
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 70
+    },
+    {
+      "name": "dragon eye",
+      "unlockLevel": 70
     }
   ],
   "skillDetails": {
@@ -32,6 +72,81 @@
       "cost": 0,
       "target": "enemy",
       "physical": true
+    },
+    "diarahan": {
+      "effect": "heal",
+      "target": "ally",
+      "cost": 15,
+      "heal": 1
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10
+    },
+    "tetrakarn": {
+      "effect": "barrier",
+      "cost": 45,
+      "target": "allies",
+      "barrier": "physical"
+    },
+    "makarakarn": {
+      "effect": "barrier",
+      "target": "allies",
+      "cost": 45,
+      "barrier": "magic"
+    },
+    "rakunda": {
+      "effect": "stage",
+      "target": "enemies",
+      "cost": 12,
+      "stage": "defense",
+      "delta": -1
+    },
+    "chaos blade": {
+      "element": "physical",
+      "effect": "damage",
+      "power": 0.7333,
+      "target": "enemies",
+      "physical": true,
+      "hits": 1,
+      "maxHits": 5,
+      "baseAccuracy": 95,
+      "baseCritical": 20,
+      "status": "panic",
+      "chance": 30,
+      "cost": 0,
+      "hpPercent": 32
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "dragon eye": {
+      "effect": "pressTurn",
+      "cost": 1,
+      "target": "self",
+      "halfIcons": 4
     }
   },
   "id": "OseHallel",
@@ -63,7 +178,17 @@
     "special_attack": "b04"
   },
   "skillAnimations": {
-    "physical": "attack"
+    "physical": "attack",
+    "diarahan": "special_attack",
+    "dekunda": "special_attack",
+    "dekaja": "special_attack",
+    "tetrakarn": "special_attack",
+    "makarakarn": "special_attack",
+    "rakunda": "special_attack",
+    "chaos blade": "special_attack",
+    "maziodyne": "special_attack",
+    "mabufudyne": "special_attack",
+    "dragon eye": "special_attack"
   },
   "renderSize": 2.0,
   "viewportScale": 1.0,

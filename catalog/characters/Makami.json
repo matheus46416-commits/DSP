@@ -47,7 +47,6 @@
     },
     "null mind": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "petradi": {

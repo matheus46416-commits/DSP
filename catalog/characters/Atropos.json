@@ -87,22 +87,18 @@
     },
     "elec boost": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "force boost": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "ice boost": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "mana surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "megidola": {

@@ -55,7 +55,6 @@
     },
     "mana aid": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "violet flash": {
@@ -75,17 +74,18 @@
     },
     "mana gain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "force boost": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "recarmdra": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "heal",
+      "target": "allies",
+      "heal": 1.0,
+      "restoreMp": 1.0,
+      "sacrifice": true,
       "cost": 0
     }
   },

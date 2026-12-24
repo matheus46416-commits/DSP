@@ -23,6 +23,26 @@
     {
       "name": "physical",
       "unlockLevel": 85
+    },
+    {
+      "name": "mahamaon",
+      "unlockLevel": 85
+    },
+    {
+      "name": "holy wrath",
+      "unlockLevel": 85
+    },
+    {
+      "name": "radiance",
+      "unlockLevel": 85
+    },
+    {
+      "name": "megidola",
+      "unlockLevel": 85
+    },
+    {
+      "name": "beast eye",
+      "unlockLevel": 85
     }
   ],
   "skillDetails": {
@@ -32,6 +52,46 @@
       "cost": 0,
       "target": "enemy",
       "physical": true
+    },
+    "mahamaon": {
+      "effect": "death",
+      "cost": 25,
+      "target": "enemies",
+      "element": "bless",
+      "chance": 60
+    },
+    "holy wrath": {
+      "effect": "damage",
+      "element": "light",
+      "target": "enemies",
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
+      "ignoreResistance": true,
+      "cost": 36
+    },
+    "radiance": {
+      "element": "expel",
+      "effect": "damage",
+      "power": 2.5,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 30
+    },
+    "megidola": {
+      "element": "almighty",
+      "effect": "damage",
+      "power": 2.6667,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "cost": 37
+    },
+    "beast eye": {
+      "effect": "pressTurn",
+      "cost": 1,
+      "target": "self",
+      "halfIcons": 2
     }
   },
   "id": "BaalAvatar",
@@ -61,7 +121,12 @@
     "special_attack": "b04"
   },
   "skillAnimations": {
-    "physical": "attack"
+    "physical": "attack",
+    "mahamaon": "special_attack",
+    "holy wrath": "special_attack",
+    "radiance": "special_attack",
+    "megidola": "special_attack",
+    "beast eye": "special_attack"
   },
   "renderSize": 2.0,
   "viewportScale": 1.0,

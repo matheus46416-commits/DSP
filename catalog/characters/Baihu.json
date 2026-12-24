@@ -60,7 +60,6 @@
     },
     "life aid": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "stone bite": {
@@ -87,7 +86,6 @@
     },
     "might": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "beseech": {

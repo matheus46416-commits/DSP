@@ -65,7 +65,6 @@
     },
     "avenge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "ziodyne": {
@@ -119,7 +118,6 @@
     },
     "fire repel": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

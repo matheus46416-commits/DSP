@@ -112,6 +112,15 @@ int main(int argc, char **argv) {
           simulation::hitChance(100, 1, std::numeric_limits<int>::max(),
                                 std::numeric_limits<int>::min(), true, true, true, true) == 25,
           "hit chance clamps extreme offensive and defensive inputs");
+    check(simulation::hitChanceWithStages(80, 10, 10, 1, 0, 0, 0,
+                                          false, false, false, false) == 99 &&
+          simulation::hitChanceWithStages(80, 10, 10, 0, 0, 1, 0,
+                                          false, false, false, false) == 64 &&
+          simulation::hitChanceWithStages(80, 10, 10, 0, 1, 0, 0,
+                                          false, false, false, false) == 70 &&
+          simulation::hitChanceWithStages(80, 10, 10, 0, 0, 0, 1,
+                                          false, false, false, false) == 91,
+          "Kaja/Nda accuracy and evasion stages use separate source-backed rates");
     check(simulation::hpSkillCost(301, 10.) == 31 && simulation::hpSkillCost(300, 10.) == 30,
           "HP costs round upward at a fractional boundary");
     check(simulation::hpSkillCost(0, 50.) == 0 && simulation::hpSkillCost(100, -1.) == 0 &&
@@ -135,6 +144,73 @@ int main(int argc, char **argv) {
                                      std::numeric_limits<int>::max()) == 100 &&
           simulation::criticalChance(std::numeric_limits<int>::min(), true, 0, 0) == 0,
           "critical chance uses integer truncation and clamps extremes");
+    check(simulation::mightCriticalBonus(true, true) == 5 &&
+          simulation::mightCriticalBonus(false, true) == 0 &&
+          simulation::mightCriticalBonus(true, false) == 0,
+          "Might only adds the documented effect to basic physical attacks");
+    check(simulation::passiveElementBoostMultiplier("fire boost", "fire", true) == 1.5 &&
+          simulation::passiveElementBoostMultiplier("ice boost", "ice", true) == 1.5 &&
+          simulation::passiveElementBoostMultiplier("elec boost", "elec", true) == 1.5 &&
+          simulation::passiveElementBoostMultiplier("force boost", "force", true) == 1.5 &&
+          simulation::passiveElementBoostMultiplier("fire boost", "ice", true) == 1. &&
+          simulation::passiveElementBoostMultiplier("fire boost", "fire", false) == 1.,
+          "elemental Boost passives apply only to their unlocked matching element");
+    check(simulation::passivePhysicalMultiplier(true, true) == 1.5 &&
+          simulation::passivePhysicalMultiplier(false, true) == 1. &&
+          simulation::passivePhysicalMultiplier(true, false) == 1.,
+          "Son's Oath boosts all physical-category attacks only when unlocked");
+    check(simulation::passiveMaximum(101, false, false, false) == 101 &&
+          simulation::passiveMaximum(101, true, true, false) == 121 &&
+          simulation::passiveMaximum(101, false, true, true) == 131 &&
+          simulation::passiveMaximum(1, true, false, false) == 1 &&
+          simulation::passiveMaximum(std::numeric_limits<int>::max(), false, false, true) ==
+              std::numeric_limits<int>::max(),
+          "HP/MP passives select the strongest unlocked tier with safe rounding and saturation");
+    check(simulation::shouldEndure(5, 5, true, false) &&
+          simulation::shouldEndure(1, 50, true, false) &&
+          !simulation::shouldEndure(6, 5, true, false) &&
+          !simulation::shouldEndure(5, 5, false, false) &&
+          !simulation::shouldEndure(5, 5, true, true) &&
+          !simulation::shouldEndure(0, 5, true, false),
+          "Endure is lethal-only, unlocked, positive-HP and once per encounter");
+    check(simulation::basicAttackTargetScope(false) == "enemy" &&
+          simulation::basicAttackTargetScope(true) == "enemies",
+          "Attack All changes only the basic physical attack's target scope");
+    check(simulation::postBattleAidAmount(101) == 10 &&
+          simulation::postBattleAidAmount(9) == 0 && simulation::postBattleAidAmount(-5) == 0,
+          "post-battle HP/MP Aid truncates tenths and rejects negative maxima");
+    check(simulation::passiveDrainAttackAmount(100, true) == 10 &&
+          simulation::passiveDrainAttackAmount(1, true) == 1 &&
+          simulation::passiveDrainAttackAmount(0, true) == 0 &&
+          simulation::passiveDrainAttackAmount(100, false) == 0 &&
+          simulation::passiveDrainAttackAmount(-10, true) == 0,
+          "Drain Attack restores a small fraction only after positive basic-attack damage");
+    check(simulation::currentHpPercentageDamage(101, 50) == 50 &&
+          simulation::currentHpPercentageDamage(1, 1) == 1 &&
+          simulation::currentHpPercentageDamage(100, 0) == 0 &&
+          simulation::currentHpPercentageDamage(-5, 50) == 0 &&
+          simulation::currentHpPercentageDamage(100, 150) == 100,
+          "current-HP percentage skills floor safely and clamp authored percentages");
+    check(simulation::damageToLeaveHp(100, 1) == 99 &&
+          simulation::damageToLeaveHp(1, 1) == 0 &&
+          simulation::damageToLeaveHp(-1, 1) == 0 &&
+          simulation::damageToLeaveHp(10, 99) == 0,
+          "leave-HP effects stop at the documented survivor threshold and reject extremes");
+    check(simulation::levelScaledDeathChance(1, .25, 82) == 21 &&
+          simulation::levelScaledDeathChance(10, 2., 99) == 100 &&
+          simulation::levelScaledDeathChance(-5, .5, 20) == 10 &&
+          simulation::levelScaledDeathChance(10, std::numeric_limits<double>::infinity(), 50) == 10,
+          "level-scaled fatal skills clamp chance and handle invalid/large inputs");
+    check(simulation::lowestHpRatioIndex({{50, 100}, {20, 100}, {10, 200}}) == 2 &&
+          simulation::lowestHpRatioIndex({{0, 100}, {5, 0}, {1, 100}}) == 2 &&
+          simulation::lowestHpRatioIndex({{0, 100}, {5, 0}}) == -1,
+          "lowest-current-HP-ratio target selection skips fallen/invalid entries and compares ratios exactly");
+    check(simulation::counterattackChance() == 50 &&
+          simulation::counterattackMultiplier(true, false, false) == 1. &&
+          simulation::counterattackMultiplier(true, true, false) == 1.5 &&
+          simulation::counterattackMultiplier(true, true, true) == 2. &&
+          simulation::counterattackMultiplier(false, false, false) == 0.,
+          "Counter upgrades use documented 50 percent chance and light/medium/high tiers");
     check(simulation::damageAmount(10., 8., 1., 1.5, 1., 1., 1., 1., 1., 1.,
                                    false, false, 1.) == 48,
           "base damage composes protection and weakness before rounding");
@@ -154,6 +230,18 @@ int main(int argc, char **argv) {
           simulation::affinityDamageMultiplier("repel", false) == 1. &&
           simulation::affinityDamageMultiplier("drain", false) == 1.,
           "affinity multiplier table keeps null, repel and drain control-flow semantics");
+    check(simulation::affinityWithPassives("normal", "fire", {"anti-fire"}) == "resist" &&
+          simulation::affinityWithPassives("weak", "physical", {"anti-phys"}) == "resist",
+          "unlocked Anti skills apply the documented resistance tier");
+    check(simulation::affinityWithPassives("normal", "ice", {"null ice"}) == "null" &&
+          simulation::affinityWithPassives("normal", "force", {"force drain"}) == "drain" &&
+          simulation::affinityWithPassives("normal", "elec", {"elec repel"}) == "repel",
+          "Void, Drain, and Repel passive affinity families resolve");
+    check(simulation::affinityWithPassives("repel", "fire", {"fire drain", "anti-fire"}) == "repel" &&
+          simulation::affinityWithPassives("normal", "death", {"anti-dark"}) == "resist" &&
+          simulation::affinityWithPassives("normal", "expel", {"null light"}) == "null" &&
+          simulation::affinityWithPassives("normal", "almighty", {"anti-phys"}) == "normal",
+          "stronger innate affinity and light/dark aliases are resolved safely");
     check(simulation::resolveAffinityRule("weak", false, false, false, false) == "weak" &&
           simulation::resolveAffinityRule("weak", true, false, false, false) == "repel" &&
           simulation::resolveAffinityRule("repel", true, true, false, false) == "null",
@@ -173,9 +261,12 @@ int main(int argc, char **argv) {
     check(simulation::stageAfterDelta(3, 2) == 4 && simulation::stageAfterDelta(-3, -2) == -4 &&
           simulation::stageAfterDelta(std::numeric_limits<int>::max(), 1) == 4 &&
           simulation::stageAfterDelta(std::numeric_limits<int>::min(), -1) == -4 &&
-          std::abs(simulation::stageMultiplier(4) - 1.6) < 1e-12 &&
-          std::abs(simulation::stageMultiplier(-4) - .4) < 1e-12,
-          "F6 stage prototype clamps both ends safely with established DSP multiplier");
+          std::abs(simulation::stageMultiplier(4) - 2.) < 1e-12 &&
+          std::abs(simulation::stageMultiplier(-4) - .5) < 1e-12 &&
+          std::abs(simulation::combinedStageMultiplier(4, 4) - 1.) < 1e-12 &&
+          std::abs(simulation::combinedStageMultiplier(2, 1) - 1.3125) < 1e-12 &&
+          std::abs(simulation::combinedStageMultiplier(99, 99) - 1.) < 1e-12,
+          "Fase G stages use separate +25%/-12.5% capped stacks and compose safely");
     DemonManager manager(catalog);
     auto a = manager.summon("JackFrost", {}), b = manager.summon("JackFrost", {});
     check(!a.isEmpty() && !b.isEmpty(), "summon");

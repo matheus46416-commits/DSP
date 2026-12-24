@@ -103,12 +103,10 @@
     },
     "ice boost": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "ice drain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "toxic cloud": {
@@ -119,8 +117,11 @@
       "cost": 8
     },
     "recarmdra": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "heal",
+      "target": "allies",
+      "heal": 1.0,
+      "restoreMp": 1.0,
+      "sacrifice": true,
       "cost": 0
     }
   },

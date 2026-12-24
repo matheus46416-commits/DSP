@@ -88,7 +88,6 @@
     },
     "null ice": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "tentarafoo": {
@@ -100,7 +99,6 @@
     },
     "retaliate": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

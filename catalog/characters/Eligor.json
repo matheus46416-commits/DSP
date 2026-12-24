@@ -82,6 +82,7 @@
     },
     "dark might": {
       "effect": "passive",
+      "nocturneUnsupported": true,
       "cost": 0
     },
     "mudo": {

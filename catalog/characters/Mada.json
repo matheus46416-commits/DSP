@@ -107,7 +107,6 @@
     },
     "life surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

@@ -119,7 +119,6 @@
     },
     "avenge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

@@ -54,7 +54,6 @@
     },
     "endure": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "kidnap": {
@@ -64,7 +63,6 @@
     },
     "life surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

@@ -67,4 +67,13 @@ class VisualAssetTests(unittest.TestCase):
                 doc,_=unpack_glb(raw)
                 self.assertTrue(doc["extras"][FLY_TAG])
                 self.assertEqual(repair_fly(raw),raw)
+    def test_mosquito_target_height_is_below_pixie(self):
+        fly_path=ROOT/"catalog/characters/ProtagonistMosca.json"
+        pixie_path=ROOT/"catalog/characters/Pixie.json"
+        if not fly_path.exists() or not pixie_path.exists():
+            self.fail("Mosquito and Pixie definitions are required for the size contract")
+        fly=read(fly_path);pixie=read(pixie_path)
+        self.assertEqual(fly.get("catalogRole"),"auxiliary")
+        self.assertGreaterEqual(fly.get("targetHeightPx",0),48)
+        self.assertLess(fly["targetHeightPx"],pixie["targetHeightPx"])
 if __name__=="__main__":unittest.main()

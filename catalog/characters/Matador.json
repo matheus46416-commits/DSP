@@ -96,8 +96,10 @@
       "cost": 20
     },
     "red capote": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "stage",
+      "target": "self",
+      "stage": "evasion",
+      "delta": 4,
       "cost": 12
     }
   },

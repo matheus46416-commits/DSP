@@ -68,6 +68,68 @@ int main(int argc, char **argv) {
               herobrine->elementalRules["almighty"] == "drain" &&
               herobrine->skillDetails["white eyes"].toObject()["target"] == "enemies", "Herobrine catalog");
     check(pikachu && pikachu->animations.contains("walk"), "Pikachu walk sprites");
+    // Exercise the production affinity path on both sides of Forneus's
+    // Anti-Elec unlock: the innate electric weakness must remain until level 24.
+    DemonCatalog affinityCatalog;
+    check(affinityCatalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &e),
+          "production affinity catalog load");
+    const auto electricDamageAtLevel = [&](int level) {
+        DemonManager affinityManager(affinityCatalog);
+        const auto caster = affinityManager.summon("Thor", {}, &e);
+        const auto target = affinityManager.summon("Forneus", {}, &e);
+        affinityManager.instances[caster].stats.speed = 99;
+        affinityManager.instances[caster].tactic = "manual";
+        affinityManager.instances[target].stats.level = level;
+        affinityManager.instances[target].stats.speed = 1;
+        affinityManager.instances[target].tactic = "manual";
+        TeamBattleController affinityBattle(affinityManager, affinityCatalog,
+                                            [](quint32) { return 0u; });
+        check(affinityBattle.start({caster}, {target}) &&
+              affinityBattle.currentActor() == caster, "affinity unlock battle starts reproducibly");
+        const int before = affinityManager.instances[target].stats.hp;
+        check(affinityBattle.step(CombatChoice{"ziodyne", target}).actor == caster,
+              "electric attack is accepted for affinity unlock test");
+        for (int frame = 0; frame < 8 && affinityManager.instances[target].stats.hp == before; ++frame) {
+            affinityManager.advance(1.2);
+            affinityBattle.advance();
+        }
+        const int damage = before - affinityManager.instances[target].stats.hp;
+        check(damage > 0, "electric affinity hit resolves");
+        affinityBattle.cancel();
+        return damage;
+    };
+    const int electricWeakDamage = electricDamageAtLevel(23);
+    const int electricResistDamage = electricDamageAtLevel(24);
+    check(electricWeakDamage > electricResistDamage && electricResistDamage > 0,
+          "Anti-Elec changes real battle damage only after its unlock level");
+    const auto sleepLandedAtLevel = [&](int level) {
+        DemonManager affinityManager(affinityCatalog);
+        const auto caster = affinityManager.summon("Apsaras", {}, &e);
+        const auto target = affinityManager.summon("Aeros", {}, &e);
+        affinityManager.instances[caster].stats.level = 12;
+        affinityManager.instances[caster].stats.speed = 99;
+        affinityManager.instances[caster].tactic = "manual";
+        affinityManager.instances[target].stats.level = level;
+        affinityManager.instances[target].stats.speed = 1;
+        affinityManager.instances[target].tactic = "manual";
+        TeamBattleController affinityBattle(affinityManager, affinityCatalog,
+            [](quint32 bound) { return bound ? std::min<quint32>(20, bound - 1) : 0; });
+        check(affinityBattle.start({caster}, {target}) &&
+              affinityBattle.currentActor() == caster, "Anti-Mind status battle starts");
+        check(affinityBattle.manualMoves().value("dormina").contains(target),
+              "sleep target is legal before applying Anti-Mind");
+        check(affinityBattle.step(CombatChoice{"dormina", target}).actor == caster,
+              "sleep action is accepted for Anti-Mind integration");
+        for (int frame = 0; frame < 8 && affinityBattle.status(target).isEmpty(); ++frame) {
+            affinityManager.advance(1.2);
+            affinityBattle.advance();
+        }
+        const bool landed = affinityBattle.status(target) == "sleep";
+        affinityBattle.cancel();
+        return landed;
+    };
+    check(sleepLandedAtLevel(13) && !sleepLandedAtLevel(14),
+          "Anti-Mind reduces sleep application after its unlock in real status resolution");
     const auto *marine = c.find("DoomMarine");
     check(marine && marine->stats.hp == 900 && marine->stats.mp == 160 &&
               marine->skills.contains("bfg 9000") && marine->elementalRules["sleep"] == "null",
@@ -401,6 +463,449 @@ int main(int argc, char **argv) {
               (areaManager.instances[areaOne].stats.hp < areaHpOne ||
                areaManager.instances[areaTwo].stats.hp < areaHpTwo),
           "cancel commits already-resolved deferred area damage");
+
+    QTemporaryDir passiveDir;
+    QJsonArray passiveDefinitions;
+    for (const auto &value : c.json()) {
+        auto definition = value.toObject();
+        if (!QSet<QString>{"JackFrost", "Zombieman", "Steve", "BlackFrost", "Dante"}
+                 .contains(definition["id"].toString())) continue;
+        definition["targetHeightPx"] = 100;
+        if (definition["id"] == "JackFrost") {
+            auto skills = definition["skills"].toArray();
+            skills.append("attack all");
+            skills.append("never yield");
+            skills.append("counter");
+            skills.append("drain attack");
+            skills.append("me patra");
+            skills.append("prayer");
+            definition["skills"] = skills;
+            auto details = definition["skillDetails"].toObject();
+            details["attack all"] = QJsonObject{{"effect", "passive"}, {"cost", 0}};
+            details["never yield"] = QJsonObject{{"effect", "passive"}, {"cost", 0}};
+            details["counter"] = QJsonObject{{"effect", "passive"}, {"cost", 0}};
+            details["drain attack"] = QJsonObject{{"effect", "passive"}, {"cost", 0}};
+            details["me patra"] = QJsonObject{{"effect", "cleanse"}, {"target", "allies"},
+                {"statuses", QJsonArray{"bind", "sleep", "panic"}}, {"cost", 12}};
+            details["prayer"] = QJsonObject{{"effect", "heal"}, {"target", "allies"},
+                {"heal", 1.0}, {"restoreMp", 1.0}, {"cleansesAll", true}, {"cost", 50}};
+            definition["skillDetails"] = details;
+        } else if (definition["id"] == "Steve") {
+            auto skills = definition["skills"].toArray();
+            skills.append("test sleep");
+            skills.append("test poison");
+            definition["skills"] = skills;
+            auto details = definition["skillDetails"].toObject();
+            details["test sleep"] = QJsonObject{{"effect", "status"}, {"target", "enemy"},
+                {"status", "sleep"}, {"chance", 100}, {"baseAccuracy", 100}, {"cost", 0}};
+            details["test poison"] = QJsonObject{{"effect", "status"}, {"target", "enemy"},
+                {"status", "poison"}, {"chance", 100}, {"baseAccuracy", 100}, {"cost", 0}};
+            definition["skillDetails"] = details;
+        }
+        passiveDefinitions.append(definition);
+    }
+    const auto passiveCatalogPath = passiveDir.filePath("passives.json");
+    QFile passiveFile(passiveCatalogPath);
+    check(passiveDir.isValid() && passiveFile.open(QIODevice::WriteOnly) &&
+          passiveFile.write(QJsonDocument(passiveDefinitions).toJson()) > 0,
+          "passive integration fixture write");
+    passiveFile.close();
+    DemonCatalog passiveCatalog;
+    const bool passiveCatalogLoaded = passiveCatalog.load(passiveCatalogPath, &e);
+    if (!passiveCatalogLoaded) std::cerr << "passive catalog diagnostic: " << qPrintable(e) << '\n';
+    check(passiveCatalogLoaded, "passive integration catalog load");
+    DemonManager attackAllManager(passiveCatalog);
+    attackAllManager.limit = 3;
+    const auto attackAllActor = attackAllManager.summon("JackFrost", {});
+    const auto attackAllOne = attackAllManager.summon("Zombieman", {});
+    const auto attackAllTwo = attackAllManager.summon("Steve", {});
+    attackAllManager.instances[attackAllActor].stats.speed = 99;
+    attackAllManager.instances[attackAllActor].stats.attack = 999;
+    attackAllManager.instances[attackAllActor].stats.hp -= 10;
+    const int attackAllActorHp = attackAllManager.instances[attackAllActor].stats.hp;
+    attackAllManager.instances[attackAllActor].tactic = "manual";
+    attackAllManager.instances[attackAllOne].stats.speed = 1;
+    attackAllManager.instances[attackAllTwo].stats.speed = 1;
+    TeamBattleController attackAllBattle(attackAllManager, passiveCatalog,
+                                         [](quint32) { return 0u; });
+    check(attackAllBattle.start({attackAllActor}, {attackAllOne, attackAllTwo}) &&
+          attackAllBattle.currentActor() == attackAllActor &&
+          attackAllBattle.manualMoves().value("physical").size() == 2,
+          "Attack All exposes the physical action with every enemy as a target");
+    const int attackAllHpOne = attackAllManager.instances[attackAllOne].stats.hp;
+    const int attackAllHpTwo = attackAllManager.instances[attackAllTwo].stats.hp;
+    check(attackAllBattle.step(CombatChoice{"physical", attackAllOne}).actor == attackAllActor,
+          "Attack All accepts a basic attack action");
+    attackAllManager.advance(1.2);
+    attackAllBattle.advance();
+    check(attackAllManager.instances[attackAllOne].stats.hp < attackAllHpOne &&
+          attackAllManager.instances[attackAllTwo].stats.hp < attackAllHpTwo &&
+          attackAllManager.instances[attackAllActor].stats.hp > attackAllActorHp,
+          "Attack All damages both opponents and Drain Attack restores HP from basic physical hits");
+    attackAllBattle.cancel();
+
+    DemonManager cleanseManager(passiveCatalog);
+    cleanseManager.limit = 4;
+    const auto cleanseActor = cleanseManager.summon("JackFrost", {});
+    const auto cleanseAlly = cleanseManager.summon("Zombieman", {});
+    const auto cleanseFoe = cleanseManager.summon("Steve", {});
+    cleanseManager.instances[cleanseActor].stats.speed = 1;
+    cleanseManager.instances[cleanseActor].tactic = "manual";
+    cleanseManager.instances[cleanseAlly].stats.speed = 1;
+    cleanseManager.instances[cleanseFoe].stats.speed = 99;
+    cleanseManager.instances[cleanseFoe].tactic = "manual";
+    TeamBattleController cleanseBattle(cleanseManager, passiveCatalog,
+                                       [](quint32) { return 99u; });
+    check(cleanseBattle.start({cleanseActor, cleanseAlly}, {cleanseFoe}) &&
+          cleanseBattle.currentActor() == cleanseFoe,
+          "group cleanse integration battle starts with a status attacker");
+    cleanseBattle.step(CombatChoice{"test sleep", cleanseAlly});
+    for (int frame = 0; frame < 8 && cleanseBattle.currentActor() != cleanseActor; ++frame) {
+        cleanseManager.advance(1.2);
+        cleanseBattle.advance();
+    }
+    check(cleanseBattle.status(cleanseAlly) == "sleep" &&
+          cleanseBattle.currentActor() == cleanseActor,
+          "test status move creates sleep before the player cleanse action");
+    check(cleanseBattle.step(CombatChoice{"me patra", cleanseActor}).actor == cleanseActor,
+          "Me Patra group cleanse is accepted");
+    for (int frame = 0; frame < 8 && !cleanseBattle.status(cleanseAlly).isEmpty(); ++frame) {
+        cleanseManager.advance(1.2);
+        cleanseBattle.advance();
+    }
+    check(cleanseBattle.status(cleanseAlly).isEmpty(),
+          "Me Patra removes its documented ailment from every ally");
+    cleanseBattle.cancel();
+
+    DemonManager prayerManager(passiveCatalog);
+    prayerManager.limit = 3;
+    const auto prayerActor = prayerManager.summon("JackFrost", {});
+    const auto prayerAlly = prayerManager.summon("Zombieman", {});
+    const auto prayerFoe = prayerManager.summon("Steve", {});
+    prayerManager.instances[prayerActor].stats.speed = 1;
+    prayerManager.instances[prayerActor].stats.magic = 99;
+    prayerManager.instances[prayerActor].stats.mp = 99;
+    prayerManager.instances[prayerActor].tactic = "manual";
+    prayerManager.instances[prayerAlly].stats.speed = 1;
+    prayerManager.instances[prayerFoe].stats.speed = 99;
+    prayerManager.instances[prayerFoe].tactic = "manual";
+    const auto prayerMax = prayerManager.instances[prayerAlly].effectiveStats(*passiveCatalog.find("Zombieman"));
+    prayerManager.instances[prayerAlly].stats.hp = 1;
+    prayerManager.instances[prayerAlly].stats.mp = 0;
+    TeamBattleController prayerBattle(prayerManager, passiveCatalog,
+                                      [](quint32) { return 99u; });
+    check(prayerBattle.start({prayerActor, prayerAlly}, {prayerFoe}) &&
+          prayerBattle.currentActor() == prayerFoe,
+          "Prayer integration battle starts with a status attacker");
+    prayerBattle.step(CombatChoice{"test sleep", prayerAlly});
+    for (int frame = 0; frame < 8 && prayerBattle.currentActor() != prayerActor; ++frame) {
+        prayerManager.advance(1.2);
+        prayerBattle.advance();
+    }
+    check(prayerBattle.status(prayerAlly) == "sleep" &&
+          prayerBattle.currentActor() == prayerActor,
+          "test status move creates poison before Prayer");
+    check(prayerBattle.step(CombatChoice{"prayer", prayerActor}).actor == prayerActor,
+          "Prayer full heal and cleanse is accepted");
+    for (int frame = 0; frame < 8 && !prayerBattle.status(prayerAlly).isEmpty(); ++frame) {
+        prayerManager.advance(1.2);
+        prayerBattle.advance();
+    }
+    check(prayerManager.instances[prayerAlly].stats.hp == prayerMax.hp &&
+          prayerManager.instances[prayerAlly].stats.mp == prayerMax.mp &&
+          prayerBattle.status(prayerAlly).isEmpty(),
+          "Prayer fully restores ally HP/MP and clears all ailments");
+    prayerBattle.cancel();
+
+    QTemporaryDir stingerDir;
+    QJsonArray stingerDefinitions;
+    for (const auto &id : {QStringLiteral("Dante"), QStringLiteral("Steve")}) {
+        QFile source(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/characters/" + id + ".json");
+        check(source.open(QIODevice::ReadOnly), "open modern Stinger battle definition");
+        auto definition = QJsonDocument::fromJson(source.readAll()).object();
+        definition["targetHeightPx"] = 100;
+        definition["animationClips"] = QJsonObject{};
+        definition["skillAnimations"] = QJsonObject{};
+        if (id == "Dante") {
+            auto skills = definition["skills"].toArray();
+            for (qsizetype i = 0; i < skills.size(); ++i) {
+                auto skill = skills[i].toObject();
+                if (skill["name"] == "stinger") {
+                    skill["unlockLevel"] = 1;
+                    skills[i] = skill;
+                }
+            }
+            definition["skills"] = skills;
+        }
+        stingerDefinitions.append(definition);
+    }
+    const auto stingerCatalogPath = stingerDir.filePath("catalog.json");
+    QFile stingerCatalogFile(stingerCatalogPath);
+    check(stingerDir.isValid() && stingerCatalogFile.open(QIODevice::WriteOnly) &&
+          stingerCatalogFile.write(QJsonDocument(QJsonObject{
+              {"maxLevel", 99}, {"demons", stingerDefinitions}}).toJson()) > 0,
+          "write modern Stinger battle catalog");
+    stingerCatalogFile.close();
+    DemonCatalog stingerCatalog;
+    check(stingerCatalog.load(stingerCatalogPath, &e), "load modern Stinger battle catalog");
+    DemonManager stingerManager(stingerCatalog);
+    const auto stingerDante = stingerManager.summon("Dante", {});
+    const auto stingerTarget = stingerManager.summon("Steve", {});
+    stingerManager.instances[stingerDante].stats.speed = 99;
+    stingerManager.instances[stingerDante].stats.attack = 9999;
+    stingerManager.instances[stingerDante].tactic = "manual";
+    stingerManager.instances[stingerTarget].stats.speed = 1;
+    stingerManager.instances[stingerTarget].tactic = "manual";
+    const int stingerHp = stingerManager.instances[stingerDante].stats.hp;
+    const int stingerTargetHp = stingerManager.instances[stingerTarget].stats.hp;
+    TeamBattleController stingerBattle(stingerManager, stingerCatalog,
+                                       [](quint32) { return 0u; });
+    check(stingerBattle.start({stingerDante}, {stingerTarget}) && stingerBattle.active() &&
+          stingerBattle.currentActor() == stingerDante &&
+          stingerBattle.manualMoves().contains("stinger"),
+          "Dante's documented Stinger is selectable in a real battle");
+    stingerBattle.step(CombatChoice{"stinger", stingerTarget});
+    stingerManager.advance(1.2);
+    stingerBattle.advance();
+    check(stingerManager.instances[stingerDante].stats.hp < stingerHp &&
+          stingerManager.instances[stingerTarget].stats.hp < stingerTargetHp,
+          "Stinger spends its HP cost and damages its selected target");
+    stingerBattle.cancel();
+
+    QTemporaryDir melodyDir;
+    QJsonArray melodyDefinitions;
+    for (const auto &id : {QStringLiteral("Trumpeter"), QStringLiteral("Steve")}) {
+        QFile source(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/characters/" + id + ".json");
+        check(source.open(QIODevice::ReadOnly), "open Trumpeter melody integration definition");
+        auto definition = QJsonDocument::fromJson(source.readAll()).object();
+        definition["targetHeightPx"] = 100;
+        definition["animationClips"] = QJsonObject{};
+        definition["skillAnimations"] = QJsonObject{};
+        if (id == "Trumpeter") {
+            auto skills = definition["skills"].toArray();
+            for (qsizetype i = 0; i < skills.size(); ++i) {
+                auto skill = skills[i].toObject();
+                if (skill["name"] == "holy melody" || skill["name"] == "evil melody") {
+                    skill["unlockLevel"] = 1;
+                    skills[i] = skill;
+                }
+            }
+            definition["skills"] = skills;
+        }
+        melodyDefinitions.append(definition);
+    }
+    const auto melodyCatalogPath = melodyDir.filePath("catalog.json");
+    QFile melodyFile(melodyCatalogPath);
+    check(melodyDir.isValid() && melodyFile.open(QIODevice::WriteOnly) &&
+          melodyFile.write(QJsonDocument(QJsonObject{
+              {"maxLevel", 99}, {"demons", melodyDefinitions}}).toJson()) > 0,
+          "write modern melody battle catalog");
+    melodyFile.close();
+    DemonCatalog melodyCatalog;
+    check(melodyCatalog.load(melodyCatalogPath, &e), "load modern melody battle catalog");
+    DemonManager melodyManager(melodyCatalog);
+    const auto melodyTrumpeter = melodyManager.summon("Trumpeter", {});
+    const auto melodyTarget = melodyManager.summon("Steve", {});
+    melodyManager.instances[melodyTrumpeter].stats.speed = 99;
+    melodyManager.instances[melodyTrumpeter].tactic = "manual";
+    melodyManager.instances[melodyTarget].stats.speed = 1;
+    melodyManager.instances[melodyTarget].stats.hp = 1;
+    TeamBattleController melodyBattle(melodyManager, melodyCatalog,
+                                      [](quint32) { return 0u; });
+    check(melodyBattle.start({melodyTrumpeter}, {melodyTarget}) &&
+          melodyBattle.currentActor() == melodyTrumpeter &&
+          melodyBattle.manualMoves().value("evil melody") == QStringList{melodyTarget},
+          "Evil Melody automatically targets the non-caster with the lowest HP percentage");
+    melodyBattle.step(CombatChoice{"evil melody", melodyTarget});
+    for (int frame = 0; frame < 8 && melodyManager.instances.value(melodyTarget).stats.hp > 0; ++frame) {
+        melodyManager.advance(1.2);
+        melodyBattle.advance();
+    }
+    check(melodyManager.instances.value(melodyTarget).stats.hp == 0,
+          "Evil Melody defeats its selected lowest-ratio target regardless of affinity");
+    melodyBattle.cancel();
+    DemonManager holyMelodyManager(melodyCatalog);
+    const auto holyTrumpeter = holyMelodyManager.summon("Trumpeter", {});
+    const auto holyTarget = holyMelodyManager.summon("Steve", {});
+    holyMelodyManager.instances[holyTrumpeter].stats.speed = 99;
+    holyMelodyManager.instances[holyTrumpeter].tactic = "manual";
+    holyMelodyManager.instances[holyTarget].stats.speed = 1;
+    const auto trumpeterMaximum = holyMelodyManager.instances[holyTrumpeter].effectiveStats(
+        *melodyCatalog.find("Trumpeter"));
+    const auto targetMaximum = holyMelodyManager.instances[holyTarget].effectiveStats(
+        *melodyCatalog.find("Steve"));
+    holyMelodyManager.instances[holyTrumpeter].stats.hp = 1;
+    holyMelodyManager.instances[holyTrumpeter].stats.mp = 1;
+    holyMelodyManager.instances[holyTarget].stats.hp = targetMaximum.hp;
+    TeamBattleController holyMelodyBattle(holyMelodyManager, melodyCatalog,
+                                          [](quint32) { return 0u; });
+    check(holyMelodyBattle.start({holyTrumpeter}, {holyTarget}) &&
+          holyMelodyBattle.currentActor() == holyTrumpeter &&
+          holyMelodyBattle.manualMoves().value("holy melody") == QStringList{holyTrumpeter},
+          "Holy Melody automatically selects the living combatant with the lowest HP percentage");
+    holyMelodyBattle.step(CombatChoice{"holy melody", holyTrumpeter});
+    for (int frame = 0; frame < 8 &&
+         (holyMelodyManager.instances.value(holyTrumpeter).stats.hp < trumpeterMaximum.hp ||
+          holyMelodyManager.instances.value(holyTrumpeter).stats.mp < trumpeterMaximum.mp); ++frame) {
+        holyMelodyManager.advance(1.2);
+        holyMelodyBattle.advance();
+    }
+    check(holyMelodyManager.instances.value(holyTrumpeter).stats.hp == trumpeterMaximum.hp &&
+          holyMelodyManager.instances.value(holyTrumpeter).stats.mp == trumpeterMaximum.mp,
+          "Holy Melody fully restores HP and MP of its selected lowest-ratio combatant");
+    holyMelodyBattle.cancel();
+
+    QTemporaryDir recarmdraDir;
+    QJsonArray recarmdraDefinitions;
+    for (const auto &id : {QStringLiteral("Lakshmi"), QStringLiteral("Steve")}) {
+        QFile source(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/characters/" + id + ".json");
+        check(source.open(QIODevice::ReadOnly), "open Recarmdra integration definition");
+        auto definition = QJsonDocument::fromJson(source.readAll()).object();
+        definition["targetHeightPx"] = 100;
+        definition["animationClips"] = QJsonObject{};
+        definition["skillAnimations"] = QJsonObject{};
+        if (id == "Lakshmi") {
+            auto skills = definition["skills"].toArray();
+            for (qsizetype i = 0; i < skills.size(); ++i) {
+                auto skill = skills[i].toObject();
+                if (skill["name"] == "recarmdra") {
+                    skill["unlockLevel"] = 1;
+                    skills[i] = skill;
+                }
+            }
+            definition["skills"] = skills;
+        }
+        recarmdraDefinitions.append(definition);
+    }
+    const auto recarmdraCatalogPath = recarmdraDir.filePath("catalog.json");
+    QFile recarmdraFile(recarmdraCatalogPath);
+    check(recarmdraDir.isValid() && recarmdraFile.open(QIODevice::WriteOnly) &&
+          recarmdraFile.write(QJsonDocument(QJsonObject{
+              {"maxLevel", 99}, {"demons", recarmdraDefinitions}}).toJson()) > 0,
+          "write modern Recarmdra battle catalog");
+    recarmdraFile.close();
+    DemonCatalog recarmdraCatalog;
+    check(recarmdraCatalog.load(recarmdraCatalogPath, &e), "load modern Recarmdra battle catalog");
+    DemonManager recarmdraManager(recarmdraCatalog);
+    const auto recarmdraCaster = recarmdraManager.summon("Lakshmi", {});
+    const auto recarmdraAlly = recarmdraManager.summon("Steve", {});
+    const auto recarmdraEnemy = recarmdraManager.summon("Steve", {});
+    recarmdraManager.instances[recarmdraCaster].stats.speed = 99;
+    recarmdraManager.instances[recarmdraCaster].tactic = "manual";
+    recarmdraManager.instances[recarmdraAlly].tactic = "manual";
+    recarmdraManager.instances[recarmdraEnemy].tactic = "manual";
+    const auto casterMaximum = recarmdraManager.instances[recarmdraCaster].effectiveStats(
+        *recarmdraCatalog.find("Lakshmi"));
+    const auto allyMaximum = recarmdraManager.instances[recarmdraAlly].effectiveStats(
+        *recarmdraCatalog.find("Steve"));
+    recarmdraManager.instances[recarmdraCaster].stats.hp = 1;
+    recarmdraManager.instances[recarmdraCaster].stats.mp = 0;
+    recarmdraManager.instances[recarmdraAlly].stats.hp = 1;
+    recarmdraManager.instances[recarmdraAlly].stats.mp = 0;
+    TeamBattleController recarmdraBattle(recarmdraManager, recarmdraCatalog,
+                                         [](quint32) { return 0u; });
+    check(recarmdraBattle.start({recarmdraCaster, recarmdraAlly}, {recarmdraEnemy}) &&
+          recarmdraBattle.currentActor() == recarmdraCaster &&
+          recarmdraBattle.manualMoves().contains("recarmdra"),
+          "Recarmdra is selectable when another ally can benefit from its sacrifice");
+    recarmdraBattle.step(CombatChoice{"recarmdra", recarmdraCaster});
+    for (int frame = 0; frame < 8 &&
+         (recarmdraManager.instances.value(recarmdraAlly).stats.hp < allyMaximum.hp ||
+          recarmdraManager.instances.value(recarmdraCaster).stats.hp > 0); ++frame) {
+        recarmdraManager.advance(1.2);
+        recarmdraBattle.advance();
+    }
+    check(recarmdraManager.instances.value(recarmdraCaster).stats.hp == 0 &&
+          recarmdraManager.instances.value(recarmdraAlly).stats.hp == allyMaximum.hp &&
+          recarmdraManager.instances.value(recarmdraAlly).stats.mp == allyMaximum.mp &&
+          casterMaximum.hp > 1,
+          "Recarmdra fully restores allied HP/MP and consumes its user");
+    recarmdraBattle.cancel();
+
+    QTemporaryDir thunderclapDir;
+    QJsonArray thunderclapDefinitions;
+    for (const auto &id : {QStringLiteral("Scathach"), QStringLiteral("Steve")}) {
+        QFile source(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/characters/" + id + ".json");
+        check(source.open(QIODevice::ReadOnly), "open Thunderclap integration definition");
+        auto definition = QJsonDocument::fromJson(source.readAll()).object();
+        definition["targetHeightPx"] = 100;
+        definition["animationClips"] = QJsonObject{};
+        definition["skillAnimations"] = QJsonObject{};
+        if (id == "Scathach") {
+            auto skills = definition["skills"].toArray();
+            for (qsizetype i = 0; i < skills.size(); ++i) {
+                auto skill = skills[i].toObject();
+                if (skill["name"] == "thunderclap") {
+                    skill["unlockLevel"] = 1;
+                    skills[i] = skill;
+                }
+            }
+            definition["skills"] = skills;
+        } else {
+            auto affinities = definition["affinities"].toObject();
+            affinities["light"] = "normal";
+            definition["affinities"] = affinities;
+        }
+        thunderclapDefinitions.append(definition);
+    }
+    const auto thunderclapCatalogPath = thunderclapDir.filePath("catalog.json");
+    QFile thunderclapFile(thunderclapCatalogPath);
+    check(thunderclapDir.isValid() && thunderclapFile.open(QIODevice::WriteOnly) &&
+          thunderclapFile.write(QJsonDocument(QJsonObject{
+              {"maxLevel", 99}, {"demons", thunderclapDefinitions}}).toJson()) > 0,
+          "write modern Thunderclap battle catalog");
+    thunderclapFile.close();
+    DemonCatalog thunderclapCatalog;
+    check(thunderclapCatalog.load(thunderclapCatalogPath, &e), "load modern Thunderclap battle catalog");
+    DemonManager thunderclapManager(thunderclapCatalog);
+    const auto thunderclapCaster = thunderclapManager.summon("Scathach", {});
+    const auto thunderclapTarget = thunderclapManager.summon("Steve", {});
+    thunderclapManager.instances[thunderclapCaster].stats.speed = 99;
+    thunderclapManager.instances[thunderclapCaster].tactic = "manual";
+    thunderclapManager.instances[thunderclapTarget].stats.speed = 1;
+    thunderclapManager.instances[thunderclapTarget].tactic = "manual";
+    const int thunderclapHp = thunderclapManager.instances[thunderclapTarget].stats.hp;
+    const int thunderclapExpected = simulation::currentHpPercentageDamage(thunderclapHp, 50);
+    TeamBattleController thunderclapBattle(thunderclapManager, thunderclapCatalog,
+                                           [](quint32) { return 0u; });
+    check(thunderclapBattle.start({thunderclapCaster}, {thunderclapTarget}) &&
+          thunderclapBattle.currentActor() == thunderclapCaster &&
+          thunderclapBattle.manualMoves().value("thunderclap") == QStringList{thunderclapTarget},
+          "Thunderclap is selectable against a valid single target");
+    thunderclapBattle.step(CombatChoice{"thunderclap", thunderclapTarget});
+    for (int frame = 0; frame < 8 &&
+         thunderclapManager.instances.value(thunderclapTarget).stats.hp == thunderclapHp; ++frame) {
+        thunderclapManager.advance(1.2);
+        thunderclapBattle.advance();
+    }
+    check(thunderclapManager.instances.value(thunderclapTarget).stats.hp == thunderclapHp - thunderclapExpected,
+          "Thunderclap removes half the target's current HP in a real battle");
+    thunderclapBattle.cancel();
+
+    DemonManager endureManager(passiveCatalog);
+    const auto endureUnit = endureManager.summon("JackFrost", {});
+    const auto lethalAttacker = endureManager.summon("BlackFrost", {});
+    const int lethalAttackerHp = endureManager.instances[lethalAttacker].stats.hp;
+    endureManager.instances[endureUnit].stats.hp = 10;
+    endureManager.instances[endureUnit].stats.speed = 1;
+    endureManager.instances[endureUnit].tactic = "manual";
+    endureManager.instances[lethalAttacker].stats.speed = 99;
+    endureManager.instances[lethalAttacker].stats.attack = 999;
+    endureManager.instances[lethalAttacker].tactic = "manual";
+    TeamBattleController endureBattle(endureManager, passiveCatalog,
+                                      [](quint32) { return 0u; });
+    check(endureBattle.start({endureUnit}, {lethalAttacker}) &&
+          endureBattle.currentActor() == lethalAttacker,
+          "Never Yield lethal integration battle starts with the attacker");
+    check(endureBattle.step(CombatChoice{"physical", endureUnit}).actor == lethalAttacker,
+          "lethal physical attack is accepted");
+    endureManager.advance(1.2);
+    endureBattle.advance();
+    check(endureManager.instances[endureUnit].stats.hp == 1 && endureBattle.active(),
+          "Never Yield keeps a lethally hit unit at one HP in the real controller");
+    check(endureManager.instances[lethalAttacker].stats.hp < lethalAttackerHp,
+          "Counter retaliates against a physical hit at the source 50 percent threshold");
+    endureBattle.cancel();
 
     QFile pierceSource(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/legacy-test-fixture.json");
     check(pierceSource.open(QIODevice::ReadOnly), "pierce fixture open");
@@ -822,6 +1327,38 @@ int main(int argc, char **argv) {
     check(levelAdjustedManager.instances.value(defeatedWatchfulReserve).experience == defeatedReserveStartXp &&
               levelAdjustedManager.instances.value(enemyOwnedReserve).experience == enemyReserveStartXp,
           "defeated or enemy-owned Watchful instances receive no reserve XP");
+    DemonManager lifeAidManager(levelAdjustedCatalog);
+    const auto lifeAidActor = lifeAidManager.summon("Dakini", {});
+    const auto manaAidActor = lifeAidManager.summon("Scathach", {});
+    const auto lifeAidEnemy = lifeAidManager.summon("Slime", {});
+    const auto *lifeAidDefinition = levelAdjustedCatalog.find("Dakini");
+    const auto *manaAidDefinition = levelAdjustedCatalog.find("Scathach");
+    auto &lifeAidUnit = lifeAidManager.instances[lifeAidActor];
+    auto &manaAidUnit = lifeAidManager.instances[manaAidActor];
+    lifeAidUnit.stats.speed = 99;
+    lifeAidUnit.stats.attack = 99;
+    lifeAidUnit.stats.hp = 1;
+    lifeAidUnit.tactic = "manual";
+    manaAidUnit.stats.level = 99;
+    manaAidUnit.stats.mp = 1;
+    lifeAidManager.instances[lifeAidEnemy].stats.speed = 1;
+    lifeAidManager.instances[lifeAidEnemy].stats.hp = 1;
+    const int lifeAidMaximum = lifeAidUnit.maxHp(*lifeAidDefinition);
+    const int manaAidMaximum = manaAidUnit.maxMp(*manaAidDefinition);
+    TeamBattleController lifeAidBattle(lifeAidManager, levelAdjustedCatalog, [](quint32) { return 0u; });
+    check(lifeAidBattle.start({lifeAidActor, manaAidActor}, {lifeAidEnemy}, &e),
+          "Life Aid fixture starts a valid battle");
+    check(lifeAidBattle.currentActor() == lifeAidActor, "Life Aid fixture selects its actor");
+    check(lifeAidBattle.step(CombatChoice{"physical", lifeAidEnemy}).actor == lifeAidActor,
+          "Life Aid fixture completes a real attack");
+    for (int i = 0; i < 30 && (lifeAidBattle.active() || lifeAidBattle.busy()); ++i) {
+        lifeAidManager.advance(2.5);
+        lifeAidBattle.advance();
+    }
+    check(!lifeAidBattle.active() && lifeAidUnit.stats.hp == std::min(lifeAidMaximum, 1 + lifeAidMaximum / 10),
+          "Life Aid restores one tenth of max HP after victory");
+    check(manaAidUnit.stats.mp == std::min(manaAidMaximum, 1 + manaAidMaximum / 10),
+          "Mana Aid restores one tenth of max MP after victory");
     DemonManager lossManager(c);
     const auto fallenWinner = lossManager.summon("Slime", {});
     const auto enemyWinner = lossManager.summon("Slime", {});

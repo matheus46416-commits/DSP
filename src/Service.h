@@ -80,6 +80,7 @@ class Service : public QObject {
     int protagonistLevel() const;
     QString protagonistInstanceId() const;
     bool initializeCampaign(QString *error = nullptr);
+    bool ensureStarterPixie(QString *error = nullptr);
     void captureCampaignCheckpoint(const QString &boss);
     bool restoreCampaignCheckpoint(QString *error = nullptr);
     bool protagonistWasDefeated() const;

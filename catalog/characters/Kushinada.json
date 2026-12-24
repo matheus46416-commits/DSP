@@ -89,8 +89,9 @@
       "target": "enemies"
     },
     "paraladi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["shock"],
       "cost": 5
     },
     "lucky find": {

@@ -72,8 +72,9 @@
       "cost": 5
     },
     "posumudi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["poison"],
       "cost": 5
     },
     "zan": {
@@ -116,7 +117,6 @@
     },
     "null nerve": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

@@ -68,8 +68,9 @@
       "cost": 8
     },
     "mutudi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["mute"],
       "cost": 5
     },
     "hell thrust": {
@@ -92,8 +93,9 @@
       "cost": 0
     },
     "paraladi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["shock"],
       "cost": 5
     },
     "mabufula": {

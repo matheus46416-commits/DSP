@@ -55,8 +55,12 @@
       "physical": true
     },
     "evil gaze": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "curse",
+      "target": "enemy",
+      "baseAccuracy": 35,
+      "leaveHp": 1,
+      "ignoreResistance": true,
       "cost": 8
     },
     "stun claw": {
@@ -93,7 +97,6 @@
     },
     "null elec": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

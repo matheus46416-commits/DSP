@@ -59,13 +59,16 @@
       "physical": true
     },
     "thunderclap": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemy",
+      "power": 1.0,
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
       "cost": 12
     },
     "attack all": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "prominence": {
@@ -77,7 +80,6 @@
     },
     "fire boost": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "detain": {
@@ -87,7 +89,6 @@
     },
     "endure": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "hassohappa": {

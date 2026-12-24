@@ -1,6 +1,7 @@
 #include "Core.h"
 #include <QCoreApplication>
 #include <QRandomGenerator>
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <iostream>
@@ -74,6 +75,37 @@ int main(int argc, char **argv) {
         const auto attackOnly = ai.choose(attackBattle, supportActor);
         ok &= check(attackOnly.skill != "dia",
                     "attack tactic rejects healing actions even when support skill is unlocked");
+
+        dsp::DemonManager enemyManager(catalog);
+        const auto player = enemyManager.summon("JackFrost", {});
+        const auto enemy = enemyManager.summon("Pixie", {});
+        enemyManager.instances[enemy].stats.level = 99;
+        enemyManager.instances[enemy].stats.hp = std::max(1,
+            enemyManager.instances[enemy].maxHp(*catalog.find("Pixie")) / 5);
+        quint32 enemyRngState = 0xC0FFEEu;
+        dsp::TeamBattleController enemyBattle(enemyManager, catalog, [&enemyRngState](quint32 bound) {
+            enemyRngState = enemyRngState * 1664525u + 1013904223u;
+            return bound > 1 ? enemyRngState % bound : 0u;
+        });
+        ok &= check(enemyBattle.start({player}, {enemy}, &error),
+                    "common-enemy AI battle starts");
+        const auto enemyChoice = ai.choose(enemyBattle, enemy);
+        ok &= check(!enemyChoice.skill.isEmpty() && enemyChoice.skill != "pass" &&
+                    enemyChoice.target == player,
+                    "common enemy chooses an affordable action against a living opponent");
+        const auto *enemyDefinition = catalog.find("Pixie");
+        ok &= check(enemyDefinition &&
+                    (enemyChoice.skill == "physical" || enemyDefinition->skillUnlocked(enemyChoice.skill, 99)),
+                    "common-enemy choice comes from its own unlocked repertoire");
+        int healingChoices = enemyChoice.skill == "dia" && enemyChoice.target == enemy ? 1 : 0;
+        constexpr int roleSamples = 128;
+        for (int i = 1; i < roleSamples; ++i) {
+            const auto choice = ai.choose(enemyBattle, enemy);
+            if (choice.skill == "dia" && choice.target == enemy)
+                ++healingChoices;
+        }
+        ok &= check(healingChoices > 0,
+                    "common enemy includes affordable self-heal in weighted choices at critical HP");
     } else {
         ok = false;
     }

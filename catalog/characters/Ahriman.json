@@ -1,7 +1,7 @@
 {
   "minLevel": 99,
   "baseStats": {
-    "hp": 18000,
+    "hp": 10000,
     "sp": 6000,
     "str": 40,
     "mag": 40,
@@ -23,6 +23,62 @@
     {
       "name": "physical",
       "unlockLevel": 99
+    },
+    {
+      "name": "agidyne",
+      "unlockLevel": 99
+    },
+    {
+      "name": "maragidyne",
+      "unlockLevel": 99
+    },
+    {
+      "name": "bufudyne",
+      "unlockLevel": 99
+    },
+    {
+      "name": "mabufudyne",
+      "unlockLevel": 99
+    },
+    {
+      "name": "ziodyne",
+      "unlockLevel": 99
+    },
+    {
+      "name": "maziodyne",
+      "unlockLevel": 99
+    },
+    {
+      "name": "zandyne",
+      "unlockLevel": 99
+    },
+    {
+      "name": "mazandyne",
+      "unlockLevel": 99
+    },
+    {
+      "name": "megidolaon",
+      "unlockLevel": 99
+    },
+    {
+      "name": "dekunda",
+      "unlockLevel": 99
+    },
+    {
+      "name": "dekaja",
+      "unlockLevel": 99
+    },
+    {
+      "name": "hell's call",
+      "unlockLevel": 99
+    },
+    {
+      "name": "apocalypse",
+      "unlockLevel": 99
+    },
+    {
+      "name": "tentacle",
+      "unlockLevel": 99
     }
   ],
   "skillDetails": {
@@ -32,6 +88,115 @@
       "cost": 0,
       "target": "enemy",
       "physical": true
+    },
+    "agidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "maragidyne": {
+      "element": "fire",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "bufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "freeze",
+      "chance": 30
+    },
+    "mabufudyne": {
+      "element": "ice",
+      "power": 2.1,
+      "cost": 25,
+      "target": "enemies",
+      "status": "freeze",
+      "chance": 15
+    },
+    "ziodyne": {
+      "element": "elec",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy",
+      "status": "shock",
+      "chance": 30
+    },
+    "maziodyne": {
+      "element": "elec",
+      "effect": "damage",
+      "power": 1.8333,
+      "target": "enemies",
+      "physical": false,
+      "baseAccuracy": 100,
+      "status": "shock",
+      "chance": 15,
+      "cost": 25
+    },
+    "zandyne": {
+      "element": "force",
+      "power": 2.1,
+      "cost": 10,
+      "target": "enemy"
+    },
+    "mazandyne": {
+      "element": "force",
+      "power": 2,
+      "cost": 25,
+      "target": "enemies"
+    },
+    "megidolaon": {
+      "element": "almighty",
+      "power": 2.7,
+      "cost": 50,
+      "target": "enemies",
+      "bossPhase": 1
+    },
+    "dekunda": {
+      "effect": "clearNegative",
+      "target": "allies",
+      "cost": 10,
+      "bossPhase": 1
+    },
+    "dekaja": {
+      "effect": "clearPositive",
+      "target": "enemies",
+      "cost": 10,
+      "bossPhase": 1
+    },
+    "hell's call": {
+      "effect": "death",
+      "element": "almighty",
+      "target": "enemy",
+      "baseAccuracy": 100,
+      "deathChance": 100,
+      "deathIgnoresAffinity": true,
+      "cost": 1
+    },
+    "apocalypse": {
+      "effect": "damage",
+      "element": "almighty",
+      "power": 2.04,
+      "cost": 20,
+      "target": "enemies",
+      "baseAccuracy": 100,
+      "physical": false,
+      "bossPhase": 1
+    },
+    "tentacle": {
+      "effect": "damage",
+      "element": "physical",
+      "power": 1.8,
+      "cost": 0,
+      "target": "enemies",
+      "baseAccuracy": 70,
+      "baseCritical": 30,
+      "physical": true,
+      "hpPercent": 30,
+      "bossPhase": 1
     }
   },
   "id": "Ahriman",
@@ -61,7 +226,21 @@
     "special_attack": "b04"
   },
   "skillAnimations": {
-    "physical": "attack"
+    "physical": "attack",
+    "agidyne": "special_attack",
+    "maragidyne": "special_attack",
+    "bufudyne": "special_attack",
+    "mabufudyne": "special_attack",
+    "ziodyne": "special_attack",
+    "maziodyne": "special_attack",
+    "zandyne": "special_attack",
+    "mazandyne": "special_attack",
+    "megidolaon": "special_attack",
+    "dekunda": "special_attack",
+    "dekaja": "special_attack",
+    "hell's call": "special_attack",
+    "apocalypse": "special_attack",
+    "tentacle": "special_attack"
   },
   "renderSize": 2.4,
   "viewportScale": 1.25,

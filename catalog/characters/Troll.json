@@ -62,8 +62,9 @@
       "cost": 0
     },
     "mutudi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["mute"],
       "cost": 5
     },
     "mabufula": {
@@ -85,7 +86,6 @@
     },
     "life gain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "lightoma": {

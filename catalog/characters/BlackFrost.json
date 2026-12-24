@@ -97,17 +97,14 @@
     },
     "null curse": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "null nerve": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "null mind": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

@@ -97,8 +97,12 @@
       "cost": 0
     },
     "holy wrath": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "damage",
+      "element": "light",
+      "target": "enemies",
+      "baseAccuracy": 85,
+      "hpDamagePercent": 50,
+      "ignoreResistance": true,
       "cost": 36
     },
     "fog breath": {
@@ -117,7 +121,6 @@
     },
     "mana surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

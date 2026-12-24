@@ -100,12 +100,14 @@
     },
     "mana surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "prayer": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "heal",
+      "target": "allies",
+      "heal": 1.0,
+      "restoreMp": 1.0,
+      "cleansesAll": true,
       "cost": 50
     }
   },

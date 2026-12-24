@@ -432,6 +432,19 @@ static bool protagonistFlyVisible(const QJsonObject &d) {
     }
     return true;
 }
+static int renderedBodyHeight(const QJsonObject &d) {
+    OverlayWidget widget;
+    widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
+        float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),
+        float(d["size"].toDouble(1.)),d["targetHeightPx"].toInt());
+    widget.setVisualSettings(d["visual"].toObject());
+    widget.setEffects(false);
+    widget.setProperty("previewTimeMs",2400);
+    widget.show();
+    for(int n=0;n<4;++n) { QApplication::processEvents(); widget.grabFramebuffer(); }
+    return widget.rendererReady() ? alphaBounds(widget.grabFramebuffer()).height() : 0;
+}
 #ifdef Q_OS_LINUX
 // Reproduce the reported 2D/3D flicker across several simultaneously visible
 // contexts, then enlarge and restore each canvas without changing the pose.
@@ -575,7 +588,21 @@ static bool actualNocturnePresentation() {
                 !directionalVitals(QJsonDocument::fromJson(definition.readAll()).object()))return false;
         }
         QFile file(catalog+"characters/ProtagonistMosca.json");
-        if(file.exists() && (!file.open(QIODevice::ReadOnly) || !protagonistFlyVisible(QJsonDocument::fromJson(file.readAll()).object()))) return false;
+        if(file.exists()) {
+            if(!file.open(QIODevice::ReadOnly)) return false;
+            const auto fly = QJsonDocument::fromJson(file.readAll()).object();
+            if(!protagonistFlyVisible(fly)) return false;
+            QFile pixieFile(catalog+"characters/Pixie.json");
+            if(!pixieFile.open(QIODevice::ReadOnly)) return false;
+            const auto pixie = QJsonDocument::fromJson(pixieFile.readAll()).object();
+            const int flyHeight = renderedBodyHeight(fly);
+            const int pixieHeight = renderedBodyHeight(pixie);
+            if(flyHeight <= 0 || pixieHeight <= 0 || flyHeight >= pixieHeight) {
+                std::fprintf(stderr,"Mosquito rendered height %d is not below Pixie height %d\n",
+                             flyHeight,pixieHeight);
+                return false;
+            }
+        }
     }
     return true;
 }

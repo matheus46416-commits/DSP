@@ -48,17 +48,18 @@
     },
     "drain attack": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "phys drain": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "recarmdra": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "heal",
+      "target": "allies",
+      "heal": 1.0,
+      "restoreMp": 1.0,
+      "sacrifice": true,
       "cost": 0
     },
     "hades blast": {

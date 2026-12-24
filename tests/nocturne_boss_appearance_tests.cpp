@@ -25,8 +25,11 @@ int main(int argc, char **argv) {
           "first Dante boss appearance uses guide vitals");
     check(danteLater && danteLater->hp == 5000 && danteLater->mp == 3000,
           "later Dante boss appearance has its separate HP profile");
+    const auto matador = bossAppearanceVitals("Matador", 0);
+    check(matador && matador->hp == 1000 && matador->mp == 500,
+          "Matador appearance uses encounter-guide vitals");
     check(!bossAppearanceVitals("Thor", 2) && !bossAppearanceVitals("Dante", -1) &&
-              !bossAppearanceVitals("Matador", 0),
+              !bossAppearanceVitals("Matador", 1) && !bossAppearanceVitals("TestCrossover", 0),
           "unknown and invalid appearance indices preserve catalog defaults");
     return 0;
 }

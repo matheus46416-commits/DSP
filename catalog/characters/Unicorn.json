@@ -108,8 +108,9 @@
       "cost": 15
     },
     "me patra": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "allies",
+      "statuses": ["bind", "sleep", "panic"],
       "cost": 12
     },
     "diarama": {

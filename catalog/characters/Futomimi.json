@@ -92,17 +92,14 @@
     },
     "might": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "life surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     },
     "mana surge": {
       "effect": "passive",
-      "nocturneUnsupported": true,
       "cost": 0
     }
   },

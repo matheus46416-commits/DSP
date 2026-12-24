@@ -74,13 +74,15 @@
       "cost": 0
     },
     "posumudi": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "ally",
+      "statuses": ["poison"],
       "cost": 5
     },
     "me patra": {
-      "effect": "passive",
-      "nocturneUnsupported": true,
+      "effect": "cleanse",
+      "target": "allies",
+      "statuses": ["bind", "sleep", "panic"],
       "cost": 12
     },
     "recarm": {
