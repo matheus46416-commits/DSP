@@ -6,6 +6,8 @@
 - [x] Acrescentar verificações de equipe inicial e restauração ao teste de campanha existente, preservando suas verificações anteriores.
 - [ ] Executar `battle-campaign-protagonist` em sessão gráfica funcional e validar startup/rollback. `campaign-starter-headless` valida a inicialização sem GL; a regressão desktop completa ainda depende de display/OpenGL.
 - [ ] Continuar a auditoria da IA comum (Fase I) e as demais fases corretivas sem alegar validação da integração pendente.
+- [x] Corrigir registro de inimigos comuns derrotados no compêndio: ledger persistente, apenas em vitória, sem bypass de nível, rollback/persistência via checkpoint e migração legada; teste aditivo `common-enemy-compendium`.
+- [ ] Completar a validação integral pendente da Fase L; esta correção não fecha a fase nem demonstra a campanha completa.
 
 Roadmap baseado no brief do usuário e nos pontos de entrada realmente verificados. Não pressupõe que um campo JSON esteja ativo no runtime sem rastrear o uso. Nenhum procedimento de engenharia reversa novo será feito. As fontes fornecidas são primárias para regras gerais; engenharia reversa já existente complementa principalmente IA.
 

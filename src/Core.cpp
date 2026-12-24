@@ -792,7 +792,9 @@ QJsonObject DemonInstance::json() const {
 }
 ConfigurationManager::ConfigurationManager(QString file) : file_(std::move(file)) {
     values = {{"restore", false},
-              {"herobrineSightings", 0}, {"bossUnlocks", QJsonArray{}}, {"bossStreaks", QJsonObject{}}, {"bossWins", QJsonObject{}},
+              {"herobrineSightings", 0}, {"bossUnlocks", QJsonArray{}},
+              {"commonEnemyUnlocks", QJsonArray{}}, {"legacyCommonEnemyUnlocks", false},
+              {"bossStreaks", QJsonObject{}}, {"bossWins", QJsonObject{}},
               {"checkpoint", QJsonObject{}}, {"checkpointBoss", QString{}},
               {"starterPixieGranted", false},
               {"limit", 8},
@@ -829,6 +831,10 @@ bool ConfigurationManager::load(QString *error) {
         return fail(error, "Configuração corrompida; arquivo preservado");
     const auto original = values; // Merge using a stable object.
     auto o = doc.object();
+    // Saves created before the common-enemy compendium ledger used a level
+    // gate after a boss checkpoint. Preserve that access for those saves only.
+    if (!o.contains("commonEnemyUnlocks") && !o.value("checkpointBoss").toString().isEmpty())
+        o.insert("legacyCommonEnemyUnlocks", true);
     if (!o.contains("allowDesktopActions") && o["creeperMinimize"].isBool())
         o.insert("allowDesktopActions", o.value("creeperMinimize"));
     // value() does not insert a null entry when a partial configuration omits this key.

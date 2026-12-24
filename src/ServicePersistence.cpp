@@ -55,6 +55,8 @@ void Service::captureCampaignCheckpoint(const QString &boss) {
         {"instances", roster},
         {"bossWins", config.values["bossWins"]},
         {"bossUnlocks", config.values["bossUnlocks"]},
+        {"commonEnemyUnlocks", config.values["commonEnemyUnlocks"]},
+        {"legacyCommonEnemyUnlocks", config.values["legacyCommonEnemyUnlocks"]},
         {"boss", boss},
         {"campaignStage", stage}};
     config.values["checkpointBoss"] = boss;
@@ -87,6 +89,11 @@ bool Service::restoreCampaignCheckpoint(QString *error) {
         ? checkpoint["bossWins"] : QJsonObject{};
     config.values["bossUnlocks"] = checkpoint["bossUnlocks"].isArray()
         ? checkpoint["bossUnlocks"] : QJsonArray{};
+    config.values["commonEnemyUnlocks"] = checkpoint["commonEnemyUnlocks"].isArray()
+        ? checkpoint["commonEnemyUnlocks"] : QJsonArray{};
+    config.values["legacyCommonEnemyUnlocks"] = checkpoint.contains("legacyCommonEnemyUnlocks")
+        ? checkpoint["legacyCommonEnemyUnlocks"].toBool()
+        : config.values["legacyCommonEnemyUnlocks"].toBool();
     config.values["checkpointBoss"] = checkpoint["boss"].toString();
     const int storedStage = checkpoint.value("campaignStage").toInt(-1);
     const int migratedStage = storedStage >= 0 && storedStage <= 7
@@ -151,6 +158,8 @@ bool Service::initializeCampaign(QString *error) {
             manager.instances.clear();
             config.values["bossWins"] = QJsonObject{};
             config.values["bossUnlocks"] = QJsonArray{};
+            config.values["commonEnemyUnlocks"] = QJsonArray{};
+            config.values["legacyCommonEnemyUnlocks"] = false;
             config.values["bossStreaks"] = QJsonObject{};
             config.values["checkpoint"] = QJsonObject{};
             config.values["checkpointBoss"] = QString{};

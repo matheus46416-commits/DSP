@@ -232,6 +232,50 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         qunsetenv("DSP_BENCHMARK_ALLOW_OVERLAP");
     }
     Service s;
+    if (test == "common-enemy-compendium") {
+        QString startupError;
+        const auto catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
+        check(s.catalog.load(catalogPath, &startupError), qPrintable(startupError));
+        s.manager.limit = s.config.values.value("limit").toInt(8);
+        check(s.initializeCampaign(&startupError), qPrintable(startupError));
+        check(!s.availableSpecies().contains("Steve"),
+              "ordinary enemies remain locked before a common-enemy victory");
+        const auto steve = s.manager.summon("Steve", QPoint(400, 120));
+        check(!steve.isEmpty(), "test creates a common enemy instance");
+        s.manager.instances[steve].playerOwned = false;
+        s.manager.instances[steve].stats.hp = 0;
+        s.recordCommonEnemyDefeats({steve}, false);
+        check(!s.config.values["commonEnemyUnlocks"].toArray().contains("Steve"),
+              "a loss or draw does not register the common enemy");
+        s.recordCommonEnemyDefeats({steve}, true);
+        check(s.config.values["commonEnemyUnlocks"].toArray().contains("Steve"),
+              "a defeated common enemy is persisted in the compendium ledger");
+        check(s.availableSpecies().contains("Steve"),
+              "a defeated, level-eligible enemy becomes available in the catalog");
+        s.recordCommonEnemyDefeats({steve}, true);
+        const auto commonUnlocks = s.config.values["commonEnemyUnlocks"].toArray();
+        int steveEntries = 0;
+        for (const auto &entry : commonUnlocks) steveEntries += entry.toString() == "Steve";
+        check(steveEntries == 1,
+              "repeat victories do not duplicate a compendium entry");
+        check(!s.availableSpecies().contains("Dionysus"),
+              "a common victory does not bypass the protagonist level gate");
+        check(s.restoreCampaignCheckpoint(&startupError), qPrintable(startupError));
+        check(!s.availableSpecies().contains("Steve"),
+              "restoring the previous checkpoint rolls back later common unlocks");
+        const auto persistedSteve = s.manager.summon("Steve", QPoint(400, 120));
+        check(!persistedSteve.isEmpty(), "test recreates a common enemy for a later checkpoint");
+        s.manager.instances[persistedSteve].playerOwned = false;
+        s.manager.instances[persistedSteve].stats.hp = 0;
+        s.recordCommonEnemyDefeats({persistedSteve}, true);
+        s.captureCampaignCheckpoint("Thor");
+        s.config.values["commonEnemyUnlocks"] = QJsonArray{};
+        check(s.restoreCampaignCheckpoint(&startupError), qPrintable(startupError));
+        check(s.availableSpecies().contains("Steve"),
+              "a later boss checkpoint preserves previously registered common species");
+        std::cout << "Common enemy compendium regression passed\n";
+        return 0;
+    }
     if (test == "campaign-starter-headless") {
         QString startupError;
         const auto catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";

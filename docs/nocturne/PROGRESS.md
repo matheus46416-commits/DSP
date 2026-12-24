@@ -3,6 +3,13 @@
 ## Estado
 - Última fase corretiva concluída: revisão E dos atributos iniciais do Demi-Fiend. Fases I–K já estavam concluídas no escopo sustentado pelas referências/testes; Fase L está em andamento.
 
+### Correção de desbloqueio do compêndio (Fase L, 2026-12-24)
+- Causa confirmada: encontros comuns atualizavam streaks, mas não gravavam espécie no ledger do compêndio; o fluxo existente de `recordBossWin` cobria somente chefes. Assim, uma vitória comum não produzia desbloqueio próprio.
+- `finishBossProgress()` agora registra espécies comuns derrotadas apenas quando Time A vence. O ledger `commonEnemyUnlocks` é persistido pela configuração e junto dos checkpoints. Repetições não duplicam; derrota/empate não registram; bosses e modelos não combatíveis são filtrados; o gate de nível continua aplicado.
+- Ao voltar a checkpoint anterior, registros posteriores são revertidos. Um checkpoint subsequente conserva os registros já conquistados. Saves antigos com checkpoint de chefe e sem o ledger mantêm a política anterior por nível (migração compatível).
+- Teste aditivo `common-enemy-compendium` verifica vitória, loss/draw sem registro, idempotência, nível alto ainda bloqueado, rollback e persistência em checkpoint. `campaign-starter-headless` permanece preservado.
+- `cmake --build build-linux -j"$(nproc)"` passou (120 passos). `ctest --test-dir build-linux --output-on-failure -R '^(campaign-starter-headless|common-enemy-compendium|battle-campaign-protagonist)$'` executou 3: os dois casos headless passaram, e `battle-campaign-protagonist` abortou antes do teste por não conseguir conectar ao display `:0.0` (`qt.qpa.xcb`). Nenhum caso foi omitido; a integração desktop permanece sem validação neste ambiente. `git diff --check` passou para os arquivos da tarefa. Fase L continua aberta.
+
 ### Fase K — correção do raio e flash localizado (concluída, 2026-12-24)
 - Histórico de `f8924fc` confirma que `drawBattleBolt` entrou na composição compartilhada antes das imagens das personagens. A ordem de desenho deixava o último trecho do raio atrás da camada do alvo, justificando a correção localizada; não houve restauração integral de arquivo antigo.
 - `drawBattleBoltContact` preserva a aproximação do raio e redesenha o trecho limitado pela máscara alfa/contorno do corpo após a personagem. O flash branco de 36 ms alterna em pulsos ao longo do impacto; o clipping é por personagem, sem flash de tela inteira. A mesma policy atende camada nativa e composição compartilhada.

@@ -74,6 +74,7 @@ class Service : public QObject {
     QStringList nextBossTeam() const;
     QStringList temporaryBossIds() const;
     void recordBossWin(const QString &id);
+    void recordCommonEnemyDefeats(const QStringList &enemyIds, bool playerVictory);
     QStringList availableSpecies() const;
     QStringList unlockedArenaBosses() const;
     void finishBossProgress();

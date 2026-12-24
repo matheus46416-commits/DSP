@@ -394,6 +394,11 @@ add_test(NAME campaign-starter-headless
 set_tests_properties(campaign-starter-headless PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
     LABELS "campaign;nocturne")
+add_test(NAME common-enemy-compendium
+    COMMAND dsp-desktop-tests --presentation-regression common-enemy-compendium)
+set_tests_properties(common-enemy-compendium PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
+    LABELS "campaign;nocturne")
 
 add_test(NAME herobrine-visibility-recovery
     COMMAND dsp-desktop-tests --presentation-regression herobrine-visibility)

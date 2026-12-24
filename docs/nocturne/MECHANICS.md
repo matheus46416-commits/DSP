@@ -49,6 +49,13 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 - Aprendizado de habilidades e substituição quando não há espaço.
 - Relação entre nível do protagonista, XP recebido e elegibilidade de encontros.
 
+### Registro de inimigos comuns no compêndio — Fase L
+- Ao vencer uma batalha comum, cada espécie inimiga efetivamente derrotada e elegível para combate é registrada em `commonEnemyUnlocks`, lista persistida separada de `bossUnlocks`. Derrota/empate não registram; registros repetidos são idempotentes.
+- A espécie registrada passa a estar disponível no catálogo, mas continua sujeita ao gate de nível do Demi-Fiend. Chefes e modelos auxiliares não entram nessa lista. Cópias inimigas derrotadas não são confundidas com summons do jogador derrotados, que seguem indisponíveis até reviver.
+- O progresso comum após um checkpoint é revertido ao restaurar esse checkpoint; um checkpoint de chefe posterior conserva os registros conquistados até então.
+- Saves antigos com `checkpointBoss` e sem `commonEnemyUnlocks` mantêm compatibilidade com o acesso comum por nível anterior. Campanhas novas usam registros explícitos.
+- A regra de desbloqueio por derrota é requisito do DSP solicitado pelo usuário, não um fato atribuído aos guias de Nocturne.
+
 ## Ações de batalha
 - Categorias (física, magia elemental, cura, suporte, estados, etc.).
 - Custo de HP/MP, seleção de alvo, acerto, dano, crítico e efeitos secundários.

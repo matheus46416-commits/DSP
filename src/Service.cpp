@@ -112,6 +112,8 @@ QString Service::endpoint() {
 QStringList Service::availableSpecies() const {
     QStringList living, defeated, locked;
     const auto unlocked = config.values["bossUnlocks"].toArray();
+    const auto commonUnlocks = config.values["commonEnemyUnlocks"].toArray();
+    const bool legacyCommonUnlocks = config.values["legacyCommonEnemyUnlocks"].toBool();
     const int level = protagonistLevel();
     const bool hasCheckpoint = !config.values["checkpointBoss"].toString().isEmpty();
     const bool enforceCampaignGate = (catalog.find("DemiFiend") || hasCheckpoint) &&
@@ -121,6 +123,10 @@ QStringList Service::availableSpecies() const {
         // A completed boss unlock is the compendium entry; the disposable
         // defeated encounter copy must not keep that species locked.
         if (unit.stats.hp <= 0 && bossSpecies.contains(unit.species) && unlocked.contains(unit.species))
+            continue;
+        // A defeated non-owned encounter copy is historical evidence of an
+        // unlocked species, not a dead player summon that needs revival.
+        if (unit.stats.hp <= 0 && !unit.playerOwned && commonUnlocks.contains(unit.species))
             continue;
         auto &species = unit.stats.hp > 0 ? living : defeated;
         if (!species.contains(unit.species)) species.append(unit.species);
@@ -143,8 +149,9 @@ QStringList Service::availableSpecies() const {
         // A new campaign starts with the protagonist alone. After the first
         // boss checkpoint, the party can summon catalog entries up to the
         // Demi-Fiend's current level. Existing living members remain usable.
-        if (enforceCampaignGate &&
-            (!starterPixieEligible && (!hasCheckpoint || !species || species->stats.level > level)))
+        if (enforceCampaignGate && !starterPixieEligible &&
+            (!species || species->stats.level > level ||
+             (legacyCommonUnlocks ? !hasCheckpoint : !commonUnlocks.contains(id))))
             locked.append(id);
     }
     return simulation::summonableSpecies(catalog.ids(), living, defeated, locked);
@@ -182,6 +189,30 @@ void Service::recordBossWin(const QString &id) {
     logEvent("Chefe desbloqueado: " + id);
 }
 
+void Service::recordCommonEnemyDefeats(const QStringList &enemyIds, bool playerVictory) {
+    if (!playerVictory) return;
+    auto unlocked = config.values["commonEnemyUnlocks"].toArray();
+    bool changed = false;
+    for (const auto &instanceId : enemyIds) {
+        const auto unit = manager.instances.constFind(instanceId);
+        if (unit == manager.instances.cend() || unit->stats.hp > 0 || bossSpecies.contains(unit->species))
+            continue;
+        const auto *species = catalog.find(unit->species);
+        if (!species || !species->combatEligible || unlocked.contains(species->id)) continue;
+        unlocked.append(species->id);
+        changed = true;
+        if (auto *entries = panel ? panel->findChild<QListWidget *>("catalogEntries") : nullptr) {
+            auto *item = new QListWidgetItem(species->name + " · " + species->race, entries);
+            item->setData(Qt::UserRole, species->id);
+        }
+        logEvent("Inimigo registrado no compêndio: " + species->id);
+    }
+    if (changed) {
+        config.values["commonEnemyUnlocks"] = unlocked;
+        dirty = true;
+    }
+}
+
 void Service::finishBossProgress() {
     if (!encounterBossId.isEmpty()) {
         if (battle.result() == "Time A venceu") {
@@ -202,6 +233,7 @@ void Service::finishBossProgress() {
     QJsonObject next;
     const auto winners = battle.result() == "Time A venceu" ? encounterFirst :
                          battle.result() == "Time B venceu" ? encounterSecond : QStringList{};
+    recordCommonEnemyDefeats(encounterSecond, battle.result() == "Time A venceu");
     for (const auto &id : winners) {
         const auto unit = manager.instances.constFind(id);
         if (unit != manager.instances.cend() && unit->stats.hp > 0 && !battle.wasDefeated(id))
