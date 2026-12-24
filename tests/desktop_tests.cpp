@@ -240,6 +240,10 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         check(s.initializeCampaign(&startupError), qPrintable(startupError));
         check(s.manager.instances.size() == 2, "fresh headless campaign has Demi-Fiend and Pixie");
         const auto hero = s.protagonistInstanceId();
+        check(!hero.isEmpty() && s.manager.instances.value(hero).stats.level == 1 &&
+              s.manager.instances.value(hero).stats.hp == 30 &&
+              s.manager.instances.value(hero).stats.mp == 12,
+              "fresh campaign Demi-Fiend starts at level 1 with 30 HP and 12 MP");
         QString pixie;
         for (auto it = s.manager.instances.cbegin(); it != s.manager.instances.cend(); ++it)
             if (it->species == "Pixie") pixie = it.key();

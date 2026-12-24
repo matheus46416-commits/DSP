@@ -9,10 +9,15 @@
 - Build completo passou; `ctest -N` listou 81 (80 executados, roster omitido a pedido). Primeira integral Xvfb sem compositor: 78/80, falhas em `native-herobrine-vision` e `native-item-vision`. Segunda integral Xvfb+xfwm4 compositor: 77/80, falhas em `battle-formation-crowded`, `herobrine-visibility-recovery` e `native-herobrine-vision`.
 - Falhas repetidas em perfis compatíveis: sem compositor, formação lotada + recuperação Herobrine + visão Herobrine passaram 3/3; com compositor, visão de itens passou 1/1. Portanto, os 80 testes distintos têm resultado aprovado observado, sem uma execução única 80/80 por dependência ambiental contraditória entre compositor e depth/captura.
 - Nenhum teste existente foi removido, filtrado além do roster solicitado, ou enfraquecido. A alteração autorizada dos testes é aditiva (novo `battle-lightning-contact`).
-- Na próxima reabertura E, testar baseline do Demi-Fiend 30/12 e cada ganho posterior com as fórmulas de HP/MP documentadas, além do save/restore e da campanha inicial com Pixie.
+- Reabertura E: testar baseline do Demi-Fiend 30/12 e cada ganho posterior com as fórmulas de HP/MP documentadas, além do save/restore e da campanha inicial com Pixie. Os quatro testes focais passaram; cobertura ampla registrada abaixo.
 
 ## Regras
 Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testar limites, inválidos e interações. Não enfraquecer expectativas para obter aprovação; mudança deliberada de regra exige atualizar justificativa e teste. Testes do usuário registram comando, plataforma, configuração, quantidade e falhas. A apresentação visual não substitui validação da regra.
+
+## Reabertura E — Demi-Fiend 30 HP/12 MP
+- `progression`: no nível 1 exige HP 30, MP 12, VIT 4, MAG 3; após promoções sequenciais exige L2 36/15, L3 48/18 e L4 54/24 segundo as fórmulas ENC e o ciclo DSP atual.
+- `campaign-starter-headless` confirma que uma nova campanha instancia o protagonista em nível 1, 30/12, junto da Pixie aliada no Time A e snapshot inicial. `battle-campaign-protagonist` verifica rollback/checkpoint; `nocturne-campaign-balance` cobre os cenários de onda existentes (não é simulação de campanha completa).
+- Build completo passou; os quatro casos direcionados passaram 4/4. CTest fora roster executou 80 casos sem compositor: 79 passaram e `native-item-vision` falhou porque captura de janela translúcida requer compositor (795,22 s). Repetido com Xvfb + `xfwm4 --compositor=on`, `native-item-vision` passou 1/1 (102,64 s). Todos os 80 IDs distintos têm passe observado, mas não há uma execução única 80/80. Windows não testado.
 
 ## Regressão de grupo inicial (incremento atual)
 

@@ -8,11 +8,11 @@
   "lore": "Protagonista de Nocturne, transformado em meio-demônio após a Concepção. Evolui ao longo da jornada e adquire habilidades dos Magatama.",
   "minLevel": 1,
   "baseStats": {
-    "hp": 18,
-    "sp": 9,
+    "hp": 30,
+    "sp": 12,
     "str": 2,
-    "mag": 2,
-    "vit": 2,
+    "mag": 3,
+    "vit": 4,
     "agi": 2,
     "luk": 2
   },

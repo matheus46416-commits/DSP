@@ -4,11 +4,11 @@ Documentação persistente para aprimorar o sistema existente do DSP em direçã
 
 ## Estado atual
 
-- Branch: `shared-desktop-renderer`; HEAD confirmado no começo desta continuação: `6fd18698de098cb13ebf8c13d42e1dbcc5952109`. Alterações locais preexistentes, incluindo `catalog/characters/DemiFiend.json`, referências e artefatos de itens, permanecem preservadas.
+- Branch: `shared-desktop-renderer`; HEAD confirmado no começo desta continuação: `be4d2877bba9374f440b8f24d3578f07a62c2e27`. A correção de atributos do Demi-Fiend está no working tree junto de alterações locais preexistentes, que permanecem preservadas.
 - Fases corretivas A, B e C concluídas em Linux. C passou build integral e CTest 77/77 em 2.568,72 s; `roster-rendering` confirmou 250/250 fichas elegíveis.
 - Fase D concluída no Linux: inventário individual de 55 perfis sem `nocturneSource`, com 49 perfis crossover em etapas DSP, cinco chefes em gate próprio e Alice sem classificação por proveniência incerta. CTest passou 78/78 e o roster 250/250; veja a validação e a falha ambiental inicial em `PROGRESS.md`.
 - Fase E concluída em Linux: limiares de XP ENC, curva aproximada por nível-base, crescimento de atributos e Watchful de reserva. Build e CTest 78/78 aprovados; roster 250/250. O valor 311/98 foi um marco histórico intermediário da Fase F, não o inventário atual.
-- Fases corretivas F–K estão concluídas no escopo sustentado pelas referências locais e testes disponíveis. I é aproximação DSP, sem equivalência NON; J confirma visualmente a forma auxiliar sem trocar identidade; K recupera o contato do raio e flash localizado. Os 80 testes fora do roster passaram individualmente em perfis Xvfb com/sem compositor, mas falhas cruzadas de captura/OpenGL impediram um único passe 80/80; somente `roster-rendering` foi omitido por pedido do usuário. A progressão inicial do Demi-Fiend foi reaberta por solicitação para 30 HP/12 MP antes da Fase L. Windows não testado.
+- Fases corretivas F–K estão concluídas no escopo sustentado pelas referências locais e testes disponíveis. I é aproximação DSP, sem equivalência NON; J confirma visualmente a forma auxiliar sem trocar identidade; K recupera o contato do raio e flash localizado. A revisão E dos atributos do Demi-Fiend foi implementada e seus quatro testes direcionados passaram. Na validação ampla, 79/80 passaram sem compositor; `native-item-vision` passou ao repetir com compositor. Os 80 testes distintos fora do roster têm aprovação observada nos perfis compatíveis, mas não houve uma execução única 80/80; `roster-rendering` foi omitido por pedido do usuário. Fase L é a próxima. Windows não testado.
 - A campanha por etapa regional e os checkpoints persistem `campaignStage`; a lista de testes e limitações observadas está em `PROGRESS.md` e `TEST_PLAN.md`.
 - Windows nativo não foi testado. Alterações locais não relacionadas, incluindo Demi-Fiend e referências, permanecem no working tree.
 
@@ -29,8 +29,8 @@ Documentação persistente para aprimorar o sistema existente do DSP em direçã
 
 ## Estado da trilha corretiva
 
-- Fases H–K concluídas no escopo verificável, com lacunas AISCR e de display documentadas. A correção de 30 HP/12 MP reabre a Fase E e precede a simulação L.
-- O portão H foi 78/79 (78 aprovados; `roster-rendering` omitido a pedido). Após a mudança de I, CTest amplo tentou 78 e teve 42 aprovados/36 abortos por X inacessível. Xvfb não consegue abrir sockets neste host; offscreen também não oferece contexto OpenGL. A nova regressão I passou isolada. O trabalho independente J iniciou e aguarda validação visual.
+- Fases H–K concluídas no escopo verificável, com lacunas AISCR e de display documentadas. A correção de 30 HP/12 MP concluiu a revisão E e precede a simulação L.
+- Fase K teve 80/80 casos distintos fora do roster aprovados em perfis gráficos compatíveis; nenhum perfil único aprovou todos simultaneamente. A revisão E de stats passou build e quatro testes focais; as partições amplas estão registradas em `PROGRESS.md`. Fase L está começando.
 
 ## Regras para continuar
 

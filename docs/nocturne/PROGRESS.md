@@ -1,8 +1,7 @@
 # Progresso
 
 ## Estado
-- Última fase corretiva validada: Fase H — reconstrução de chefes no escopo sustentado pelas referências locais.
-- Fase I foi auditada como aproximação DSP com limite de fonte explícito; Fase J (forma auxiliar) tem integração e comparação de altura real aprovadas; Fase K concluiu os testes disponíveis sob as configurações gráficas compatíveis. Fase L é a próxima. Pedido novo reabre a auditoria de progressão do Demi-Fiend antes da simulação integral da campanha.
+- Última fase corretiva concluída: revisão E dos atributos iniciais do Demi-Fiend. Fases I–K já estavam concluídas no escopo sustentado pelas referências/testes; Fase L (simulação integral da campanha) é a próxima.
 
 ### Fase K — correção do raio e flash localizado (concluída, 2026-12-24)
 - Histórico de `f8924fc` confirma que `drawBattleBolt` entrou na composição compartilhada antes das imagens das personagens. A ordem de desenho deixava o último trecho do raio atrás da camada do alvo, justificando a correção localizada; não houve restauração integral de arquivo antigo.
@@ -16,10 +15,12 @@
 - Regressões focais do delta K: rendering-smoke, battle-lightning-contact, revive-no-summon, nocturne-non-weight-policy, battle-formation-crowded, battle-campaign-protagonist, campaign-starter-headless e attack-effects passaram 8/8 em 106,87 s.
 - `roster-rendering` não foi executado e não existe resultado novo de `Roster rendering: X/Y`. Windows não testado.
 
-### Pedido posterior — progressão inicial do Demi-Fiend (a implementar antes da Fase L)
+### Correção da Fase E — progressão inicial do Demi-Fiend (2026-12-24)
 - O usuário definiu início em nível 1, 30 HP e 12 MP. Fonte ENC local confirma `Max HP=6(Level+Vitality)`, `Max MP=3(Level+Magic)` e um ponto de atributo por level; valores atuais 18/9 resultam dos stats DSP antigos 2/2 e precisam de correção. O ciclo automático de atributos é uma decisão DSP devido à ausência de seleção/Magatamas.
-- `catalog/characters/DemiFiend.json` contém alterações locais do usuário de habilidades e animações. Preservá-las: a correção deve tocar só baseStats e testes/progressão necessários; não normalizar nem descartar o restante.
-- Correção, progressão por níveis subsequentes e regressões ainda pendentes; Fase E será reaberta antes da simulação L.
+- `catalog/characters/DemiFiend.json` mantém habilidades e animações locais do usuário; a mudança só corrigiu `baseStats`: HP 30, SP 12, MAG 3, VIT 4. Fórmulas de produção já eram `6*(level+vit)` e `3*(level+magic)`, então os valores efetivos agora partem do baseline correto.
+- Crescimento esperado com o ciclo DSP atual: nível 2 36/15, nível 3 48/18, nível 4 54/24. `progression` cobre o vetor; `campaign-starter-headless` confirma 30/12 no começo; `battle-campaign-protagonist` e `nocturne-campaign-balance` passaram.
+- Build completo `cmake --build build-linux -j"$(nproc)"`: passou (8 passos recompilados). Seleção `^(progression|campaign-starter-headless|battle-campaign-protagonist|nocturne-campaign-balance)$`: 4/4 passou em 71,02 s via Xvfb.
+- Validação ampla fora roster após a correção: execução sem compositor 79/80 em 795,22 s; `native-item-vision` falhou por captura translúcida sem compositor e passou repetido com compositor, 1/1 em 102,64 s. Portanto os 80 IDs distintos passaram ao menos uma vez, em seus perfis X11 compatíveis, embora não numa única execução 80/80. `roster-rendering` foi omitido conforme pedido explícito do usuário. Build completo passou e os quatro testes focais de XP/stats/campanha passaram 4/4 em 71,02 s. Fase E concluída no escopo da correção; commit seletivo pendente.
 
 ### Incremento de grupo inicial solicitado pelo usuário
 

@@ -42,6 +42,22 @@ int main(int argc, char **argv) {
           demiFiend->skillUnlocked("pierce", 80) &&
           demiFiend->skillDetails.value("pierce").toObject().value("effect").toString() == "passive",
           "DSP unlocks late-game Pierce without Magatama");
+    check(demiFiend && demiFiend->stats.level == 1 && demiFiend->stats.hp == 30 &&
+          demiFiend->stats.mp == 12 && demiFiend->stats.defense == 4 && demiFiend->stats.magic == 3,
+          "Demi-Fiend starts at level 1 with 30 HP and 12 MP from documented Vitality/Magic formulas");
+    if (demiFiend) {
+        dsp::DemonManager protagonistGrowth(catalog);
+        const auto hero = protagonistGrowth.summon("DemiFiend", {});
+        auto &unit = protagonistGrowth.instances[hero];
+        bool sequence = !hero.isEmpty() && unit.stats.level == 1 && unit.stats.hp == 30 && unit.stats.mp == 12;
+        sequence = sequence && unit.gainLevel(*demiFiend) && unit.stats.level == 2 &&
+            unit.stats.hp == 36 && unit.stats.mp == 15;
+        sequence = sequence && unit.gainLevel(*demiFiend) && unit.stats.level == 3 &&
+            unit.stats.hp == 48 && unit.stats.mp == 18;
+        sequence = sequence && unit.gainLevel(*demiFiend) && unit.stats.level == 4 &&
+            unit.stats.hp == 54 && unit.stats.mp == 24;
+        check(sequence, "Demi-Fiend level growth follows HP=6(level+vit) and MP=3(level+magic)");
+    }
     // Exercise progression and serialization independently for every active ID.
     for (const auto &speciesId : catalog.ids()) {
         const auto *species = catalog.find(speciesId);
