@@ -46,7 +46,21 @@ QStringList Service::nextBossTeam() const {
             if (!unlocked.contains(id) && wins.value(id).toInt() < number)
                 pending = true;
         }
-        if (pending) return present;
+        if (pending) {
+            const int level = protagonistLevel();
+            for (const auto &id : present) {
+                const auto *definition = catalog.find(id);
+                if (!definition) continue;
+                int catalogLevel = definition->stats.level;
+                for (const int unlock : definition->unlockLevels)
+                    catalogLevel = std::max(catalogLevel, unlock);
+                const int appearance = wins.value(id).toInt();
+                const int encounterLevel = simulation::bossEncounterLevel(id, appearance, catalogLevel);
+                if (level < simulation::bossCampaignMinimumLevel(id, appearance, encounterLevel))
+                    return {};
+            }
+            return present;
+        }
     }
     return {};
 }
@@ -113,12 +127,15 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             enemies.append(id);
             const auto *definition = catalog.find(name);
             auto &boss = manager.instances[id];
+            boss.playerOwned = false;
             int level = definition->stats.level;
             for (int unlock : definition->unlockLevels)
                 level = std::max(level, unlock);
-            boss.levelsGained = level - definition->stats.level;
-            boss.stats = boss.effectiveStats(*definition);
             const int appearance = simulation::bossAppearanceForFormation(name, bosses, bossWins.value(name).toInt());
+            level = simulation::bossEncounterLevel(name, appearance, level);
+            boss.levelsGained = std::max(0, level - definition->stats.level);
+            boss.stats = boss.effectiveStats(*definition);
+            boss.stats.level = level;
             if (const auto vitals = simulation::bossAppearanceVitals(name, appearance))
                 boss.setEncounterVitals(vitals->hp, vitals->mp);
             boss.tactic = "attack";
@@ -129,6 +146,16 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
         party = first;
     }
     if (qEnvironmentVariableIntValue("DSP_BENCHMARK_CONTROLLED") != 1) {
+        // Player-owned summons can never be opponents. Move any supplied
+        // allied instance from the requested second side back to Demi-Fiend.
+        const auto requestedEnemies = enemies;
+        for (const auto &id : requestedEnemies) {
+            const auto unit = manager.instances.constFind(id);
+            if (unit != manager.instances.cend() && unit->playerOwned) {
+                enemies.removeAll(id);
+                if (!unit->removing && unit->stats.hp > 0 && !party.contains(id)) party.append(id);
+            }
+        }
         const QString protagonist = protagonistInstanceId();
         if (protagonist.isEmpty()) {
             if (error) *error = "Demi-Fiend indisponível; restaure o último checkpoint antes da batalha.";
@@ -162,6 +189,10 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
     encounterBossTeam = bosses;
     encounterFirst = party;
     encounterSecond = enemies;
+    encounterSpeciesById.clear();
+    for (const auto &id : party + enemies)
+        if (manager.instances.contains(id))
+            encounterSpeciesById.insert(id, manager.instances.value(id).species);
     for(auto &item:fallingItems) item->window->hide();
     applyOpeningItems(party+enemies);
     for (int team : {0, 1})
@@ -250,8 +281,22 @@ void Service::advanceBattle() {
             const auto &unit = manager.instances[id];
             logEvent(QString("%1 subiu para o nível %2").arg(catalog.find(unit.species)->name).arg(unit.stats.level));
         }
+        cleanupEncounterOpponents();
         dirty = true;
     }
+}
+
+void Service::cleanupEncounterOpponents() {
+    for (const auto &id : encounterSecond) {
+        const auto unit = manager.instances.constFind(id);
+        if (unit == manager.instances.cend() || unit->playerOwned) continue;
+        if (auto *window = windows.take(id)) retireOverlay(window);
+        assignedTeams.remove(id);
+        encounterFacing.remove(id);
+        crashMotion.remove(id);
+        manager.instances.remove(id);
+    }
+    encounterSpeciesById.clear();
 }
 
 void Service::updateBattlePresentation(qint64 now) {

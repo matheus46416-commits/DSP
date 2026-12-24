@@ -65,6 +65,7 @@ class Service : public QObject {
     std::unique_ptr<DesktopArena> desktopArena;
     QString encounterBossId, encounterBossSpecies;
     QStringList encounterFirst, encounterSecond, encounterBossTeam;
+    QHash<QString, QString> encounterSpeciesById;
     quint64 facingEncounter = 0;
     bool facingDragChanged = false;
     QMap<QString, bool> encounterFacing;
@@ -78,6 +79,7 @@ class Service : public QObject {
     QStringList availableSpecies() const;
     QStringList unlockedArenaBosses() const;
     void finishBossProgress();
+    void cleanupEncounterOpponents();
     int protagonistLevel() const;
     QString protagonistInstanceId() const;
     bool initializeCampaign(QString *error = nullptr);

@@ -18,6 +18,24 @@ struct BossAppearanceVitals {
     int mp = 0;
 };
 
+// Boss-level entries are separate from compendium summon levels. The local
+// guide marks the original Hospital Forneus boss level as unknown; level 7 is
+// a DSP story-stage approximation, while its documented boss vitals stay fixed.
+inline int bossEncounterLevel(const QString &id, int appearance, int catalogLevel) {
+    if (id == QStringLiteral("Forneus") && appearance == 0) return 7;
+    return catalogLevel;
+}
+
+// The guides leave the first Forneus boss level unknown. DSP delays its first
+// story gate until level 23: the nearby Forneus compendium/encounter-table
+// band is level 20, and the DSP protagonist's first Focus unlock is level 23.
+// This gives the fresh route a documented boss profile plus its first setup
+// option without claiming an original boss level.
+inline int bossCampaignMinimumLevel(const QString &id, int appearance, int bossLevel) {
+    if (id == QStringLiteral("Forneus") && appearance == 0) return 23;
+    return std::clamp(bossLevel, 1, 99);
+}
+
 // ENC says bosses usually receive two Press Turn icons. In the shared DSP
 // team system, one-member boss sides otherwise start with only one; preserve
 // larger team counts and apply the two-icon minimum only on a boss side.

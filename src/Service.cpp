@@ -195,9 +195,11 @@ void Service::recordCommonEnemyDefeats(const QStringList &enemyIds, bool playerV
     bool changed = false;
     for (const auto &instanceId : enemyIds) {
         const auto unit = manager.instances.constFind(instanceId);
-        if (unit == manager.instances.cend() || unit->stats.hp > 0 || bossSpecies.contains(unit->species))
+        const QString speciesId = unit != manager.instances.cend()
+            ? unit->species : encounterSpeciesById.value(instanceId);
+        if (speciesId.isEmpty() || !battle.wasDefeated(instanceId) || bossSpecies.contains(speciesId))
             continue;
-        const auto *species = catalog.find(unit->species);
+        const auto *species = catalog.find(speciesId);
         if (!species || !species->combatEligible || unlocked.contains(species->id)) continue;
         unlocked.append(species->id);
         changed = true;
@@ -1325,6 +1327,15 @@ void Service::configureShortcuts(OverlayWidget *w) {
     }
 }
 QString Service::summonAtDefaultPosition(const QString &species, QString *error, bool encounterOpponent) {
+    if (!encounterOpponent && species != "DemiFiend") {
+        int activeSummons = 0;
+        for (const auto &unit : manager.instances)
+            activeSummons += unit.playerOwned && unit.species != "DemiFiend" && !unit.removing;
+        if (activeSummons >= 3) {
+            if (error) *error = "O limite de três demônios aliados foi atingido; exorcise um antes de invocar outro.";
+            return {};
+        }
+    }
     const int slot = manager.instances.size();
     const auto area = QGuiApplication::primaryScreen()->availableGeometry();
     const QPoint position(area.left() + 28 + (slot % 4) * 180, area.bottom() - 403 - (slot / 4) * 35);
@@ -1338,7 +1349,9 @@ QString Service::summonAtDefaultPosition(const QString &species, QString *error,
         if (error) *error = "Demi-Fiend já está invocado como protagonista.";
         return {};
     }
-    return manager.summon(species, OverlayWidget::constrainPosition(position), error);
+    const auto id = manager.summon(species, OverlayWidget::constrainPosition(position), error);
+    if (!id.isEmpty()) manager.instances[id].playerOwned = !encounterOpponent;
+    return id;
 }
 
 CommandResult Service::handleTeamMenu(const QString &id, const QString &action) {

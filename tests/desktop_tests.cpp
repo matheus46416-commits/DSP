@@ -1,5 +1,6 @@
 #include "Service.h"
 #include "HudFrameChecks.h"
+#include "SimulationPolicies.h"
 #include "BossAudio.h"
 #include <QEventLoop>
 #include <QElapsedTimer>
@@ -21,8 +22,10 @@
 #include <QUrlQuery>
 #include <QPainter>
 #include <QFontMetrics>
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <limits>
 #include <stdexcept>
 #include <iostream>
 
@@ -232,6 +235,445 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         qunsetenv("DSP_BENCHMARK_ALLOW_OVERLAP");
     }
     Service s;
+    if (test == "campaign-summon-contract") {
+        qputenv("DSP_BENCHMARK_ALLOW_LOCKED_SUMMONS", "1");
+        QString error;
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error),
+              qPrintable(error));
+        s.manager.limit = 8;
+        s.config.values["desktopArena"] = false;
+        check(s.initializeCampaign(&error), qPrintable(error));
+        const auto hero = s.protagonistInstanceId();
+        QStringList allies;
+        for (const auto &species : {QStringLiteral("Steve"), QStringLiteral("Mario")}) {
+            const auto id = s.summonAtDefaultPosition(species, &error);
+            check(!id.isEmpty(), qPrintable(error));
+            allies.append(id);
+        }
+        check(s.summonAtDefaultPosition("Luigi", &error).isEmpty(),
+              "fresh campaign cannot exceed three summoned allies including starter Pixie");
+        check(s.execute({"exorcise", allies.first()}).ok,
+              "exorcising an ally releases one summon slot");
+        const auto replacement = s.summonAtDefaultPosition("Kodama", &error);
+        check(!replacement.isEmpty(), qPrintable(error));
+        const auto opponent = s.manager.summon("Kodama", {}, &error);
+        check(!opponent.isEmpty(), qPrintable(error));
+        s.manager.instances[opponent].playerOwned = false;
+        QString pixie;
+        for (auto it = s.manager.instances.cbegin(); it != s.manager.instances.cend(); ++it)
+            if (it->species == "Pixie") pixie = it.key();
+        const QStringList requestedAllies{allies.at(1), replacement, pixie};
+        check(s.startBattle({hero}, requestedAllies + QStringList{opponent}, &error), qPrintable(error));
+        for (const auto &id : requestedAllies)
+            check(s.battle.encounterTeam(id) == 1,
+                  "an allied player instance remains on Demi-Fiend's side");
+        check(s.battle.encounterTeam(opponent) == 2,
+              "a separate instance of the same species can be an opponent");
+        check(s.manager.instances.value(replacement).species == s.manager.instances.value(opponent).species &&
+              replacement != opponent,
+              "team ownership belongs to the instance, not the species ID");
+        for (const auto &id : s.encounterSecond)
+            check(!s.manager.instances.value(id).playerOwned,
+                  "no player-owned instance enters the opposing team");
+        std::cout << "Campaign summon/team contract passed\n";
+        return 0;
+    }
+    if (test == "campaign-checkpoint-recovery") {
+        QString error;
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error),
+              qPrintable(error));
+        s.manager.limit = 8;
+        check(s.initializeCampaign(&error), qPrintable(error));
+        const auto hero = s.protagonistInstanceId();
+        const auto *definition = s.catalog.find("DemiFiend");
+        check(!hero.isEmpty() && definition, "checkpoint recovery has a valid protagonist");
+        const int checkpointXp = s.manager.instances.value(hero).experience;
+        s.manager.instances[hero].stats.hp = 1;
+        s.manager.instances[hero].stats.mp = 0;
+        s.captureCampaignCheckpoint("Forneus");
+        check(s.config.values["checkpoint"].toObject().contains("instances"),
+              "boss checkpoint snapshot is created");
+        s.manager.instances[hero].stats.hp = 0;
+        s.manager.instances[hero].experience = checkpointXp + 500;
+        check(s.restoreCampaignCheckpoint(&error), qPrintable(error));
+        check(s.manager.instances.value(hero).stats.hp == s.manager.instances.value(hero).maxHp(*definition) &&
+              s.manager.instances.value(hero).stats.mp == s.manager.instances.value(hero).maxMp(*definition),
+              "restoring a boss checkpoint recovers player-owned survivors to full HP/SP");
+        check(s.manager.instances.value(hero).experience == checkpointXp,
+              "checkpoint recovery still discards experience gained after the checkpoint");
+        std::cout << "Campaign checkpoint recovery passed\n";
+        return 0;
+    }
+    if (test == "campaign-route-to-kagutsuchi") {
+        QString error;
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error),
+              qPrintable(error));
+        s.manager.limit = 8;
+        s.config.values["desktopArena"] = false;
+        check(s.initializeCampaign(&error), qPrintable(error));
+        check(s.manager.instances.size() == 2 && !s.protagonistInstanceId().isEmpty(),
+              "full route starts from the real fresh-campaign roster");
+        const auto initialHero = s.manager.instances.value(s.protagonistInstanceId());
+        check(initialHero.stats.level == 1 && initialHero.stats.hp == 30 && initialHero.stats.mp == 12,
+              "full route starts Demi-Fiend at the requested level-1 30 HP / 12 MP profile");
+        constexpr quint32 campaignSeed = 0x4e4f4354u;
+        quint32 randomState = campaignSeed;
+        const auto roll = [&randomState](quint32 upper) {
+            randomState = randomState * 1664525u + 1013904223u;
+            return upper ? randomState % upper : 0u;
+        };
+        const auto playerParty = [&]() {
+            QStringList ids;
+            for (auto it = s.manager.instances.cbegin(); it != s.manager.instances.cend(); ++it)
+                if (it->playerOwned && !it->removing && it->stats.hp > 0) ids.append(it.key());
+            ids.sort();
+            return ids;
+        };
+        QSet<QString> battleSetupActors;
+        QSet<QString> battleFocusActors;
+        const auto choose = [&](const QString &actor) {
+            const auto moves = s.battle.manualMoves();
+            const auto *attacker = s.catalog.find(s.manager.instances.value(actor).species);
+            dsp::CombatChoice best{"pass", actor};
+            double bestScore = -1.;
+            for (auto it = moves.cbegin(); it != moves.cend(); ++it) {
+                if (it.key() == "pass") continue;
+                const auto skill = attacker->skillDetails.value(it.key()).toObject();
+                const auto effect = skill.value("effect").toString("damage");
+                if (it.key() == "focus" && attacker->id == "DemiFiend" &&
+                    !battleFocusActors.contains(actor) && moves.contains("lunge") &&
+                    !moves.value("lunge").isEmpty()) {
+                    const double score = 1.35 - skill.value("cost").toDouble() * 0.002;
+                    if (score > bestScore) { bestScore = score; best = {it.key(), actor}; }
+                    continue;
+                }
+                if (effect == "stage" && skill.value("delta").toInt() < 0 &&
+                    (skill.value("stage").toString() == "attack" || skill.value("stage").toString() == "defense") &&
+                    !battleSetupActors.contains(actor) && !it.value().isEmpty()) {
+                    const double score = 1.1 - skill.value("cost").toDouble() * 0.002;
+                    if (score > bestScore) { bestScore = score; best = {it.key(), it.value().first()}; }
+                    continue;
+                }
+                if (effect == "stage" && skill.value("delta").toInt() > 0 &&
+                    (skill.value("stage").toString() == "attack" || skill.value("stage").toString() == "defense") &&
+                    !battleSetupActors.contains(actor) && !it.value().isEmpty()) {
+                    const double score = 1.15 - skill.value("cost").toDouble() * 0.002;
+                    if (score > bestScore) { bestScore = score; best = {it.key(), it.value().first()}; }
+                    continue;
+                }
+                if (effect == "revive" && !it.value().isEmpty()) {
+                    const double score = 2.2 - skill.value("cost").toDouble() * 0.002;
+                    if (score > bestScore) { bestScore = score; best = {it.key(), it.value().first()}; }
+                    continue;
+                }
+                if (effect == "heal") {
+                    for (const auto &target : it.value()) {
+                        const auto unit = s.manager.instances.value(target);
+                        const auto *definition = s.catalog.find(unit.species);
+                        if (!definition) continue;
+                        const int maximum = unit.maxHp(*definition);
+                        const int missing = maximum - unit.stats.hp;
+                        if (maximum <= 0 || missing <= 0 || unit.stats.hp * 100 / maximum > 85) continue;
+                        const int amount = dsp::simulation::healingAmount(maximum,
+                            s.manager.instances.value(actor).stats.magic, skill.value("heal").toDouble());
+                        const double score = 2.2 + 2.0 * double(std::min(missing, amount)) / maximum;
+                        if (score > bestScore) { bestScore = score; best = {it.key(), target}; }
+                    }
+                    continue;
+                }
+                if (effect != "damage") continue;
+                const auto element = skill.value("element").toString("physical");
+                const double power = skill.value("power").toDouble(it.key() == "physical" ? 1. : 0.);
+                for (const auto &target : it.value()) {
+                    const auto *defender = s.catalog.find(s.manager.instances.value(target).species);
+                    if (!defender) continue;
+                    const QString affinity = defender->elementalRules.value(element).toString("normal");
+                    const double multiplier = affinity == "weak" ? 1.5 : affinity == "resist" ? 0.5 :
+                        (affinity == "null" || affinity == "repel" || affinity == "drain") ? 0.0 : 1.0;
+                    const double score = power * multiplier - skill.value("cost").toDouble() * 0.002;
+                    if (score > bestScore) { bestScore = score; best = {it.key(), target}; }
+                }
+            }
+            return best;
+        };
+
+        int encounters = 0, commonVictories = 0, bossVictories = 0, bossAttempts = 0, retries = 0, recruits = 0;
+        QHash<QString, int> bossAttemptsBySpecies;
+        bool tracedCommonWin = false;
+        QString lastBoss;
+        QString failure;
+        for (; encounters < 100000 && !s.config.values["bossUnlocks"].toArray().contains("Kagutsuchi"); ++encounters) {
+            QStringList party = playerParty();
+            const auto hero = s.protagonistInstanceId();
+            if (hero.isEmpty()) { failure = "Demi-Fiend absent after checkpoint restore"; break; }
+            if (!party.contains(hero)) party.prepend(hero);
+            for (const auto &id : party) s.manager.instances[id].tactic = "manual";
+            const bool bossReady = std::any_of(party.cbegin(), party.cend(), [&](const auto &id) {
+                return s.config.values["bossStreaks"].toObject().value(id).toInt() >= 7;
+            }) && !s.nextBossTeam().isEmpty();
+            if (bossReady) {
+                const auto bossTeam = s.nextBossTeam();
+                QSet<QString> relevantElements{"physical"};
+                for (const auto &bossId : bossTeam) {
+                    const auto *bossDefinition = s.catalog.find(bossId);
+                    if (!bossDefinition) continue;
+                    for (auto it = bossDefinition->skillDetails.cbegin();
+                         it != bossDefinition->skillDetails.cend(); ++it) {
+                        const auto detail = it.value().toObject();
+                        if (detail.value("effect").toString("damage") == "damage")
+                            relevantElements.insert(detail.value("element").toString());
+                    }
+                }
+                auto candidates = s.availableSpecies();
+                candidates.removeAll("DemiFiend");
+                candidates.removeIf([&](const auto &id) { return s.bossSpecies.contains(id); });
+                const auto score = [&](const QString &id) {
+                    const auto *definition = s.catalog.find(id);
+                    if (!definition) return std::numeric_limits<int>::min();
+                    const auto current = std::find_if(party.cbegin(), party.cend(), [&](const auto &member) {
+                        return s.manager.instances.value(member).species == id;
+                    });
+                    const auto stats = current == party.cend()
+                        ? definition->stats : s.manager.instances.value(*current).stats;
+                    int value = 4 * stats.hp + 12 * (stats.attack + stats.magic) + 20 * stats.defense + 8 * stats.speed;
+                    bool canHeal = false;
+                    bool canRevive = false;
+                    for (auto it = definition->skillDetails.cbegin(); it != definition->skillDetails.cend(); ++it) {
+                        const auto effect = it.value().toObject().value("effect").toString();
+                        canHeal = canHeal || effect == "heal";
+                        canRevive = canRevive || effect == "revive";
+                    }
+                    if (canHeal) value += 1200;
+                    if (canRevive) value += 600;
+                    for (const auto &element : relevantElements) {
+                        const auto rule = definition->elementalRules.value(element).toString("normal");
+                        if (rule == "resist" || rule == "null" || rule == "repel" || rule == "drain") value += 100;
+                        else if (rule == "weak") value -= 100;
+                    }
+                    return value;
+                };
+                std::sort(candidates.begin(), candidates.end(), [&](const auto &a, const auto &b) {
+                    const int aScore = score(a), bScore = score(b);
+                    return aScore == bScore ? a < b : aScore > bScore;
+                });
+                if (candidates.size() > 3) candidates = candidates.mid(0, 3);
+                QStringList keep;
+                for (const auto &id : party)
+                    if (id != hero && candidates.contains(s.manager.instances.value(id).species)) keep.append(id);
+                for (const auto &id : party) {
+                    if (id == hero || keep.contains(id)) continue;
+                    if (!s.execute({"exorcise", id}).ok) continue;
+                    for (int tick = 0; tick < 10 && s.manager.instances.contains(id); ++tick)
+                        s.manager.advance(2.5);
+                }
+                for (const auto &species : candidates) {
+                    if (keep.size() >= 3) break;
+                    bool alreadyKept = false;
+                    for (const auto &id : keep)
+                        alreadyKept = alreadyKept || s.manager.instances.value(id).species == species;
+                    if (alreadyKept) continue;
+                    const auto id = s.summonAtDefaultPosition(species, &error);
+                    if (!id.isEmpty()) {
+                        s.manager.instances[id].tactic = "manual";
+                        keep.append(id);
+                    }
+                }
+                party = playerParty();
+                if (!party.contains(hero)) party.prepend(hero);
+            }
+            QStringList enemyIds, encounterNames;
+            if (!bossReady) {
+                const int capacity = s.manager.effectiveLimit() - int(s.manager.instances.size());
+                if (capacity <= 0) { failure = "no opponent slots remain"; break; }
+                QStringList available;
+                const auto unlockedBosses = s.config.values["bossUnlocks"].toArray();
+                for (const auto &id : s.catalog.ids())
+                    if (id != "DemiFiend" && (!s.bossSpecies.contains(id) || unlockedBosses.contains(id)))
+                        available.append(id);
+                const int stage = s.config.values.value("campaignStage").toInt(0);
+                const int level = s.manager.instances.value(hero).stats.level;
+                const int count = dsp::simulation::encounterGroupSize(level, std::min(4, capacity), roll(4));
+                encounterNames = dsp::simulation::encounterParty(s.catalog, available, level, count, roll, stage);
+                if (encounterNames.isEmpty()) { failure = QString("empty encounter pool at stage %1").arg(stage); break; }
+                for (const auto &species : encounterNames) {
+                    const auto id = s.manager.summon(species, {} , &error);
+                    if (id.isEmpty()) { failure = "enemy summon failed: " + error; break; }
+                    s.manager.instances[id].playerOwned = false;
+                    enemyIds.append(id);
+                }
+                if (!failure.isEmpty()) break;
+            }
+            if (!s.battle.setRandom([&roll](quint32 upper) { return roll(upper); })) {
+                failure = "seeded battle RNG could not be installed"; break;
+            }
+            if (!s.startBattle(party, enemyIds, &error)) { failure = "startBattle: " + error; break; }
+            battleSetupActors.clear();
+            battleFocusActors.clear();
+            const bool isBoss = !s.encounterBossId.isEmpty();
+            const bool traceBoss = isBoss && bossAttemptsBySpecies.value(s.encounterBossSpecies) == 0;
+            if (isBoss) {
+                lastBoss = s.encounterBossSpecies;
+                ++bossAttempts;
+                ++bossAttemptsBySpecies[s.encounterBossSpecies];
+            }
+            if (traceBoss) {
+                std::cerr << "first-boss-party";
+                for (const auto &id : party) {
+                    const auto unit = s.manager.instances.value(id);
+                    std::cerr << " [" << unit.species.toStdString() << " Lv" << unit.stats.level
+                              << " HP" << unit.stats.hp << "/" << unit.maxHp(*s.catalog.find(unit.species))
+                              << " MP" << unit.stats.mp << "]";
+                }
+                std::cerr << " [boss " << s.encounterBossSpecies.toStdString() << " Lv"
+                          << s.manager.instances.value(s.encounterBossId).stats.level << " HP"
+                          << s.manager.instances.value(s.encounterBossId).stats.hp << "] recruits=" << recruits
+                          << " unlocks=" << s.config.values["commonEnemyUnlocks"].toArray().size()
+                          << " roster=" << s.manager.instances.size() << "\n";
+            }
+            int actions = 0;
+            for (int tick = 0; tick < 5000 && (s.battle.active() || s.battle.busy()); ++tick) {
+                if (s.battle.active() && !s.battle.busy()) {
+                    std::optional<dsp::CombatChoice> manual;
+                    if (s.battle.awaitingManual()) manual = choose(s.battle.currentActor());
+                    const auto event = s.battle.step(manual);
+                    if (!event.actor.isEmpty()) {
+                        ++actions;
+                        if (s.manager.instances.contains(event.actor) &&
+                            s.catalog.find(s.manager.instances.value(event.actor).species)) {
+                            const auto skill = s.catalog.find(s.manager.instances.value(event.actor).species)
+                                ->skillDetails.value(event.skill).toObject();
+                            if (skill.value("effect").toString() == "stage" && skill.value("delta").toInt() < 0)
+                                battleSetupActors.insert(event.actor);
+                            if (event.skill == "focus") battleFocusActors.insert(event.actor);
+                        }
+                        if (traceBoss)
+                            std::cerr << "first-boss-action actor=" << event.actor.toStdString()
+                                      << " skill=" << event.skill.toStdString()
+                                      << " target=" << event.target.toStdString() << '\n';
+                    }
+                }
+                s.manager.advance(2.5);
+                s.battle.advance();
+                if (!s.battle.active()) {
+                    const auto levelUps = s.battle.levelUpPending();
+                    const auto celebrations = s.battle.postBattlePending();
+                    for (const auto &id : levelUps) s.battle.completeLevelUp(id);
+                    for (const auto &id : celebrations) s.battle.completeLevelUp(id);
+                    if (s.battle.drawPresentationPending()) s.battle.completeDraw();
+                }
+            }
+            for (const auto &id : s.battle.levelUpPending()) s.battle.completeLevelUp(id);
+            for (const auto &id : s.battle.postBattlePending()) s.battle.completeLevelUp(id);
+            if (s.battle.drawPresentationPending()) s.battle.completeDraw();
+            if (s.battle.active() || s.battle.busy() || actions == 0) {
+                failure = QString("battle did not resolve at encounter %1 (boss=%2 active=%3 busy=%4 actions=%5 turn=%6 result=%7)")
+                    .arg(encounters).arg(isBoss).arg(s.battle.active()).arg(s.battle.busy()).arg(actions)
+                    .arg(s.battle.turn()).arg(s.battle.result());
+                for (const auto &id : party)
+                    if (s.manager.instances.contains(id))
+                        failure += QString("; ally=%1 Lv%2 HP%3 MP%4")
+                            .arg(s.manager.instances.value(id).species)
+                            .arg(s.manager.instances.value(id).stats.level)
+                            .arg(s.manager.instances.value(id).stats.hp)
+                            .arg(s.manager.instances.value(id).stats.mp);
+                for (const auto &id : s.encounterSecond)
+                    if (s.manager.instances.contains(id))
+                        failure += QString("; foe=%1 Lv%2 HP%3")
+                            .arg(s.manager.instances.value(id).species)
+                            .arg(s.manager.instances.value(id).stats.level)
+                            .arg(s.manager.instances.value(id).stats.hp);
+                break;
+            }
+            const bool playerWon = s.battle.result() == "Time A venceu";
+            if (isBoss && (bossAttemptsBySpecies.value(s.encounterBossSpecies) <= 2 || playerWon)) {
+                std::cerr << "route-boss outcome=" << s.encounterBossSpecies.toStdString()
+                          << " win=" << playerWon << " hero-level="
+                          << s.manager.instances.value(hero).stats.level << " party=";
+                for (const auto &id : party) {
+                    const auto unit = s.manager.instances.value(id);
+                    std::cerr << unit.species.toStdString() << ':' << unit.stats.hp << '/' << unit.stats.mp << ',';
+                }
+                std::cerr << " enemy=";
+                for (const auto &id : s.encounterSecond) {
+                    const auto unit = s.manager.instances.value(id);
+                    std::cerr << unit.species.toStdString() << ':' << unit.stats.hp << ',';
+                }
+                std::cerr << '\n';
+            }
+            QStringList defeatedCommon;
+            for (const auto &id : s.encounterSecond)
+                if (s.encounterSpeciesById.contains(id)) defeatedCommon.append(s.encounterSpeciesById.value(id));
+            if (playerWon && !isBoss && !tracedCommonWin) {
+                tracedCommonWin = true;
+                std::cerr << "first-common-win result=" << s.battle.result().toStdString();
+                for (const auto &id : s.encounterSecond)
+                    if (s.manager.instances.contains(id))
+                        std::cerr << " [" << s.manager.instances.value(id).species.toStdString()
+                                  << " hp=" << s.manager.instances.value(id).stats.hp
+                                  << " defeated=" << s.battle.wasDefeated(id) << "]";
+                std::cerr << '\n';
+            }
+            const bool protagonistDefeated = s.manager.instances.value(hero).stats.hp <= 0 || s.battle.wasDefeated(hero);
+            if (protagonistDefeated) {
+                ++retries;
+                if (retries > 10000) {
+                    failure = QString("checkpoint retry limit at %1; result=%2; Demi-Fiend Lv%3 HP%4 MP%5")
+                        .arg(isBoss ? lastBoss : QStringLiteral("common encounter"), s.battle.result())
+                        .arg(s.manager.instances.value(hero).stats.level)
+                        .arg(s.manager.instances.value(hero).stats.hp)
+                        .arg(s.manager.instances.value(hero).stats.mp);
+                    for (const auto &id : s.encounterSecond)
+                        if (s.manager.instances.contains(id))
+                            failure += QString("; enemy=%1 Lv%2 HP%3")
+                                .arg(s.manager.instances.value(id).species)
+                                .arg(s.manager.instances.value(id).stats.level)
+                                .arg(s.manager.instances.value(id).stats.hp);
+                    break;
+                }
+                if (!s.restoreCampaignCheckpoint(&error)) {
+                    failure = "checkpoint restore failure: " + error; break;
+                }
+                continue;
+            }
+            s.finishBossProgress();
+            if (isBoss && playerWon) {
+                ++bossVictories;
+                s.captureCampaignCheckpoint(lastBoss);
+            } else if (playerWon) {
+                ++commonVictories;
+            }
+            s.cleanupEncounterOpponents();
+            if (playerWon && !isBoss) {
+                for (const auto &species : defeatedCommon) {
+                    const auto *definition = s.catalog.find(species);
+                    if (!definition || !s.availableSpecies().contains(definition->id) ||
+                        playerParty().size() >= 4 || s.manager.instances.size() >= s.manager.effectiveLimit()) continue;
+                    bool alreadyAlive = false;
+                    for (const auto &ally : playerParty())
+                        alreadyAlive = alreadyAlive || s.manager.instances.value(ally).species == definition->id;
+                    if (alreadyAlive) continue;
+                    const auto ally = s.summonAtDefaultPosition(definition->id, &error);
+                    if (!ally.isEmpty()) { s.manager.instances[ally].tactic = "manual"; ++recruits; }
+                }
+            }
+            for (auto it = s.manager.instances.begin(); it != s.manager.instances.end(); ++it)
+                if (it->playerOwned && it->stats.hp <= 0) s.manager.revive(it.key(), 1.0, nullptr);
+            dsp::simulation::recover(s.manager, s.catalog, 120.0,
+                [](const QString &) { return false; }, [](const QString &) {});
+        }
+        std::cout << "campaign-route seed=" << campaignSeed << " encounters=" << encounters
+                  << " common_wins=" << commonVictories << " boss_wins=" << bossVictories
+                  << " boss_attempts=" << bossAttempts << " retries=" << retries << " stage="
+                  << s.config.values.value("campaignStage").toInt() << " recruits=" << recruits << " unlocks="
+                  << s.config.values["commonEnemyUnlocks"].toArray().size() << " last_boss="
+                  << lastBoss.toStdString() << " Kagutsuchi="
+                  << s.config.values["bossUnlocks"].toArray().contains("Kagutsuchi")
+                  << (failure.isEmpty() ? "" : " failure=" + failure.toStdString()) << '\n';
+        check(failure.isEmpty(), failure.toUtf8().constData());
+        check(s.config.values["bossUnlocks"].toArray().contains("Kagutsuchi"),
+              "fixed-seed campaign reaches the original final boss Kagutsuchi");
+        return 0;
+    }
     if (test == "common-enemy-compendium") {
         QString startupError;
         const auto catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";

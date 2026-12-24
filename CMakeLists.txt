@@ -394,11 +394,47 @@ add_test(NAME campaign-starter-headless
 set_tests_properties(campaign-starter-headless PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
     LABELS "campaign;nocturne")
+add_test(NAME campaign-checkpoint-recovery
+    COMMAND dsp-desktop-tests --presentation-regression campaign-checkpoint-recovery)
+set_tests_properties(campaign-checkpoint-recovery PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
+    LABELS "campaign;nocturne")
 add_test(NAME common-enemy-compendium
     COMMAND dsp-desktop-tests --presentation-regression common-enemy-compendium)
 set_tests_properties(common-enemy-compendium PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
     LABELS "campaign;nocturne")
+if(UNIX AND NOT APPLE)
+    find_program(DSP_XVFB_RUN xvfb-run)
+endif()
+if(DSP_XVFB_RUN)
+    add_test(NAME campaign-summon-contract
+        COMMAND ${DSP_XVFB_RUN} -a -s "-screen 0 1280x800x24 +extension GLX"
+            $<TARGET_FILE:dsp-desktop-tests> --presentation-regression campaign-summon-contract)
+    set_tests_properties(campaign-summon-contract PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=xcb;QT_OPENGL=software;QT_STYLE_OVERRIDE=Fusion"
+        LABELS "campaign;nocturne")
+else()
+    add_test(NAME campaign-summon-contract
+        COMMAND dsp-desktop-tests --presentation-regression campaign-summon-contract)
+    set_tests_properties(campaign-summon-contract PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
+        LABELS "campaign;nocturne")
+endif()
+if(DSP_XVFB_RUN)
+    add_test(NAME campaign-route-to-kagutsuchi
+        COMMAND ${DSP_XVFB_RUN} -a -s "-screen 0 1280x800x24 +extension GLX"
+            $<TARGET_FILE:dsp-desktop-tests> --presentation-regression campaign-route-to-kagutsuchi)
+    set_tests_properties(campaign-route-to-kagutsuchi PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=xcb;QT_OPENGL=software;QT_STYLE_OVERRIDE=Fusion"
+        TIMEOUT 3600 LABELS "campaign;nocturne")
+else()
+    add_test(NAME campaign-route-to-kagutsuchi
+        COMMAND dsp-desktop-tests --presentation-regression campaign-route-to-kagutsuchi)
+    set_tests_properties(campaign-route-to-kagutsuchi PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
+        TIMEOUT 3600 LABELS "campaign;nocturne")
+endif()
 
 add_test(NAME herobrine-visibility-recovery
     COMMAND dsp-desktop-tests --presentation-regression herobrine-visibility)

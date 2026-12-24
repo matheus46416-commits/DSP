@@ -43,9 +43,16 @@ void Service::captureCampaignCheckpoint(const QString &boss) {
     QJsonArray roster;
     const auto temporary = temporaryBossIds();
     for (const auto &value : manager.json(false)) {
-        const auto snapshot = value.toObject();
-        if (!temporary.contains(snapshot["id"].toString()))
+        auto snapshot = value.toObject();
+        if (!temporary.contains(snapshot["id"].toString())) {
+            const auto unit = manager.instances.constFind(snapshot["id"].toString());
+            const auto *definition = catalog.find(snapshot["species"].toString());
+            if (unit != manager.instances.cend() && unit->playerOwned && definition) {
+                snapshot["hp"] = unit->maxHp(*definition);
+                snapshot["mp"] = unit->maxMp(*definition);
+            }
             roster.append(snapshot);
+        }
     }
     if (roster.isEmpty() || protagonistInstanceId().isEmpty()) return;
     const int stage = simulation::campaignStageAfterBoss(
@@ -106,6 +113,7 @@ bool Service::restoreCampaignCheckpoint(QString *error) {
     encounterBossTeam.clear();
     encounterFirst.clear();
     encounterSecond.clear();
+    encounterSpeciesById.clear();
     dirty = true;
     for (auto it = manager.instances.cbegin(); it != manager.instances.cend(); ++it)
         if (it->species == "Pixie" && !it->removing && it->stats.hp > 0)

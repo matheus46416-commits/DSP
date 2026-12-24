@@ -273,6 +273,11 @@ class TeamBattleController {
     void finish();
   public:
     TeamBattleController(DemonManager &m, DemonCatalog &c, std::function<quint32(quint32)> rng = {});
+    bool setRandom(std::function<quint32(quint32)> rng) {
+        if (active_ || busy() || !rng) return false;
+        random = std::move(rng);
+        return true;
+    }
     bool start(QStringList a, QStringList b, QString *error = nullptr, bool protectFromIce = false,
                bool bossEncounter = false, int bossAppearance = 0);
     BattleEvent step(std::optional<CombatChoice> manual = {});
