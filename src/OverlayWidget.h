@@ -13,6 +13,7 @@
 #include "VisualSettings.h"
 #include "AnimationCanvas.h"
 #include "UnlockNotice.h"
+#include "BattleStrike.h"
 #include <QStringList>
 #include <QColor>
 #include <QElapsedTimer>
@@ -191,6 +192,9 @@ class OverlayWidget final : public QOpenGLWidget, protected QOpenGLFunctions_3_3
             ? int(m_battlePresentationClock.elapsed()) : -1;
     }
     int sharedBoltStrikes() const { return m_sharedBoltStrikes; }
+    int sharedBoltFlashOpacity() const {
+        return dsp::battleBoltFlashOpacity(sharedBoltEffectTime(), m_sharedBoltStrikes);
+    }
     QRectF battleEffectBoundsForTest() const { return m_effectDrawBounds; }
     std::optional<QPointF> anatomicalFeetForTest() const { return m_hudFeetScreen; }
     int logicalVitalsFoot(bool manualPlacement=false) const {

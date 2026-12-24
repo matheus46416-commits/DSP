@@ -1,5 +1,16 @@
 # Plano de testes por fase
 
+## Fase K — regressões de descarga elétrica (2026-12-24)
+- `attack-effects`: instantes determinísticos de pulso ligado/desligado, segundo golpe, pixels recortados pelo corpo e restauração da cor sintética.
+- `battle-lightning-contact`: captura Qt do efeito em Pixie GLB e Mario PNG, mede o brilho dentro da silhueta durante o flash e verifica retorno à luminância-base após o efeito. Comando `env QT_QPA_PLATFORM=xcb QT_OPENGL=software QT_STYLE_OVERRIDE=Fusion xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX' ctest --test-dir build-linux -R '^battle-lightning-contact$' --output-on-failure`: 1/1 aprovado, 2,18 s.
+- O X11 do sandbox padrão não aceita conexão; o caso foi executado sob Xvfb com permissão de sessão. O roster não foi executado por pedido do usuário.
+
+### Portão K posterior
+- Build completo passou; `ctest -N` listou 81 (80 executados, roster omitido a pedido). Primeira integral Xvfb sem compositor: 78/80, falhas em `native-herobrine-vision` e `native-item-vision`. Segunda integral Xvfb+xfwm4 compositor: 77/80, falhas em `battle-formation-crowded`, `herobrine-visibility-recovery` e `native-herobrine-vision`.
+- Falhas repetidas em perfis compatíveis: sem compositor, formação lotada + recuperação Herobrine + visão Herobrine passaram 3/3; com compositor, visão de itens passou 1/1. Portanto, os 80 testes distintos têm resultado aprovado observado, sem uma execução única 80/80 por dependência ambiental contraditória entre compositor e depth/captura.
+- Nenhum teste existente foi removido, filtrado além do roster solicitado, ou enfraquecido. A alteração autorizada dos testes é aditiva (novo `battle-lightning-contact`).
+- Na próxima reabertura E, testar baseline do Demi-Fiend 30/12 e cada ganho posterior com as fórmulas de HP/MP documentadas, além do save/restore e da campanha inicial com Pixie.
+
 ## Regras
 Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testar limites, inválidos e interações. Não enfraquecer expectativas para obter aprovação; mudança deliberada de regra exige atualizar justificativa e teste. Testes do usuário registram comando, plataforma, configuração, quantidade e falhas. A apresentação visual não substitui validação da regra.
 

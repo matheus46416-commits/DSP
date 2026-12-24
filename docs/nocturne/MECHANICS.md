@@ -2,6 +2,11 @@
 
 Este documento separa o comportamento observado do código dos contratos ainda pendentes. Não afirma números originais de Nocturne sem evidência documental.
 
+## IA comum e VFX (estado corretivo atual, 2026-12-24)
+- **IA comum (fato do código DSP):** `CombatAI::choose` avalia ações alcançáveis por HP/MP, custo HP, condição, estágios, afinidade conhecida, foco, alvo, efeito e tática; ações elegíveis são amostradas por score relativo com RNG do encontro. Actor inválido retorna `pass`. A cobertura real inclui ator no lado inimigo, recursos insuficientes, tática de ataque e cura em HP crítico. Isso não implementa a ordem de pares NON, pois as tabelas/seletores executáveis não existem no relatório local.
+- **Raio (fato do código DSP):** aproximação desenhada pela tela compartilhada agora é repetida após a imagem do alvo, limitada à máscara visual do corpo, levando o impacto até a silhueta. Um flash branco local de 36 ms alterna dentro de uma janela curta de impacto; a aparência volta ao render normal quando a policy termina. A captura real cobre Pixie 3D e Mario 2D; a policy de baixo nível cobre pulso ligado/desligado, restauração e strikes múltiplos.
+- A duração, frequência e opacidade do flash são parâmetros de apresentação DSP, não dados de Nocturne.
+
 ## Estado do código (fato confirmado no checkout)
 - Catálogo de produção: arquivos individuais `catalog/characters/*.json`; `catalog/demons.json` é manifesto/import histórico. `DemonCatalog::load` valida os campos e `skillDetails`; os dados compilados incluem níveis, unlocks, afinidades, regras elementais e detalhes de habilidades.
 - Auditoria estática de 266 definições individuais: stats base HP 18–40000, SP 9–32767, STR/MAG/VIT/AGI/LUK 1–42 (intervalo real observado; contrato do loader aceita HP/SP até 100000 e os cinco atributos até 99). Afinidades presentes usam `weak`, `resist`, `null`, `repel` e `drain`; ausência significa normal. Skills usam alvos `enemy/enemies/ally/allies/self/random` e efeitos variados, inclusive extensões DSP.

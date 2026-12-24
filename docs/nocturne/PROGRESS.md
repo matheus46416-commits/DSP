@@ -1,8 +1,25 @@
 # Progresso
 
 ## Estado
-- Última fase corretiva concluída: Fase H — reconstrução de chefes no escopo sustentado pelas referências locais.
-- Fase atual: Fase I — IA comum por perfil; começou a cobertura de ator inimigo comum, e a auditoria por comportamento de espécie continua.
+- Última fase corretiva validada: Fase H — reconstrução de chefes no escopo sustentado pelas referências locais.
+- Fase I foi auditada como aproximação DSP com limite de fonte explícito; Fase J (forma auxiliar) tem integração e comparação de altura real aprovadas; Fase K concluiu os testes disponíveis sob as configurações gráficas compatíveis. Fase L é a próxima. Pedido novo reabre a auditoria de progressão do Demi-Fiend antes da simulação integral da campanha.
+
+### Fase K — correção do raio e flash localizado (concluída, 2026-12-24)
+- Histórico de `f8924fc` confirma que `drawBattleBolt` entrou na composição compartilhada antes das imagens das personagens. A ordem de desenho deixava o último trecho do raio atrás da camada do alvo, justificando a correção localizada; não houve restauração integral de arquivo antigo.
+- `drawBattleBoltContact` preserva a aproximação do raio e redesenha o trecho limitado pela máscara alfa/contorno do corpo após a personagem. O flash branco de 36 ms alterna em pulsos ao longo do impacto; o clipping é por personagem, sem flash de tela inteira. A mesma policy atende camada nativa e composição compartilhada.
+- Cobertura determinística `attack-effects` exercita início, ligado/desligado, restauração e segundo golpe. Novo `battle-lightning-contact` captura a composição real e verifica aumento de brilho no corpo e restauração ao fim, para Pixie GLB e Mario PNG.
+- `cmake --build build-linux -j"$(nproc)" --target dsp-rendering-smoke-tests` passou. `battle-lightning-contact` passou 1/1 em 2,18 s via Xvfb/XCB. A tentativa pelo sandbox normal não abriu o socket X; a execução elevada permitiu renderização real.
+- Build completo `cmake --build build-linux -j"$(nproc)"` passou (123 passos). `ctest -N` listou 81 testes. A única omissão foi `roster-rendering`, solicitada pelo usuário; os outros 80 foram executados.
+- `env -u DSP_ROSTER_FILTER QT_QPA_PLATFORM=xcb QT_OPENGL=software QT_STYLE_OVERRIDE=Fusion xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX' ctest --test-dir build-linux --output-on-failure -E '^roster-rendering$'` executou 80 casos: 78 passaram; `native-herobrine-vision` (captura do item no piso) e `native-item-vision` (composição de janela translúcida) falharam na captura sem compositor.
+- Reexecução dos 80 com Xvfb + `xfwm4 --compositor=on`: 77/80; `battle-formation-crowded` falhou por contextos OpenGL de profundidade 0 e sobreposição, e dois casos Herobrine falharam por geometria do item/painel no desktop composto. `native-item-vision` passou.
+- Regressões ambientais repetidas individualmente: sem compositor, `battle-formation-crowded`, `herobrine-visibility-recovery` e `native-herobrine-vision` passaram 3/3 (80,65 s); com compositor, `native-item-vision` passou 1/1 (106,68 s). Junto aos 78/80 e 77/80, todos os 80 casos distintos tiveram aprovação observada; não houve uma única configuração gráfica capaz de aprovar os 80 simultaneamente. Nenhuma assertion foi alterada.
+- Regressões focais do delta K: rendering-smoke, battle-lightning-contact, revive-no-summon, nocturne-non-weight-policy, battle-formation-crowded, battle-campaign-protagonist, campaign-starter-headless e attack-effects passaram 8/8 em 106,87 s.
+- `roster-rendering` não foi executado e não existe resultado novo de `Roster rendering: X/Y`. Windows não testado.
+
+### Pedido posterior — progressão inicial do Demi-Fiend (a implementar antes da Fase L)
+- O usuário definiu início em nível 1, 30 HP e 12 MP. Fonte ENC local confirma `Max HP=6(Level+Vitality)`, `Max MP=3(Level+Magic)` e um ponto de atributo por level; valores atuais 18/9 resultam dos stats DSP antigos 2/2 e precisam de correção. O ciclo automático de atributos é uma decisão DSP devido à ausência de seleção/Magatamas.
+- `catalog/characters/DemiFiend.json` contém alterações locais do usuário de habilidades e animações. Preservá-las: a correção deve tocar só baseStats e testes/progressão necessários; não normalizar nem descartar o restante.
+- Correção, progressão por níveis subsequentes e regressões ainda pendentes; Fase E será reaberta antes da simulação L.
 
 ### Incremento de grupo inicial solicitado pelo usuário
 

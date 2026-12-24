@@ -1,5 +1,10 @@
 # Changelog da reconstrução
 
+## 2026-12-24 — Fase K concluída; próxima é Fase L (com revisão de stats reaberta)
+- O raio de batalha agora é redesenhado por cima do alvo, recortado ao corpo, com pulsos brancos breves e retorno à cor original. Adicionado teste temporal em alvo sintético e captura em Pixie GLB/Mario PNG.
+- Build Linux completo passou. 80 testes não-roster foram todos aprovados individualmente em perfis Xvfb compatíveis; conflitos entre captura nativa e depth do compositor impediram um único passe dos 80. `roster-rendering` foi omitido por pedido do usuário; Windows não testado.
+- O usuário solicitou corrigir o Demi-Fiend para nível 1, 30 HP e 12 MP; a auditoria da Fase E será reaberta antes da campanha integral.
+
 ## Trabalho local em andamento — grupo inicial
 - Campanha nova agora prepara Demi-Fiend com Pixie aliada, adiciona os dois ao checkpoint inicial e marca a concessão para não duplicá-la. É uma decisão crossover do DSP. O build Linux passou; o teste de integração desktop foi bloqueado pela ausência de display nesta sessão.
 

@@ -31,9 +31,11 @@ public:
     struct Layer {
         QPointer<OverlayWidget> source; QPoint origin; QImage image; QRegion hit;
         QRect effectArea;
+        QRegion flashMask;
         QRectF ground;
         QPointF boltTarget;
         int summonMs=-1, boltMs=-1, boltStrikes=0;
+        int boltFlashOpacity=0;
         QRect vitals;
     };
     explicit SharedDesktopSurface() : QWidget(nullptr, Qt::Tool | Qt::FramelessWindowHint |
@@ -72,14 +74,14 @@ public:
         QRegion dirty;
         for(const auto &l:old) {
             auto it=std::find_if(next.cbegin(),next.cend(),[&](const Layer &n){return n.source==l.source;});
-            if(it==next.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit || it->summonMs!=l.summonMs || it->boltMs!=l.boltMs) {
+            if(it==next.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit || it->summonMs!=l.summonMs || it->boltMs!=l.boltMs || it->boltFlashOpacity!=l.boltFlashOpacity) {
                 dirty|=l.hit.boundingRect().translated(l.origin).adjusted(-2,-2,2,2);
                 dirty|=l.effectArea;
             }
         }
         for(const auto &l:next) {
             auto it=std::find_if(old.cbegin(),old.cend(),[&](const Layer &n){return n.source==l.source;});
-            if(it==old.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit || it->summonMs!=l.summonMs || it->boltMs!=l.boltMs) {
+            if(it==old.cend() || it->origin!=l.origin || it->image.cacheKey()!=l.image.cacheKey() || it->hit!=l.hit || it->summonMs!=l.summonMs || it->boltMs!=l.boltMs || it->boltFlashOpacity!=l.boltFlashOpacity) {
                 dirty|=l.hit.boundingRect().translated(l.origin).adjusted(-2,-2,2,2);
                 dirty|=l.effectArea;
             }
@@ -132,6 +134,9 @@ public:
             layer.summonMs=source->sharedSummonEffectTime();
             layer.boltMs=source->sharedBoltEffectTime();
             layer.boltStrikes=source->sharedBoltStrikes();
+            layer.boltFlashOpacity=source->sharedBoltFlashOpacity();
+            layer.flashMask=layer.hit.intersected(QRegion(
+                source->logicalVisualBounds().translated(source->canvasOriginOffset())));
             layer.ground=source->summonGroundBounds().translated(layer.origin);
             layer.boltTarget=source->logicalVisualBounds().translated(source->canvasOriginOffset()).center()+layer.origin;
             if (layer.summonMs>=0 || layer.boltMs>=0) {
@@ -192,6 +197,9 @@ protected:
                     if(passenger.source && passenger.source->carriedBy.data()==layer.source.data()) painter.drawImage(passenger.origin,passenger.image);
                 painter.drawImage(layer.origin,layer.source->carryFrontFrame());
             } else painter.drawImage(layer.origin,layer.image);
+            if (layer.boltMs >= 0 && !layer.flashMask.isEmpty())
+                drawBattleBoltContact(painter, layer.flashMask, layer.origin, layer.boltTarget,
+                                      layer.boltMs, layer.boltStrikes);
         }
         if (externalPainter) externalPainter(painter, mapToGlobal(QPoint(0,0)));
     }

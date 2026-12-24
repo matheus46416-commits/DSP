@@ -20,6 +20,36 @@ int main(int argc, char **argv) {
                 return 9;
         }
     }
+    if (dsp::battleBoltFlashOpacity(0, 1) != 0 ||
+        dsp::battleBoltFlashOpacity(110, 1) != 210 ||
+        dsp::battleBoltFlashOpacity(146, 1) != 0 ||
+        dsp::battleBoltFlashOpacity(200, 1) != 210 ||
+        dsp::battleBoltFlashOpacity(360, 1) != 0 ||
+        dsp::battleBoltFlashOpacity(260, 2) != 210)
+        return 10;
+    QImage contact(120, 120, QImage::Format_ARGB32_Premultiplied);
+    const QRegion body(QRect(30, 25, 60, 80));
+    const auto contactFrame = [&](int ms) {
+        contact.fill(Qt::transparent);
+        QPainter painter(&contact);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(35, 65, 130));
+        painter.drawEllipse(30, 25, 60, 80);
+        dsp::drawBattleBoltContact(painter, body, {}, {60., 70.}, ms, 1);
+        painter.end();
+        return contact.copy();
+    };
+    const auto approach = contactFrame(70);
+    const auto flash = contactFrame(110);
+    const auto normal = contactFrame(146);
+    const auto restored = contactFrame(360);
+    const QColor basePixel = approach.pixelColor(78, 60);
+    const QColor whitePixel = flash.pixelColor(78, 60);
+    const QColor pulseOffPixel = normal.pixelColor(78, 60);
+    const QColor restoredPixel = restored.pixelColor(78, 60);
+    if (whitePixel.red() < 200 || whitePixel.green() < 200 || whitePixel.blue() < 200 ||
+        basePixel == whitePixel || pulseOffPixel != basePixel || restoredPixel != basePixel)
+        return 11;
     QString root = QString::fromLocal8Bit(argv[1]);
     QFile file(root + "/vfx/attacks/index.json");
     if (!file.open(QIODevice::ReadOnly))

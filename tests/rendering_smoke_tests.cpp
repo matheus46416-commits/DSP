@@ -1576,6 +1576,86 @@ static bool reviveSkipsSummonRegression() {
     return true;
 }
 
+static bool battleLightningContactFor(const QString &id) {
+    const QString filePath=QStringLiteral(JACKFROST_SOURCE_DIR)+"/catalog/characters/"+id+".json";
+    QFile file(filePath);
+    if(!file.open(QIODevice::ReadOnly)) {
+        std::fprintf(stderr,"Cannot read lightning fixture %s\n",qPrintable(filePath));
+        return false;
+    }
+    const auto d=QJsonDocument::fromJson(file.readAll()).object();
+    OverlayWidget widget;
+    widget.setEffects(true);
+    widget.setModelPath(d["model"].toString(),false,float(d["pitch"].toDouble()),
+        float(d["yaw"].toDouble()),d["clipPath"].toString(),float(d["renderSize"].toDouble()),
+        float(d["viewportScale"].toDouble(1.)),d["animationClips"].toObject(),
+        float(d["size"].toDouble(1.)),d["targetHeightPx"].toInt());
+    widget.setVisualSettings(d["visual"].toObject());
+    widget.setSpriteDefinitions(d["spriteActions"].toObject(),d["moveAnimations"].toObject());
+    widget.setBattleFacing(true,true);
+    widget.setProperty("previewTimeMs",2400);
+    widget.show();
+    QElapsedTimer wait;
+    wait.start();
+    while(!widget.rendererReady() && wait.elapsed()<8000) {
+        QApplication::processEvents();
+        QThread::msleep(10);
+    }
+    if(!widget.rendererReady()) {
+        std::fprintf(stderr,"Lightning renderer not ready for %s\n",qPrintable(id));
+        return false;
+    }
+    for(int n=0;n<4;++n) { QApplication::processEvents(); widget.grab(); }
+    const QImage baseline=widget.grab().toImage().convertToFormat(QImage::Format_ARGB32);
+    const auto baselineAlpha=modelAlphaBounds(baseline);
+    const auto body=widget.visualShape().intersected(
+        QRegion(widget.logicalVisualBounds().translated(widget.canvasOriginOffset())));
+    if(body.isEmpty() || baseline.isNull()) return false;
+    widget.showBattleEffect(QStringLiteral("elec"),QStringLiteral("zio"));
+    QElapsedTimer pulseWait; pulseWait.start();
+    while(widget.sharedBoltFlashOpacity()!=210 && pulseWait.elapsed()<1200) {
+        QApplication::processEvents(); QThread::msleep(4);
+    }
+    widget.update(); QApplication::processEvents(); QThread::msleep(20);
+    const QImage flashed=widget.grab().toImage().convertToFormat(QImage::Format_ARGB32);
+    while(widget.sharedBoltFlashOpacity()==210 && pulseWait.elapsed()<1500) {
+        QApplication::processEvents(); QThread::msleep(4);
+    }
+    widget.update(); QApplication::processEvents(); QThread::msleep(20);
+    const QImage pulseOff=widget.grab().toImage().convertToFormat(QImage::Format_ARGB32);
+    while(widget.battleEffectInProgress() && pulseWait.elapsed()<2200) {
+        QApplication::processEvents(); QThread::msleep(4);
+    }
+    const QImage restored=widget.grab().toImage().convertToFormat(QImage::Format_ARGB32);
+    if(flashed.isNull() || pulseOff.isNull() || restored.isNull()) return false;
+    const double dpr=widget.devicePixelRatioF();
+    const QRect pxBody=QRectF(body.boundingRect().x()*dpr,body.boundingRect().y()*dpr,
+        body.boundingRect().width()*dpr,body.boundingRect().height()*dpr).toAlignedRect();
+    const auto meanLuma=[&](const QImage &frame) {
+        qint64 total=0,count=0;
+        const QRect clipped=pxBody.intersected(frame.rect());
+        for(int y=clipped.top();y<=clipped.bottom();++y) for(int x=clipped.left();x<=clipped.right();++x) {
+            const QColor c=frame.pixelColor(x,y);
+            if(c.alpha()<180) continue;
+            total+=c.red()+c.green()+c.blue(); ++count;
+        }
+        return count ? double(total)/double(count) : 0.;
+    };
+    const double base=meanLuma(baseline), white=meanLuma(flashed);
+    const double off=meanLuma(pulseOff), end=meanLuma(restored);
+    if(base<=0. || white<=base+12. || std::abs(end-base)>48.) {
+        std::fprintf(stderr,"Lightning contact/restore failed for %s (luma %.1f/%.1f/%.1f/%.1f frame=%dx%d alpha=%d,%d %dx%d body=%d,%d %dx%d dpr=%.2f)\n",
+            qPrintable(id),base,white,off,end,baseline.width(),baseline.height(),baselineAlpha.x(),baselineAlpha.y(),baselineAlpha.width(),baselineAlpha.height(),body.boundingRect().x(),body.boundingRect().y(),body.boundingRect().width(),body.boundingRect().height(),dpr);
+        return false;
+    }
+    return true;
+}
+
+static bool battleLightningContactRegression() {
+    return battleLightningContactFor(QStringLiteral("Pixie")) &&
+           battleLightningContactFor(QStringLiteral("Mario"));
+}
+
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setVersion(3,3);
@@ -1586,6 +1666,7 @@ int main(int argc, char **argv) {
     QApplication app(argc,argv);
     if (app.arguments().contains("--summon-fade")) return summonFadeRegression()?0:1;
     if (app.arguments().contains("--revive-no-summon")) return reviveSkipsSummonRegression()?0:1;
+    if (app.arguments().contains("--battle-lightning-contact")) return battleLightningContactRegression()?0:1;
 #ifdef DSP_TEST_NATIVE_TRANSFER
     int windowsNativeTransfer();
     if (app.arguments().contains("--native-transfer")) return windowsNativeTransfer();

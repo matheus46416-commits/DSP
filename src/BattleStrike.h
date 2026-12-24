@@ -76,4 +76,29 @@ inline void drawBattleBolt(QPainter &p, QPointF target, int ms, int power) {
     }
     p.restore();
 }
+
+inline int battleBoltFlashOpacity(int ms, int power) {
+    for (int strike = 0; strike < std::clamp(power, 0, 8); ++strike) {
+        const int age = ms - 150 * strike;
+        if (age < 110 || age >= 340) continue;
+        if ((age - 110) % 90 < 36) return 210;
+    }
+    return 0;
+}
+
+inline void drawBattleBoltContact(QPainter &p, const QRegion &bodyMask, QPoint origin,
+                                  QPointF target, int ms, int power) {
+    if (bodyMask.isEmpty() || ms < 0) return;
+    p.save();
+    p.setClipRegion(bodyMask.translated(origin));
+    drawBattleBolt(p, target, ms, power);
+    const int flash = battleBoltFlashOpacity(ms, power);
+    if (flash > 0) {
+        p.setOpacity(flash / 255.);
+        p.setPen(Qt::NoPen);
+        p.setBrush(Qt::white);
+        p.drawRect(bodyMask.boundingRect().translated(origin));
+    }
+    p.restore();
+}
 } // namespace dsp

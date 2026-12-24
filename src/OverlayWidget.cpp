@@ -498,6 +498,15 @@ bool OverlayWidget::event(QEvent *event) {
 void OverlayWidget::paintEvent(QPaintEvent *event) {
     PerformanceProbe::Sample sample(qtPaintProbe, "qtPaintEvent", true);
     QOpenGLWidget::paintEvent(event);
+    const int flash = sharedBoltFlashOpacity();
+    if (flash <= 0) return;
+    const auto body = visualShape().intersected(
+        QRegion(logicalVisualBounds().translated(canvasOriginOffset())));
+    if (body.isEmpty()) return;
+    QPainter painter(this);
+    painter.setClipRegion(body);
+    painter.setOpacity(flash / 255.);
+    painter.fillRect(body.boundingRect(), Qt::white);
 }
 
 void OverlayWidget::resizeEvent(QResizeEvent *event) {
