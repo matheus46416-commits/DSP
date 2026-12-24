@@ -1505,6 +1505,8 @@ int weightedChoiceIndex(const QVector<int> &weights, quint32 roll) {
 
 CombatChoice CombatAI::choose(const TeamBattleController &battle, const QString &actor) const {
     const int side = battle.teamOf(actor);
+    if (side < 0 || side > 1 || !battle.manager.instances.contains(actor))
+        return {"pass", actor};
     const auto &own = battle.teams[side];
     const auto &enemy = battle.teams[1 - side];
     const auto allies = battle.living(side, false), foes = battle.living(1 - side);

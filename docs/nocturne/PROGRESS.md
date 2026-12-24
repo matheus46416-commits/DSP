@@ -6,10 +6,12 @@
 
 ### Incremento de grupo inicial solicitado pelo usuário
 
-- A configuração de campanha concede Pixie uma única vez ao iniciar uma campanha na etapa 0, conserva a ficha original e registra Demi-Fiend + Pixie no checkpoint inicial. `availableSpecies` permite a Pixie inicial e mantém o gate dos demais personagens; restauração de checkpoint volta a atribuí-la ao Time A.
+- A configuração de campanha concede Pixie uma única vez ao iniciar uma campanha na etapa 0, conserva a ficha original e registra Demi-Fiend + Pixie no checkpoint inicial. `availableSpecies` permite a Pixie inicial e mantém o gate dos demais personagens; restauração de checkpoint volta a atribuí-la ao Time A. Isso corrige a linha anterior da Fase 11 que dizia que só Demi-Fiend inicia; o novo contrato fica coberto por `campaign-starter-headless`.
 - O teste existente `battle-campaign-protagonist` foi atualizado com verificações aditivas para equipe inicial, disponibilidade, snapshot e rollback com Pixie. Isso preserva as verificações existentes e acrescenta cobertura, autorizado pelo usuário.
 - Build completo `cmake --build build-linux -j"$(nproc)"`: passou (91 passos).
 - `campaign-starter-headless` passou 1/1 (17,21 s); `nocturne-non-weight-policy` + `campaign-starter-headless` passaram 2/2 (34,49 s) com `QT_QPA_PLATFORM=offscreen`, `QT_QPA_PLATFORMTHEME=generic` e `QT_STYLE_OVERRIDE=Fusion`.
+- A Fase I recebeu um guard para ator IA sem time e um teste de fallback `pass`; os resultados do build e da bateria focal abaixo incluem essa alteração.
+- Após esse guard, o build completo passou (33 passos) e `nocturne-non-weight-policy` + `campaign-starter-headless` passaram 2/2 em 34,51 s sob Qt offscreen/generic/Fusion.
 - `battle-campaign-protagonist`: o tema GTK normal não conectou a `:0.0`; offscreen sob socket escalado chegou a `DSP_STARTUP ready`, mas terminou em segfault quando o plugin sem OpenGL destruiu os overlays. Não contar como passe; rollback/arrasto ainda requer sessão gráfica funcional.
 - `git diff --check` dos arquivos de implementação e teste: passou. Não houve teste visual/renderização nesta execução.
 - Branch: `shared-desktop-renderer`

@@ -142,6 +142,7 @@ Este documento separa o comportamento observado do código dos contratos ainda p
 
 ### Fase I corretiva — início de auditoria do ator inimigo
 - O caminho comum `CombatAI::choose` recebe o lado do ator a partir do controlador; a avaliação de candidatos usa aliados/inimigos relativos ao lado, consulta recursos e conhecimento de afinidades e retorna escolhas sujeitas ao repertório do ator.
+- Chamada com ator ausente ou fora dos dois times retorna `pass` direcionado ao próprio ID; é um fallback defensivo DSP e não uma ação do NON original.
 - Teste aditivo `nocturne-non-weight-policy` cria Pixie no lado inimigo, executa a escolha com RNG fixo e exige ação não-pass, alvo no Demi-Fiend adversário e habilidade desbloqueada na ficha de Pixie. É fato do código DSP, não reprodução do NON.
 - A fonte REV descreve apenas conceitualmente seleção por primeiro par válido e pesos relativos. Não há tabela/pares NON utilizáveis no repositório; a policy comum não será chamada de comportamento Nocturne confirmado.
 

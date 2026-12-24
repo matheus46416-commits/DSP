@@ -4,7 +4,7 @@
 
 - [x] Implementar Pixie como aliada inicial somente no começo de campanha, com checkpoint e trava persistente contra concessões repetidas.
 - [x] Acrescentar verificações de equipe inicial e restauração ao teste de campanha existente, preservando suas verificações anteriores.
-- [ ] Executar `battle-campaign-protagonist` em sessão gráfica funcional e validar startup/rollback. Build passa; este ambiente não expõe `:0.0` e o backend offscreen também falha.
+- [ ] Executar `battle-campaign-protagonist` em sessão gráfica funcional e validar startup/rollback. `campaign-starter-headless` valida a inicialização sem GL; a regressão desktop completa ainda depende de display/OpenGL.
 - [ ] Continuar a auditoria da IA comum (Fase I) e as demais fases corretivas sem alegar validação da integração pendente.
 
 Roadmap baseado no brief do usuário e nos pontos de entrada realmente verificados. Não pressupõe que um campo JSON esteja ativo no runtime sem rastrear o uso. Nenhum procedimento de engenharia reversa novo será feito. As fontes fornecidas são primárias para regras gerais; engenharia reversa já existente complementa principalmente IA.
@@ -104,7 +104,7 @@ Policies puras cobrem custo HP, cura, hit chance, crítico, multi-hit, variaçã
 **Pronto quando:** política não usa composição para escolher inimigos/quantidade, não produz grupo vazio com pool válido e mantém bloqueios/sequências de boss. Cumprido no runtime DSP. A falta de região/campanha espacial conectada e a curva aproximada seguem explícitas para a F14. Windows não testado.
 
 ## Fase 11 — Compêndio, morte/revive e persistência (concluída em Linux; correção de campanha validada)
-- Campanha nova inicia somente com Demi-Fiend; o protagonista é obrigatório no Time A, não pode ir ao Time B, ser duplicado ou exorcizado manualmente. Summons comuns exigem checkpoint de chefe e nível-base até o nível atual do protagonista; chefe exige unlock.
+- Campanha nova inicia com Demi-Fiend e Pixie; o protagonista é obrigatório no Time A, não pode ir ao Time B, ser duplicado ou exorcizado manualmente. Pixie é a exceção explícita de aliada inicial do DSP. Outros summons comuns exigem checkpoint de chefe e nível-base até o nível atual do protagonista; chefe exige unlock.
 - Saves preservam aliados derrotados com HP 0. `DemonManager::revive` mantém a regra anterior para aliados; o Demi-Fiend derrotado restaura o snapshot persistido do último chefe vencido, incluindo roster vivo e progresso de chefe desse ponto.
 - Revive em batalha mantém nova ID após exorcismo visual e copia progressão; revive por interação exige slot e copia level, XP, MP e charged state. Nenhuma fusão.
 - Testes independentes cobrem disponibilidade, Time A obrigatório, Time B inválido, ficha nível 44 bloqueada, rollback de XP/roster e progresso de chefe. A suíte integral após esta correção ainda está pendente.

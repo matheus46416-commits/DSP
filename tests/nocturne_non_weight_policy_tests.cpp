@@ -55,6 +55,9 @@ int main(int argc, char **argv) {
         dsp::TeamBattleController battle(manager, catalog, [](quint32) { return 0u; });
         ok &= check(battle.start({actor}, {foe}, &error), "AI contract battle starts");
         dsp::CombatAI ai;
+        const auto missingActor = ai.choose(battle, QStringLiteral("missing-instance"));
+        ok &= check(missingActor.skill == "pass" && missingActor.target == "missing-instance",
+                    "AI falls back safely when the actor is not in either battle team");
         const auto chosen = ai.choose(battle, actor);
         const auto repeated = ai.choose(battle, actor);
         ok &= check(chosen.skill == repeated.skill && chosen.target == repeated.target,

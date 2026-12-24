@@ -7,6 +7,7 @@ Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testa
 
 - `battle-campaign-protagonist` verifica Demi-Fiend e Pixie vivos no início, Pixie atribuída ao Time A, disponibilidade inicial somente dos dois, checkpoint contendo Pixie e restauração da aliada após derrota do protagonista.
 - `campaign-starter-headless` exercita `initializeCampaign()` sem abrir overlays GL; com `QT_QPA_PLATFORM=offscreen`, passou e cobre a equipe, Time A, checkpoint inicial e segunda inicialização sem duplicação.
+- `nocturne-non-weight-policy` inclui chamada da IA para ID inexistente e exige fallback `pass` sem acessar índices inválidos.
 - `battle-campaign-protagonist` foi tentado com tema GTK normal e não conectou a `:0.0`; sem sandbox de socket, offscreen chegou a `DSP_STARTUP ready` e depois terminou em segfault ao destruir `QOpenGLWidget` sem contexto. Assim, asserções de rollback/arrasto do teste desktop seguem sem validação nesta sessão. Nenhuma asserção foi removida ou reduzida.
 
 | Fase | Testes a criar/estender | Critério |
