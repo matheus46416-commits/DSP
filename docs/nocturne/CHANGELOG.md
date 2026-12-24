@@ -4,6 +4,8 @@
 - O raio de batalha agora é redesenhado por cima do alvo, recortado ao corpo, com pulsos brancos breves e retorno à cor original. Adicionado teste temporal em alvo sintético e captura em Pixie GLB/Mario PNG.
 - Build Linux completo passou. 80 testes não-roster foram todos aprovados individualmente em perfis Xvfb compatíveis; conflitos entre captura nativa e depth do compositor impediram um único passe dos 80. `roster-rendering` foi omitido por pedido do usuário; Windows não testado.
 - Fase E revisada por pedido do usuário: Demi-Fiend foi atualizado para nível 1, 30 HP/12 MP, VIT4/MAG3; crescimento L2–L4 passou em `progression`, e starter/campaign tests passaram 4/4. Build completo Linux passou após os ajustes. Nos 80 casos fora roster, 79 passaram sem compositor e o único restante passou numa repetição com compositor; nenhum passe único 80/80 ocorreu.
+- Fase L iniciada com harness de abertura usando somente Demi-Fiend + Pixie, seleção regional e recuperação reais, RNG seedado e escolha manual competente; 5/8 trajetos de quatro combates concluíram. Campanha integral permanece pendente.
+- Build completo passou; CTest sem roster passou 79/80 em 794,88 s; a falha ambiental de captura (`native-item-vision`) passou 1/1 com compositor em 102,67 s. Os 80 IDs têm passe observado em perfis compatíveis. `roster-rendering` foi omitido a pedido.
 
 ## Trabalho local em andamento — grupo inicial
 - Campanha nova agora prepara Demi-Fiend com Pixie aliada, adiciona os dois ao checkpoint inicial e marca a concessão para não duplicá-la. É uma decisão crossover do DSP. O build Linux passou; o teste de integração desktop foi bloqueado pela ausência de display nesta sessão.

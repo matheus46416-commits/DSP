@@ -1,7 +1,7 @@
 # Progresso
 
 ## Estado
-- Última fase corretiva concluída: revisão E dos atributos iniciais do Demi-Fiend. Fases I–K já estavam concluídas no escopo sustentado pelas referências/testes; Fase L (simulação integral da campanha) é a próxima.
+- Última fase corretiva concluída: revisão E dos atributos iniciais do Demi-Fiend. Fases I–K já estavam concluídas no escopo sustentado pelas referências/testes; Fase L está em andamento.
 
 ### Fase K — correção do raio e flash localizado (concluída, 2026-12-24)
 - Histórico de `f8924fc` confirma que `drawBattleBolt` entrou na composição compartilhada antes das imagens das personagens. A ordem de desenho deixava o último trecho do raio atrás da camada do alvo, justificando a correção localizada; não houve restauração integral de arquivo antigo.
@@ -20,7 +20,7 @@
 - `catalog/characters/DemiFiend.json` mantém habilidades e animações locais do usuário; a mudança só corrigiu `baseStats`: HP 30, SP 12, MAG 3, VIT 4. Fórmulas de produção já eram `6*(level+vit)` e `3*(level+magic)`, então os valores efetivos agora partem do baseline correto.
 - Crescimento esperado com o ciclo DSP atual: nível 2 36/15, nível 3 48/18, nível 4 54/24. `progression` cobre o vetor; `campaign-starter-headless` confirma 30/12 no começo; `battle-campaign-protagonist` e `nocturne-campaign-balance` passaram.
 - Build completo `cmake --build build-linux -j"$(nproc)"`: passou (8 passos recompilados). Seleção `^(progression|campaign-starter-headless|battle-campaign-protagonist|nocturne-campaign-balance)$`: 4/4 passou em 71,02 s via Xvfb.
-- Validação ampla fora roster após a correção: execução sem compositor 79/80 em 795,22 s; `native-item-vision` falhou por captura translúcida sem compositor e passou repetido com compositor, 1/1 em 102,64 s. Portanto os 80 IDs distintos passaram ao menos uma vez, em seus perfis X11 compatíveis, embora não numa única execução 80/80. `roster-rendering` foi omitido conforme pedido explícito do usuário. Build completo passou e os quatro testes focais de XP/stats/campanha passaram 4/4 em 71,02 s. Fase E concluída no escopo da correção; commit seletivo pendente.
+- Validação ampla fora roster após a correção: o build completo passou (`ninja: no work to do`). `ctest -N` listou 81; a execução autorizada sem roster tentou 80 e passou 79/80 em 794,88 s. `native-item-vision` falhou sem compositor devido à captura translúcida e passou repetido com Xvfb + `xfwm4 --compositor=on`, 1/1 em 102,67 s. Assim, os 80 IDs distintos passaram em perfis compatíveis, sem passe único 80/80. O primeiro lote dentro do sandbox abortou 37 Qt ao perder acesso ao X; a repetição Xvfb autorizada foi estável. `roster-rendering` foi omitido por pedido explícito. Os quatro testes focais E passaram 4/4 em 71,02 s. Commit seletivo `4f261b914522408dbfce611e75f4cb1aac08267e` publicado; a edição de skills/animações continua fora dele.
 
 ### Incremento de grupo inicial solicitado pelo usuário
 
@@ -32,6 +32,11 @@
 - Após esse guard, o build completo passou (33 passos) e `nocturne-non-weight-policy` + `campaign-starter-headless` passaram 2/2 em 34,51 s sob Qt offscreen/generic/Fusion.
 - `battle-campaign-protagonist`: o tema GTK normal não conectou a `:0.0`; offscreen sob socket escalado chegou a `DSP_STARTUP ready`, mas terminou em segfault quando o plugin sem OpenGL destruiu os overlays. Não contar como passe; rollback/arrasto ainda requer sessão gráfica funcional.
 - `git diff --check` dos arquivos de implementação e teste: passou. Não houve teste visual/renderização nesta execução.
+
+### Fase L — harness de campanha (iniciada)
+- A amostra de progressão em `nocturne-campaign-balance` parte só com Demi-Fiend e Pixie; Jack Frost não está artificialmente disponível antes de checkpoint. Os quatro encontros de abertura selecionam espécies via policies reais da etapa 0, usam RNG seedado e um jogador competente limitado às ações/alvos manuais desbloqueados; inclui Dia quando um aliado cai abaixo de 65% HP. Entre vitórias, usa `simulation::recover` por 120 s, igual ao intervalo mínimo do agendador de encontros normal.
+- Resultado determinístico após escolha de ações e policy regional: 5/8 trajetos de quatro encontros concluíram (26 encontros totais). Build dos alvos `dsp-nocturne-campaign-balance-tests` e `dsp-nocturne-campaign-stage-tests` passou; `ctest --test-dir build-linux --output-on-failure -R '^(nocturne-campaign-balance|nocturne-campaign-stages)$'` passou 2/2 em 34,97 s. Na integral sem roster, `nocturne-campaign-balance` passou. Isso inicia L, mas não prova campanha completa nem chefes/checkpoints.
+- A primeira versão usou espécies fixas e nenhuma recuperação e marcou 0/8; usar o gerador real e recuperar com a policy de produção produziu caminhos viáveis sem relaxar o critério. O próximo trabalho integra milestones/checkpoints/bosses até Kagutsuchi.
 - Branch: `shared-desktop-renderer`
 - Estado deste checkout: branch `shared-desktop-renderer`, HEAD `0729a481eae8607cc8ef77af72f7e769f75be160`. Há alterações locais e arquivos do usuário; ver `git status`. Não inferir que HEAD publicado corresponde ao estado atual.
 - Fases 1–14 estão concluídas em Linux dentro do escopo coberto, com as aproximações/lacunas AISCR e campanha ampla registradas; F12 é aproximação e não alegação de equivalência NON. Fases 1–8 estão concluídas em Linux. F8 build passou; CTest integral 68/68 sem skips/omissões em 2.412,65 s; `roster-rendering` 266/266 em 1.758,20 s. Windows não foi testado.

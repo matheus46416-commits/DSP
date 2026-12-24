@@ -17,7 +17,7 @@ Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testa
 ## Reabertura E — Demi-Fiend 30 HP/12 MP
 - `progression`: no nível 1 exige HP 30, MP 12, VIT 4, MAG 3; após promoções sequenciais exige L2 36/15, L3 48/18 e L4 54/24 segundo as fórmulas ENC e o ciclo DSP atual.
 - `campaign-starter-headless` confirma que uma nova campanha instancia o protagonista em nível 1, 30/12, junto da Pixie aliada no Time A e snapshot inicial. `battle-campaign-protagonist` verifica rollback/checkpoint; `nocturne-campaign-balance` cobre os cenários de onda existentes (não é simulação de campanha completa).
-- Build completo passou; os quatro casos direcionados passaram 4/4. CTest fora roster executou 80 casos sem compositor: 79 passaram e `native-item-vision` falhou porque captura de janela translúcida requer compositor (795,22 s). Repetido com Xvfb + `xfwm4 --compositor=on`, `native-item-vision` passou 1/1 (102,64 s). Todos os 80 IDs distintos têm passe observado, mas não há uma execução única 80/80. Windows não testado.
+- Build completo passou (`ninja: no work to do`); os quatro casos direcionados passaram 4/4. Após o harness L, CTest Xvfb tentou todos os 80 casos fora roster: 79/80 passaram (794,88 s). `native-item-vision` falhou sem compositor por captura translúcida; com Xvfb + `xfwm4 --compositor=on`, passou 1/1 (102,67 s). Todos os 80 IDs distintos têm passe observado, mas não há uma execução única 80/80. O lote não escalado falhou 37/80 por perda de conexão X; o lote autorizado foi estável. Roster omitido conforme pedido. Windows não testado.
 
 ## Regressão de grupo inicial (incremento atual)
 
@@ -25,6 +25,10 @@ Toda regra aleatória deve aceitar RNG controlável ou seed reproduzível. Testa
 - `campaign-starter-headless` exercita `initializeCampaign()` sem abrir overlays GL; com `QT_QPA_PLATFORM=offscreen`, passou e cobre a equipe, Time A, checkpoint inicial e segunda inicialização sem duplicação.
 - `nocturne-non-weight-policy` inclui chamada da IA para ID inexistente e exige fallback `pass` sem acessar índices inválidos.
 - `battle-campaign-protagonist` foi tentado com tema GTK normal e não conectou a `:0.0`; sem sandbox de socket, offscreen chegou a `DSP_STARTUP ready` e depois terminou em segfault ao destruir `QOpenGLWidget` sem contexto. Assim, asserções de rollback/arrasto do teste desktop seguem sem validação nesta sessão. Nenhuma asserção foi removida ou reduzida.
+
+## Fase L — harness seedado (início)
+- `nocturne-campaign-balance` usa Demi-Fiend + Pixie como estado inicial real, sem Jack Frost bloqueado. Seleciona inimigos por `encounterSpecies`/`encounterParty` em etapa 0, escolhe opções manuais válidas pela ficha/nível (power × affinity; Dia se HP de aliado <65%) e executa recuperação real de 120 s via `simulation::recover` após vitória.
+- Resultado observado: 5/8 trajetos de quatro encontros de abertura concluem (26 encontros). `nocturne-campaign-balance` e `nocturne-campaign-stages` passaram 2/2 no teste focal de 34,97 s; `nocturne-campaign-balance` também passou na execução ampla de 80 casos. Bosses/checkpoints e simulação integral continuam pendentes; a expectativa de pelo menos um caminho viável não foi relaxada.
 
 | Fase | Testes a criar/estender | Critério |
 |---|---|---|

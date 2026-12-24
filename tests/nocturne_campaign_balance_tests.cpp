@@ -73,32 +73,93 @@ int main(int argc, char **argv) {
     check(winsA >= sampleCount / 4 && winsB >= sampleCount / 4,
           "symmetric parties with balanced initiative samples do not produce a one-sided sweep");
 
-    const QStringList campaignParty{"DemiFiend", "JackFrost", "Pixie"};
-    const QStringList waves{"Pixie", "Preta", "Kodama", "Shikigami"};
+    // Use the actual fresh-campaign party. Jack Frost is not available before
+    // a boss checkpoint, and the opening opponents must come from Hospital A05.
+    constexpr int openingEncountersPerRun = 4;
     int completedCampaigns = 0, campaignEncounters = 0;
     qint64 campaignActions = 0, campaignXp = 0;
+    const auto competentOpeningChoice = [&](const dsp::TeamBattleController &battle,
+                                             const dsp::DemonManager &manager) {
+        const auto actor = battle.currentActor();
+        const auto *attacker = catalog.find(manager.instances.value(actor).species);
+        const auto moves = battle.manualMoves();
+        dsp::CombatChoice best{"pass", actor};
+        double bestScore = -1.;
+        for (auto it = moves.cbegin(); it != moves.cend(); ++it) {
+            if (it.key() == "pass") continue;
+            const auto skill = attacker->skillDetails.value(it.key()).toObject();
+            const auto effect = skill.value("effect").toString("damage");
+            if (effect == "heal") {
+                for (const auto &target : it.value()) {
+                    const auto &unit = manager.instances.value(target);
+                    const auto *definition = catalog.find(unit.species);
+                    const int maximum = unit.maxHp(*definition);
+                    const int missing = maximum - unit.stats.hp;
+                    if (maximum <= 0 || double(unit.stats.hp) / maximum > 0.65 || missing <= 0) continue;
+                    const int amount = dsp::simulation::healingAmount(maximum,
+                        manager.instances.value(actor).stats.magic, skill.value("heal").toDouble());
+                    const double score = 1.25 + double(std::min(missing, amount)) / maximum;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = {it.key(), target};
+                    }
+                }
+                continue;
+            }
+            if (effect != "damage") continue;
+            const double power = skill.value("power").toDouble(it.key() == "physical" ? 1. : 0.);
+            const auto element = skill.value("element").toString("physical");
+            for (const auto &target : it.value()) {
+                const auto *defender = catalog.find(manager.instances.value(target).species);
+                const double multiplier = defender->affinities.value(element, 1.);
+                const double score = power * multiplier - skill.value("cost").toDouble() * 0.002;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = {it.key(), target};
+                }
+            }
+        }
+        return best;
+    };
     for (int run = 0; run < 8; ++run) {
         dsp::DemonManager manager(catalog);
         manager.limit = 16;
         QStringList party;
-        for (const auto &name : campaignParty) party << manager.summon(name, {});
-        auto rng = rollFor(0xc001u + quint32(run) * 0x101u);
+        party << manager.summon("DemiFiend", {}) << manager.summon("Pixie", {});
+        check(party.size() == 2 && manager.instances.value(party[0]).species == "DemiFiend" &&
+              manager.instances.value(party[1]).species == "Pixie",
+              "campaign sample uses only the protagonist and the requested starter Pixie");
+        for (const auto &id : party) manager.instances[id].tactic = "manual";
+        const quint32 campaignSeed = 0xc001u + quint32(run) * 0x101u;
+        auto rng = rollFor(campaignSeed);
         bool survivesCampaign = true;
-        for (int wave = 0; wave < waves.size(); ++wave) {
-            QStringList enemies{manager.summon(waves[wave], {})};
-            dsp::TeamBattleController battle(manager, catalog,
-                [rng](quint32 upper) mutable { return rng(upper); });
+        for (int wave = 0; wave < openingEncountersPerRun; ++wave) {
             int demiFiendLevel = 1;
             for (const auto &id : party)
                 if (manager.instances.contains(id) && manager.instances.value(id).species == "DemiFiend")
                     demiFiendLevel = manager.instances.value(id).stats.level;
-            check(enemies.size() == dsp::simulation::encounterGroupSize(demiFiendLevel, 4, 0),
-                  "micro-campaign encounter quantity follows Demi-Fiend level policy");
+            const auto candidateSpecies = dsp::simulation::encounterSpecies(
+                catalog, catalog.ids(), demiFiendLevel, 0);
+            check(!candidateSpecies.isEmpty(), "actual opening stage has eligible encounter species");
+            const int count = dsp::simulation::encounterGroupSize(demiFiendLevel, 4, rng(4));
+            const auto encounterNames = dsp::simulation::encounterParty(catalog, catalog.ids(),
+                demiFiendLevel, count, [&rng](quint32 upper) { return rng(upper); }, 0);
+            check(!encounterNames.isEmpty() && std::all_of(encounterNames.begin(), encounterNames.end(),
+                  [&](const auto &name) { return catalog.encounterStage(name) == 0; }),
+                  "opening campaign uses the production regional encounter policy");
+            QStringList enemies;
+            for (const auto &name : encounterNames) enemies << manager.summon(name, {});
+            dsp::TeamBattleController battle(manager, catalog,
+                [rng](quint32 upper) mutable { return rng(upper); });
+            check(enemies.size() == encounterNames.size() && enemies.size() <= count,
+                  "generated encounter respects the production requested group size");
             check(battle.start(party, enemies, &error), "progressive campaign wave starts");
             int actions = 0;
             for (int tick = 0; tick < 2400 && (battle.active() || battle.busy()); ++tick) {
                 if (battle.active() && !battle.busy())
-                    actions += !battle.step().actor.isEmpty();
+                    actions += !battle.step(battle.awaitingManual()
+                        ? std::optional<dsp::CombatChoice>{competentOpeningChoice(battle, manager)}
+                        : std::nullopt).actor.isEmpty();
                 manager.advance(2.5);
                 battle.advance();
             }
@@ -111,9 +172,24 @@ int main(int argc, char **argv) {
                 if (unit != manager.instances.cend()) campaignXp += unit->experience;
             }
             if (!battle.result().startsWith("Time A")) {
+                std::cerr << "campaign defeat seed=" << campaignSeed << " wave=" << wave
+                          << " encounter=" << encounterNames.join(',').toStdString()
+                          << " result=" << battle.result().toStdString();
+                for (const auto &id : party)
+                    if (manager.instances.contains(id)) {
+                        const auto &unit = manager.instances.value(id);
+                        std::cerr << " party=" << unit.species.toStdString() << ':' << unit.stats.level
+                                  << '/' << unit.stats.hp << '/' << unit.stats.mp;
+                    }
+                std::cerr << '\n';
                 survivesCampaign = false;
                 break;
             }
+            // The production simulation schedules ordinary random encounters
+            // no sooner than two minutes apart. Apply the real outside-battle
+            // recovery policy for that interval; the old fixture skipped it.
+            dsp::simulation::recover(manager, catalog, 120.0,
+                [](const QString &) { return false; }, [](const QString &) {});
             party.removeIf([&](const auto &id) {
                 return !manager.instances.contains(id) || manager.instances.value(id).stats.hp <= 0;
             });
@@ -128,7 +204,7 @@ int main(int argc, char **argv) {
               << " completed=" << completedCampaigns
               << " mean_actions=" << (campaignEncounters ? campaignActions / campaignEncounters : 0)
               << " accumulated_xp_observed=" << campaignXp << '\n';
-    check(campaignEncounters >= 8 && campaignEncounters <= 32,
+    check(campaignEncounters >= 8 && campaignEncounters <= sampleCount * openingEncountersPerRun,
           "campaign samples terminate rather than softlock");
     check(hpRemainingPercent > 0 && mpRemainingPercent > 0 &&
               hpRemainingPercent <= sampleCount * 800 && mpRemainingPercent <= sampleCount * 800,
