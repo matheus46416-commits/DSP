@@ -79,11 +79,8 @@ QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &ava
 }
 int encounterGroupSize(int demiFiendLevel, int capacity, quint32 boundedRoll) {
     if (capacity <= 0) return 0;
-    const int level = std::clamp(demiFiendLevel, 1, 99);
-    // DSP campaign proxy: raise the maximum opposing group at level bands;
-    // structural capacity can always lower it. No party-stat input is used.
-    const int levelMaximum = std::clamp(1 + (level - 1) / 25, 1, 4);
-    const int maximum = std::min(capacity, levelMaximum);
+    (void)demiFiendLevel;
+    const int maximum = std::min(capacity, 4);
     return 1 + int(std::min<quint32>(boundedRoll, quint32(maximum - 1)));
 }
 QStringList encounterParty(const DemonCatalog &catalog, const QStringList &available,
@@ -95,12 +92,18 @@ QStringList encounterParty(const DemonCatalog &catalog, const QStringList &avail
     if (pool.isEmpty()) return {};
     QStringList result;
     qint64 totalLevel = 0;
-    const qint64 budget = qint64(anchor) * opponentCount;
+    int minimumLevel = std::numeric_limits<int>::max();
+    for (const auto &id : pool) {
+        if (const auto *species = catalog.find(id))
+            minimumLevel = std::min(minimumLevel, species->stats.level);
+    }
+    if (minimumLevel == std::numeric_limits<int>::max()) return {};
+    const qint64 budget = qint64(std::max(anchor, minimumLevel)) * opponentCount;
     for (int slot = 0; slot < opponentCount; ++slot) {
         QStringList eligible;
         for (const auto &id : pool) {
             const auto *species = catalog.find(id);
-            if (species && totalLevel + species->stats.level <= budget)
+            if (species && totalLevel + species->stats.level + qint64(minimumLevel) * (opponentCount - slot - 1) <= budget)
                 eligible.append(id);
         }
         if (eligible.isEmpty()) {
