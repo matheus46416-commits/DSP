@@ -1328,6 +1328,17 @@ void Service::configureShortcuts(OverlayWidget *w) {
     }
 }
 QString Service::summonAtDefaultPosition(const QString &species, QString *error, bool encounterOpponent) {
+    if (!encounterOpponent) {
+        const auto *definition = catalog.find(species);
+        if (definition) {
+            for (const auto &unit : manager.instances) {
+                if (unit.playerOwned && !unit.removing && unit.species == definition->id) {
+                    if (error) *error = "Esta espécie já está invocada.";
+                    return {};
+                }
+            }
+        }
+    }
     if (!encounterOpponent && species != "DemiFiend") {
         int activeSummons = 0;
         for (const auto &unit : manager.instances)
@@ -1672,7 +1683,7 @@ void Service::randomEncounter(qint64 now) {
         !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
         return;
     const int count = simulation::encounterGroupSize(demiFiendLevel, opponentCapacity,
-        random.bounded(opponentCapacity));
+        random.bounded(std::min(opponentCapacity, 4)));
     const auto selected = simulation::encounterParty(catalog, available, demiFiendLevel,
         count, [&random](quint32 upper) { return random.bounded(upper); }, campaignStage);
     if (selected.isEmpty()) return;
