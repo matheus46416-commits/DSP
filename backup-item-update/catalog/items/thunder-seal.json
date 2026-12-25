@@ -1,0 +1,16 @@
+{
+  "id": "thunder-seal",
+  "name": "Thunder Seal",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-originals/lightning.png",
+    "sizePx": 96
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "shock",
+    "target": "enemies",
+    "turns": 2
+  }
+}

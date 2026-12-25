@@ -1,0 +1,16 @@
+{
+  "id": "cursed-pillow",
+  "name": "Cursed Pillow",
+  "visual": {
+    "type": "image",
+    "path": "assets/kamidogu/outworld.png",
+    "sizePx": 88
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "sleep",
+    "target": "self",
+    "turns": 3
+  }
+}

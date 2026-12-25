@@ -796,6 +796,7 @@ ConfigurationManager::ConfigurationManager(QString file) : file_(std::move(file)
               {"commonEnemyUnlocks", QJsonArray{}}, {"legacyCommonEnemyUnlocks", false},
               {"bossStreaks", QJsonObject{}}, {"bossWins", QJsonObject{}},
               {"checkpoint", QJsonObject{}}, {"checkpointBoss", QString{}},
+              {"assignedTeams", QJsonObject{}},
               {"starterPixieGranted", false},
               {"limit", 8},
               {"wander", true}, {"automatic", false},
@@ -2672,13 +2673,15 @@ void TeamBattleController::finish() {
         auto &unit = manager.instances[id];
         auto &stats = unit.stats;
         const auto &definition = species(id);
-        const int oldLevel = stats.level;
-        unit.gainExperience(definition, battleXp);
-        if (stats.level > oldLevel) {
-            levelUps.insert(id);
-            for (const auto &skill : definition.unlockedSkills(stats.level))
-                if (!definition.skillUnlocked(skill, oldLevel))
-                    learnedSkills[id].append(definition.skillDetails.value(skill).toObject()["name"].toString(skill));
+        if (unit.playerOwned) {
+            const int oldLevel = stats.level;
+            unit.gainExperience(definition, battleXp);
+            if (stats.level > oldLevel) {
+                levelUps.insert(id);
+                for (const auto &skill : definition.unlockedSkills(stats.level))
+                    if (!definition.skillUnlocked(skill, oldLevel))
+                        learnedSkills[id].append(definition.skillDetails.value(skill).toObject()["name"].toString(skill));
+            }
         }
         const auto caps = unit.effectiveStats(definition);
         if (definition.skillUnlocked("victory cry", stats.level) ||

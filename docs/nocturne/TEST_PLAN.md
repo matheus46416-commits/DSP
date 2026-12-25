@@ -365,3 +365,30 @@ Em Windows, usar o preset/comando existente no repositório e registrar a saída
 - `cmake --build build-linux --target dsp-desktop-tests -j"$(nproc)"`: passou após corrigir o fixture/teste.
 - `ctest --test-dir build-linux --output-on-failure -R '^(common-enemy-compendium|campaign-starter-headless)$'`: passou 2/2 em 34,56 s. A suíte integral desta alteração ainda não foi executada.
 - Build completo `cmake --build build-linux -j"$(nproc)"`: passou em 120 passos. Rodada focada incluindo `battle-campaign-protagonist`: 2/3 passaram; o teste desktop abortou na inicialização do Qt antes das assertions (`could not connect to display :0.0`). Não é contabilizado como falha funcional nem como aprovado; repetição no display do usuário segue pendente. `git diff --check` passou.
+
+## Investigação de zerabilidade integral (2026-12-24)
+- `ctest --test-dir build-linux --output-on-failure -R '^nocturne-campaign-balance$'`: 1/1 passou em 17,65 s.
+- Execução direta `build-linux/dsp-nocturne-campaign-balance-tests`: 32 batalhas simétricas, 15 vitórias Time A / 17 Time B. Oito micro-campanhas usam somente os quatro encontros iniciais; 5 completaram, 3 perderam. Seed decimal 49667 (`0xc203`) perdeu no wave 3 contra Kodama; 50181 (`0xc405`) e 50952 (`0xc708`) perderam no wave 0 contra Kodama.
+- Limite: nenhum caminho de chefes até Kagutsuchi foi simulado por esse teste, portanto não afirmar que a campanha completa é zerável. A próxima cobertura necessária é uma campanha ponta a ponta reproduzível, com progressão real.
+
+## Fase L — documentação e rota contínua
+- `BOSS_PROGRESSION.md` deve manter uma linha por entrada de `Service::bossEncounters`, fonte/linha por espécie, nível de jogador separado de species/boss level, contexto solo/Hard e nível desconhecido explícito. Confirmar contagem de 60 contra o runtime.
+- O harness de campanha usa o controller/Service/catálogo/checkpoint de produção, seed fixa, Demi-Fiend L1 30 HP/12 SP + Pixie inicial, 3 aliados no máximo e recrutamento por ledger de vitória. Nenhum membro artificial, nível ou skill bloqueada.
+- Diagnóstico por trecho: no máximo 100 batalhas comuns e 10 tentativas por chefe, sem ampliar limite; guardar ações, XP líquida/persistente, roster, níveis, perdas/causa. Só após trechos validados aceitar três testes de rota até Kagutsuchi.
+- Primeira execução observada antes da correção de cura: CTest seed1 1/1 falhou por orçamento em 26,97 s: 78 comuns, 77 vitórias comuns, 10 tentativas Forneus, 11 KOs de Demi-Fiend, 0 chefes. Não foi falha ambiental; Qt iniciou/renderizou e o contrato do próprio harness reportou limite. O código agora adiciona prioridade de cura ao protagonista e logs por tentativa; essa revisão ainda não tem build/teste observado.
+- Portão final continua sendo build completo e CTest fora somente `roster-rendering`; enquanto isso, nenhum resultado anterior prova a rota até Kagutsuchi. O roster permanece excluído por autorização prévia, não contado como passe. Windows permanece não testado.
+
+### Checkpoint v2 e estratégia da rota (2026-12-24)
+- `campaign-checkpoint-recovery` (alteração explicitamente autorizada) verifica cópia byte a byte, preservação de preferências, DF L1/30 HP/12 SP + Pixie, rollback de estados, aliado exorcizado, unlock posterior revertido, pending item, stage, equipe e sightings. Também exige rejeição atômica de versão desconhecida, snapshot incompleto, stage ausente e team inválido.
+- `core` (alteração explicitamente autorizada) verifica inimigo sem XP/level/stats permanentes como vencedor e como derrotado; membro `playerOwned` vencedor ainda recebe XP real.
+- CMake registra três testes de rota independentes (`0x4e4f4354`, `0x13579bdf`, `0x2468ace1`). A estratégia e os registros foram modificados dentro da autorização; critérios de término em Kagutsuchi, budgets 100/10 e ownership continuam.
+- Build Linux completo passou após as primeiras alterações de checkpoint v2; `ctest -N` listou 87. Nova validação focal foi iniciada depois de pequenas validações adicionais; resultado será anexado em PROGRESS ao ser observado. A rota integral ainda não passou nesta revisão.
+- Diagnóstico reproduzido após as mudanças do bot: seed `0x4e4f4354` executou 10 tentativas contra Forneus e falhou com 0 vitórias antes da tentativa 11; o registro integral da tentativa mostra o Demi-Fiend KO e o boss ainda vivo. O boss permaneceu level JSON 20 e 500 HP. Não foi aplicado gate level 23, XP artificial, stat scaling ou boss nerf. Tarunda/Rakunda, Cura e party turn-order foram tentadas; a causa de progressão permanece aberta.
+
+### Resultado integral da revisão v2 (Linux, 2026-12-24)
+- Build completo: `cmake --build build-linux -j"$(nproc)"` passou.
+- Inventário: `ctest --test-dir build-linux -N` listou 87 testes. Com `env -u DSP_ROSTER_FILTER ctest --test-dir build-linux --output-on-failure -E '^roster-rendering$'`, 86 foram iniciados; nenhum filtro adicional, skip ou interrupção. Resultado: **44 Passed, 42 Failed, 0 Skipped/Not Run**, duração **406,99 s**. `roster-rendering` foi a única exclusão autorizada e não é aprovado/contado.
+- Passes relevantes: `core` e `campaign-checkpoint-recovery`; o último verificou o formato v2 e rollback ampliado em fixture isolada. O histórico completo está em `build-linux/Testing/Temporary/LastTest.log`.
+- Falhas de ambiente: executáveis Qt/XCB não conectaram a `:0.0`; `campaign-summon-contract` tentou `:113`, onde o servidor de Xvfb não iniciou. Offscreen não fornece contexto GL para esse teste. `native-herobrine-vision` terminou `DSP exit=-6`, logo seus checkpoints visuais não foram validados.
+- Falhas de comportamento: `common-enemy-compendium` usa HP=0 direto sem marcar a morte via controlador; uma autorização separada foi pedida para atualizar apenas esse teste. Três rotas até Kagutsuchi excederam 10 tentativas em Forneus com 0 vitórias, Demi-Fiend KO e 0 chefes concluídos. Os critérios finais de rota continuam intactos e pendentes.
+- Não considerar o total CTest aprovado. Windows não testado. A validação precisa ser repetida após corrigir a rota e quando display compatível permitir os alvos de desktop/vision.

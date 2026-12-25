@@ -1,0 +1,20 @@
+{
+  "id": "red-square",
+  "name": "Heart Fragment",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      160,
+      0,
+      32,
+      28
+    ],
+    "sizePx": 80
+  },
+  "effect": {
+    "trigger": "contact",
+    "resource": "hp",
+    "percent": 20
+  }
+}

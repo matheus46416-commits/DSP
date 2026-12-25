@@ -1,0 +1,52 @@
+UpdateCTestConfiguration  from :/home/yohan/Projetos/DSP-shared/build-linux/DartConfiguration.tcl
+Test project /home/yohan/Projetos/DSP-shared/build-linux
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 53
+    Start 53: native-herobrine-vision
+
+53: Test command: /usr/bin/python3.14 "/home/yohan/Projetos/DSP-shared/tools/test_herobrine_visibility.py" "--build" "/home/yohan/Projetos/DSP-shared/build-linux" "--rounds" "2" "--output" "/home/yohan/Projetos/DSP-shared/build-linux/native-herobrine-vision"
+53: Working Directory: /home/yohan/Projetos/DSP-shared/build-linux
+53: Test timeout computed to be: 300
+53: PASS 00-before
+53: PASS 01-intro-recovered
+53: PASS 01-battle-visible
+53: PASS 01-battle-recovered
+53: PASS 01-after-battle
+53: PASS 01-new-summon
+53: PASS 02-intro-recovered
+53: PASS 02-battle-visible
+53: PASS 02-battle-recovered
+53: PASS 02-after-battle
+53: PASS 90-unhidden
+53: FAIL: DSP exit=1; verified 11/13 checkpoints; artifacts: /home/yohan/Projetos/DSP-shared/build-linux/native-herobrine-vision
+1/1 Test #53: native-herobrine-vision ..........***Failed   18.35 sec
+PASS 00-before
+PASS 01-intro-recovered
+PASS 01-battle-visible
+PASS 01-battle-recovered
+PASS 01-after-battle
+PASS 01-new-summon
+PASS 02-intro-recovered
+PASS 02-battle-visible
+PASS 02-battle-recovered
+PASS 02-after-battle
+PASS 90-unhidden
+FAIL: DSP exit=1; verified 11/13 checkpoints; artifacts: /home/yohan/Projetos/DSP-shared/build-linux/native-herobrine-vision
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+desktop    =  18.35 sec*proc (1 test)
+vision     =  18.35 sec*proc (1 test)
+
+Total Test time (real) =  18.36 sec
+
+The following tests FAILED:
+	 53 - native-herobrine-vision (Failed)                  desktop vision
+Errors while running CTest

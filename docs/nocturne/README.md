@@ -4,11 +4,11 @@ Documentação persistente para aprimorar o sistema existente do DSP em direçã
 
 ## Estado atual
 
-- Branch: `shared-desktop-renderer`; HEAD confirmado no começo desta continuação: `be4d2877bba9374f440b8f24d3578f07a62c2e27`. A correção de atributos do Demi-Fiend está no working tree junto de alterações locais preexistentes, que permanecem preservadas.
+- Branch: `shared-desktop-renderer`; HEAD confirmado nesta continuação: `5eb1a829aa662ea8d5f51a304a1238e78eff7ce8`. Alterações locais preexistentes continuam preservadas; a auditoria e correção de nível de chefes da Fase L estão em andamento.
 - Fases corretivas A, B e C concluídas em Linux. C passou build integral e CTest 77/77 em 2.568,72 s; `roster-rendering` confirmou 250/250 fichas elegíveis.
 - Fase D concluída no Linux: inventário individual de 55 perfis sem `nocturneSource`, com 49 perfis crossover em etapas DSP, cinco chefes em gate próprio e Alice sem classificação por proveniência incerta. CTest passou 78/78 e o roster 250/250; veja a validação e a falha ambiental inicial em `PROGRESS.md`.
 - Fase E concluída em Linux: limiares de XP ENC, curva aproximada por nível-base, crescimento de atributos e Watchful de reserva. Build e CTest 78/78 aprovados; roster 250/250. O valor 311/98 foi um marco histórico intermediário da Fase F, não o inventário atual.
-- Fases corretivas F–K estão concluídas no escopo sustentado pelas referências locais e testes disponíveis. I é aproximação DSP, sem equivalência NON; J confirma visualmente a forma auxiliar sem trocar identidade; K recupera o contato do raio e flash localizado. A revisão E dos atributos do Demi-Fiend foi implementada e seus quatro testes direcionados passaram. Fase L está em andamento. No portão mais recente, 79/80 passaram em Xvfb; `native-item-vision` passou ao repetir com compositor. Os 80 testes distintos fora do roster têm aprovação observada, mas não houve uma execução única 80/80; `roster-rendering` foi omitido por pedido do usuário. Windows não testado.
+- Fases corretivas F–K estão concluídas no escopo sustentado pelas referências locais e testes disponíveis. I é aproximação DSP, sem equivalência NON; J tem validação de metadados/tamanho nominal, enquanto a comparação de altura renderizada ainda depende de GL; K tem regressões do raio/flash registradas. Fase L segue aberta. `BOSS_PROGRESSION.md` discrimina 60 formações/76 posições/67 IDs no runtime, mais o sighting separado de Herobrine (61 definições/77 posições/68 IDs). Checkpoint versão 2 está em validação: o save legado é respaldado byte a byte, não misturado, e a campanha inicia limpa com Demi-Fiend JSON e Pixie. XP pertence só a instâncias do jogador; inimigos usam nível JSON e vitais fixos de aparição. Campanha integral até Kagutsuchi e portão CTest continuam pendentes. Windows não testado.
 - A campanha por etapa regional e os checkpoints persistem `campaignStage`; a lista de testes e limitações observadas está em `PROGRESS.md` e `TEST_PLAN.md`.
 - Windows nativo não foi testado. Alterações locais não relacionadas, incluindo Demi-Fiend e referências, permanecem no working tree.
 
@@ -21,6 +21,7 @@ Documentação persistente para aprimorar o sistema existente do DSP em direçã
 - [DECISIONS](DECISIONS.md) — decisões específicas do DSP.
 - [TEST_PLAN](TEST_PLAN.md) — casos e portões de validação.
 - [CAMPAIGN_ENCOUNTER_MATRIX](CAMPAIGN_ENCOUNTER_MATRIX.md) — etapas lógicas derivadas das regiões A05.
+- [BOSS_PROGRESSION](BOSS_PROGRESSION.md) — evidência de nível e contexto documental por aparição cadastrada.
 - [CORRECTIVE_TRACEABILITY](CORRECTIVE_TRACEABILITY.md) — matriz de requisitos corretivos.
 - [CROSSOVER_PROFILE_AUDIT](CROSSOVER_PROFILE_AUDIT.md) — inventário de crossover que iniciou D.
 - [PASSIVE_SKILL_AUDIT](PASSIVE_SKILL_AUDIT.md) — inventário atual das flags pendentes por subsistema.

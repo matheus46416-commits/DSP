@@ -1,0 +1,49 @@
+Gtk-Message: 06:27:21.185: Failed to load module "canberra-gtk-module"
+Gtk-Message: 06:27:21.185: Failed to load module "canberra-gtk-module"
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.189: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.189: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.189: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.189: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.191: Unable to locate theme engine in module_path: "adwaita",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.191: Unable to locate theme engine in module_path: "adwaita",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.192: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.192: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.192: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.192: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.193: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.193: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.193: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.193: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.194: Unable to locate theme engine in module_path: "adwaita",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.194: Unable to locate theme engine in module_path: "adwaita",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.195: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.195: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.195: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:27485): Gtk-WARNING **: 06:27:21.195: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP já está ativo ou o diretório está bloqueado
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete

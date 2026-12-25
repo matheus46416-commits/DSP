@@ -1,0 +1,16 @@
+{
+  "id": "love-charm",
+  "name": "Love Charm",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-originals/heart.png",
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "charm",
+    "target": "enemies",
+    "turns": 2
+  }
+}

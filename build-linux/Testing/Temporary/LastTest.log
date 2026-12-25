@@ -1,0 +1,1838 @@
+Start testing: Dec 24 16:07 -03
+----------------------------------------------------------
+1/86 Testing: core
+1/86 Test: core
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-core-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"core" start time: Dec 24 16:07 -03
+Output:
+----------------------------------------------------------
+1105 checks passed
+<end of output>
+Test time =  52.86 sec
+----------------------------------------------------------
+Test Passed.
+"core" end time: Dec 24 16:08 -03
+"core" time elapsed: 00:00:52
+----------------------------------------------------------
+
+2/86 Testing: animation-sampling
+2/86 Test: animation-sampling
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-animation-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"animation-sampling" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+484 animation samples finite and rigid; missing animation returns identity
+<end of output>
+Test time =   0.23 sec
+----------------------------------------------------------
+Test Passed.
+"animation-sampling" end time: Dec 24 16:08 -03
+"animation-sampling" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/86 Testing: controlled-start
+3/86 Test: controlled-start
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--controlled-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"controlled-start" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"controlled-start" end time: Dec 24 16:08 -03
+"controlled-start" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/86 Testing: herobrine-audio-lifecycle
+4/86 Test: herobrine-audio-lifecycle
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-audio-lifecycle"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-audio-lifecycle" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-audio-lifecycle" end time: Dec 24 16:08 -03
+"herobrine-audio-lifecycle" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/86 Testing: herobrine-scenario-1
+5/86 Test: herobrine-scenario-1
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "1" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-1" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-scenario-1" end time: Dec 24 16:08 -03
+"herobrine-scenario-1" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/86 Testing: herobrine-scenario-2
+6/86 Test: herobrine-scenario-2
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "2" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-2" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-scenario-2" end time: Dec 24 16:08 -03
+"herobrine-scenario-2" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/86 Testing: herobrine-scenario-3
+7/86 Test: herobrine-scenario-3
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "3" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-3" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-scenario-3" end time: Dec 24 16:08 -03
+"herobrine-scenario-3" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/86 Testing: herobrine-scenario-4
+8/86 Test: herobrine-scenario-4
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "4" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-4" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-scenario-4" end time: Dec 24 16:08 -03
+"herobrine-scenario-4" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/86 Testing: interactions
+9/86 Test: interactions
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-interaction-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"interactions" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+interactions: start; sizeof(InteractionManager)=125664
+interactions: manager
+interactions: manager
+interactions: migration
+interactions: reactions
+interactions: shots
+interactions: racing
+interactions: lightning
+interactions: choir
+interactions: wheels
+interactions: infection
+interactions: recovery
+interactions: haunting
+interactions: elements
+interactions: cleanup
+interactions: rush
+interactions: feud
+interactions: aliceManager
+interactions: shooting
+interactions: leftShot
+interactions: straightShots
+interactions: lifting
+interactions: sliding
+interactions: falcon
+interactions: platoon
+interactions: stealth
+interactions: mushroom
+interactions: mining
+interactions: rescue
+interactions: reflected
+interactions: splitting
+interactions: teleport
+interactions: snow
+interactions: pressure
+interactions: capacity
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"interactions" end time: Dec 24 16:08 -03
+"interactions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/86 Testing: progression
+10/86 Test: progression
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-progression-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"progression" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+Progression checks passed
+<end of output>
+Test time =  17.38 sec
+----------------------------------------------------------
+Test Passed.
+"progression" end time: Dec 24 16:08 -03
+"progression" time elapsed: 00:00:17
+----------------------------------------------------------
+
+11/86 Testing: rule-migration
+11/86 Test: rule-migration
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rule-migration-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rule-migration" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"rule-migration" end time: Dec 24 16:08 -03
+"rule-migration" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/86 Testing: effect-dispatch
+12/86 Test: effect-dispatch
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-effect-dispatch-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"effect-dispatch" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"effect-dispatch" end time: Dec 24 16:08 -03
+"effect-dispatch" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/86 Testing: critical-interactions
+13/86 Test: critical-interactions
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-critical-interaction-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"critical-interactions" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+critical interaction traces passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"critical-interactions" end time: Dec 24 16:08 -03
+"critical-interactions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/86 Testing: module-boundaries
+14/86 Test: module-boundaries
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-module-boundary-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"module-boundaries" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"module-boundaries" end time: Dec 24 16:08 -03
+"module-boundaries" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/86 Testing: persistence-restore
+15/86 Test: persistence-restore
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-persistence-restore-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"persistence-restore" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"persistence-restore" end time: Dec 24 16:08 -03
+"persistence-restore" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/86 Testing: rendering-smoke
+16/86 Test: rendering-smoke
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rendering-smoke" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"rendering-smoke" end time: Dec 24 16:08 -03
+"rendering-smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/86 Testing: battle-lightning-contact
+17/86 Test: battle-lightning-contact
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--battle-lightning-contact"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-lightning-contact" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"battle-lightning-contact" end time: Dec 24 16:08 -03
+"battle-lightning-contact" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/86 Testing: revive-no-summon
+18/86 Test: revive-no-summon
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--revive-no-summon"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"revive-no-summon" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"revive-no-summon" end time: Dec 24 16:08 -03
+"revive-no-summon" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/86 Testing: rendering-material-policy
+19/86 Test: rendering-material-policy
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--material-policy"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rendering-material-policy" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"rendering-material-policy" end time: Dec 24 16:08 -03
+"rendering-material-policy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/86 Testing: empty-catalog
+20/86 Test: empty-catalog
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--empty-catalog"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"empty-catalog" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"empty-catalog" end time: Dec 24 16:08 -03
+"empty-catalog" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/86 Testing: summon-anatomy-regression
+21/86 Test: summon-anatomy-regression
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--summon-anatomy"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"summon-anatomy-regression" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"summon-anatomy-regression" end time: Dec 24 16:08 -03
+"summon-anatomy-regression" time elapsed: 00:00:00
+----------------------------------------------------------
+
+22/86 Testing: summon-black-fade
+22/86 Test: summon-black-fade
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--summon-fade"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"summon-black-fade" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"summon-black-fade" end time: Dec 24 16:08 -03
+"summon-black-fade" time elapsed: 00:00:00
+----------------------------------------------------------
+
+23/86 Testing: simulation-coordination
+23/86 Test: simulation-coordination
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-simulation-coordination-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"simulation-coordination" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"simulation-coordination" end time: Dec 24 16:08 -03
+"simulation-coordination" time elapsed: 00:00:00
+----------------------------------------------------------
+
+24/86 Testing: simulation-policies
+24/86 Test: simulation-policies
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-simulation-policy-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"simulation-policies" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"simulation-policies" end time: Dec 24 16:08 -03
+"simulation-policies" time elapsed: 00:00:00
+----------------------------------------------------------
+
+25/86 Testing: nocturne-campaign-stages
+25/86 Test: nocturne-campaign-stages
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-campaign-stage-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-campaign-stages" start time: Dec 24 16:08 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  17.41 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-campaign-stages" end time: Dec 24 16:09 -03
+"nocturne-campaign-stages" time elapsed: 00:00:17
+----------------------------------------------------------
+
+26/86 Testing: nocturne-crossover-profiles
+26/86 Test: nocturne-crossover-profiles
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-crossover-profile-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-crossover-profiles" start time: Dec 24 16:09 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  17.51 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-crossover-profiles" end time: Dec 24 16:09 -03
+"nocturne-crossover-profiles" time elapsed: 00:00:17
+----------------------------------------------------------
+
+27/86 Testing: nocturne-encounter-group-policy
+27/86 Test: nocturne-encounter-group-policy
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-encounter-group-policy-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-encounter-group-policy" start time: Dec 24 16:09 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-encounter-group-policy" end time: Dec 24 16:09 -03
+"nocturne-encounter-group-policy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+28/86 Testing: nocturne-compendium-revival-contract
+28/86 Test: nocturne-compendium-revival-contract
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-compendium-revival-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-compendium-revival-contract" start time: Dec 24 16:09 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  17.43 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-compendium-revival-contract" end time: Dec 24 16:09 -03
+"nocturne-compendium-revival-contract" time elapsed: 00:00:17
+----------------------------------------------------------
+
+29/86 Testing: nocturne-non-weight-policy
+29/86 Test: nocturne-non-weight-policy
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-non-weight-policy-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-non-weight-policy" start time: Dec 24 16:09 -03
+Output:
+----------------------------------------------------------
+17 checks passed; fixed seed 2583, samples 120000
+<end of output>
+Test time =  17.29 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-non-weight-policy" end time: Dec 24 16:10 -03
+"nocturne-non-weight-policy" time elapsed: 00:00:17
+----------------------------------------------------------
+
+30/86 Testing: nocturne-boss-ai-fallback
+30/86 Test: nocturne-boss-ai-fallback
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-boss-ai-fallback-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-boss-ai-fallback" start time: Dec 24 16:10 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  17.37 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-boss-ai-fallback" end time: Dec 24 16:10 -03
+"nocturne-boss-ai-fallback" time elapsed: 00:00:17
+----------------------------------------------------------
+
+31/86 Testing: nocturne-campaign-balance
+31/86 Test: nocturne-campaign-balance
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-campaign-balance-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-campaign-balance" start time: Dec 24 16:10 -03
+Output:
+----------------------------------------------------------
+battle-sample seeds=32 teamA_wins=15 teamB_wins=17 mean_actions=25 survivor_hp_percent_sum=6131 survivor_mp_percent_sum=7484
+campaign defeat seed=49667 wave=3 encounter=Kodama result=Time B venceu
+campaign defeat seed=50181 wave=0 encounter=Kodama result=Time B venceu
+campaign defeat seed=50952 wave=0 encounter=Kodama result=Time B venceu
+micro-campaign runs=8 encounters=26 completed=5 mean_actions=14 accumulated_xp_observed=8661
+<end of output>
+Test time =  17.77 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-campaign-balance" end time: Dec 24 16:10 -03
+"nocturne-campaign-balance" time elapsed: 00:00:17
+----------------------------------------------------------
+
+32/86 Testing: nocturne-phase6-policies
+32/86 Test: nocturne-phase6-policies
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-phase6-policy-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-phase6-policies" start time: Dec 24 16:10 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.20 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-phase6-policies" end time: Dec 24 16:10 -03
+"nocturne-phase6-policies" time elapsed: 00:00:00
+----------------------------------------------------------
+
+33/86 Testing: nocturne-skill-contract
+33/86 Test: nocturne-skill-contract
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-skill-contract-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-skill-contract" start time: Dec 24 16:10 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  17.36 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-skill-contract" end time: Dec 24 16:10 -03
+"nocturne-skill-contract" time elapsed: 00:00:17
+----------------------------------------------------------
+
+34/86 Testing: nocturne-boss-appearances
+34/86 Test: nocturne-boss-appearances
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-boss-appearance-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-boss-appearances" start time: Dec 24 16:10 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-boss-appearances" end time: Dec 24 16:10 -03
+"nocturne-boss-appearances" time elapsed: 00:00:00
+----------------------------------------------------------
+
+35/86 Testing: nocturne-boss-catalog
+35/86 Test: nocturne-boss-catalog
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-boss-catalog-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-boss-catalog" start time: Dec 24 16:10 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  17.46 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-boss-catalog" end time: Dec 24 16:11 -03
+"nocturne-boss-catalog" time elapsed: 00:00:17
+----------------------------------------------------------
+
+36/86 Testing: nocturne-crossover-contract
+36/86 Test: nocturne-crossover-contract
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-crossover-contract-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-crossover-contract" start time: Dec 24 16:11 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  17.21 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-crossover-contract" end time: Dec 24 16:11 -03
+"nocturne-crossover-contract" time elapsed: 00:00:17
+----------------------------------------------------------
+
+37/86 Testing: stability-stress
+37/86 Test: stability-stress
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-stability-stress-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"stability-stress" start time: Dec 24 16:11 -03
+Output:
+----------------------------------------------------------
+2560 lifecycle operations; elapsed 109 ms
+<end of output>
+Test time =   0.18 sec
+----------------------------------------------------------
+Test Passed.
+"stability-stress" end time: Dec 24 16:11 -03
+"stability-stress" time elapsed: 00:00:00
+----------------------------------------------------------
+
+38/86 Testing: asset-integrity
+38/86 Test: asset-integrity
+Command: "/usr/bin/python3.14" "/home/yohan/Projetos/DSP-shared/tools/verify_baseline.py"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"asset-integrity" start time: Dec 24 16:11 -03
+Output:
+----------------------------------------------------------
+1525 baseline files verified
+<end of output>
+Test time =   0.30 sec
+----------------------------------------------------------
+Test Passed.
+"asset-integrity" end time: Dec 24 16:11 -03
+"asset-integrity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+39/86 Testing: external-rules
+39/86 Test: external-rules
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-external-rule-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"external-rules" start time: Dec 24 16:11 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"external-rules" end time: Dec 24 16:11 -03
+"external-rules" time elapsed: 00:00:00
+----------------------------------------------------------
+
+40/86 Testing: character-definitions
+40/86 Test: character-definitions
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-character-definition-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"character-definitions" start time: Dec 24 16:11 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  17.31 sec
+----------------------------------------------------------
+Test Passed.
+"character-definitions" end time: Dec 24 16:11 -03
+"character-definitions" time elapsed: 00:00:17
+----------------------------------------------------------
+
+41/86 Testing: catalog-removals
+41/86 Test: catalog-removals
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-catalog-removal-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"catalog-removals" start time: Dec 24 16:11 -03
+Output:
+----------------------------------------------------------
+removed IDs rejected; preserved roster: 250; legacy roster filtered without loss
+<end of output>
+Test time =  17.25 sec
+----------------------------------------------------------
+Test Passed.
+"catalog-removals" end time: Dec 24 16:12 -03
+"catalog-removals" time elapsed: 00:00:17
+----------------------------------------------------------
+
+42/86 Testing: arena-catalog
+42/86 Test: arena-catalog
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-arena-catalog-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"arena-catalog" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-animation.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-gif.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-sheet.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/escape.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/invalid-multi.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/invalid.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/mismatched.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/missing.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/mixed.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-animation.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-gif.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-sheet.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/escape.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/invalid-multi.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/invalid.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/mismatched.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/missing.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/mixed.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-animation.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-gif.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/bad-sheet.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/escape.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/invalid-multi.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/invalid.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/mismatched.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/missing.json"
+DSP arena: invalid definition ignored "/tmp/dsp-arena-catalog-tests-mgmIXX/catalog/arenas/mixed.json"
+External arena catalog checks passed
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"arena-catalog" end time: Dec 24 16:12 -03
+"arena-catalog" time elapsed: 00:00:00
+----------------------------------------------------------
+
+43/86 Testing: sprite-actions
+43/86 Test: sprite-actions
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-sprite-action-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"sprite-actions" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"sprite-actions" end time: Dec 24 16:12 -03
+"sprite-actions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+44/86 Testing: move-timing
+44/86 Test: move-timing
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-move-timing-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"move-timing" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"move-timing" end time: Dec 24 16:12 -03
+"move-timing" time elapsed: 00:00:00
+----------------------------------------------------------
+
+45/86 Testing: catalog-audit
+45/86 Test: catalog-audit
+Command: "/usr/bin/python3.14" "/home/yohan/Projetos/DSP-shared/tools/audit_characters.py"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"catalog-audit" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+INFO: Snowman: no original lore; description preserved
+Roster audit PASS: 251 characters; {'2d': 40, '3d': 13, 'external_rules': 5, 'frames': 777, 'glb': 198, 'missing_lore': 1, 'portraits': 22, 'skills': 1773, 'victory_fallback': 31}
+<end of output>
+Test time =   2.51 sec
+----------------------------------------------------------
+Test Passed.
+"catalog-audit" end time: Dec 24 16:12 -03
+"catalog-audit" time elapsed: 00:00:02
+----------------------------------------------------------
+
+46/86 Testing: nocturne-roster
+46/86 Test: nocturne-roster
+Command: "/usr/bin/python3.14" "/home/yohan/Projetos/DSP-shared/tools/test_nocturne_roster.py"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-roster" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+OK
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-roster" end time: Dec 24 16:12 -03
+"nocturne-roster" time elapsed: 00:00:00
+----------------------------------------------------------
+
+47/86 Testing: nocturne-visual-assets
+47/86 Test: nocturne-visual-assets
+Command: "/usr/bin/python3.14" "/home/yohan/Projetos/DSP-shared/tools/test_nocturne_visual_fixes.py"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-visual-assets" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.031s
+
+OK
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-visual-assets" end time: Dec 24 16:12 -03
+"nocturne-visual-assets" time elapsed: 00:00:00
+----------------------------------------------------------
+
+48/86 Testing: benchmark-report
+48/86 Test: benchmark-report
+Command: "/usr/bin/python3.14" "/home/yohan/Projetos/DSP-shared/tools/test_benchmark_thor.py"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"benchmark-report" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+OK
+<end of output>
+Test time =   0.11 sec
+----------------------------------------------------------
+Test Passed.
+"benchmark-report" end time: Dec 24 16:12 -03
+"benchmark-report" time elapsed: 00:00:00
+----------------------------------------------------------
+
+49/86 Testing: alpha-mask
+49/86 Test: alpha-mask
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-alpha-mask-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"alpha-mask" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   7.97 sec
+----------------------------------------------------------
+Test Passed.
+"alpha-mask" end time: Dec 24 16:12 -03
+"alpha-mask" time elapsed: 00:00:07
+----------------------------------------------------------
+
+50/86 Testing: battle-presentation-level-center
+50/86 Test: battle-presentation-level-center
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "level-center"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-presentation-level-center" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-presentation-level-center" end time: Dec 24 16:12 -03
+"battle-presentation-level-center" time elapsed: 00:00:00
+----------------------------------------------------------
+
+51/86 Testing: battle-presentation-facing
+51/86 Test: battle-presentation-facing
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "facing"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-presentation-facing" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-presentation-facing" end time: Dec 24 16:12 -03
+"battle-presentation-facing" time elapsed: 00:00:00
+----------------------------------------------------------
+
+52/86 Testing: battle-presentation-unlock-visible
+52/86 Test: battle-presentation-unlock-visible
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "unlock-visible"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-presentation-unlock-visible" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"battle-presentation-unlock-visible" end time: Dec 24 16:12 -03
+"battle-presentation-unlock-visible" time elapsed: 00:00:00
+----------------------------------------------------------
+
+53/86 Testing: battle-presentation-unlock-layout
+53/86 Test: battle-presentation-unlock-layout
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "unlock-layout"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-presentation-unlock-layout" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-presentation-unlock-layout" end time: Dec 24 16:12 -03
+"battle-presentation-unlock-layout" time elapsed: 00:00:00
+----------------------------------------------------------
+
+54/86 Testing: battle-presentation-unlock-skip
+54/86 Test: battle-presentation-unlock-skip
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "unlock-skip"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-presentation-unlock-skip" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"battle-presentation-unlock-skip" end time: Dec 24 16:12 -03
+"battle-presentation-unlock-skip" time elapsed: 00:00:00
+----------------------------------------------------------
+
+55/86 Testing: battle-formation-line
+55/86 Test: battle-formation-line
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "formation-line"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-formation-line" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"battle-formation-line" end time: Dec 24 16:12 -03
+"battle-formation-line" time elapsed: 00:00:00
+----------------------------------------------------------
+
+56/86 Testing: battle-formation-crowded
+56/86 Test: battle-formation-crowded
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "formation-crowded"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-formation-crowded" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-formation-crowded" end time: Dec 24 16:12 -03
+"battle-formation-crowded" time elapsed: 00:00:00
+----------------------------------------------------------
+
+57/86 Testing: battle-boss-progression
+57/86 Test: battle-boss-progression
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "boss-progression"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-boss-progression" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-boss-progression" end time: Dec 24 16:12 -03
+"battle-boss-progression" time elapsed: 00:00:00
+----------------------------------------------------------
+
+58/86 Testing: battle-boss-manual
+58/86 Test: battle-boss-manual
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "boss-manual"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-boss-manual" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"battle-boss-manual" end time: Dec 24 16:12 -03
+"battle-boss-manual" time elapsed: 00:00:00
+----------------------------------------------------------
+
+59/86 Testing: battle-boss-random
+59/86 Test: battle-boss-random
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "boss-random"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-boss-random" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"battle-boss-random" end time: Dec 24 16:12 -03
+"battle-boss-random" time elapsed: 00:00:00
+----------------------------------------------------------
+
+60/86 Testing: battle-boss-next-locked
+60/86 Test: battle-boss-next-locked
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "boss-next-locked"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-boss-next-locked" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"battle-boss-next-locked" end time: Dec 24 16:12 -03
+"battle-boss-next-locked" time elapsed: 00:00:00
+----------------------------------------------------------
+
+61/86 Testing: battle-arena-fade
+61/86 Test: battle-arena-fade
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "arena-fade"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-arena-fade" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-arena-fade" end time: Dec 24 16:12 -03
+"battle-arena-fade" time elapsed: 00:00:00
+----------------------------------------------------------
+
+62/86 Testing: battle-arena-fade-stop
+62/86 Test: battle-arena-fade-stop
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "arena-fade-stop"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-arena-fade-stop" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-arena-fade-stop" end time: Dec 24 16:12 -03
+"battle-arena-fade-stop" time elapsed: 00:00:00
+----------------------------------------------------------
+
+63/86 Testing: battle-report-timeout-sync
+63/86 Test: battle-report-timeout-sync
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "report-timeout-sync"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-report-timeout-sync" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-report-timeout-sync" end time: Dec 24 16:12 -03
+"battle-report-timeout-sync" time elapsed: 00:00:00
+----------------------------------------------------------
+
+64/86 Testing: battle-report-click-sync
+64/86 Test: battle-report-click-sync
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "report-click-sync"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-report-click-sync" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-report-click-sync" end time: Dec 24 16:12 -03
+"battle-report-click-sync" time elapsed: 00:00:00
+----------------------------------------------------------
+
+65/86 Testing: battle-campaign-protagonist
+65/86 Test: battle-campaign-protagonist
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "campaign-protagonist"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"battle-campaign-protagonist" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"battle-campaign-protagonist" end time: Dec 24 16:12 -03
+"battle-campaign-protagonist" time elapsed: 00:00:00
+----------------------------------------------------------
+
+66/86 Testing: campaign-starter-headless
+66/86 Test: campaign-starter-headless
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "campaign-starter-headless"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"campaign-starter-headless" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+10 starter campaign checks passed
+<end of output>
+Test time =  17.28 sec
+----------------------------------------------------------
+Test Passed.
+"campaign-starter-headless" end time: Dec 24 16:12 -03
+"campaign-starter-headless" time elapsed: 00:00:17
+----------------------------------------------------------
+
+67/86 Testing: campaign-checkpoint-recovery
+67/86 Test: campaign-checkpoint-recovery
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "campaign-checkpoint-recovery"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"campaign-checkpoint-recovery" start time: Dec 24 16:12 -03
+Output:
+----------------------------------------------------------
+Save de campanha incompatível arquivado em /tmp/DSP-desktop-tests-GJqgNJ/config.json.pre-checkpoint-v2-20261224T191253210Z.bak; nova campanha limpa iniciada.
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Campaign checkpoint recovery passed
+<end of output>
+Test time =  34.48 sec
+----------------------------------------------------------
+Test Passed.
+"campaign-checkpoint-recovery" end time: Dec 24 16:13 -03
+"campaign-checkpoint-recovery" time elapsed: 00:00:34
+----------------------------------------------------------
+
+68/86 Testing: common-enemy-compendium
+68/86 Test: common-enemy-compendium
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "common-enemy-compendium"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"common-enemy-compendium" start time: Dec 24 16:13 -03
+Output:
+----------------------------------------------------------
+FAIL: a defeated common enemy is persisted in the compendium ledger
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Desktop regression failed: a defeated common enemy is persisted in the compendium ledger
+<end of output>
+Test time =  17.34 sec
+----------------------------------------------------------
+Test Failed.
+"common-enemy-compendium" end time: Dec 24 16:13 -03
+"common-enemy-compendium" time elapsed: 00:00:17
+----------------------------------------------------------
+
+69/86 Testing: campaign-summon-contract
+69/86 Test: campaign-summon-contract
+Command: "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 1280x800x24 +extension GLX" "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "campaign-summon-contract"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"campaign-summon-contract" start time: Dec 24 16:13 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :113
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+/usr/bin/xvfb-run: line 180:   207 Aborted                    DISPLAY=:$SERVERNUM XAUTHORITY=$AUTHFILE "$@"
+/usr/bin/xvfb-run: line 185: kill: (204) - No such process
+<end of output>
+Test time =   3.04 sec
+----------------------------------------------------------
+Test Failed.
+"campaign-summon-contract" end time: Dec 24 16:13 -03
+"campaign-summon-contract" time elapsed: 00:00:03
+----------------------------------------------------------
+
+70/86 Testing: campaign-route-to-kagutsuchi
+70/86 Test: campaign-route-to-kagutsuchi
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "campaign-route-to-kagutsuchi"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"campaign-route-to-kagutsuchi" start time: Dec 24 16:13 -03
+Output:
+----------------------------------------------------------
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Preta(Lv5 HP56 SP25),Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2509,Kodama:1620]
+campaign-boss-party seed=1313817428 selected=[Pixie(Lv5,ice=normal),Kodama(Lv5,ice=normal),DemiFiend(Lv7,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=96 result=Time B venceu boss_units=[Forneus(Lv20 HP470 SP160)] actions=Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.mabufu->DemiFiend,Forneus.physical->Kodama,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.mabufu->Pixie,Forneus.mabufu->DemiFiend,DemiFiend.physical->Forneus,Forneus.icy death->DemiFiend impacts=[lunge:x1m5b:10,physical:x1m5b:6,rakunda:x1m5b:0,mabufu:gykyv:24,mabufu:kra28:22,mabufu:rg3hv:24,physical:gykyv:16,physical:x1m5b:7,dia:rg3hv:0,mabufu:kra28:18,mabufu:rg3hv:24,mabufu:rg3hv:24,physical:x1m5b:7,icy death:rg3hv:24] initial_hp=[x1m5b:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Preta(Lv5 HP56 SP25)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2509,Kodama:1620]
+campaign-boss-party seed=1313817428 selected=[Pixie(Lv5,ice=normal),Kodama(Lv5,ice=normal),DemiFiend(Lv7,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=100 result=Time B venceu boss_units=[Forneus(Lv20 HP451 SP156)] actions=Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.icy death->Kodama,Forneus.bufu->DemiFiend,Kodama.lost->Kodama,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.bufu->Pixie,Forneus.icy death->DemiFiend,DemiFiend.physical->Forneus,DemiFiend.physical->Forneus,Forneus.bufu->DemiFiend,Forneus.bufu->DemiFiend impacts=[lunge:ez7nt:15,physical:ez7nt:6,rakunda:ez7nt:0,lunge:ez7nt:11,icy death:ionwr:24,icy death:kra28:22,icy death:rg3hv:24,bufu:rg3hv:24,physical:ez7nt:7,dia:rg3hv:0,bufu:kra28:18,icy death:ionwr:11,icy death:rg3hv:24,physical:ez7nt:10,:ez7nt:0miss,bufu:rg3hv:24,bufu:rg3hv:4] initial_hp=[ez7nt:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Pixie(Lv4 HP39 SP25),Shikigami(Lv5 HP50 SP28),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2505,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=1313817428 selected=[Shikigami(Lv5,ice=normal),Pixie(Lv4,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=120 result=Time B venceu boss_units=[Forneus(Lv20 HP380 SP130)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.bufu->DemiFiend,Forneus.icy death->Pixie,Kodama.dia->DemiFiend,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.dia->Kodama,Kodama.dia->Pixie,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.icy death->Kodama,Forneus.bufu->Pixie,Kodama.dia->DemiFiend,Shikigami.physical->Forneus,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend,Forneus.mabufu->DemiFiend,DemiFiend.physical->Forneus,Forneus.icy death->DemiFiend impacts=[lunge:kmlgd:15,tarunda:kmlgd:0,physical:kmlgd:6,rakunda:kmlgd:0,lunge:kmlgd:11,bufu:rg3hv:21,icy death:kra28:19,icy death:qr9je:20,icy death:rg3hv:21,icy death:yv3fw:21,dia:rg3hv:0,zio:kmlgd:24,physical:kmlgd:10,dia:yv3fw:0,dia:kra28:0,zio:kmlgd:24,:kmlgd:0miss,icy death:kra28:19,icy death:qr9je:20,icy death:rg3hv:21,icy death:yv3fw:21,bufu:kra28:18,dia:rg3hv:0,physical:kmlgd:16,physical:kmlgd:7,mabufu:qr9je:10,mabufu:rg3hv:21,mabufu:yv3fw:15,mabufu:rg3hv:21,physical:kmlgd:7,icy death:rg3hv:15] initial_hp=[kmlgd:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv4 HP39 SP25),DemiFiend(Lv7 HP72 SP33),Shikigami(Lv5 HP50 SP28)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2505,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=1313817428 selected=[Pixie(Lv4,ice=normal),Kodama(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv5,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=114 result=Time B venceu boss_units=[Forneus(Lv20 HP444 SP146)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.bufu->Shikigami,Forneus.icy death->Pixie,Kodama.dia->DemiFiend,Shikigami.lost->Shikigami,DemiFiend.physical->Forneus,Pixie.dia->Kodama,Kodama.dia->Pixie,Forneus.bufu->Kodama,Forneus.icy death->Kodama,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.physical->DemiFiend,Forneus.mabufu->DemiFiend,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend impacts=[lunge:n0dhk:15,tarunda:n0dhk:0,physical:n0dhk:6,rakunda:n0dhk:0,lunge:n0dhk:11,bufu:tuvxt:20,icy death:c97du:21,icy death:kra28:19,icy death:rg3hv:21,icy death:tuvxt:20,dia:rg3hv:0,physical:n0dhk:10,dia:c97du:0,dia:kra28:0,bufu:c97du:21,icy death:c97du:15,icy death:kra28:19,icy death:rg3hv:21,icy death:tuvxt:10,physical:n0dhk:7,dia:rg3hv:0,physical:rg3hv:31,mabufu:kra28:18,mabufu:rg3hv:21,physical:n0dhk:7,mabufu:rg3hv:20] initial_hp=[n0dhk:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Preta(Lv5 HP56 SP25),Kodama(Lv5 HP45 SP22),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2493,Kodama:1620]
+campaign-boss-party seed=1313817428 selected=[Kodama(Lv5,ice=normal),Pixie(Lv2,ice=normal),DemiFiend(Lv7,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=148 result=Time B venceu boss_units=[Forneus(Lv20 HP478 SP157)] actions=Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Forneus.physical->DemiFiend,Forneus.mabufu->Kodama,Kodama.dia->DemiFiend,DemiFiend.lost->DemiFiend,Pixie.dia->DemiFiend,Forneus.mabufu->Kodama,Kodama.dia->DemiFiend,DemiFiend.physical->Forneus,Forneus.mabufu->Kodama,Forneus.icy death->DemiFiend,DemiFiend.physical->Forneus,Forneus.bufu->DemiFiend impacts=[lunge:jfwji:10,:jfwji:0miss,physical:rg3hv:35,mabufu:1c0ef:22,mabufu:afh27:24,mabufu:rg3hv:24,dia:rg3hv:0,dia:rg3hv:0,mabufu:1c0ef:14,:afh27:0miss,mabufu:rg3hv:24,dia:rg3hv:0,physical:jfwji:6,mabufu:afh27:16,mabufu:rg3hv:24,icy death:rg3hv:24,physical:jfwji:6,bufu:rg3hv:17] initial_hp=[jfwji:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv5 HP40 SP26),Shikigami(Lv5 HP50 SP28),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=1313817428 selected=[Pixie(Lv5,ice=normal),Kodama(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv5,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=100 result=Time B venceu boss_units=[Forneus(Lv20 HP470 SP144)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.icy death->Kodama,Forneus.icy death->DemiFiend,Shikigami.lost->Shikigami,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.mabufu->Pixie,Forneus.physical->DemiFiend,DemiFiend.physical->Forneus,Forneus.icy death->DemiFiend impacts=[lunge:wzp1a:10,tarunda:wzp1a:0,physical:wzp1a:6,rakunda:wzp1a:0,icy death:1v289:21,icy death:kra28:19,icy death:r37yf:20,icy death:rg3hv:21,icy death:1v289:19,icy death:kra28:19,icy death:r37yf:20,icy death:rg3hv:21,physical:wzp1a:7,dia:rg3hv:0,mabufu:kra28:2,mabufu:r37yf:10,mabufu:rg3hv:21,physical:rg3hv:31,physical:wzp1a:7,icy death:rg3hv:6] initial_hp=[wzp1a:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Pixie(Lv4 HP39 SP25),DemiFiend(Lv7 HP72 SP33),Kodama(Lv4 HP44 SP22)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2505,Kodama:1608]
+campaign-boss-party seed=1313817428 selected=[Kodama(Lv4,ice=normal),Pixie(Lv4,ice=normal),DemiFiend(Lv7,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=120 result=Time B venceu boss_units=[Forneus(Lv20 HP470 SP138)] actions=Kodama.zan->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.bufu->DemiFiend,Forneus.mabufu->Pixie,Kodama.dia->DemiFiend,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.bufu->Pixie,Forneus.icy death->DemiFiend,DemiFiend.physical->Forneus,Forneus.icy death->DemiFiend,Forneus.icy death->DemiFiend impacts=[zan:si1uk:10,physical:si1uk:6,rakunda:si1uk:0,bufu:rg3hv:24,mabufu:kra28:22,mabufu:rg3hv:24,mabufu:x6bkm:24,dia:rg3hv:0,physical:si1uk:7,dia:rg3hv:0,bufu:kra28:17,icy death:rg3hv:24,icy death:x6bkm:20,physical:si1uk:7,icy death:rg3hv:24,icy death:rg3hv:24] initial_hp=[si1uk:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Shikigami(Lv5 HP50 SP28),Pixie(Lv4 HP39 SP25),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2505,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=1313817428 selected=[Shikigami(Lv5,ice=normal),Kodama(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Pixie(Lv4,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=121 result=Time B venceu boss_units=[Forneus(Lv20 HP472 SP157)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Forneus.physical->Shikigami,Forneus.mabufu->DemiFiend,Kodama.dia->DemiFiend,DemiFiend.physical->Forneus,Pixie.dia->Kodama,Forneus.icy death->Pixie,Forneus.bufu->DemiFiend,Kodama.lost->Kodama,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.mabufu->Kodama,Forneus.physical->DemiFiend,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend impacts=[lunge:btn9c:10,tarunda:btn9c:0,:btn9c:0miss,physical:e2c5q:32,mabufu:40jx8:21,mabufu:e2c5q:18,mabufu:kra28:19,mabufu:rg3hv:21,dia:rg3hv:0,physical:btn9c:6,dia:40jx8:0,icy death:40jx8:21,icy death:kra28:19,icy death:rg3hv:21,bufu:rg3hv:21,physical:btn9c:6,dia:rg3hv:0,mabufu:40jx8:20,mabufu:kra28:1,mabufu:rg3hv:21,physical:rg3hv:31,physical:btn9c:6,mabufu:rg3hv:6] initial_hp=[btn9c:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),Kodama(Lv5 HP45 SP22),DemiFiend(Lv7 HP72 SP33),Preta(Lv5 HP56 SP25)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=1313817428 selected=[Shikigami(Lv4,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=96 result=Time B venceu boss_units=[Forneus(Lv20 HP311 SP157)] actions=Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.icy death->DemiFiend,Forneus.physical->Kodama,Forneus.physical->Shikigami,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Shikigami.zio->Forneus,Forneus.bufu->Pixie,Forneus.physical->DemiFiend,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend,Forneus.physical->DemiFiend,Shikigami.zio->Forneus,Shikigami.zio->Forneus,Forneus.icy death->Shikigami impacts=[lunge:dvg29:10,zio:dvg29:21,physical:dvg29:6,rakunda:dvg29:0,lunge:dvg29:11,icy death:apbo5:23,icy death:kra28:22,icy death:r50rj:24,icy death:rg3hv:24,physical:r50rj:11,:apbo5:0miss,zio:dvg29:24,physical:dvg29:7,dia:rg3hv:0,:dvg29:0miss,bufu:kra28:18,physical:rg3hv:35,zio:dvg29:24,physical:dvg29:7,zio:dvg29:24,physical:dvg29:7,mabufu:apbo5:23,mabufu:rg3hv:24,physical:rg3hv:13,zio:dvg29:24,zio:dvg29:24,icy death:apbo5:2] initial_hp=[dvg29:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Shikigami(Lv5 HP50 SP28),Pixie(Lv5 HP40 SP26),Kodama(Lv5 HP45 SP22),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=1313817428 selected=[Shikigami(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=1313817428 boss=Forneus hero_id=rg3hv start=Lv7:72 end=Lv1:100 received=93 result=Time B venceu boss_units=[Forneus(Lv20 HP389 SP157)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.icy death->Pixie,Forneus.bufu->Pixie,Kodama.dia->DemiFiend,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.lost->Pixie,Kodama.dia->Pixie,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.physical->Kodama,Forneus.icy death->DemiFiend,Shikigami.physical->Forneus,DemiFiend.physical->Forneus,Forneus.physical->Shikigami,Forneus.physical->DemiFiend,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend impacts=[lunge:w8kt4:10,tarunda:w8kt4:0,physical:w8kt4:6,rakunda:w8kt4:0,icy death:5tdi8:20,icy death:kra28:19,icy death:m58vk:21,icy death:rg3hv:21,bufu:kra28:19,dia:rg3hv:0,zio:w8kt4:24,physical:w8kt4:10,dia:kra28:0,zio:w8kt4:24,physical:w8kt4:7,physical:m58vk:19,icy death:5tdi8:20,icy death:kra28:19,icy death:rg3hv:21,physical:w8kt4:16,physical:w8kt4:7,physical:5tdi8:10,physical:rg3hv:31,physical:w8kt4:7,mabufu:rg3hv:20] initial_hp=[w8kt4:500]
+campaign-boss-prep seed=1313817428 boss=Forneus hero=Lv7 party=[Preta(Lv5 HP56 SP25),Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=1313817428 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=1313817428 selected=[Shikigami(Lv4,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-route seed=1313817428 encounters=93 common_wins=77 boss_wins=0 boss_attempts=10 retries=16 stage=0 recruits=21 unlocks=3 last_boss=Forneus Kagutsuchi=0 last_defeat=Demi-Fiend KO; result=Time B venceu; received=80; status=none; opponent=Kodama failure=diagnostic budget exceeded before attempt 11 against Forneus; common=83 boss_attempts=10 losses=16 xp=2500 DF=Lv7 party=[Shikigami(Lv4 HP48 SP27),Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=80; status=none; opponent=Kodama} skills=[agi:2,dia:76,feral claw:23,lost:6,lunge:16,physical:318,rakunda:27,tarunda:6,zan:61,zio:80]
+FAIL: diagnostic budget exceeded before attempt 11 against Forneus; common=83 boss_attempts=10 losses=16 xp=2500 DF=Lv7 party=[Shikigami(Lv4 HP48 SP27),Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=80; status=none; opponent=Kodama} skills=[agi:2,dia:76,feral claw:23,lost:6,lunge:16,physical:318,rakunda:27,tarunda:6,zan:61,zio:80]
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Desktop regression failed: diagnostic budget exceeded before attempt 11 against Forneus; common=83 boss_attempts=10 losses=16 xp=2500 DF=Lv7 party=[Shikigami(Lv4 HP48 SP27),Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=80; status=none; opponent=Kodama} skills=[agi:2,dia:76,feral claw:23,lost:6,lunge:16,physical:318,rakunda:27,tarunda:6,zan:61,zio:80]
+<end of output>
+Test time =  17.54 sec
+----------------------------------------------------------
+Test Failed.
+"campaign-route-to-kagutsuchi" end time: Dec 24 16:13 -03
+"campaign-route-to-kagutsuchi" time elapsed: 00:00:17
+----------------------------------------------------------
+
+71/86 Testing: campaign-route-to-kagutsuchi-seed-2
+71/86 Test: campaign-route-to-kagutsuchi-seed-2
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "campaign-route-to-kagutsuchi-seed-2"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"campaign-route-to-kagutsuchi-seed-2" start time: Dec 24 16:13 -03
+Output:
+----------------------------------------------------------
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Shikigami(Lv5 HP50 SP28),Pixie(Lv4 HP39 SP25),Kodama(Lv5 HP45 SP22),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2505,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=324508639 selected=[Shikigami(Lv5,ice=normal),Pixie(Lv4,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=114 result=Time B venceu boss_units=[Forneus(Lv20 HP417 SP135)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Shikigami.zio->Forneus,Forneus.mabufu->Kodama,Forneus.bufu->Pixie,Kodama.dia->DemiFiend,Shikigami.lost->Shikigami,DemiFiend.physical->Forneus,Pixie.dia->Pixie,Forneus.icy death->DemiFiend,Forneus.bufu->Shikigami,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.mabufu->DemiFiend,Forneus.icy death->DemiFiend,DemiFiend.physical->Forneus,Forneus.bufu->DemiFiend,Forneus.mabufu->DemiFiend impacts=[lunge:r5o8r:15,tarunda:r5o8r:0,physical:r5o8r:6,rakunda:r5o8r:0,lunge:r5o8r:17,zio:r5o8r:24,mabufu:0qsc6:20,mabufu:6dnse:19,mabufu:6t1i4:21,mabufu:sqqmu:21,bufu:6dnse:19,dia:sqqmu:0,physical:r5o8r:7,dia:6dnse:0,icy death:0qsc6:20,icy death:6dnse:19,icy death:6t1i4:14,icy death:sqqmu:21,bufu:0qsc6:10,physical:r5o8r:7,dia:sqqmu:0,mabufu:6dnse:3,mabufu:sqqmu:21,icy death:sqqmu:21,physical:r5o8r:7,bufu:sqqmu:21,mabufu:sqqmu:9] initial_hp=[r5o8r:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Shikigami(Lv5 HP50 SP25),DemiFiend(Lv7 HP72 SP33),Preta(Lv5 HP56 SP25)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2493,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=324508639 selected=[Kodama(Lv5,ice=normal),Pixie(Lv2,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv5,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP359 SP133)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.zio->Forneus,Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.zio->Forneus,Forneus.physical->Pixie,Forneus.icy death->Shikigami,Kodama.dia->Kodama,Shikigami.physical->Forneus,DemiFiend.physical->Forneus,Forneus.icy death->DemiFiend,Forneus.icy death->Kodama,DemiFiend.physical->Forneus,Forneus.icy death->DemiFiend,Forneus.bufu->DemiFiend impacts=[lunge:ddacs:15,tarunda:ddacs:0,physical:ddacs:9,zio:ddacs:27,lunge:ddacs:10,zio:ddacs:21,physical:ddacs:6,zio:ddacs:27,physical:00zbc:32,icy death:00zbc:4,icy death:30y80:21,icy death:8wysp:20,:sqqmu:0miss,dia:30y80:0,physical:ddacs:14,physical:ddacs:6,icy death:30y80:21,icy death:8wysp:20,icy death:sqqmu:21,icy death:30y80:11,icy death:8wysp:10,icy death:sqqmu:21,physical:ddacs:6,icy death:sqqmu:21,bufu:sqqmu:9] initial_hp=[ddacs:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Preta(Lv5 HP56 SP25)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:1620]
+campaign-boss-party seed=324508639 selected=[Pixie(Lv5,ice=normal),Kodama(Lv5,ice=normal),DemiFiend(Lv7,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=96 result=Time B venceu boss_units=[Forneus(Lv20 HP456 SP165)] actions=Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.mabufu->Kodama,Forneus.bufu->Pixie,Kodama.dia->DemiFiend,DemiFiend.physical->Forneus,Forneus.mabufu->Kodama,Forneus.mabufu->DemiFiend,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend impacts=[lunge:r4d3z:10,physical:r4d3z:9,rakunda:r4d3z:0,lunge:r4d3z:11,mabufu:1c93y:24,mabufu:6dnse:22,mabufu:sqqmu:24,bufu:6dnse:18,dia:sqqmu:0,physical:r4d3z:7,mabufu:1c93y:11,mabufu:sqqmu:24,mabufu:sqqmu:24,physical:r4d3z:7,mabufu:sqqmu:24] initial_hp=[r4d3z:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),Kodama(Lv5 HP45 SP22),Shikigami(Lv5 HP50 SP28),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=324508639 selected=[Kodama(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv5,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=93 result=Time B venceu boss_units=[Forneus(Lv20 HP428 SP135)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Forneus.bufu->Pixie,Forneus.mabufu->DemiFiend,Kodama.dia->DemiFiend,Shikigami.zio->Forneus,DemiFiend.lost->DemiFiend,Pixie.dia->Pixie,Kodama.dia->Kodama,Forneus.icy death->Pixie,Forneus.physical->Kodama,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.lost->Pixie,Shikigami.physical->Forneus,Forneus.physical->Shikigami,Forneus.bufu->Pixie,DemiFiend.physical->Forneus,Forneus.icy death->DemiFiend,Forneus.bufu->DemiFiend,DemiFiend.lost->DemiFiend,Forneus.icy death->DemiFiend impacts=[lunge:nrxcl:10,tarunda:nrxcl:0,:nrxcl:0miss,bufu:6dnse:19,mabufu:6dnse:19,mabufu:9zpwu:21,mabufu:enyx1:20,mabufu:sqqmu:21,dia:sqqmu:0,zio:nrxcl:21,dia:6dnse:0,dia:9zpwu:0,icy death:6dnse:19,icy death:9zpwu:21,icy death:enyx1:20,icy death:sqqmu:21,physical:9zpwu:16,zio:nrxcl:21,physical:nrxcl:6,physical:nrxcl:14,physical:enyx1:10,bufu:6dnse:4,:nrxcl:0miss,icy death:sqqmu:21,bufu:sqqmu:21,icy death:sqqmu:9] initial_hp=[nrxcl:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),Kodama(Lv5 HP45 SP22),Shikigami(Lv5 HP50 SP28),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=324508639 selected=[Kodama(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv5,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=180 result=Time B venceu boss_units=[Forneus(Lv20 HP334 SP170)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Shikigami.zio->Forneus,Forneus.physical->DemiFiend,Forneus.physical->DemiFiend,Kodama.dia->DemiFiend,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Kodama.lunge->Forneus,Forneus.bufu->DemiFiend,Forneus.physical->Kodama,Shikigami.physical->Forneus,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.physical->DemiFiend,Forneus.physical->DemiFiend,Shikigami.physical->Forneus,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.mabufu->DemiFiend,Forneus.icy death->DemiFiend,Shikigami.physical->Forneus,Pixie.lost->Pixie,Forneus.bufu->Shikigami,Forneus.physical->Pixie impacts=[lunge:ufgti:15,tarunda:ufgti:0,physical:ufgti:6,rakunda:ufgti:0,lunge:ufgti:17,zio:ufgti:24,physical:sqqmu:31,physical:sqqmu:31,dia:sqqmu:0,zio:ufgti:24,physical:ufgti:7,dia:sqqmu:0,lunge:ufgti:11,bufu:sqqmu:21,physical:kgza6:30,physical:ufgti:16,physical:ufgti:7,dia:sqqmu:0,physical:sqqmu:31,physical:sqqmu:31,physical:ufgti:16,physical:ufgti:7,dia:sqqmu:0,mabufu:6dnse:19,mabufu:o5djg:20,mabufu:sqqmu:21,icy death:6dnse:19,icy death:o5djg:20,icy death:sqqmu:14,physical:ufgti:16,bufu:o5djg:10,physical:6dnse:2] initial_hp=[ufgti:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv5 HP40 SP26),Preta(Lv5 HP56 SP25),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=324508639 selected=[Pixie(Lv5,ice=normal),Kodama(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv4,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP390 SP157)] actions=Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.icy death->Kodama,Forneus.mabufu->Shikigami,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.bufu->Shikigami,Forneus.icy death->DemiFiend impacts=[lunge:gr3d4:10,zio:gr3d4:21,physical:gr3d4:6,rakunda:gr3d4:0,lunge:gr3d4:11,icy death:0l93c:24,icy death:6dnse:22,icy death:klmo4:23,icy death:sqqmu:24,mabufu:0l93c:11,mabufu:6dnse:18,mabufu:klmo4:23,mabufu:sqqmu:24,zio:gr3d4:24,physical:gr3d4:7,zio:gr3d4:24,physical:gr3d4:7,bufu:klmo4:2,icy death:sqqmu:24] initial_hp=[gr3d4:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Preta(Lv5 HP56 SP25),Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=324508639 selected=[Shikigami(Lv4,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=120 result=Time B venceu boss_units=[Forneus(Lv20 HP407 SP160)] actions=Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.icy death->DemiFiend,Forneus.physical->Pixie,Kodama.lost->Kodama,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Kodama.dia->DemiFiend,Forneus.icy death->Kodama,Kodama.dia->DemiFiend,Shikigami.lost->Shikigami,DemiFiend.physical->Forneus,Forneus.mabufu->Shikigami,Forneus.physical->DemiFiend,DemiFiend.physical->Forneus,Forneus.physical->DemiFiend impacts=[lunge:d9nwy:10,zio:d9nwy:21,physical:d9nwy:6,rakunda:d9nwy:0,lunge:d9nwy:11,icy death:28tiw:23,icy death:6dnse:22,icy death:sqqmu:24,icy death:yyh2u:24,physical:6dnse:18,zio:d9nwy:24,physical:d9nwy:7,dia:sqqmu:0,icy death:28tiw:23,icy death:sqqmu:24,:yyh2u:0miss,dia:sqqmu:0,physical:d9nwy:7,mabufu:28tiw:2,mabufu:sqqmu:24,mabufu:yyh2u:11,physical:sqqmu:35,physical:d9nwy:7,physical:sqqmu:13] initial_hp=[d9nwy:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Preta(Lv5 HP56 SP25),Pixie(Lv5 HP40 SP26),Kodama(Lv5 HP45 SP22),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=324508639 selected=[Kodama(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv4,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=120 result=Time B venceu boss_units=[Forneus(Lv20 HP392 SP157)] actions=Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.bufu->DemiFiend,Forneus.mabufu->Shikigami,Kodama.dia->DemiFiend,Shikigami.zio->Forneus,DemiFiend.lost->DemiFiend,Pixie.dia->DemiFiend,Kodama.dia->Pixie,Forneus.icy death->Shikigami,Forneus.icy death->DemiFiend,DemiFiend.physical->Forneus,Forneus.physical->DemiFiend impacts=[lunge:h4zhn:15,zio:h4zhn:21,physical:h4zhn:6,rakunda:h4zhn:0,lunge:h4zhn:11,zio:h4zhn:24,:h4zhn:0miss,bufu:sqqmu:24,mabufu:6dnse:22,mabufu:k5pxn:24,mabufu:om5gk:23,mabufu:sqqmu:24,dia:sqqmu:0,zio:h4zhn:24,dia:sqqmu:0,dia:6dnse:0,icy death:6dnse:22,icy death:k5pxn:11,icy death:om5gk:23,icy death:sqqmu:24,icy death:6dnse:13,icy death:om5gk:2,icy death:sqqmu:24,physical:h4zhn:7,physical:sqqmu:24] initial_hp=[h4zhn:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),Preta(Lv5 HP56 SP25),DemiFiend(Lv7 HP72 SP33),HuaPo(Lv5 HP60 SP30)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:392]
+campaign-boss-party seed=324508639 selected=[Kodama(Lv3,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP466 SP175)] actions=Kodama.zan->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.icy death->Pixie,Forneus.physical->Pixie,Kodama.lost->Kodama,DemiFiend.physical->Forneus,Forneus.bufu->DemiFiend,Forneus.bufu->DemiFiend,Kodama.zan->Forneus,Forneus.bufu->Kodama impacts=[zan:h61de:10,physical:h61de:6,rakunda:h61de:0,icy death:6dnse:22,icy death:8u4t6:24,icy death:sqqmu:24,physical:6dnse:18,physical:h61de:7,bufu:sqqmu:24,bufu:sqqmu:24,zan:h61de:11,bufu:8u4t6:18] initial_hp=[h61de:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),Preta(Lv5 HP56 SP25),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:1620]
+campaign-boss-party seed=324508639 selected=[Kodama(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal)]
+campaign-boss-attempt seed=324508639 boss=Forneus hero_id=sqqmu start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP477 SP176)] actions=Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.mabufu->Pixie,Forneus.icy death->Kodama,DemiFiend.physical->Forneus,Forneus.physical->DemiFiend impacts=[lunge:cb6rb:10,physical:cb6rb:6,rakunda:cb6rb:0,mabufu:6dnse:22,mabufu:sqqmu:24,mabufu:tmi21:24,icy death:6dnse:18,icy death:sqqmu:24,icy death:tmi21:16,physical:cb6rb:7,physical:sqqmu:24] initial_hp=[cb6rb:500]
+campaign-boss-prep seed=324508639 boss=Forneus hero=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv5 HP40 SP26),Preta(Lv5 HP56 SP25),DemiFiend(Lv7 HP72 SP33)]
+campaign-boss-candidates seed=324508639 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=324508639 selected=[Pixie(Lv5,ice=normal),Kodama(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv4,ice=normal)]
+campaign-route seed=324508639 encounters=90 common_wins=77 boss_wins=0 boss_attempts=10 retries=13 stage=0 recruits=24 unlocks=4 last_boss=Forneus Kagutsuchi=0 last_defeat=Demi-Fiend KO; result=Time B venceu; received=72; status=none; opponent=Forneus failure=diagnostic budget exceeded before attempt 11 against Forneus; common=80 boss_attempts=10 losses=13 xp=2600 DF=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv5 HP40 SP26),Shikigami(Lv4 HP48 SP27),DemiFiend(Lv7 HP72 SP33)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=72; status=none; opponent=Forneus} skills=[agi:5,dia:60,feral claw:31,lost:9,lunge:22,physical:257,rakunda:28,tarunda:6,zan:79,zio:79]
+FAIL: diagnostic budget exceeded before attempt 11 against Forneus; common=80 boss_attempts=10 losses=13 xp=2600 DF=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv5 HP40 SP26),Shikigami(Lv4 HP48 SP27),DemiFiend(Lv7 HP72 SP33)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=72; status=none; opponent=Forneus} skills=[agi:5,dia:60,feral claw:31,lost:9,lunge:22,physical:257,rakunda:28,tarunda:6,zan:79,zio:79]
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Desktop regression failed: diagnostic budget exceeded before attempt 11 against Forneus; common=80 boss_attempts=10 losses=13 xp=2600 DF=Lv7 party=[Kodama(Lv5 HP45 SP22),Pixie(Lv5 HP40 SP26),Shikigami(Lv4 HP48 SP27),DemiFiend(Lv7 HP72 SP33)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=72; status=none; opponent=Forneus} skills=[agi:5,dia:60,feral claw:31,lost:9,lunge:22,physical:257,rakunda:28,tarunda:6,zan:79,zio:79]
+<end of output>
+Test time =  17.53 sec
+----------------------------------------------------------
+Test Failed.
+"campaign-route-to-kagutsuchi-seed-2" end time: Dec 24 16:14 -03
+"campaign-route-to-kagutsuchi-seed-2" time elapsed: 00:00:17
+----------------------------------------------------------
+
+72/86 Testing: campaign-route-to-kagutsuchi-seed-3
+72/86 Test: campaign-route-to-kagutsuchi-seed-3
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "campaign-route-to-kagutsuchi-seed-3"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"campaign-route-to-kagutsuchi-seed-3" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Shikigami(Lv5 HP50 SP28),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=610839777 selected=[Shikigami(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv7:72 end=Lv1:100 received=145 result=Time B venceu boss_units=[Forneus(Lv20 HP430 SP149)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.physical->DemiFiend,Forneus.icy death->Pixie,Kodama.dia->DemiFiend,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Kodama.dia->Pixie,Forneus.bufu->Shikigami,Forneus.mabufu->Kodama,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Forneus.physical->Pixie,Forneus.mabufu->DemiFiend,DemiFiend.physical->Forneus,Forneus.icy death->DemiFiend,Forneus.physical->DemiFiend impacts=[lunge:egnv7:15,tarunda:egnv7:0,physical:egnv7:6,rakunda:egnv7:0,lunge:egnv7:11,physical:5io3y:31,icy death:1btc6:19,icy death:5io3y:21,icy death:d246d:20,icy death:lspzk:21,dia:5io3y:0,zio:egnv7:24,physical:egnv7:7,dia:5io3y:0,dia:1btc6:0,bufu:d246d:20,mabufu:1btc6:19,mabufu:5io3y:21,mabufu:d246d:10,mabufu:lspzk:14,physical:egnv7:7,dia:5io3y:0,physical:1btc6:19,mabufu:5io3y:21,:egnv7:0miss,icy death:5io3y:21,physical:5io3y:30] initial_hp=[egnv7:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[Pixie(Lv4 HP39 SP25),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22),Shikigami(Lv5 HP50 SP28)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2505,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=610839777 selected=[Kodama(Lv5,ice=normal),Pixie(Lv4,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv5,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP409 SP178)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Forneus.physical->Kodama,Forneus.bufu->Kodama,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.physical->Pixie,Forneus.physical->Shikigami,Shikigami.physical->Forneus,DemiFiend.physical->Forneus,Pixie.dia->Pixie,Forneus.mabufu->Pixie,Forneus.bufu->Pixie,DemiFiend.physical->Forneus,Forneus.physical->DemiFiend,Forneus.mabufu->DemiFiend impacts=[lunge:owkbv:10,tarunda:owkbv:0,:owkbv:0miss,physical:8xtgx:32,bufu:8xtgx:8,zio:owkbv:21,physical:owkbv:6,rakunda:owkbv:0,zio:owkbv:24,:owkbv:0miss,physical:1btc6:32,physical:xzzs1:32,physical:owkbv:16,physical:owkbv:7,dia:1btc6:0,mabufu:1btc6:19,mabufu:5io3y:21,mabufu:xzzs1:18,bufu:1btc6:9,physical:owkbv:7,physical:5io3y:31,mabufu:5io3y:20] initial_hp=[owkbv:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Shikigami(Lv5 HP50 SP28),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=610839777 selected=[Shikigami(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv7:72 end=Lv1:100 received=93 result=Time B venceu boss_units=[Forneus(Lv20 HP372 SP122)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.bufu->Kodama,Forneus.bufu->Pixie,Kodama.dia->Pixie,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.dia->Kodama,Kodama.lunge->Forneus,Forneus.icy death->DemiFiend,Forneus.physical->Kodama,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Shikigami.physical->Forneus,Forneus.icy death->Pixie,Forneus.physical->Shikigami,DemiFiend.lost->DemiFiend,Forneus.icy death->DemiFiend,Forneus.icy death->DemiFiend,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend impacts=[lunge:a14z3:15,tarunda:a14z3:0,physical:a14z3:6,rakunda:a14z3:0,lunge:a14z3:11,bufu:noo3f:21,bufu:1btc6:19,dia:1btc6:0,zio:a14z3:24,physical:a14z3:7,dia:noo3f:0,lunge:a14z3:11,icy death:1btc6:19,icy death:5io3y:21,icy death:nc6nl:20,icy death:noo3f:21,physical:noo3f:10,zio:a14z3:24,physical:a14z3:7,dia:5io3y:0,physical:a14z3:16,icy death:1btc6:19,icy death:5io3y:21,icy death:nc6nl:20,physical:nc6nl:10,icy death:5io3y:21,icy death:5io3y:21,physical:a14z3:7,mabufu:5io3y:9] initial_hp=[a14z3:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),HuaPo(Lv5 HP60 SP30),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620]
+campaign-boss-party seed=610839777 selected=[Kodama(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP484 SP170)] actions=Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.physical->Pixie,Forneus.physical->Kodama,Forneus.bufu->Pixie,DemiFiend.physical->Forneus,Forneus.bufu->DemiFiend,Forneus.mabufu->DemiFiend,DemiFiend.lost->DemiFiend,Forneus.icy death->DemiFiend impacts=[lunge:kf4cd:10,physical:kf4cd:6,rakunda:kf4cd:0,physical:1btc6:36,physical:veosy:40,bufu:1btc6:4,:kf4cd:0miss,bufu:5io3y:24,mabufu:5io3y:24,icy death:5io3y:24] initial_hp=[kf4cd:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Preta(Lv5 HP56 SP25),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=610839777 selected=[Shikigami(Lv4,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP357 SP168)] actions=Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Shikigami.zio->Forneus,Forneus.icy death->Shikigami,Forneus.mabufu->Pixie,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend impacts=[lunge:1w5mr:10,zio:1w5mr:21,physical:1w5mr:6,rakunda:1w5mr:0,lunge:1w5mr:17,zio:1w5mr:24,icy death:1btc6:22,icy death:5io3y:24,icy death:7cj50:23,icy death:wykwl:24,mabufu:1btc6:18,mabufu:5io3y:24,mabufu:7cj50:23,mabufu:wykwl:11,zio:1w5mr:24,physical:1w5mr:10,zio:1w5mr:24,physical:1w5mr:7,mabufu:5io3y:24,mabufu:7cj50:2] initial_hp=[1w5mr:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),Preta(Lv5 HP56 SP25),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=610839777 selected=[Shikigami(Lv4,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv7:72 end=Lv1:100 received=100 result=Time B venceu boss_units=[Forneus(Lv20 HP328 SP167)] actions=Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.physical->Shikigami,Forneus.physical->Kodama,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.dia->Shikigami,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.bufu->Pixie,Forneus.physical->DemiFiend,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.dia->DemiFiend,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Forneus.physical->Shikigami,Forneus.bufu->DemiFiend,Forneus.bufu->Pixie,DemiFiend.physical->Forneus,Forneus.mabufu->DemiFiend,Forneus.icy death->DemiFiend impacts=[lunge:tnjui:10,zio:tnjui:21,physical:tnjui:6,rakunda:tnjui:0,lunge:tnjui:11,physical:fn63o:36,physical:ny37v:35,zio:tnjui:24,physical:tnjui:7,dia:fn63o:0,zio:tnjui:24,:tnjui:0miss,bufu:1btc6:22,physical:5io3y:35,zio:tnjui:24,physical:tnjui:7,dia:5io3y:0,zio:tnjui:24,physical:tnjui:7,physical:fn63o:35,bufu:5io3y:24,bufu:1btc6:18,physical:tnjui:7,mabufu:5io3y:24,icy death:5io3y:17] initial_hp=[tnjui:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[DemiFiend(Lv7 HP72 SP33),Preta(Lv4 HP54 SP24),Kodama(Lv5 HP45 SP22),Shikigami(Lv5 HP50 SP28)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2493,Kodama:1620,Shikigami:1397]
+campaign-boss-party seed=610839777 selected=[Kodama(Lv5,ice=normal),Pixie(Lv2,ice=normal),DemiFiend(Lv7,ice=normal),Shikigami(Lv5,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP379 SP175)] actions=Kodama.lunge->Forneus,Shikigami.tarunda->Forneus,DemiFiend.physical->Forneus,Pixie.zio->Forneus,Kodama.lunge->Forneus,Forneus.physical->Shikigami,Forneus.bufu->Shikigami,Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Pixie.zio->Forneus,Kodama.lunge->Forneus,Forneus.mabufu->Pixie,Forneus.mabufu->Kodama,DemiFiend.physical->Forneus,DemiFiend.physical->Forneus,Forneus.bufu->DemiFiend,Forneus.bufu->DemiFiend impacts=[lunge:n0lcy:10,tarunda:n0lcy:0,physical:n0lcy:6,zio:n0lcy:27,lunge:n0lcy:10,physical:z0syl:32,bufu:z0syl:18,lunge:n0lcy:10,physical:n0lcy:6,zio:n0lcy:27,lunge:n0lcy:10,mabufu:5io3y:21,mabufu:ln0v4:19,mabufu:wnd2i:21,mabufu:5io3y:21,mabufu:ln0v4:17,mabufu:wnd2i:4,physical:n0lcy:9,physical:n0lcy:6,bufu:5io3y:21,bufu:5io3y:9] initial_hp=[n0lcy:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Kodama(Lv5 HP45 SP22),Preta(Lv5 HP56 SP25)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=610839777 selected=[Shikigami(Lv4,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv7:72 end=Lv1:100 received=72 result=Time B venceu boss_units=[Forneus(Lv20 HP418 SP165)] actions=Kodama.lunge->Forneus,Shikigami.zio->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Kodama.lunge->Forneus,Forneus.icy death->Pixie,Forneus.mabufu->Kodama,Shikigami.lost->Shikigami,DemiFiend.physical->Forneus,Shikigami.zio->Forneus,Forneus.bufu->Shikigami,Forneus.mabufu->DemiFiend impacts=[lunge:1ogy5:10,zio:1ogy5:21,physical:1ogy5:6,rakunda:1ogy5:0,lunge:1ogy5:11,icy death:1btc6:22,icy death:5io3y:24,icy death:jzquz:23,icy death:pp79l:24,mabufu:1btc6:18,mabufu:5io3y:24,mabufu:jzquz:23,mabufu:pp79l:11,physical:1ogy5:10,zio:1ogy5:24,bufu:jzquz:2,mabufu:5io3y:24] initial_hp=[1ogy5:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv8 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv8 HP84 SP36),Preta(Lv5 HP56 SP25),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620]
+campaign-boss-party seed=610839777 selected=[Kodama(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv8,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv8:84 end=Lv1:100 received=84 result=Time B venceu boss_units=[Forneus(Lv20 HP484 SP173)] actions=Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.physical->DemiFiend,Forneus.bufu->Kodama,Forneus.mabufu->Kodama,DemiFiend.physical->Forneus,Forneus.icy death->Pixie impacts=[lunge:8v5gs:10,physical:8v5gs:6,rakunda:8v5gs:0,physical:5io3y:51,bufu:xxd8a:24,mabufu:1btc6:22,mabufu:5io3y:24,mabufu:xxd8a:16,:8v5gs:0miss,icy death:1btc6:18,icy death:5io3y:9] initial_hp=[8v5gs:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv8 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv8 HP84 SP36),Kodama(Lv5 HP45 SP22),Preta(Lv5 HP56 SP25)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620]
+campaign-boss-party seed=610839777 selected=[Kodama(Lv5,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv8,ice=normal)]
+campaign-boss-attempt seed=610839777 boss=Forneus hero_id=5io3y start=Lv8:84 end=Lv1:100 received=110 result=Time B venceu boss_units=[Forneus(Lv20 HP463 SP154)] actions=Kodama.lunge->Forneus,DemiFiend.physical->Forneus,Pixie.rakunda->Forneus,Forneus.mabufu->Pixie,Forneus.bufu->DemiFiend,Kodama.dia->DemiFiend,DemiFiend.physical->Forneus,Pixie.dia->Pixie,Forneus.physical->Kodama,Forneus.physical->Pixie,DemiFiend.physical->Forneus,Pixie.dia->Pixie,Forneus.icy death->Pixie,Forneus.bufu->Pixie,DemiFiend.physical->Forneus,Forneus.physical->DemiFiend,Forneus.icy death->DemiFiend impacts=[lunge:zcw4j:10,physical:zcw4j:6,rakunda:zcw4j:0,mabufu:1btc6:22,mabufu:5io3y:24,mabufu:acwbi:24,bufu:5io3y:24,dia:5io3y:0,physical:zcw4j:7,dia:1btc6:0,physical:acwbi:16,physical:1btc6:36,physical:zcw4j:7,dia:1btc6:0,icy death:1btc6:22,icy death:5io3y:24,bufu:1btc6:2,physical:zcw4j:7,physical:5io3y:34,icy death:5io3y:4] initial_hp=[zcw4j:500]
+campaign-boss-prep seed=610839777 boss=Forneus hero=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Shikigami(Lv4 HP48 SP27),Kodama(Lv5 HP45 SP22)]
+campaign-boss-candidates seed=610839777 boss=Forneus ranked=[Pixie:2509,Kodama:1620,Shikigami:1377]
+campaign-boss-party seed=610839777 selected=[Shikigami(Lv4,ice=normal),Pixie(Lv5,ice=normal),DemiFiend(Lv7,ice=normal),Kodama(Lv5,ice=normal)]
+campaign-route seed=610839777 encounters=88 common_wins=77 boss_wins=0 boss_attempts=10 retries=11 stage=0 recruits=23 unlocks=4 last_boss=Forneus Kagutsuchi=0 last_defeat=Demi-Fiend KO; result=Time B venceu; received=68; status=none; opponent=Kodama failure=diagnostic budget exceeded before attempt 11 against Forneus; common=78 boss_attempts=10 losses=11 xp=2500 DF=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Shikigami(Lv4 HP48 SP27),Kodama(Lv5 HP45 SP22)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=68; status=none; opponent=Kodama} skills=[agi:5,dia:67,feral claw:28,lost:3,lunge:27,physical:273,rakunda:25,tarunda:7,zan:73,zio:81]
+FAIL: diagnostic budget exceeded before attempt 11 against Forneus; common=78 boss_attempts=10 losses=11 xp=2500 DF=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Shikigami(Lv4 HP48 SP27),Kodama(Lv5 HP45 SP22)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=68; status=none; opponent=Kodama} skills=[agi:5,dia:67,feral claw:28,lost:3,lunge:27,physical:273,rakunda:25,tarunda:7,zan:73,zio:81]
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Desktop regression failed: diagnostic budget exceeded before attempt 11 against Forneus; common=78 boss_attempts=10 losses=11 xp=2500 DF=Lv7 party=[Pixie(Lv5 HP40 SP26),DemiFiend(Lv7 HP72 SP33),Shikigami(Lv4 HP48 SP27),Kodama(Lv5 HP45 SP22)] last_defeat={Demi-Fiend KO; result=Time B venceu; received=68; status=none; opponent=Kodama} skills=[agi:5,dia:67,feral claw:28,lost:3,lunge:27,physical:273,rakunda:25,tarunda:7,zan:73,zio:81]
+<end of output>
+Test time =  17.50 sec
+----------------------------------------------------------
+Test Failed.
+"campaign-route-to-kagutsuchi-seed-3" end time: Dec 24 16:14 -03
+"campaign-route-to-kagutsuchi-seed-3" time elapsed: 00:00:17
+----------------------------------------------------------
+
+73/86 Testing: herobrine-visibility-recovery
+73/86 Test: herobrine-visibility-recovery
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--presentation-regression" "herobrine-visibility"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-visibility-recovery" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-visibility-recovery" end time: Dec 24 16:14 -03
+"herobrine-visibility-recovery" time elapsed: 00:00:00
+----------------------------------------------------------
+
+74/86 Testing: native-herobrine-vision
+74/86 Test: native-herobrine-vision
+Command: "/usr/bin/python3.14" "/home/yohan/Projetos/DSP-shared/tools/test_herobrine_visibility.py" "--build" "/home/yohan/Projetos/DSP-shared/build-linux" "--rounds" "2" "--output" "/home/yohan/Projetos/DSP-shared/build-linux/native-herobrine-vision"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"native-herobrine-vision" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+FAIL: DSP exit=-6; verified 0/13 checkpoints; artifacts: /home/yohan/Projetos/DSP-shared/build-linux/native-herobrine-vision
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Failed.
+"native-herobrine-vision" end time: Dec 24 16:14 -03
+"native-herobrine-vision" time elapsed: 00:00:00
+----------------------------------------------------------
+
+75/86 Testing: native-vision-detector-self-test
+75/86 Test: native-vision-detector-self-test
+Command: "/usr/bin/python3.14" "/home/yohan/Projetos/DSP-shared/tools/test_herobrine_visibility.py" "--self-test"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"native-vision-detector-self-test" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+Vision detector self-test passed (body, HUD, floor, screenshot IO and negative cases).
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"native-vision-detector-self-test" end time: Dec 24 16:14 -03
+"native-vision-detector-self-test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+76/86 Testing: shared-desktop-hit-testing
+76/86 Test: shared-desktop-hit-testing
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-shared-surface-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"shared-desktop-hit-testing" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+Shared desktop geometry, frame lifetime, drag continuity and facing passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"shared-desktop-hit-testing" end time: Dec 24 16:14 -03
+"shared-desktop-hit-testing" time elapsed: 00:00:00
+----------------------------------------------------------
+
+77/86 Testing: shared-desktop-frame-coherence
+77/86 Test: shared-desktop-frame-coherence
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-shared-surface-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"shared-desktop-frame-coherence" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+Shared desktop geometry, frame lifetime, drag continuity and facing passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"shared-desktop-frame-coherence" end time: Dec 24 16:14 -03
+"shared-desktop-frame-coherence" time elapsed: 00:00:00
+----------------------------------------------------------
+
+78/86 Testing: shared-desktop-facing
+78/86 Test: shared-desktop-facing
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-shared-surface-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"shared-desktop-facing" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+Shared desktop geometry, frame lifetime, drag continuity and facing passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"shared-desktop-facing" end time: Dec 24 16:14 -03
+"shared-desktop-facing" time elapsed: 00:00:00
+----------------------------------------------------------
+
+79/86 Testing: shared-desktop-drag-stability
+79/86 Test: shared-desktop-drag-stability
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--shared-drag-stability"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"shared-desktop-drag-stability" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"shared-desktop-drag-stability" end time: Dec 24 16:14 -03
+"shared-desktop-drag-stability" time elapsed: 00:00:00
+----------------------------------------------------------
+
+80/86 Testing: carry-attachment-regression
+80/86 Test: carry-attachment-regression
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-simulation-policy-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"carry-attachment-regression" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"carry-attachment-regression" end time: Dec 24 16:14 -03
+"carry-attachment-regression" time elapsed: 00:00:00
+----------------------------------------------------------
+
+81/86 Testing: item-catalog-and-pickup
+81/86 Test: item-catalog-and-pickup
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-item-catalog-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"item-catalog-and-pickup" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"item-catalog-and-pickup" end time: Dec 24 16:14 -03
+"item-catalog-and-pickup" time elapsed: 00:00:00
+----------------------------------------------------------
+
+82/86 Testing: attack-effects
+82/86 Test: attack-effects
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-attack-effects-tests" "/home/yohan/Projetos/DSP-shared"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"attack-effects" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+231 animations checked
+<end of output>
+Test time =   5.96 sec
+----------------------------------------------------------
+Test Passed.
+"attack-effects" end time: Dec 24 16:14 -03
+"attack-effects" time elapsed: 00:00:05
+----------------------------------------------------------
+
+83/86 Testing: status-vfx
+83/86 Test: status-vfx
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-status-vfx-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"status-vfx" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.18 sec
+----------------------------------------------------------
+Test Passed.
+"status-vfx" end time: Dec 24 16:14 -03
+"status-vfx" time elapsed: 00:00:00
+----------------------------------------------------------
+
+84/86 Testing: nocturne-routes
+84/86 Test: nocturne-routes
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-nocturne-routes-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"nocturne-routes" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+289 skills, 101 aliases, 21 sprites, 18 particle kinds
+<end of output>
+Test time =   0.81 sec
+----------------------------------------------------------
+Test Passed.
+"nocturne-routes" end time: Dec 24 16:14 -03
+"nocturne-routes" time elapsed: 00:00:00
+----------------------------------------------------------
+
+85/86 Testing: encounter-vfx
+85/86 Test: encounter-vfx
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-encounter-vfx-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"encounter-vfx" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.43 sec
+----------------------------------------------------------
+Test Passed.
+"encounter-vfx" end time: Dec 24 16:14 -03
+"encounter-vfx" time elapsed: 00:00:00
+----------------------------------------------------------
+
+86/86 Testing: native-item-vision
+86/86 Test: native-item-vision
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-item-vision-tests" "/home/yohan/Projetos/DSP-shared/build-linux/native-item-vision"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"native-item-vision" start time: Dec 24 16:14 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"native-item-vision" end time: Dec 24 16:14 -03
+"native-item-vision" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 24 16:14 -03
+
+campaign = 124.72 sec*proc
+
+desktop =   0.62 sec*proc
+
+nocturne = 124.72 sec*proc
+
+presentation =   0.46 sec*proc
+
+vfx =   0.02 sec*proc
+
+vision =   0.24 sec*proc
+

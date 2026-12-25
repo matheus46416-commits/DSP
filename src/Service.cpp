@@ -238,7 +238,8 @@ void Service::finishBossProgress() {
     recordCommonEnemyDefeats(encounterSecond, battle.result() == "Time A venceu");
     for (const auto &id : winners) {
         const auto unit = manager.instances.constFind(id);
-        if (unit != manager.instances.cend() && unit->stats.hp > 0 && !battle.wasDefeated(id))
+        if (unit != manager.instances.cend() && unit->playerOwned &&
+            unit->stats.hp > 0 && !battle.wasDefeated(id))
             next[id] = std::min(BossThreshold, old.value(id).toInt() + 1);
     }
     config.values["bossStreaks"] = next;
@@ -310,8 +311,6 @@ bool Service::start(QString *error) {
             *error = startupError;
         return false;
     }
-    if (!config.save(error))
-        return false; // Drop retired/unknown settings when upgrading.
     manager.limit = config.values["limit"].toInt(8);
     if (!restoreSnapshots(error))
         return false;
@@ -988,6 +987,8 @@ void Service::refreshSharedPresentation() {
 }
 
 void Service::syncWindows() {
+    if (qEnvironmentVariableIntValue("DSP_CAMPAIGN_SIMULATION") == 1)
+        return;
     if (!sharedSurface) sharedSurface=std::make_unique<SharedDesktopSurface>();
     // Existing characters remain visible during the music-only introduction;
     // new battle overlays and the arena are not created until the reveal.
@@ -1349,8 +1350,50 @@ QString Service::summonAtDefaultPosition(const QString &species, QString *error,
         if (error) *error = "Demi-Fiend já está invocado como protagonista.";
         return {};
     }
+    if (definition && !encounterOpponent) {
+        auto archived = std::find_if(exorcisedPlayerInstances.begin(), exorcisedPlayerInstances.end(),
+            [&](const auto &entry) { return entry.species == definition->id && entry.stats.hp > 0; });
+        if (archived != exorcisedPlayerInstances.end()) {
+            if (manager.instances.size() >= manager.effectiveLimit()) {
+                if (error) *error = "Limite de demônios atingido; nenhum foi criado.";
+                return {};
+            }
+            auto restored = archived.value();
+            const auto id = archived.key();
+            exorcisedPlayerInstances.erase(archived);
+            restored.id = id;
+            restored.position = OverlayWidget::constrainPosition(position);
+            restored.playerOwned = true;
+            restored.removing = false;
+            restored.exorciseAfterHurt = false;
+            restored.revivalPending = false;
+            restored.animation.play("idle", definition->animations, true, 1., true,
+                                    definition->clipDurations.value("idle"));
+            manager.instances.insert(id, restored);
+            assignedTeams[id] = 1;
+            return id;
+        }
+        const bool defeatedOwnedCopy = std::any_of(manager.instances.cbegin(), manager.instances.cend(),
+            [&](const auto &entry) {
+                return entry.playerOwned && entry.species == definition->id && entry.stats.hp <= 0;
+            }) || std::any_of(exorcisedPlayerInstances.cbegin(), exorcisedPlayerInstances.cend(),
+            [&](const auto &entry) { return entry.species == definition->id && entry.stats.hp <= 0; });
+        if (defeatedOwnedCopy) {
+            if (error) *error = "Esta instância aliada foi derrotada e precisa ser revivida antes de voltar à equipe.";
+            return {};
+        }
+    }
     const auto id = manager.summon(species, OverlayWidget::constrainPosition(position), error);
-    if (!id.isEmpty()) manager.instances[id].playerOwned = !encounterOpponent;
+    if (!id.isEmpty()) {
+        manager.instances[id].playerOwned = !encounterOpponent;
+        auto collision = exorcisedPlayerInstances.find(id);
+        if (collision != exorcisedPlayerInstances.end()) {
+            auto archived = collision.value();
+            exorcisedPlayerInstances.erase(collision);
+            archived.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            exorcisedPlayerInstances.insert(archived.id, archived);
+        }
+    }
     return id;
 }
 
@@ -2230,7 +2273,16 @@ CommandResult Service::execute(const QStringList &a) {
     if (cmd == "revive" && arity(2, 2)) {
         if (manager.instances.contains(arg(1)) && manager.instances.value(arg(1)).species == "DemiFiend")
             return err("A morte do Demi-Fiend restaura o último checkpoint; ele não pode ser revivido isoladamente.");
-        if (!manager.revive(arg(1), 1.0, &error)) return err(error);
+        if (!manager.instances.contains(arg(1)) && exorcisedPlayerInstances.contains(arg(1))) {
+            auto &unit = exorcisedPlayerInstances[arg(1)];
+            if (unit.stats.hp > 0) return err("Este demônio já está vivo.");
+            const auto *definition = catalog.find(unit.species);
+            if (!definition) return err("Definição do demônio indisponível.");
+            const int oldMp = unit.stats.mp;
+            unit.stats = unit.effectiveStats(*definition);
+            unit.stats.mp = std::clamp(oldMp, 0, unit.stats.mp);
+            unit.revivalPending = true;
+        } else if (!manager.revive(arg(1), 1.0, &error)) return err(error);
         dirty = true;
         syncWindows();
         return save(&error) ? ok("Demônio revivido: " + arg(1)) : err(error);
@@ -2325,6 +2377,15 @@ CommandResult Service::execute(const QStringList &a) {
             return err("Aguarde o fim do combate automático");
         if (!manager.play(arg(1), cmd, &error))
             return err(error);
+        if (cmd == "exorcise") {
+            auto unit = manager.instances.value(arg(1));
+            if (unit.playerOwned && unit.species != "DemiFiend") {
+                unit.removing = false;
+                unit.exorciseAfterHurt = false;
+                exorcisedPlayerInstances.insert(unit.id, unit);
+            }
+            assignedTeams.remove(arg(1));
+        }
         dirty = true;
         syncWindows();
         return ok(cmd + ": " + arg(1));
@@ -2479,7 +2540,8 @@ CommandResult Service::execute(const QStringList &a) {
         if (pe.error || doc.array().size() != 1)
             return err("Valor JSON inválido; strings precisam de aspas JSON");
         if (QStringList{"instances", "reminders", "notes", "favorites", "bossUnlocks", "bossStreaks", "bossWins",
-                        "checkpoint", "checkpointBoss", "herobrineSightings"}.contains(arg(2)))
+                        "commonEnemyUnlocks", "legacyCommonEnemyUnlocks", "checkpoint", "checkpointBoss",
+                        "campaignStage", "assignedTeams", "starterPixieGranted", "herobrineSightings"}.contains(arg(2)))
             return err("Use o comando específico para esses dados");
         if (arg(2) == "limit" && doc.array()[0].toInt() < manager.instances.size())
             return err("Limite menor que a quantidade ativa");

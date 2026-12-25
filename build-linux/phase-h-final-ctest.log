@@ -1,0 +1,166 @@
+Test project /home/yohan/Projetos/DSP-shared/build-linux
+      Start  1: core
+ 1/78 Test  #1: core ...................................   Passed   52.40 sec
+      Start  2: animation-sampling
+ 2/78 Test  #2: animation-sampling .....................   Passed    0.23 sec
+      Start  3: controlled-start
+ 3/78 Test  #3: controlled-start .......................   Passed   17.76 sec
+      Start  4: herobrine-audio-lifecycle
+ 4/78 Test  #4: herobrine-audio-lifecycle ..............   Passed    3.09 sec
+      Start  5: herobrine-scenario-1
+ 5/78 Test  #5: herobrine-scenario-1 ...................   Passed   25.36 sec
+      Start  6: herobrine-scenario-2
+ 6/78 Test  #6: herobrine-scenario-2 ...................   Passed   25.33 sec
+      Start  7: herobrine-scenario-3
+ 7/78 Test  #7: herobrine-scenario-3 ...................   Passed   25.50 sec
+      Start  8: herobrine-scenario-4
+ 8/78 Test  #8: herobrine-scenario-4 ...................   Passed   27.32 sec
+      Start  9: interactions
+ 9/78 Test  #9: interactions ...........................   Passed    0.01 sec
+      Start 10: progression
+10/78 Test #10: progression ............................   Passed   17.44 sec
+      Start 11: rule-migration
+11/78 Test #11: rule-migration .........................   Passed    0.02 sec
+      Start 12: effect-dispatch
+12/78 Test #12: effect-dispatch ........................   Passed    0.17 sec
+      Start 13: critical-interactions
+13/78 Test #13: critical-interactions ..................   Passed    0.01 sec
+      Start 14: module-boundaries
+14/78 Test #14: module-boundaries ......................   Passed    0.20 sec
+      Start 15: persistence-restore
+15/78 Test #15: persistence-restore ....................   Passed    0.19 sec
+      Start 16: rendering-smoke
+16/78 Test #16: rendering-smoke ........................   Passed   40.79 sec
+      Start 17: revive-no-summon
+17/78 Test #17: revive-no-summon .......................   Passed    0.64 sec
+      Start 18: rendering-material-policy
+18/78 Test #18: rendering-material-policy ..............   Passed    0.11 sec
+      Start 19: empty-catalog
+19/78 Test #19: empty-catalog ..........................   Passed    0.22 sec
+      Start 20: summon-anatomy-regression
+20/78 Test #20: summon-anatomy-regression ..............   Passed   20.65 sec
+      Start 21: summon-black-fade
+21/78 Test #21: summon-black-fade ......................   Passed    1.28 sec
+      Start 22: simulation-coordination
+22/78 Test #22: simulation-coordination ................   Passed    0.18 sec
+      Start 23: simulation-policies
+23/78 Test #23: simulation-policies ....................   Passed    0.07 sec
+      Start 24: nocturne-campaign-stages
+24/78 Test #24: nocturne-campaign-stages ...............   Passed   17.26 sec
+      Start 25: nocturne-crossover-profiles
+25/78 Test #25: nocturne-crossover-profiles ............   Passed   17.37 sec
+      Start 26: nocturne-encounter-group-policy
+26/78 Test #26: nocturne-encounter-group-policy ........   Passed    0.08 sec
+      Start 27: nocturne-compendium-revival-contract
+27/78 Test #27: nocturne-compendium-revival-contract ...   Passed   17.34 sec
+      Start 28: nocturne-non-weight-policy
+28/78 Test #28: nocturne-non-weight-policy .............   Passed   17.17 sec
+      Start 29: nocturne-boss-ai-fallback
+29/78 Test #29: nocturne-boss-ai-fallback ..............   Passed   17.36 sec
+      Start 30: nocturne-campaign-balance
+30/78 Test #30: nocturne-campaign-balance ..............   Passed   17.57 sec
+      Start 31: nocturne-phase6-policies
+31/78 Test #31: nocturne-phase6-policies ...............   Passed    0.20 sec
+      Start 32: nocturne-skill-contract
+32/78 Test #32: nocturne-skill-contract ................   Passed   17.24 sec
+      Start 33: nocturne-boss-appearances
+33/78 Test #33: nocturne-boss-appearances ..............   Passed    0.01 sec
+      Start 34: nocturne-boss-catalog
+34/78 Test #34: nocturne-boss-catalog ..................   Passed   17.20 sec
+      Start 35: nocturne-crossover-contract
+35/78 Test #35: nocturne-crossover-contract ............   Passed   17.26 sec
+      Start 36: stability-stress
+36/78 Test #36: stability-stress .......................   Passed    0.18 sec
+      Start 37: asset-integrity
+37/78 Test #37: asset-integrity ........................   Passed    0.24 sec
+      Start 38: external-rules
+38/78 Test #38: external-rules .........................   Passed    0.01 sec
+      Start 39: character-definitions
+39/78 Test #39: character-definitions ..................   Passed   17.21 sec
+      Start 40: catalog-removals
+40/78 Test #40: catalog-removals .......................   Passed   17.22 sec
+      Start 41: arena-catalog
+41/78 Test #41: arena-catalog ..........................   Passed    0.04 sec
+      Start 42: sprite-actions
+42/78 Test #42: sprite-actions .........................   Passed    0.02 sec
+      Start 43: move-timing
+43/78 Test #43: move-timing ............................   Passed    0.03 sec
+      Start 44: catalog-audit
+44/78 Test #44: catalog-audit ..........................   Passed    2.47 sec
+      Start 45: nocturne-roster
+45/78 Test #45: nocturne-roster ........................   Passed    0.09 sec
+      Start 46: nocturne-visual-assets
+46/78 Test #46: nocturne-visual-assets .................   Passed    0.12 sec
+      Start 47: benchmark-report
+47/78 Test #47: benchmark-report .......................   Passed    0.10 sec
+      Start 48: alpha-mask
+48/78 Test #48: alpha-mask .............................   Passed    7.91 sec
+      Start 49: battle-presentation-level-center
+49/78 Test #49: battle-presentation-level-center .......   Passed    8.46 sec
+      Start 50: battle-presentation-facing
+50/78 Test #50: battle-presentation-facing .............   Passed   38.13 sec
+      Start 51: battle-presentation-unlock-visible
+51/78 Test #51: battle-presentation-unlock-visible .....   Passed    6.25 sec
+      Start 52: battle-presentation-unlock-layout
+52/78 Test #52: battle-presentation-unlock-layout ......   Passed    6.51 sec
+      Start 53: battle-presentation-unlock-skip
+53/78 Test #53: battle-presentation-unlock-skip ........   Passed    6.28 sec
+      Start 54: battle-formation-line
+54/78 Test #54: battle-formation-line ..................   Passed   23.82 sec
+      Start 55: battle-formation-crowded
+55/78 Test #55: battle-formation-crowded ...............   Passed   24.62 sec
+      Start 56: battle-boss-progression
+56/78 Test #56: battle-boss-progression ................   Passed   17.58 sec
+      Start 57: battle-boss-manual
+57/78 Test #57: battle-boss-manual .....................   Passed   17.70 sec
+      Start 58: battle-boss-random
+58/78 Test #58: battle-boss-random .....................   Passed   17.63 sec
+      Start 59: battle-boss-next-locked
+59/78 Test #59: battle-boss-next-locked ................   Passed   17.57 sec
+      Start 60: battle-arena-fade
+60/78 Test #60: battle-arena-fade ......................   Passed    7.28 sec
+      Start 61: battle-arena-fade-stop
+61/78 Test #61: battle-arena-fade-stop .................   Passed    2.77 sec
+      Start 62: battle-report-timeout-sync
+62/78 Test #62: battle-report-timeout-sync .............   Passed    6.12 sec
+      Start 63: battle-report-click-sync
+63/78 Test #63: battle-report-click-sync ...............   Passed    6.53 sec
+      Start 64: battle-campaign-protagonist
+64/78 Test #64: battle-campaign-protagonist ............   Passed   18.70 sec
+      Start 65: herobrine-visibility-recovery
+65/78 Test #65: herobrine-visibility-recovery ..........   Passed   33.64 sec
+      Start 66: native-herobrine-vision
+66/78 Test #66: native-herobrine-vision ................   Passed   36.53 sec
+      Start 67: native-vision-detector-self-test
+67/78 Test #67: native-vision-detector-self-test .......   Passed    0.09 sec
+      Start 68: shared-desktop-hit-testing
+68/78 Test #68: shared-desktop-hit-testing .............   Passed    0.01 sec
+      Start 69: shared-desktop-frame-coherence
+69/78 Test #69: shared-desktop-frame-coherence .........   Passed    0.01 sec
+      Start 70: shared-desktop-facing
+70/78 Test #70: shared-desktop-facing ..................   Passed    0.01 sec
+      Start 71: shared-desktop-drag-stability
+71/78 Test #71: shared-desktop-drag-stability ..........   Passed    1.50 sec
+      Start 72: carry-attachment-regression
+72/78 Test #72: carry-attachment-regression ............   Passed    0.07 sec
+      Start 73: item-catalog-and-pickup
+73/78 Test #73: item-catalog-and-pickup ................   Passed    0.04 sec
+      Start 74: attack-effects
+74/78 Test #74: attack-effects .........................   Passed    5.92 sec
+      Start 75: status-vfx
+75/78 Test #75: status-vfx .............................   Passed    0.18 sec
+      Start 76: nocturne-routes
+76/78 Test #76: nocturne-routes ........................   Passed    0.82 sec
+      Start 77: encounter-vfx
+77/78 Test #77: encounter-vfx ..........................   Passed    0.42 sec
+      Start 78: native-item-vision
+78/78 Test #78: native-item-vision .....................   Passed  105.45 sec
+
+100% tests passed out of 78
+
+Label Time Summary:
+desktop         = 422.24 sec*proc (20 tests)
+presentation    = 280.26 sec*proc (18 tests)
+vision          = 142.06 sec*proc (3 tests)
+
+Total Test time (real) = 871.38 sec

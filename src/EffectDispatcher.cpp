@@ -83,10 +83,6 @@ void Service::dispatchInteractionEffect(const EffectRequest &effect, const Inter
         }
         return;
     }
-    if (effect.type == InteractionEffect::DesktopIllusion) {
-        applyDesktopIllusion();
-        return;
-    }
     if (effect.type == InteractionEffect::Carried || effect.type == InteractionEffect::Swallowed) {
         auto *window = windows.value(effect.target);
         if (window && window->isDragging())

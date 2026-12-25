@@ -1,0 +1,88 @@
+Gtk-Message: 02:50:37.281: Failed to load module "canberra-gtk-module"
+Gtk-Message: 02:50:37.281: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.289: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.289: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.289: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.289: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.290: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.291: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.292: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.292: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.292: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.292: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.293: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.293: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.293: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.293: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.293: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.294: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.295: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.295: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.295: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:22158): Gtk-WARNING **: 02:50:37.295: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 69
+DSP_STARTUP catalog validated in ms: 17785
+DSP_BENCHMARK controlled startup, restored instances: 0
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP_STARTUP ready in ms: 17798
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Steve/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Steve/steve.dae"
+visibility checkpoint 00-before
+visibility checkpoint 01-intro-recovered
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Herobrine/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Herobrine/steve.dae"
+visibility checkpoint 01-battle-visible
+visibility checkpoint 01-battle-recovered
+visibility checkpoint 01-after-battle
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 6 meshes and 6 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Creeper/Creeper.obj"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Creeper/Creeper.obj"
+visibility checkpoint 01-new-summon
+visibility checkpoint 02-intro-recovered
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Herobrine/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Herobrine/steve.dae"
+visibility checkpoint 02-battle-visible
+visibility checkpoint 02-battle-recovered
+visibility checkpoint 02-after-battle
+visibility checkpoint 90-unhidden
+FLOOR DEBUG monitorBottom=1079 unitY=1179 rawOriginY=1170 cappedOriginY=798 panelBottom=281 finalBottom=1079
+visibility checkpoint 91-floor-hud
+visibility checkpoint 92-floor-item
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete

@@ -46,21 +46,10 @@ QStringList Service::nextBossTeam() const {
             if (!unlocked.contains(id) && wins.value(id).toInt() < number)
                 pending = true;
         }
-        if (pending) {
-            const int level = protagonistLevel();
-            for (const auto &id : present) {
-                const auto *definition = catalog.find(id);
-                if (!definition) continue;
-                int catalogLevel = definition->stats.level;
-                for (const int unlock : definition->unlockLevels)
-                    catalogLevel = std::max(catalogLevel, unlock);
-                const int appearance = wins.value(id).toInt();
-                const int encounterLevel = simulation::bossEncounterLevel(id, appearance, catalogLevel);
-                if (level < simulation::bossCampaignMinimumLevel(id, appearance, encounterLevel))
-                    return {};
-            }
-            return present;
-        }
+        // Story order and the accumulated encounter streak gate bosses.
+        // Skill unlock ceilings are not boss levels and do not add hidden
+        // campaign-level requirements.
+        if (pending) return present;
     }
     return {};
 }
@@ -129,8 +118,6 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
             auto &boss = manager.instances[id];
             boss.playerOwned = false;
             int level = definition->stats.level;
-            for (int unlock : definition->unlockLevels)
-                level = std::max(level, unlock);
             const int appearance = simulation::bossAppearanceForFormation(name, bosses, bossWins.value(name).toInt());
             level = simulation::bossEncounterLevel(name, appearance, level);
             boss.levelsGained = std::max(0, level - definition->stats.level);
@@ -199,7 +186,8 @@ bool Service::startBattle(const QStringList &first, const QStringList &second, Q
         if (battle.hasSnowWard(team))
             logEvent(QString("Manto de Neve: time %1 recebeu resistência a Gelo.").arg(team == 0 ? "A" : "B"));
     desktopArena.reset();
-    if (!bosses.isEmpty() || config.values["desktopArena"].toBool(true)) {
+    if (qEnvironmentVariableIntValue("DSP_CAMPAIGN_SIMULATION") != 1 &&
+        (!bosses.isEmpty() || config.values["desktopArena"].toBool(true))) {
         const ArenaDefinition *definition = nullptr;
         if (QStringList{"Dante", "RaidouKuzunohaXIV", "Thor", "Bishamonten"}.contains(bossName)) {
             const bool second = config.values["bossWins"].toObject().value(bossName).toInt() > 0;
@@ -270,8 +258,15 @@ void Service::advanceBattle() {
             return;
         }
         finishBossProgress();
-        if (!encounterBossId.isEmpty() && battle.result() == "Time A venceu")
-            captureCampaignCheckpoint(encounterBossSpecies);
+        if (!encounterBossId.isEmpty() && battle.result() == "Time A venceu") {
+            const int currentStage = config.values.value("campaignStage").toInt(0);
+            const int nextStage = simulation::campaignStageAfterBoss(currentStage, encounterBossSpecies);
+            if (nextStage > currentStage) {
+                QString checkpointError;
+                if (!captureCampaignCheckpoint(encounterBossSpecies, &checkpointError))
+                    logEvent("Checkpoint não foi gravado: " + checkpointError);
+            }
+        }
         logEvent(battle.result());
         lastBattleReport = battleReportText();
         if (panel)

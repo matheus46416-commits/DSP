@@ -1,0 +1,16 @@
+{
+  "id": "frozen-clock",
+  "name": "Frozen Clock",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-originals/ice.png",
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "freeze",
+    "target": "enemies",
+    "turns": 1
+  }
+}

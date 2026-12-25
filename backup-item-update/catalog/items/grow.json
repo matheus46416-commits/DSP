@@ -1,0 +1,15 @@
+{
+  "id": "grow",
+  "name": "Growth",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-v2/grow.png",
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "scale",
+    "trigger": "contact",
+    "scale": 1.4,
+    "durationSeconds": 25
+  }
+}

@@ -421,20 +421,18 @@ else()
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
         LABELS "campaign;nocturne")
 endif()
-if(DSP_XVFB_RUN)
-    add_test(NAME campaign-route-to-kagutsuchi
-        COMMAND ${DSP_XVFB_RUN} -a -s "-screen 0 1280x800x24 +extension GLX"
-            $<TARGET_FILE:dsp-desktop-tests> --presentation-regression campaign-route-to-kagutsuchi)
-    set_tests_properties(campaign-route-to-kagutsuchi PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=xcb;QT_OPENGL=software;QT_STYLE_OVERRIDE=Fusion"
+add_test(NAME campaign-route-to-kagutsuchi
+    COMMAND dsp-desktop-tests --presentation-regression campaign-route-to-kagutsuchi)
+set_tests_properties(campaign-route-to-kagutsuchi PROPERTIES
+    ENVIRONMENT "DSP_CAMPAIGN_SIMULATION=1;QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
+    TIMEOUT 3600 LABELS "campaign;nocturne")
+foreach(seed IN ITEMS 2 3)
+    add_test(NAME campaign-route-to-kagutsuchi-seed-${seed}
+        COMMAND dsp-desktop-tests --presentation-regression campaign-route-to-kagutsuchi-seed-${seed})
+    set_tests_properties(campaign-route-to-kagutsuchi-seed-${seed} PROPERTIES
+        ENVIRONMENT "DSP_CAMPAIGN_SIMULATION=1;QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
         TIMEOUT 3600 LABELS "campaign;nocturne")
-else()
-    add_test(NAME campaign-route-to-kagutsuchi
-        COMMAND dsp-desktop-tests --presentation-regression campaign-route-to-kagutsuchi)
-    set_tests_properties(campaign-route-to-kagutsuchi PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=generic;QT_STYLE_OVERRIDE=Fusion"
-        TIMEOUT 3600 LABELS "campaign;nocturne")
-endif()
+endforeach()
 
 add_test(NAME herobrine-visibility-recovery
     COMMAND dsp-desktop-tests --presentation-regression herobrine-visibility)

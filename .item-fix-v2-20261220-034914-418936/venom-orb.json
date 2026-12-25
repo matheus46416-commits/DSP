@@ -1,0 +1,22 @@
+{
+  "id": "venom-orb",
+  "name": "Venom Orb",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-placeholder-replacements.png",
+    "rect": [
+      48,
+      48,
+      24,
+      24
+    ],
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "poison",
+    "target": "enemies",
+    "turns": 4
+  }
+}

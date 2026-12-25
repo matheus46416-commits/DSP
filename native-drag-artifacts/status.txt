@@ -1,0 +1,9 @@
+DSP · Artix Linux · CPU: x86_64
+Instâncias: 0/8 · modo: normal
+Dados: /tmp/dsp-native-sd78z2v8
+Disco disponível: 7904 MiB
+RAM/uso de CPU: indisponível nesta implementação
+Perguntas: pesquisa no navegador
+Atalhos globais: indisponíveis; terminal e Alt+1..7 na janela
+Áudio: indisponível (volume reservado)
+Interações: ativas · limite: 3

@@ -13,7 +13,6 @@ inline int renderIntervalMs(bool sprite, int requestedFps) {
         ? (1000 + requestedFps / 2) / requestedFps : (sprite ? 33 : 25);
 }
 inline bool usesHumanoidMobMotion(const QString &path) {
-    return (path.startsWith("models/Minecraft/") && path.endsWith("/steve.dae")) ||
-           path == "models/Minecraft/Evoker/evoker.obj";
+    return path.startsWith("models/Minecraft/") && path.endsWith("/steve.dae");
 }
 

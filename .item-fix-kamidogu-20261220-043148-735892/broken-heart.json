@@ -1,0 +1,16 @@
+{
+  "id": "broken-heart",
+  "name": "Broken Heart",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/kamidogu-native/broken-heart.png",
+    "sizePx": 88
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "charm",
+    "target": "self",
+    "turns": 2
+  }
+}

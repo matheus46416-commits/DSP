@@ -1,0 +1,367 @@
+Test project /home/yohan/Projetos/DSP-shared/build-linux
+      Start  1: core
+ 1/80 Test  #1: core ...................................   Passed   52.68 sec
+      Start  2: animation-sampling
+ 2/80 Test  #2: animation-sampling .....................   Passed    0.23 sec
+      Start  3: controlled-start
+ 3/80 Test  #3: controlled-start .......................   Passed   17.74 sec
+      Start  4: herobrine-audio-lifecycle
+ 4/80 Test  #4: herobrine-audio-lifecycle ..............   Passed    3.09 sec
+      Start  5: herobrine-scenario-1
+ 5/80 Test  #5: herobrine-scenario-1 ...................   Passed   24.60 sec
+      Start  6: herobrine-scenario-2
+ 6/80 Test  #6: herobrine-scenario-2 ...................   Passed   24.56 sec
+      Start  7: herobrine-scenario-3
+ 7/80 Test  #7: herobrine-scenario-3 ...................   Passed   24.59 sec
+      Start  8: herobrine-scenario-4
+ 8/80 Test  #8: herobrine-scenario-4 ...................   Passed   25.23 sec
+      Start  9: interactions
+ 9/80 Test  #9: interactions ...........................   Passed    0.01 sec
+      Start 10: progression
+10/80 Test #10: progression ............................   Passed   17.85 sec
+      Start 11: rule-migration
+11/80 Test #11: rule-migration .........................   Passed    0.02 sec
+      Start 12: effect-dispatch
+12/80 Test #12: effect-dispatch ........................   Passed    0.16 sec
+      Start 13: critical-interactions
+13/80 Test #13: critical-interactions ..................   Passed    0.01 sec
+      Start 14: module-boundaries
+14/80 Test #14: module-boundaries ......................   Passed    0.17 sec
+      Start 15: persistence-restore
+15/80 Test #15: persistence-restore ....................   Passed    0.14 sec
+      Start 16: rendering-smoke
+16/80 Test #16: rendering-smoke ........................   Passed   24.80 sec
+      Start 17: battle-lightning-contact
+17/80 Test #17: battle-lightning-contact ...............   Passed    2.23 sec
+      Start 18: revive-no-summon
+18/80 Test #18: revive-no-summon .......................   Passed    0.27 sec
+      Start 19: rendering-material-policy
+19/80 Test #19: rendering-material-policy ..............   Passed    0.07 sec
+      Start 20: empty-catalog
+20/80 Test #20: empty-catalog ..........................   Passed    0.17 sec
+      Start 21: summon-anatomy-regression
+21/80 Test #21: summon-anatomy-regression ..............   Passed   19.86 sec
+      Start 22: summon-black-fade
+22/80 Test #22: summon-black-fade ......................   Passed    0.42 sec
+      Start 23: simulation-coordination
+23/80 Test #23: simulation-coordination ................   Passed    0.14 sec
+      Start 24: simulation-policies
+24/80 Test #24: simulation-policies ....................   Passed    0.08 sec
+      Start 25: nocturne-campaign-stages
+25/80 Test #25: nocturne-campaign-stages ...............   Passed   17.85 sec
+      Start 26: nocturne-crossover-profiles
+26/80 Test #26: nocturne-crossover-profiles ............   Passed   17.80 sec
+      Start 27: nocturne-encounter-group-policy
+27/80 Test #27: nocturne-encounter-group-policy ........   Passed    0.08 sec
+      Start 28: nocturne-compendium-revival-contract
+28/80 Test #28: nocturne-compendium-revival-contract ...   Passed   17.61 sec
+      Start 29: nocturne-non-weight-policy
+29/80 Test #29: nocturne-non-weight-policy .............   Passed   17.29 sec
+      Start 30: nocturne-boss-ai-fallback
+30/80 Test #30: nocturne-boss-ai-fallback ..............   Passed   17.27 sec
+      Start 31: nocturne-campaign-balance
+31/80 Test #31: nocturne-campaign-balance ..............   Passed   17.69 sec
+      Start 32: nocturne-phase6-policies
+32/80 Test #32: nocturne-phase6-policies ...............   Passed    0.20 sec
+      Start 33: nocturne-skill-contract
+33/80 Test #33: nocturne-skill-contract ................   Passed   17.35 sec
+      Start 34: nocturne-boss-appearances
+34/80 Test #34: nocturne-boss-appearances ..............   Passed    0.01 sec
+      Start 35: nocturne-boss-catalog
+35/80 Test #35: nocturne-boss-catalog ..................   Passed   17.45 sec
+      Start 36: nocturne-crossover-contract
+36/80 Test #36: nocturne-crossover-contract ............   Passed   17.45 sec
+      Start 37: stability-stress
+37/80 Test #37: stability-stress .......................   Passed    0.18 sec
+      Start 38: asset-integrity
+38/80 Test #38: asset-integrity ........................   Passed    0.24 sec
+      Start 39: external-rules
+39/80 Test #39: external-rules .........................   Passed    0.01 sec
+      Start 40: character-definitions
+40/80 Test #40: character-definitions ..................   Passed   17.38 sec
+      Start 41: catalog-removals
+41/80 Test #41: catalog-removals .......................   Passed   17.39 sec
+      Start 42: arena-catalog
+42/80 Test #42: arena-catalog ..........................   Passed    0.04 sec
+      Start 43: sprite-actions
+43/80 Test #43: sprite-actions .........................   Passed    0.02 sec
+      Start 44: move-timing
+44/80 Test #44: move-timing ............................   Passed    0.03 sec
+      Start 45: catalog-audit
+45/80 Test #45: catalog-audit ..........................   Passed    2.50 sec
+      Start 46: nocturne-roster
+46/80 Test #46: nocturne-roster ........................   Passed    0.10 sec
+      Start 47: nocturne-visual-assets
+47/80 Test #47: nocturne-visual-assets .................   Passed    0.12 sec
+      Start 48: benchmark-report
+48/80 Test #48: benchmark-report .......................   Passed    0.10 sec
+      Start 49: alpha-mask
+49/80 Test #49: alpha-mask .............................   Passed    8.12 sec
+      Start 50: battle-presentation-level-center
+50/80 Test #50: battle-presentation-level-center .......   Passed    2.36 sec
+      Start 51: battle-presentation-facing
+51/80 Test #51: battle-presentation-facing .............   Passed   14.20 sec
+      Start 52: battle-presentation-unlock-visible
+52/80 Test #52: battle-presentation-unlock-visible .....   Passed    1.75 sec
+      Start 53: battle-presentation-unlock-layout
+53/80 Test #53: battle-presentation-unlock-layout ......   Passed    1.82 sec
+      Start 54: battle-presentation-unlock-skip
+54/80 Test #54: battle-presentation-unlock-skip ........   Passed    1.76 sec
+      Start 55: battle-formation-line
+55/80 Test #55: battle-formation-line ..................   Passed   18.52 sec
+      Start 56: battle-formation-crowded
+56/80 Test #56: battle-formation-crowded ...............***Failed   19.62 sec
+Gtk-Message: 09:17:31.642: Failed to load module "canberra-gtk-module"
+Gtk-Message: 09:17:31.642: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.647: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.647: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.647: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.648: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.649: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.649: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.650: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.650: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.650: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.650: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.651: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.651: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.651: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.651: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.652: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.652: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.653: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.653: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.653: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:17293): Gtk-WARNING **: 09:17:31.653: Unable to locate theme engine in module_path: "murrine",
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 68
+DSP_STARTUP catalog validated in ms: 17579
+DSP_BENCHMARK controlled startup, restored instances: 0
+DSP_STARTUP ready in ms: 17586
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+FAIL: rendered character bodies do not overlap
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Desktop regression failed: rendered character bodies do not overlap
+
+      Start 57: battle-boss-progression
+57/80 Test #57: battle-boss-progression ................   Passed   17.67 sec
+      Start 58: battle-boss-manual
+58/80 Test #58: battle-boss-manual .....................   Passed   17.74 sec
+      Start 59: battle-boss-random
+59/80 Test #59: battle-boss-random .....................   Passed   17.83 sec
+      Start 60: battle-boss-next-locked
+60/80 Test #60: battle-boss-next-locked ................   Passed   17.66 sec
+      Start 61: battle-arena-fade
+61/80 Test #61: battle-arena-fade ......................   Passed    2.72 sec
+      Start 62: battle-arena-fade-stop
+62/80 Test #62: battle-arena-fade-stop .................   Passed    1.38 sec
+      Start 63: battle-report-timeout-sync
+63/80 Test #63: battle-report-timeout-sync .............   Passed    1.73 sec
+      Start 64: battle-report-click-sync
+64/80 Test #64: battle-report-click-sync ...............   Passed    1.73 sec
+      Start 65: battle-campaign-protagonist
+65/80 Test #65: battle-campaign-protagonist ............   Passed   18.50 sec
+      Start 66: campaign-starter-headless
+66/80 Test #66: campaign-starter-headless ..............   Passed   17.33 sec
+      Start 67: herobrine-visibility-recovery
+67/80 Test #67: herobrine-visibility-recovery ..........***Failed   30.18 sec
+Gtk-Message: 09:19:45.563: Failed to load module "canberra-gtk-module"
+Gtk-Message: 09:19:45.563: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.566: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.566: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.566: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.566: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.567: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.567: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.569: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.569: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.569: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.569: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.570: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.570: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.570: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.570: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.570: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.570: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.572: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.572: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.572: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1962): Gtk-WARNING **: 09:19:45.572: Unable to locate theme engine in module_path: "murrine",
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 68
+DSP_STARTUP catalog validated in ms: 17792
+DSP_BENCHMARK controlled startup, restored instances: 0
+DSP_STARTUP ready in ms: 17799
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Steve/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Steve/steve.dae"
+visibility checkpoint 00-before
+visibility checkpoint 01-intro-recovered
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Herobrine/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Herobrine/steve.dae"
+visibility checkpoint 01-battle-visible
+visibility checkpoint 01-battle-recovered
+visibility checkpoint 01-after-battle
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 6 meshes and 6 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Creeper/Creeper.obj"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Creeper/Creeper.obj"
+visibility checkpoint 01-new-summon
+visibility checkpoint 02-intro-recovered
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Herobrine/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Herobrine/steve.dae"
+visibility checkpoint 02-battle-visible
+visibility checkpoint 02-battle-recovered
+visibility checkpoint 02-after-battle
+visibility checkpoint 90-unhidden
+FLOOR DEBUG monitorBottom=1079 unitY=1179 rawOriginY=1170 cappedOriginY=798 panelBottom=281 finalBottom=1079
+visibility checkpoint 91-floor-hud
+ITEM FLOOR DEBUG landedAge=0.1 position=1779,1000 size=80 windowGeometry=1779,342,80,80 itemAreaBottom=1079 monitorBottom=1079
+FAIL: item lands at same final pixel as the SP panel
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Desktop regression failed: item lands at same final pixel as the SP panel
+
+      Start 68: native-herobrine-vision
+68/80 Test #68: native-herobrine-vision ................***Failed   33.41 sec
+PASS 00-before
+PASS 01-intro-recovered
+PASS 01-battle-visible
+PASS 01-battle-recovered
+PASS 01-after-battle
+PASS 01-new-summon
+PASS 02-intro-recovered
+PASS 02-battle-visible
+PASS 02-battle-recovered
+PASS 02-after-battle
+PASS 90-unhidden
+PASS 91-floor-hud
+FAIL: DSP exit=1; verified 12/13 checkpoints; artifacts: /home/yohan/Projetos/DSP-shared/build-linux/native-herobrine-vision
+
+      Start 69: native-vision-detector-self-test
+69/80 Test #69: native-vision-detector-self-test .......   Passed    0.09 sec
+      Start 70: shared-desktop-hit-testing
+70/80 Test #70: shared-desktop-hit-testing .............   Passed    0.01 sec
+      Start 71: shared-desktop-frame-coherence
+71/80 Test #71: shared-desktop-frame-coherence .........   Passed    0.01 sec
+      Start 72: shared-desktop-facing
+72/80 Test #72: shared-desktop-facing ..................   Passed    0.01 sec
+      Start 73: shared-desktop-drag-stability
+73/80 Test #73: shared-desktop-drag-stability ..........   Passed    0.83 sec
+      Start 74: carry-attachment-regression
+74/80 Test #74: carry-attachment-regression ............   Passed    0.07 sec
+      Start 75: item-catalog-and-pickup
+75/80 Test #75: item-catalog-and-pickup ................   Passed    0.04 sec
+      Start 76: attack-effects
+76/80 Test #76: attack-effects .........................   Passed    5.89 sec
+      Start 77: status-vfx
+77/80 Test #77: status-vfx .............................   Passed    0.18 sec
+      Start 78: nocturne-routes
+78/80 Test #78: nocturne-routes ........................   Passed    0.81 sec
+      Start 79: encounter-vfx
+79/80 Test #79: encounter-vfx ..........................   Passed    0.42 sec
+      Start 80: native-item-vision
+80/80 Test #80: native-item-vision .....................   Passed  102.61 sec
+
+96% tests passed, 3 tests failed out of 80
+
+Label Time Summary:
+campaign        =  17.33 sec*proc (1 test)
+desktop         = 345.31 sec*proc (21 tests)
+nocturne        =  17.33 sec*proc (1 test)
+presentation    = 209.28 sec*proc (19 tests)
+vfx             =   2.23 sec*proc (1 test)
+vision          = 136.11 sec*proc (3 tests)
+
+Total Test time (real) = 792.33 sec
+
+The following tests FAILED:
+	 56 - battle-formation-crowded (Failed)                 desktop presentation
+	 67 - herobrine-visibility-recovery (Failed)            desktop presentation
+	 68 - native-herobrine-vision (Failed)                  desktop vision
+Errors while running CTest

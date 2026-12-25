@@ -1,0 +1,16 @@
+{
+  "id": "madness-idol",
+  "name": "Madness Idol",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/doom-native-v3/madness-idol.png",
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "berserk",
+    "target": "everyone",
+    "turns": 3
+  }
+}

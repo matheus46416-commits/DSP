@@ -15,7 +15,7 @@ enum class InteractionPhase { Idle, Armed, Running, Finishing, Cooldown };
 enum class InteractionEventType { Started, Ended, Cancelled, Click, DoubleClick, DragStart, DragEnd, Damage, Death, Explosion, Capture, Rescue };
 enum class InteractionCancel { Disabled, Battle, Drag, Removed, Shutdown };
 enum class InteractionEffect { Damage, Heal, Defense, Slow, Freeze, Faint, Poison, Burn,
-                               Knockback, Teleport, Attract, Stun, Infection, Revive, Grow, Disguise, Lightning, PlayAttack, Carried, Swallowed, DesktopIllusion, Afterimage };
+                               Knockback, Teleport, Attract, Stun, Infection, Revive, Grow, Disguise, Lightning, PlayAttack, Carried, Swallowed, Afterimage };
 
 struct InteractionEvent {
     InteractionEventType type;

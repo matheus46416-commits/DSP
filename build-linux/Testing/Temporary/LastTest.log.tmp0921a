@@ -1,0 +1,498 @@
+Start testing: Dec 24 01:15 -03
+----------------------------------------------------------
+1/78 Testing: core
+1/78 Test: core
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-core-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"core" start time: Dec 24 01:15 -03
+Output:
+----------------------------------------------------------
+1100 checks passed
+<end of output>
+Test time =  52.16 sec
+----------------------------------------------------------
+Test Passed.
+"core" end time: Dec 24 01:16 -03
+"core" time elapsed: 00:00:52
+----------------------------------------------------------
+
+2/78 Testing: animation-sampling
+2/78 Test: animation-sampling
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-animation-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"animation-sampling" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+484 animation samples finite and rigid; missing animation returns identity
+<end of output>
+Test time =   0.23 sec
+----------------------------------------------------------
+Test Passed.
+"animation-sampling" end time: Dec 24 01:16 -03
+"animation-sampling" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/78 Testing: controlled-start
+3/78 Test: controlled-start
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--controlled-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"controlled-start" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"controlled-start" end time: Dec 24 01:16 -03
+"controlled-start" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/78 Testing: herobrine-audio-lifecycle
+4/78 Test: herobrine-audio-lifecycle
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-audio-lifecycle"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-audio-lifecycle" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-audio-lifecycle" end time: Dec 24 01:16 -03
+"herobrine-audio-lifecycle" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/78 Testing: herobrine-scenario-1
+5/78 Test: herobrine-scenario-1
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "1" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-1" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-scenario-1" end time: Dec 24 01:16 -03
+"herobrine-scenario-1" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/78 Testing: herobrine-scenario-2
+6/78 Test: herobrine-scenario-2
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "2" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-2" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-scenario-2" end time: Dec 24 01:16 -03
+"herobrine-scenario-2" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/78 Testing: herobrine-scenario-3
+7/78 Test: herobrine-scenario-3
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "3" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-3" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-scenario-3" end time: Dec 24 01:16 -03
+"herobrine-scenario-3" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/78 Testing: herobrine-scenario-4
+8/78 Test: herobrine-scenario-4
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "4" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-4" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"herobrine-scenario-4" end time: Dec 24 01:16 -03
+"herobrine-scenario-4" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/78 Testing: interactions
+9/78 Test: interactions
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-interaction-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"interactions" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+interactions: start; sizeof(InteractionManager)=125664
+interactions: manager
+interactions: manager
+interactions: migration
+interactions: reactions
+interactions: shots
+interactions: racing
+interactions: lightning
+interactions: choir
+interactions: wheels
+interactions: infection
+interactions: recovery
+interactions: haunting
+interactions: elements
+interactions: cleanup
+interactions: rush
+interactions: feud
+interactions: aliceManager
+interactions: shooting
+interactions: leftShot
+interactions: straightShots
+interactions: lifting
+interactions: sliding
+interactions: falcon
+interactions: platoon
+interactions: stealth
+interactions: mushroom
+interactions: mining
+interactions: rescue
+interactions: reflected
+interactions: splitting
+interactions: teleport
+interactions: snow
+interactions: pressure
+interactions: capacity
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"interactions" end time: Dec 24 01:16 -03
+"interactions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/78 Testing: progression
+10/78 Test: progression
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-progression-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"progression" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+Progression checks passed
+<end of output>
+Test time =  17.29 sec
+----------------------------------------------------------
+Test Passed.
+"progression" end time: Dec 24 01:16 -03
+"progression" time elapsed: 00:00:17
+----------------------------------------------------------
+
+11/78 Testing: rule-migration
+11/78 Test: rule-migration
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rule-migration-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rule-migration" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"rule-migration" end time: Dec 24 01:16 -03
+"rule-migration" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/78 Testing: effect-dispatch
+12/78 Test: effect-dispatch
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-effect-dispatch-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"effect-dispatch" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Failed.
+"effect-dispatch" end time: Dec 24 01:16 -03
+"effect-dispatch" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/78 Testing: critical-interactions
+13/78 Test: critical-interactions
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-critical-interaction-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"critical-interactions" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+critical interaction traces passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"critical-interactions" end time: Dec 24 01:16 -03
+"critical-interactions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/78 Testing: module-boundaries
+14/78 Test: module-boundaries
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-module-boundary-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"module-boundaries" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"module-boundaries" end time: Dec 24 01:16 -03
+"module-boundaries" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/78 Testing: persistence-restore
+15/78 Test: persistence-restore
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-persistence-restore-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"persistence-restore" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"persistence-restore" end time: Dec 24 01:16 -03
+"persistence-restore" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/78 Testing: rendering-smoke
+16/78 Test: rendering-smoke
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rendering-smoke" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"rendering-smoke" end time: Dec 24 01:16 -03
+"rendering-smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/78 Testing: revive-no-summon
+17/78 Test: revive-no-summon
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--revive-no-summon"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"revive-no-summon" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"revive-no-summon" end time: Dec 24 01:16 -03
+"revive-no-summon" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/78 Testing: rendering-material-policy
+18/78 Test: rendering-material-policy
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--material-policy"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rendering-material-policy" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"rendering-material-policy" end time: Dec 24 01:16 -03
+"rendering-material-policy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/78 Testing: empty-catalog
+19/78 Test: empty-catalog
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--empty-catalog"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"empty-catalog" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"empty-catalog" end time: Dec 24 01:16 -03
+"empty-catalog" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/78 Testing: summon-anatomy-regression
+20/78 Test: summon-anatomy-regression
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--summon-anatomy"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"summon-anatomy-regression" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"summon-anatomy-regression" end time: Dec 24 01:16 -03
+"summon-anatomy-regression" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/78 Testing: summon-black-fade
+21/78 Test: summon-black-fade
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--summon-fade"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"summon-black-fade" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"summon-black-fade" end time: Dec 24 01:16 -03
+"summon-black-fade" time elapsed: 00:00:00
+----------------------------------------------------------
+
+22/78 Testing: simulation-coordination
+22/78 Test: simulation-coordination
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-simulation-coordination-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"simulation-coordination" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"simulation-coordination" end time: Dec 24 01:16 -03
+"simulation-coordination" time elapsed: 00:00:00
+----------------------------------------------------------
+
+23/78 Testing: simulation-policies
+23/78 Test: simulation-policies
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-simulation-policy-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"simulation-policies" start time: Dec 24 01:16 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"simulation-policies" end time: Dec 24 01:16 -03
+"simulation-policies" time elapsed: 00:00:00
+----------------------------------------------------------
+

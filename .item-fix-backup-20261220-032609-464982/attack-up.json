@@ -1,0 +1,21 @@
+{
+  "id": "attack-up",
+  "name": "Attack Up",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      0,
+      0,
+      29,
+      32
+    ],
+    "sizePx": 96
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "attack",
+    "stages": 2
+  }
+}

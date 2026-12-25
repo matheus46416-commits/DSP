@@ -1,0 +1,277 @@
+Test project /home/yohan/Projetos/DSP-shared/build-linux
+      Start  1: core
+ 1/58 Test  #1: core ...................................   Passed   52.55 sec
+      Start  2: animation-sampling
+ 2/58 Test  #2: animation-sampling .....................   Passed    0.23 sec
+      Start  3: controlled-start
+ 3/58 Test  #3: controlled-start .......................Subprocess aborted***Exception:   0.03 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start  4: herobrine-audio-lifecycle
+ 4/58 Test  #4: herobrine-audio-lifecycle ..............Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start  5: herobrine-scenario-1
+ 5/58 Test  #5: herobrine-scenario-1 ...................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start  6: herobrine-scenario-2
+ 6/58 Test  #6: herobrine-scenario-2 ...................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start  7: herobrine-scenario-3
+ 7/58 Test  #7: herobrine-scenario-3 ...................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start  8: herobrine-scenario-4
+ 8/58 Test  #8: herobrine-scenario-4 ...................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start  9: interactions
+ 9/58 Test  #9: interactions ...........................   Passed    0.01 sec
+      Start 10: progression
+10/58 Test #10: progression ............................   Passed   17.48 sec
+      Start 11: rule-migration
+11/58 Test #11: rule-migration .........................   Passed    0.02 sec
+      Start 12: effect-dispatch
+12/58 Test #12: effect-dispatch ........................Subprocess aborted***Exception:   0.03 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 13: critical-interactions
+13/58 Test #13: critical-interactions ..................   Passed    0.01 sec
+      Start 14: module-boundaries
+14/58 Test #14: module-boundaries ......................Subprocess aborted***Exception:   0.03 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 15: persistence-restore
+15/58 Test #15: persistence-restore ....................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 16: rendering-smoke
+16/58 Test #16: rendering-smoke ........................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 17: revive-no-summon
+17/58 Test #17: revive-no-summon .......................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 18: rendering-material-policy
+18/58 Test #18: rendering-material-policy ..............Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 19: empty-catalog
+19/58 Test #19: empty-catalog ..........................Subprocess aborted***Exception:   0.03 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 20: roster-rendering
+20/58 Test #20: roster-rendering .......................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 22: summon-black-fade
+21/58 Test #22: summon-black-fade ......................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 23: simulation-coordination
+22/58 Test #23: simulation-coordination ................Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 24: simulation-policies
+23/58 Test #24: simulation-policies ....................   Passed    0.07 sec
+      Start 25: nocturne-campaign-stages
+24/58 Test #25: nocturne-campaign-stages ...............   Passed   17.34 sec
+      Start 26: nocturne-crossover-profiles
+25/58 Test #26: nocturne-crossover-profiles ............   Passed   17.25 sec
+      Start 27: nocturne-encounter-group-policy
+26/58 Test #27: nocturne-encounter-group-policy ........   Passed    0.07 sec
+      Start 28: nocturne-compendium-revival-contract
+27/58 Test #28: nocturne-compendium-revival-contract ...   Passed   17.37 sec
+      Start 29: nocturne-non-weight-policy
+28/58 Test #29: nocturne-non-weight-policy .............   Passed   17.40 sec
+      Start 30: nocturne-boss-ai-fallback
+29/58 Test #30: nocturne-boss-ai-fallback ..............   Passed   17.39 sec
+      Start 31: nocturne-campaign-balance
+30/58 Test #31: nocturne-campaign-balance ..............   Passed   17.54 sec
+      Start 32: nocturne-phase6-policies
+31/58 Test #32: nocturne-phase6-policies ...............   Passed    0.20 sec
+      Start 33: nocturne-skill-contract
+32/58 Test #33: nocturne-skill-contract ................   Passed   17.22 sec
+      Start 34: nocturne-boss-appearances
+33/58 Test #34: nocturne-boss-appearances ..............   Passed    0.01 sec
+      Start 35: nocturne-boss-catalog
+34/58 Test #35: nocturne-boss-catalog ..................   Passed   17.35 sec
+      Start 36: nocturne-crossover-contract
+35/58 Test #36: nocturne-crossover-contract ............   Passed   17.58 sec
+      Start 37: stability-stress
+36/58 Test #37: stability-stress .......................   Passed    0.18 sec
+      Start 38: asset-integrity
+37/58 Test #38: asset-integrity ........................   Passed    0.24 sec
+      Start 39: external-rules
+38/58 Test #39: external-rules .........................   Passed    0.01 sec
+      Start 40: character-definitions
+39/58 Test #40: character-definitions ..................   Passed   17.43 sec
+      Start 41: catalog-removals
+40/58 Test #41: catalog-removals .......................   Passed   17.20 sec
+      Start 42: arena-catalog
+41/58 Test #42: arena-catalog ..........................   Passed    0.04 sec
+      Start 43: sprite-actions
+42/58 Test #43: sprite-actions .........................   Passed    0.02 sec
+      Start 44: move-timing
+43/58 Test #44: move-timing ............................   Passed    0.03 sec
+      Start 45: catalog-audit
+44/58 Test #45: catalog-audit ..........................   Passed    2.49 sec
+      Start 46: nocturne-roster
+45/58 Test #46: nocturne-roster ........................   Passed    0.09 sec
+      Start 47: nocturne-visual-assets
+46/58 Test #47: nocturne-visual-assets .................   Passed    0.12 sec
+      Start 48: benchmark-report
+47/58 Test #48: benchmark-report .......................   Passed    0.10 sec
+      Start 49: alpha-mask
+48/58 Test #49: alpha-mask .............................   Passed    7.94 sec
+      Start 69: shared-desktop-hit-testing
+49/58 Test #69: shared-desktop-hit-testing .............   Passed    0.01 sec
+      Start 70: shared-desktop-frame-coherence
+50/58 Test #70: shared-desktop-frame-coherence .........   Passed    0.01 sec
+      Start 71: shared-desktop-facing
+51/58 Test #71: shared-desktop-facing ..................   Passed    0.01 sec
+      Start 72: shared-desktop-drag-stability
+52/58 Test #72: shared-desktop-drag-stability ..........Subprocess aborted***Exception:   0.02 sec
+qt.qpa.xcb: could not connect to display :0.0
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: offscreen, eglfs, xcb, vkkhrdisplay, linuxfb, vnc, minimalegl, minimal, wayland-brcm, wayland-egl, wayland.
+
+
+      Start 73: carry-attachment-regression
+53/58 Test #73: carry-attachment-regression ............   Passed    0.07 sec
+      Start 74: item-catalog-and-pickup
+54/58 Test #74: item-catalog-and-pickup ................   Passed    0.04 sec
+      Start 75: attack-effects
+55/58 Test #75: attack-effects .........................   Passed    5.87 sec
+      Start 76: status-vfx
+56/58 Test #76: status-vfx .............................   Passed    0.18 sec
+      Start 77: nocturne-routes
+57/58 Test #77: nocturne-routes ........................   Passed    0.80 sec
+      Start 78: encounter-vfx
+58/58 Test #78: encounter-vfx ..........................   Passed    0.42 sec
+
+71% tests passed, 17 tests failed out of 58
+
+Total Test time (real) = 280.83 sec
+
+The following tests FAILED:
+	  3 - controlled-start (Subprocess aborted)
+	  4 - herobrine-audio-lifecycle (Subprocess aborted)
+	  5 - herobrine-scenario-1 (Subprocess aborted)
+	  6 - herobrine-scenario-2 (Subprocess aborted)
+	  7 - herobrine-scenario-3 (Subprocess aborted)
+	  8 - herobrine-scenario-4 (Subprocess aborted)
+	 12 - effect-dispatch (Subprocess aborted)
+	 14 - module-boundaries (Subprocess aborted)
+	 15 - persistence-restore (Subprocess aborted)
+	 16 - rendering-smoke (Subprocess aborted)
+	 17 - revive-no-summon (Subprocess aborted)
+	 18 - rendering-material-policy (Subprocess aborted)
+	 19 - empty-catalog (Subprocess aborted)
+	 20 - roster-rendering (Subprocess aborted)
+	 22 - summon-black-fade (Subprocess aborted)
+	 23 - simulation-coordination (Subprocess aborted)
+	 72 - shared-desktop-drag-stability (Subprocess aborted)
+Errors while running CTest

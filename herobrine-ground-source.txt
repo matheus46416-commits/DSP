@@ -1,0 +1,916 @@
+tests/desktop_tests.cpp-238-        s.arenaCatalog.load(dir.path());
+tests/desktop_tests.cpp-239-    }
+tests/desktop_tests.cpp-240-    s.clock.start();
+tests/desktop_tests.cpp-241-    s.config.values["wander"]=false;
+tests/desktop_tests.cpp-242-    s.config.values["effects"]=true;
+tests/desktop_tests.cpp-243-    s.config.values["desktopArena"]=false;
+tests/desktop_tests.cpp-244-    s.config.values["allowDesktopActions"]=false;
+tests/desktop_tests.cpp-245-    const QRect screen=QGuiApplication::primaryScreen()->availableGeometry();
+tests/desktop_tests.cpp-246-    check(screen.width()>=800 && screen.height()>=600,"real desktop >=800x600 required");
+tests/desktop_tests.cpp-247-    const QString longWord="SuperExtraordinaryUninterruptedSkillName";
+tests/desktop_tests.cpp-248-    QJsonObject details{
+tests/desktop_tests.cpp-249-        {"physical",QJsonObject{{"element","physical"},{"physical",true},{"power",.2},{"cost",0},{"target","enemy"},{"ignoreEvasion",true},{"baseCritical",0}}},
+tests/desktop_tests.cpp-250-        {"self buff",QJsonObject{{"effect","stage"},{"stage","evasion"},{"delta",1},{"target","self"},{"cost",0}}},
+tests/desktop_tests.cpp-251-        {"ally buff",QJsonObject{{"effect","stage"},{"stage","attack"},{"delta",1},{"target","ally"},{"cost",0}}},
+tests/desktop_tests.cpp-252-        {"enemy debuff",QJsonObject{{"effect","stage"},{"stage","defense"},{"delta",-1},{"target","enemy"},{"cost",0}}},
+tests/desktop_tests.cpp-253-        {"self heal",QJsonObject{{"effect","heal"},{"target","self"},{"heal",.2},{"cost",0}}},
+tests/desktop_tests.cpp-254-        {"ally heal",QJsonObject{{"effect","heal"},{"target","ally"},{"heal",.2},{"cost",0}}},
+tests/desktop_tests.cpp-255-        {"enemy heal",QJsonObject{{"effect","heal"},{"target","enemy"},{"heal",.2},{"cost",0}}},
+tests/desktop_tests.cpp-256-        {"long unlock",QJsonObject{{"name",longWord},{"effect","passive"}}},
+tests/desktop_tests.cpp-257-        {"short unlock",QJsonObject{{"name","Healing Light"},{"effect","passive"}}}
+tests/desktop_tests.cpp-258-    };
+tests/desktop_tests.cpp-259-    QJsonArray skills;
+tests/desktop_tests.cpp-260-    for(auto it=details.begin();it!=details.end();++it)
+tests/desktop_tests.cpp-261-        skills.append(QJsonObject{{"name",it.key()},{"unlockLevel",it.key().endsWith("unlock")?2:1}});
+tests/desktop_tests.cpp-262-    QJsonArray defs;
+tests/desktop_tests.cpp-263-    const auto definition=[&](QString id,int height,bool model3d,float viewportScale=.75F) {
+tests/desktop_tests.cpp-264-        const QString folder=dir.filePath(id);
+tests/desktop_tests.cpp-265-        check(QDir().mkpath(folder),"create sprite fixture folder");
+tests/desktop_tests.cpp-266-        QString path=folder+"/idle.png";
+tests/desktop_tests.cpp-267-        if(model3d) {
+tests/desktop_tests.cpp-268-            path=QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath("model.DAE");
+tests/desktop_tests.cpp-269-            check(QFileInfo::exists(path),"legacy 3D reference model");
+tests/desktop_tests.cpp-270-        } else {
+tests/desktop_tests.cpp-271-            QImage sprite(48,height,QImage::Format_ARGB32);
+tests/desktop_tests.cpp-272-            sprite.fill(Qt::transparent);
+tests/desktop_tests.cpp-273-            QPainter p(&sprite);
+tests/desktop_tests.cpp-274-            p.fillRect(QRect(10,0,28,height), visibility && id=="Herobrine" ? QColor(195,70,220) :
+tests/desktop_tests.cpp-275-                       visibility && id=="TestTall" ? QColor(40,170,220) : QColor(35,160,90));
+tests/desktop_tests.cpp-276-            p.fillRect(QRect(10,height/3,10,12),QColor(240,30,30));
+tests/desktop_tests.cpp-277-            p.fillRect(QRect(38,height/3,10,12),QColor(30,30,240));
+tests/desktop_tests.cpp-278-            p.end();
+tests/desktop_tests.cpp-279-            check(sprite.save(path),"save sprite reference");
+tests/desktop_tests.cpp-280-            for(const QString &action:QStringList{"idle","attack","hurt","victory","exorcise"})
+tests/desktop_tests.cpp-281-                check(sprite.save(folder+"/"+action+"-00.png"),"save action sprite");
+tests/desktop_tests.cpp-282-        }
+tests/desktop_tests.cpp-283-        QJsonObject d{{"id",id},{"name",id},{"model",path},{"minLevel",1},
+tests/desktop_tests.cpp-284-            {"baseStats",QJsonObject{{"hp",500},{"sp",100},{"str",40},{"mag",15},{"vit",10},{"agi",10},{"luk",10}}},
+tests/desktop_tests.cpp-285-            {"animations",QJsonArray{"idle","attack","hurt","victory","exorcise"}},
+tests/desktop_tests.cpp-286-            {"skills",skills},{"skillDetails",details},{"viewportScale",double(viewportScale)}};
+tests/desktop_tests.cpp-287-        if(model3d) {d["renderSize"]=.64;d["clipPath"]=QDir(QStringLiteral(JACKFROST_SOURCE_DIR)).filePath("animations/clips.json");}
+tests/desktop_tests.cpp-288-        defs.append(d);
+tests/desktop_tests.cpp-289-    };
+tests/desktop_tests.cpp-290-    definition("TestShort",48,false);
+tests/desktop_tests.cpp-291-    definition("TestTall",100,false);
+tests/desktop_tests.cpp-292-    if (visibility) definition("Herobrine",72,false);
+tests/desktop_tests.cpp-293-    if(test=="level-center" || test=="facing") definition("TestModel",0,true);
+tests/desktop_tests.cpp-294-    if (boss) {
+tests/desktop_tests.cpp-295-        if (test == "boss-progression")
+tests/desktop_tests.cpp-296-            for (const auto &name : QStringList{"Michael", "Uriel", "Gabriel", "Raphael", "Albion", "Luvah",
+tests/desktop_tests.cpp-297-                                                "Urizen", "Tharmus", "Urthona"})
+tests/desktop_tests.cpp-298-                definition(name,48,false);
+tests/desktop_tests.cpp-299-        definition("Thor",48,false);
+tests/desktop_tests.cpp-300-        definition("EnderDragon",48,false);
+tests/desktop_tests.cpp-301-    }
+tests/desktop_tests.cpp-302-    if (formation) {
+tests/desktop_tests.cpp-303-        for(int i=3;i<=16;++i)definition(QString("Formation%1").arg(i),48,false,i/4.F);
+tests/desktop_tests.cpp-304-    }
+tests/desktop_tests.cpp-305-    QFile f(dir.filePath("fixture.json"));
+tests/desktop_tests.cpp-306-    check(f.open(QIODevice::WriteOnly),"open test fixture");
+tests/desktop_tests.cpp-307-    check(f.write(QJsonDocument(QJsonObject{{"maxLevel",99},{"demons",defs}}).toJson())>0,"write test fixture");
+tests/desktop_tests.cpp-308-    f.close();
+tests/desktop_tests.cpp-309-    QString error;
+tests/desktop_tests.cpp-310-    check(s.catalog.load(f.fileName(),&error),qPrintable(error));
+tests/desktop_tests.cpp-311-    const auto summon=[&](const QString &species,int x,int y) {
+tests/desktop_tests.cpp-312-        const QString id=s.manager.summon(species,QPoint(screen.left()+x,screen.top()+y));
+tests/desktop_tests.cpp-313-        check(!id.isEmpty(),"summon fixture");
+tests/desktop_tests.cpp-314-        auto &u=s.manager.instances[id];
+tests/desktop_tests.cpp-315-        u.tactic="manual";u.wander=false;u.manuallyPlaced=true;u.age=3.;
+tests/desktop_tests.cpp-316-        return id;
+tests/desktop_tests.cpp-317-    };
+tests/desktop_tests.cpp:318:    const auto sync=[&] {
+tests/desktop_tests.cpp-319-        s.syncWindows();
+tests/desktop_tests.cpp-320-        for(auto *w:s.windows) {
+tests/desktop_tests.cpp-321-            w->setProperty("previewTimeMs",2400);
+tests/desktop_tests.cpp-322-            w->setProperty("previewPoseTimeMs",2400);
+tests/desktop_tests.cpp-323-            w->setProperty("captureBodyBeforeHud",true);
+tests/desktop_tests.cpp-324-        }
+tests/desktop_tests.cpp-325-        QApplication::processEvents();
+tests/desktop_tests.cpp-326-    };
+tests/desktop_tests.cpp-327-    const auto capture=[&](OverlayWidget *w) {
+tests/desktop_tests.cpp-328-        check(w && w->rendererReady(),"actual GL renderer ready");
+tests/desktop_tests.cpp-329-        QImage frame;
+tests/desktop_tests.cpp-330-        for(int i=0;i<3;++i) { QApplication::processEvents();frame=w->grabFramebuffer(); }
+tests/desktop_tests.cpp-331-        check(!frame.isNull(),"nonempty framebuffer");
+tests/desktop_tests.cpp-332-        return frame;
+tests/desktop_tests.cpp-333-    };
+tests/desktop_tests.cpp-334-    const auto bounds=[](const QImage &im,const std::function<bool(QColor)> &predicate) {
+tests/desktop_tests.cpp-335-        QRect result;
+tests/desktop_tests.cpp-336-        for(int y=0;y<im.height();++y)
+tests/desktop_tests.cpp-337-            for(int x=0;x<im.width();++x)
+tests/desktop_tests.cpp-338-                if(predicate(im.pixelColor(x,y)))result|=QRect(x,y,1,1);
+tests/desktop_tests.cpp-339-        return result;
+tests/desktop_tests.cpp-340-    };
+tests/desktop_tests.cpp-341-    const auto colorBounds=[&](const QImage &im,QColor color) {
+tests/desktop_tests.cpp-342-        return bounds(im,[&](QColor c){return c==color;});
+tests/desktop_tests.cpp-343-    };
+tests/desktop_tests.cpp-344-    const auto pump=[&](double dt) {s.advanceInstances(dt);s.advanceBattle();sync();};
+tests/desktop_tests.cpp-345-    const auto finishAction=[&] {
+tests/desktop_tests.cpp-346-        for(int i=0;i<200 && s.battle.active() && s.battle.busy();++i)pump(.1);
+tests/desktop_tests.cpp-347-        check(!s.battle.active() || !s.battle.busy(),"action completed within bounded simulation");
+tests/desktop_tests.cpp-348-    };
+tests/desktop_tests.cpp-349-    const auto move=[&](const QString &skill,const QString &target) {
+tests/desktop_tests.cpp-350-        check(s.battle.awaitingManual(),"manual turn available");
+tests/desktop_tests.cpp-351-        check(s.battle.manualMoves().value(skill).contains(target),"requested real move legal");
+tests/desktop_tests.cpp-352-        const auto event=s.battle.step(CombatChoice{skill,target});
+tests/desktop_tests.cpp-353-        check(event.skill==skill && event.target==target,"requested real move started");
+tests/desktop_tests.cpp-354-        sync();
+tests/desktop_tests.cpp-355-        return event;
+tests/desktop_tests.cpp-356-    };
+tests/desktop_tests.cpp-357-    if (visibility) {
+tests/desktop_tests.cpp-358-        const QRect monitor=QGuiApplication::primaryScreen()->geometry();
+tests/desktop_tests.cpp-359-        const QString probeDir=qEnvironmentVariable("DSP_VISUAL_PROBE_DIR");
+tests/desktop_tests.cpp-360-        // Use Qt's native OS-level screen capture, not the individual GL
+tests/desktop_tests.cpp-361-        // framebuffer. The Python runner only analyses screenshots and
+tests/desktop_tests.cpp-362-        // therefore needs no Pillow, NumPy, Tk or external screenshot utility.
+tests/desktop_tests.cpp-363-        std::unique_ptr<QWidget> probeBackdrop;
+tests/desktop_tests.cpp-364-        const auto screenshot=[&](const QString &filename) {
+tests/desktop_tests.cpp-365-            auto *display=QGuiApplication::primaryScreen();
+tests/desktop_tests.cpp-366-            check(display!=nullptr,"native screenshot monitor");
+tests/desktop_tests.cpp-367-            const QImage pixels=display->grabWindow(0).toImage().convertToFormat(QImage::Format_RGB888);
+tests/desktop_tests.cpp-368-            check(!pixels.isNull(),"native desktop screenshot captured");
+tests/desktop_tests.cpp-369-            QSaveFile output(QDir(probeDir).filePath(filename));
+tests/desktop_tests.cpp-370-            check(output.open(QIODevice::WriteOnly),"open native screenshot");
+tests/desktop_tests.cpp-371-            // Raw P6 RGB is unambiguous and trivial to decode with stdlib.
+tests/desktop_tests.cpp-372-            const QByteArray header="P6\n"+QByteArray::number(pixels.width())+" "+
+tests/desktop_tests.cpp-373-                QByteArray::number(pixels.height())+"\n255\n";
+tests/desktop_tests.cpp-374-            check(output.write(header)==header.size(),"write screenshot header");
+tests/desktop_tests.cpp-375-            for(int y=0;y<pixels.height();++y) {
+tests/desktop_tests.cpp-376-                const auto count=qsizetype(pixels.width())*3;
+tests/desktop_tests.cpp-377-                check(output.write(reinterpret_cast<const char *>(pixels.constScanLine(y)),count)==count,
+tests/desktop_tests.cpp-378-                      "write screen pixels");
+tests/desktop_tests.cpp-379-            }
+tests/desktop_tests.cpp-380-            check(output.commit(),"present screenshot atomically");
+tests/desktop_tests.cpp-381-        };
+tests/desktop_tests.cpp-382-        if(!probeDir.isEmpty()) {
+tests/desktop_tests.cpp-383-            probeBackdrop=std::make_unique<QWidget>(nullptr,Qt::Window|Qt::FramelessWindowHint|
+tests/desktop_tests.cpp-384-                Qt::WindowDoesNotAcceptFocus);
+tests/desktop_tests.cpp-385-            probeBackdrop->setAttribute(Qt::WA_ShowWithoutActivating);
+tests/desktop_tests.cpp-386-            probeBackdrop->setStyleSheet("background-color: #242424");
+tests/desktop_tests.cpp-387-            probeBackdrop->setGeometry(monitor);
+tests/desktop_tests.cpp-388-            probeBackdrop->show();
+tests/desktop_tests.cpp-389-            probeBackdrop->raise();
+tests/desktop_tests.cpp-390-            QElapsedTimer backdropWait;backdropWait.start();
+tests/desktop_tests.cpp-391-            while(backdropWait.elapsed()<400) {
+tests/desktop_tests.cpp-392-                QApplication::processEvents();QThread::msleep(15);
+tests/desktop_tests.cpp-393-            }
+tests/desktop_tests.cpp-394-            screenshot("background.ppm");
+tests/desktop_tests.cpp-395-        }
+tests/desktop_tests.cpp-396-        const auto rectJson=[](QRect r) {return QJsonArray{r.x(),r.y(),r.width(),r.height()};};
+tests/desktop_tests.cpp-397-        const auto bodyColor=[](const QString &species) {
+tests/desktop_tests.cpp-398-            return species=="Herobrine" ? QColor(195,70,220) :
+--
+src/HerobrineDesktop.h-1-#pragma once
+src/HerobrineDesktop.h-2-// Explicitly requested, Herobrine desktop reveal. Minimize
+src/HerobrineDesktop.h-3-// application windows individually, never enter global Show Desktop mode
+src/HerobrineDesktop.h-4-// (which can hide the newly created arena and character overlays).
+src/HerobrineDesktop.h-5-#include <QDebug>
+src/HerobrineDesktop.h-6-#include <QCoreApplication>
+src/HerobrineDesktop.h-7-#include <QGuiApplication>
+src/HerobrineDesktop.h-8-#include <QLibrary>
+src/HerobrineDesktop.h-9-#include <QList>
+src/HerobrineDesktop.h-10-#include <QSet>
+src/HerobrineDesktop.h-11-#ifdef Q_OS_WIN
+src/HerobrineDesktop.h-12-#include <qt_windows.h>
+src/HerobrineDesktop.h-13-#endif
+src/HerobrineDesktop.h-14-
+src/HerobrineDesktop.h-15-namespace dsp {
+src/HerobrineDesktop.h-16-inline bool minimizeHerobrineWindows(const QSet<quintptr> &protectedWindows) {
+src/HerobrineDesktop.h-17-#ifdef Q_OS_WIN
+src/HerobrineDesktop.h-18-    const BOOL ok=EnumWindows([](HWND window, LPARAM context) -> BOOL {
+src/HerobrineDesktop.h-19-        const auto &protectedWindows=*reinterpret_cast<const QSet<quintptr> *>(context);
+src/HerobrineDesktop.h-20-        if (protectedWindows.contains(reinterpret_cast<quintptr>(window)) ||
+src/HerobrineDesktop.h-21-            !IsWindowVisible(window) || IsIconic(window) ||
+src/HerobrineDesktop.h-22-            window==GetShellWindow() || window==GetDesktopWindow())
+src/HerobrineDesktop.h-23-            return TRUE;
+src/HerobrineDesktop.h-24-        DWORD owner=0;
+src/HerobrineDesktop.h-25-        GetWindowThreadProcessId(window,&owner);
+src/HerobrineDesktop.h-26-        if (owner==GetCurrentProcessId()) return TRUE;
+src/HerobrineDesktop.h-27-        const LONG_PTR style=GetWindowLongPtrW(window,GWL_STYLE);
+src/HerobrineDesktop.h-28-        const LONG_PTR ex=GetWindowLongPtrW(window,GWL_EXSTYLE);
+src/HerobrineDesktop.h-29-        if ((style&WS_CHILD) || (ex&WS_EX_TOOLWINDOW) ||
+src/HerobrineDesktop.h-30-            !(style&WS_MINIMIZEBOX))
+src/HerobrineDesktop.h-31-            return TRUE;
+src/HerobrineDesktop.h-32-        ShowWindowAsync(window,SW_MINIMIZE);
+src/HerobrineDesktop.h-33-        return TRUE;
+src/HerobrineDesktop.h-34-    },reinterpret_cast<LPARAM>(&protectedWindows));
+src/HerobrineDesktop.h-35-    return ok!=FALSE;
+src/HerobrineDesktop.h-36-#elif defined(Q_OS_LINUX) && QT_CONFIG(xcb)
+src/HerobrineDesktop.h-37-    if (QGuiApplication::platformName()!="xcb") {
+src/HerobrineDesktop.h-38-        qWarning()<<"Herobrine: window minimization needs an X11 session";
+src/HerobrineDesktop.h-39-        return false;
+src/HerobrineDesktop.h-40-    }
+src/HerobrineDesktop.h-41-    const auto *native=qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
+src/HerobrineDesktop.h-42-    if (!native || !native->display()) return false;
+src/HerobrineDesktop.h-43-    void *display=native->display();
+src/HerobrineDesktop.h-44-    QLibrary x11("X11",6);
+src/HerobrineDesktop.h-45-    using Atom=unsigned long;
+src/HerobrineDesktop.h-46-    using Window=unsigned long;
+src/HerobrineDesktop.h-47-    using Intern=Atom (*)(void *,const char *,int);
+src/HerobrineDesktop.h-48-    using Root=Window (*)(void *);
+src/HerobrineDesktop.h-49-    using Screen=int (*)(void *);
+src/HerobrineDesktop.h-50-    using Property=int (*)(void *,Window,Atom,long,long,int,Atom,Atom *,
+src/HerobrineDesktop.h-51-                           int *,unsigned long *,unsigned long *,unsigned char **);
+src/HerobrineDesktop.h-52-    using Free=int (*)(void *);
+src/HerobrineDesktop.h-53-    using Iconify=int (*)(void *,Window,int);
+src/HerobrineDesktop.h-54-    using Sync=int (*)(void *,int);
+src/HerobrineDesktop.h-55-    const auto intern=reinterpret_cast<Intern>(x11.resolve("XInternAtom"));
+src/HerobrineDesktop.h-56-    const auto root=reinterpret_cast<Root>(x11.resolve("XDefaultRootWindow"));
+src/HerobrineDesktop.h-57-    const auto screen=reinterpret_cast<Screen>(x11.resolve("XDefaultScreen"));
+src/HerobrineDesktop.h-58-    const auto property=reinterpret_cast<Property>(x11.resolve("XGetWindowProperty"));
+src/HerobrineDesktop.h-59-    const auto release=reinterpret_cast<Free>(x11.resolve("XFree"));
+src/HerobrineDesktop.h-60-    const auto iconify=reinterpret_cast<Iconify>(x11.resolve("XIconifyWindow"));
+src/HerobrineDesktop.h:61:    const auto sync=reinterpret_cast<Sync>(x11.resolve("XSync"));
+src/HerobrineDesktop.h-62-    if (!intern || !root || !screen || !property || !release || !iconify || !sync)
+src/HerobrineDesktop.h-63-        return false;
+src/HerobrineDesktop.h-64-    auto read=[&](Window window,const char *name) {
+src/HerobrineDesktop.h-65-        QList<unsigned long> values;
+src/HerobrineDesktop.h-66-        Atom actual=0;
+src/HerobrineDesktop.h-67-        int format=0;
+src/HerobrineDesktop.h-68-        unsigned long count=0,remaining=0;
+src/HerobrineDesktop.h-69-        unsigned char *bytes=nullptr;
+src/HerobrineDesktop.h-70-        const Atom atom=intern(display,name,0);
+src/HerobrineDesktop.h-71-        const int status=property(display,window,atom,0,65536,0,0,
+src/HerobrineDesktop.h-72-            &actual,&format,&count,&remaining,&bytes);
+src/HerobrineDesktop.h-73-        if (status==0 && format==32 && bytes) {
+src/HerobrineDesktop.h-74-            const auto *words=reinterpret_cast<const unsigned long *>(bytes);
+src/HerobrineDesktop.h-75-            for (unsigned long i=0;i<count;++i) values.append(words[i]);
+src/HerobrineDesktop.h-76-        }
+src/HerobrineDesktop.h-77-        if (bytes) release(bytes);
+src/HerobrineDesktop.h-78-        return values;
+src/HerobrineDesktop.h-79-    };
+src/HerobrineDesktop.h-80-    const Window desktop=root(display);
+src/HerobrineDesktop.h-81-    const auto clients=read(desktop,"_NET_CLIENT_LIST");
+src/HerobrineDesktop.h-82-    if (clients.isEmpty()) {
+src/HerobrineDesktop.h-83-        // An empty EWMH client list is also a valid, already clear desktop.
+src/HerobrineDesktop.h-84-        return true;
+src/HerobrineDesktop.h-85-    }
+src/HerobrineDesktop.h-86-    const auto current=read(desktop,"_NET_CURRENT_DESKTOP");
+src/HerobrineDesktop.h-87-    const Atom dock=intern(display,"_NET_WM_WINDOW_TYPE_DOCK",0);
+src/HerobrineDesktop.h-88-    const Atom wallpaper=intern(display,"_NET_WM_WINDOW_TYPE_DESKTOP",0);
+src/HerobrineDesktop.h-89-    const Atom hidden=intern(display,"_NET_WM_STATE_HIDDEN",0);
+src/HerobrineDesktop.h-90-    bool ok=true;
+src/HerobrineDesktop.h-91-    for (Window window : clients) {
+src/HerobrineDesktop.h-92-        if (protectedWindows.contains(quintptr(window))) continue;
+src/HerobrineDesktop.h-93-        const auto owner=read(window,"_NET_WM_PID");
+src/HerobrineDesktop.h-94-        if (!owner.isEmpty() && owner.first()==static_cast<unsigned long>(QCoreApplication::applicationPid())) continue;
+src/HerobrineDesktop.h-95-        const auto type=read(window,"_NET_WM_WINDOW_TYPE");
+src/HerobrineDesktop.h-96-        if (type.contains(dock) || type.contains(wallpaper)) continue;
+src/HerobrineDesktop.h-97-        const auto workspace=read(window,"_NET_WM_DESKTOP");
+src/HerobrineDesktop.h-98-        if (!workspace.isEmpty() && !current.isEmpty() &&
+src/HerobrineDesktop.h-99-            workspace.first()!=current.first() && workspace.first()!=0xffffffffUL)
+src/HerobrineDesktop.h-100-            continue;
+src/HerobrineDesktop.h-101-        if (read(window,"_NET_WM_STATE").contains(hidden)) continue;
+src/HerobrineDesktop.h-102-        if (!iconify(display,window,screen(display))) ok=false;
+src/HerobrineDesktop.h-103-    }
+src/HerobrineDesktop.h-104-    sync(display,0);
+src/HerobrineDesktop.h-105-    return ok;
+src/HerobrineDesktop.h-106-#else
+src/HerobrineDesktop.h-107-    qWarning()<<"Herobrine: desktop minimization unavailable on this backend";
+src/HerobrineDesktop.h-108-    return false;
+src/HerobrineDesktop.h-109-#endif
+src/HerobrineDesktop.h-110-}
+src/HerobrineDesktop.h-111-} // namespace dsp
+--
+src/OverlayInput.cpp-11-#include "WindowsLayeredSurface.h"
+src/OverlayInput.cpp-12-#endif
+src/OverlayInput.cpp-13-
+src/OverlayInput.cpp-14-void OverlayWidget::mousePressEvent(QMouseEvent *event) {
+src/OverlayInput.cpp-15-    if (event->button() == Qt::LeftButton && m_introFinished && m_action != "exorcise" &&
+src/OverlayInput.cpp-16-        acceptsVisualInput(event->position().toPoint())) {
+src/OverlayInput.cpp-17-        m_leftPressed = true;
+src/OverlayInput.cpp-18-        // Post-battle clicks are presentation controls, not drag gestures.
+src/OverlayInput.cpp-19-        // Do not acquire/release native mouse capture while a notice is active.
+src/OverlayInput.cpp-20-        m_dragging = !m_levelBlocked && activeUnlockNotice().isEmpty() &&
+src/OverlayInput.cpp-21-                     battleReport.isEmpty() && !m_reportRect.contains(event->position().toPoint());
+src/OverlayInput.cpp-22-        m_dragMoved = false;
+src/OverlayInput.cpp-23-        m_pressGlobal = event->globalPosition().toPoint();
+src/OverlayInput.cpp-24-        m_dragOffset = event->globalPosition().toPoint() - (property("_dspSharedProducer").toBool() ? m_desktopPosition.value_or(sharedRawFrameOrigin()+m_sharedFrameCanvasOffset) : frameGeometry().topLeft());
+src/OverlayInput.cpp-25-        if (m_dragging) {
+src/OverlayInput.cpp-26-#ifdef Q_OS_WIN
+src/OverlayInput.cpp-27-            if (m_independentActive && m_independentSurface) SetCapture(m_independentSurface->handle());
+src/OverlayInput.cpp-28-            else
+src/OverlayInput.cpp-29-#endif
+src/OverlayInput.cpp-30-                if (!property("_dspSharedProducer").toBool()) grabMouse();
+src/OverlayInput.cpp-31-        }
+src/OverlayInput.cpp-32-        event->accept();
+src/OverlayInput.cpp-33-        return;
+src/OverlayInput.cpp-34-    }
+src/OverlayInput.cpp-35-    QOpenGLWidget::mousePressEvent(event);
+src/OverlayInput.cpp-36-}
+src/OverlayInput.cpp-37-
+src/OverlayInput.cpp-38-QSizeF OverlayWidget::heightReferenceScreen() const {
+src/OverlayInput.cpp-39-    const auto *display=screen();
+src/OverlayInput.cpp-40-    if (!display) display=QGuiApplication::primaryScreen();
+src/OverlayInput.cpp-41-    return display ? QSizeF(display->availableGeometry().size()) : QSizeF(1920,1080);
+src/OverlayInput.cpp-42-}
+src/OverlayInput.cpp-43-void OverlayWidget::setViewportScale(float scale) {
+src/OverlayInput.cpp-44-    const QPoint previousOrigin=canvasOriginOffset();
+src/OverlayInput.cpp-45-    const bool scaleChanged = m_viewportScale != scale;
+src/OverlayInput.cpp-46-    m_viewportScale = scale;
+src/OverlayInput.cpp-47-    const QSize base = OverlaySize * scale;
+src/OverlayInput.cpp-48-    m_visualPadding = dsp::visualPadding(m_visual, QSizeF(base));
+src/OverlayInput.cpp-49-    if (m_targetHeightPx>0) {
+src/OverlayInput.cpp-50-        // Reserve room for the new target before the first painted frame.
+src/OverlayInput.cpp-51-        m_visualPadding=std::max(m_visualPadding, std::max(0,m_targetHeightPx+40-base.height()/2));
+src/OverlayInput.cpp-52-    }
+src/OverlayInput.cpp-53-    if (m_visual.value("autoExpand").toBool(false) || m_characterSize!=1.F || m_targetHeightPx>0) {
+src/OverlayInput.cpp-54-        double extra = m_visualPadding;
+src/OverlayInput.cpp-55-        for (auto it = m_spriteFrames.cbegin(); it != m_spriteFrames.cend(); ++it) {
+src/OverlayInput.cpp-56-            const auto metadata = m_frameMetadata.value(it.key());
+src/OverlayInput.cpp-57-            for (qsizetype i = 0; i < it.value().size(); ++i) {
+src/OverlayInput.cpp-58-                const auto frame = metadata.value(i);
+src/OverlayInput.cpp-59-                const auto dimensions = (m_targetHeightPx>0
+src/OverlayInput.cpp-60-                    ? QSizeF(it.value()[i].size())*m_spriteScale
+src/OverlayInput.cpp-61-                    : dsp::visualSpriteSize(QSizeF(it.value()[i].size()) * std::max(1., double(m_spriteScale)), m_visual, it.key(),m_characterSize)) * frame.scale;
+src/OverlayInput.cpp-62-                const auto offset = dsp::visualModelOffset(m_visual, it.key()) + frame.offset;
+src/OverlayInput.cpp-63-                if (m_targetHeightPx>0) {
+src/OverlayInput.cpp-64-                    // Bound the actual sprite around its floor anchor rather
+src/OverlayInput.cpp-65-                    // than allocating several times its height on every side.
+src/OverlayInput.cpp-66-                    const double left=base.width()/2.-dimensions.width()*frame.anchor.x()+offset.x();
+src/OverlayInput.cpp-67-                    const double top=RestingBounds.bottom()*m_viewportScale-dimensions.height()*frame.anchor.y()+offset.y();
+src/OverlayInput.cpp-68-                    extra=std::max({extra,-left,-top,left+dimensions.width()-base.width(),
+src/OverlayInput.cpp-69-                        top+dimensions.height()+40.-base.height(),0.});
+src/OverlayInput.cpp-70-                } else extra = std::max(extra, dsp::visualFrameExtent(dimensions, offset));
+src/OverlayInput.cpp-71-            }
+src/OverlayInput.cpp-72-        }
+src/OverlayInput.cpp-73-        const auto hit = dsp::visualHitbox(m_visual, QRectF(QPointF(), QSizeF(base)));
+src/OverlayInput.cpp-74-        if (hit.isValid()) extra = std::max(extra, std::max(hit.width(), hit.height()) + 2 * QLineF(hit.center(), QRectF(QPointF(), QSizeF(base)).center()).length());
+src/OverlayInput.cpp-75-        m_visualPadding = int(std::clamp(std::ceil(extra), 0., 768.));
+src/OverlayInput.cpp-76-    }
+src/OverlayInput.cpp-77-    m_visualPadding = std::max({m_visualPadding,dsp::animationCanvasPadding(m_visual),m_animationPadding});
+src/OverlayInput.cpp-78-    setFixedSize(base + QSize(2*m_visualPadding,2*m_visualPadding));
+src/OverlayInput.cpp-79-    const QPoint displacement=previousOrigin-canvasOriginOffset();
+src/OverlayInput.cpp-80-    if(!displacement.isNull()) {
+src/OverlayInput.cpp-81-        if(m_sampledHead) *m_sampledHead-=QPointF(displacement);
+src/OverlayInput.cpp-82-        if(isVisible()) move(pos()+displacement);
+src/OverlayInput.cpp-83-    }
+src/OverlayInput.cpp-84-    if (scaleChanged || !displacement.isNull()) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; }
+src/OverlayInput.cpp-85-    if (scaleChanged) { m_groundFoot.reset(); m_presentedY.reset(); m_sharedHudFloor={}; }
+src/OverlayInput.cpp-86-    if (m_desktopPosition && !isDragging()) setDesktopPosition(*m_desktopPosition);
+src/OverlayInput.cpp-87-    updateInputMask();
+src/OverlayInput.cpp-88-    m_feetSampleClock.invalidate();
+src/OverlayInput.cpp-89-}
+src/OverlayInput.cpp-90-
+src/OverlayInput.cpp:91:QPoint OverlayWidget::capSharedOrigin(QPoint origin, QRect panel) const {
+src/OverlayInput.cpp-92-    if (!panel.isValid()) return origin;
+src/OverlayInput.cpp-93-    // Select the monitor from the intended body/HUD position, not the
+src/OverlayInput.cpp-94-    // transparent producer's native canvas (which may be repositioned by WM).
+src/OverlayInput.cpp-95-    const QPoint reference = origin + QPoint(panel.center().x(),
+src/OverlayInput.cpp-96-        std::max(0, panel.top()-dsp::VitalsPanelDepth));
+src/OverlayInput.cpp-97-    const auto *display = QGuiApplication::screenAt(reference);
+src/OverlayInput.cpp-98-    if (!display) display = screen();
+src/OverlayInput.cpp-99-    if (!display) return origin;
+src/OverlayInput.cpp-100-    const bool locomotion=dsp::idleHudName(m_action) || m_action=="walk" || m_action=="run";
+src/OverlayInput.cpp-101-    return m_sharedHudFloor.cap(origin,panel,origin.y()+m_sharedFrameCanvasOffset.y(),
+src/OverlayInput.cpp-102-                               display->geometry(),isDragging() || !locomotion ||
+src/OverlayInput.cpp-103-                               carryMotionOwned || heldHurt || endermanHolding);
+src/OverlayInput.cpp-104-}
+src/OverlayInput.cpp-105-void OverlayWidget::setDesktopPosition(QPoint logical) {
+src/OverlayInput.cpp-106-    if (isDragging()) { m_lastRequestedWindowPos.reset(); return; }
+src/OverlayInput.cpp-107-    m_desktopPosition=logical;
+src/OverlayInput.cpp-108-    const QPoint target=logical-canvasOriginOffset();
+src/OverlayInput.cpp-109-    // Do not continuously fight the window manager over a large transparent
+src/OverlayInput.cpp-110-    // canvas. A new physical position or canvas origin is a new request.
+src/OverlayInput.cpp-111-    if (!m_lastRequestedWindowPos || *m_lastRequestedWindowPos!=target) {
+src/OverlayInput.cpp-112-        m_lastRequestedWindowPos=target;
+src/OverlayInput.cpp-113-        move(target);
+src/OverlayInput.cpp-114-    }
+src/OverlayInput.cpp-115-}
+src/OverlayInput.cpp-116-void OverlayWidget::expandCanvasIfNeeded(const QRectF &projected) {
+src/OverlayInput.cpp-117-    if(!projected.isValid()) return;
+src/OverlayInput.cpp-118-    const double over=std::max({0.,-projected.left(),-projected.top(),
+src/OverlayInput.cpp-119-                              projected.right()-width(),projected.bottom()-height()});
+src/OverlayInput.cpp-120-    if(over<=0. || m_visualPadding>=768 || m_canvasResizeQueued) return;
+src/OverlayInput.cpp-121-    m_canvasResizeQueued=true;
+src/OverlayInput.cpp-122-    const int wanted=dsp::boundedCanvasPadding(m_visualPadding+over+48.);
+src/OverlayInput.cpp-123-    QTimer::singleShot(0,this,[this,wanted]{
+src/OverlayInput.cpp-124-        m_canvasResizeQueued=false;
+src/OverlayInput.cpp-125-        m_animationPadding=std::max(m_animationPadding,wanted);
+src/OverlayInput.cpp-126-        setViewportScale(m_viewportScale);
+src/OverlayInput.cpp-127-        update();
+src/OverlayInput.cpp-128-    });
+src/OverlayInput.cpp-129-}
+src/OverlayInput.cpp-130-
+src/OverlayInput.cpp-131-QRect OverlayWidget::spawnBounds(float scale) {
+src/OverlayInput.cpp-132-    return QRect(RestingBounds.topLeft() * scale, RestingBounds.size() * scale).adjusted(-5, -36, 5, 30);
+src/OverlayInput.cpp-133-}
+src/OverlayInput.cpp-134-
+src/OverlayInput.cpp-135-QPoint OverlayWidget::constrainPosition(QPoint position, const QScreen *screen, float scale) {
+src/OverlayInput.cpp-136-    const QRect resting(RestingBounds.topLeft() * scale, RestingBounds.size() * scale);
+src/OverlayInput.cpp-137-    if (!screen) {
+src/OverlayInput.cpp-138-        for (const QScreen *candidate : QGuiApplication::screens()) {
+src/OverlayInput.cpp-139-            if (candidate->geometry().translated(-resting.center()).contains(position)) {
+src/OverlayInput.cpp-140-                screen = candidate;
+src/OverlayInput.cpp-141-                break;
+src/OverlayInput.cpp-142-            }
+src/OverlayInput.cpp-143-        }
+src/OverlayInput.cpp-144-        if (!screen)
+src/OverlayInput.cpp-145-            screen = QGuiApplication::primaryScreen();
+src/OverlayInput.cpp-146-    }
+src/OverlayInput.cpp-147-    if (!screen)
+src/OverlayInput.cpp-148-        return position;
+src/OverlayInput.cpp-149-    const QRect bounds = screen->geometry();
+src/OverlayInput.cpp-150-    const int left = bounds.left() - resting.left();
+src/OverlayInput.cpp-151-    const int top = bounds.top() - resting.top();
+src/OverlayInput.cpp-152-    return {std::clamp(position.x(), left, std::max(left, bounds.right() - resting.right())),
+src/OverlayInput.cpp-153-            std::clamp(position.y(), top, std::max(top, bounds.bottom() - resting.bottom()))};
+src/OverlayInput.cpp-154-}
+src/OverlayInput.cpp-155-
+src/OverlayInput.cpp-156-void OverlayWidget::mouseMoveEvent(QMouseEvent *event) {
+src/OverlayInput.cpp-157-    if (m_dragging) {
+src/OverlayInput.cpp-158-        if (!m_dragMoved && (event->globalPosition().toPoint() - m_pressGlobal).manhattanLength() <
+src/OverlayInput.cpp-159-                                QApplication::startDragDistance()) {
+src/OverlayInput.cpp-160-            event->accept();
+src/OverlayInput.cpp-161-            return;
+src/OverlayInput.cpp-162-        }
+src/OverlayInput.cpp-163-        if (!m_dragMoved && onDragStart)
+src/OverlayInput.cpp-164-            onDragStart();
+src/OverlayInput.cpp-165-        m_dragMoved = true;
+src/OverlayInput.cpp-166-        setCursor(Qt::ClosedHandCursor);
+src/OverlayInput.cpp-167-        const QPoint cursor = event->globalPosition().toPoint();
+src/OverlayInput.cpp-168-        const bool shared = property("_dspSharedProducer").toBool();
+src/OverlayInput.cpp-169-        QPoint position = cursor - m_dragOffset;
+src/OverlayInput.cpp-170-        // Shared drag offsets are logical, not tied to a completed frame padding.
+src/OverlayInput.cpp-171-        if (shared) position -= canvasOriginOffset();
+--
+src/DesktopGround.h-1-#pragma once
+src/DesktopGround.h-2-#include <QRect>
+src/DesktopGround.h-3-#include <algorithm>
+src/DesktopGround.h-4-#include <optional>
+src/DesktopGround.h-5-
+src/DesktopGround.h-6-namespace dsp {
+src/DesktopGround.h-7-// The lower edge is the physical monitor, not the work area reserved by a
+src/DesktopGround.h-8-// dock or panel. Keep the work area's other edges for spawning/wandering.
+src/DesktopGround.h:9:inline QRect desktopGroundArea(QRect workArea, QRect monitor) {
+src/DesktopGround.h-10-    if (monitor.isValid() && workArea.isValid())
+src/DesktopGround.h-11-        workArea.setBottom(monitor.bottom());
+src/DesktopGround.h-12-    return workArea;
+src/DesktopGround.h-13-}
+src/DesktopGround.h-14-// HP and SP use 5x2 pixel glyphs, two rows 16px apart, and 2px panel
+src/DesktopGround.h-15-// padding. The last opaque SP panel pixel is ceil(bodyBottom) + 33.
+src/DesktopGround.h-16-inline constexpr int VitalsPanelDepth = 33;
+src/DesktopGround.h-17-inline QPoint capHudOrigin(QPoint origin, QRect panel, int monitorBottom) {
+src/DesktopGround.h-18-    if (panel.isValid())
+src/DesktopGround.h-19-        origin.ry() -= std::max(0, origin.y() + panel.bottom() - monitorBottom);
+src/DesktopGround.h-20-    return origin;
+src/DesktopGround.h-21-}
+src/DesktopGround.h-22-// For autonomous motion, reserve the calibrated locomotion envelope
+src/DesktopGround.h-23-// plus the small pose/rounding allowance used before the desktop-floor
+src/DesktopGround.h-24-// change. Dragged characters use the physical foot reference instead.
+src/DesktopGround.h-25-// The old 40px motion reserve exceeded the old 35px raster
+src/DesktopGround.h-26-// envelope by five pixels. Keep that proven motion-only allowance
+src/DesktopGround.h-27-// after aligning the actual HUD depth with the physical floor.
+src/DesktopGround.h-28-inline constexpr int MotionRasterAllowance = 5;
+src/DesktopGround.h-29-inline constexpr int ModelMotionReserve = 24 + MotionRasterAllowance;
+src/DesktopGround.h-30-inline constexpr int SampledMotionReserve = 16 + MotionRasterAllowance;
+src/DesktopGround.h-31-inline int groundFootWithReserve(double foot, int reserve) {
+src/DesktopGround.h-32-    return std::max(0, int(foot) + reserve);
+src/DesktopGround.h-33-}
+src/DesktopGround.h-34-// Keep the presentation root stationary through changing idle silhouettes.
+src/DesktopGround.h-35-// A new logical position or monitor starts a new placement; an ongoing
+src/DesktopGround.h-36-// drag uses the actual frozen frame without inheriting a previous lift.
+src/DesktopGround.h-37-struct StableHudFloor {
+src/DesktopGround.h-38-    std::optional<int> logicalY;
+src/DesktopGround.h-39-    QRect monitor;
+src/DesktopGround.h-40-    int lift = 0;
+src/DesktopGround.h-41-    QPoint cap(QPoint rawOrigin, QRect panel, int wantedY, QRect display, bool dragging) {
+src/DesktopGround.h-42-        if (dragging) {
+src/DesktopGround.h-43-            logicalY.reset();
+src/DesktopGround.h-44-            lift=0;
+src/DesktopGround.h-45-            return capHudOrigin(rawOrigin,panel,display.bottom());
+src/DesktopGround.h-46-        }
+src/DesktopGround.h-47-        if (!logicalY || *logicalY!=wantedY || monitor!=display) {
+src/DesktopGround.h-48-            logicalY=wantedY; monitor=display; lift=0;
+src/DesktopGround.h-49-        }
+src/DesktopGround.h-50-        if (panel.isValid())
+src/DesktopGround.h-51-            lift=std::max(lift,std::max(0,rawOrigin.y()+panel.bottom()-display.bottom()));
+src/DesktopGround.h-52-        return rawOrigin-QPoint(0,lift);
+src/DesktopGround.h-53-    }
+src/DesktopGround.h-54-};
+src/DesktopGround.h-55-// QRect uses an inclusive bottom; QRectF's falling bounds use an exclusive
+src/DesktopGround.h-56-// lower edge. Align the last item pixel with the very same monitor pixel.
+src/DesktopGround.h-57-inline double itemLandingLine(QRect area) { return double(area.bottom()) + 1.; }
+src/DesktopGround.h-58-}
+--
+src/OverlayWidget.cpp-1859-        // Poll with zero timeout: never force a GPU/CPU sync to read a PBO.
+src/OverlayWidget.cpp-1860-        for (size_t i = 0; i < m_maskPbos.size(); ++i) {
+src/OverlayWidget.cpp-1861-            auto &fence = m_maskPboFences[i];
+src/OverlayWidget.cpp-1862-            if (!fence) continue;
+src/OverlayWidget.cpp-1863-            const GLenum ready = glClientWaitSync(fence, 0, 0);
+src/OverlayWidget.cpp-1864-            if (ready != GL_ALREADY_SIGNALED && ready != GL_CONDITION_SATISFIED)
+src/OverlayWidget.cpp-1865-                continue;
+src/OverlayWidget.cpp-1866-            glBindBuffer(GL_PIXEL_PACK_BUFFER, m_maskPbos[i]);
+src/OverlayWidget.cpp-1867-            const void *mapped = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0,
+src/OverlayWidget.cpp-1868-                                                  GLsizeiptr(byteCount), GL_MAP_READ_BIT);
+src/OverlayWidget.cpp-1869-            if (mapped) {
+src/OverlayWidget.cpp-1870-                std::memcpy(m_shapePixels.data(), mapped, byteCount);
+src/OverlayWidget.cpp-1871-                glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
+src/OverlayWidget.cpp-1872-                consumed = true;
+src/OverlayWidget.cpp-1873-            }
+src/OverlayWidget.cpp-1874-            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+src/OverlayWidget.cpp-1875-            glDeleteSync(fence);
+src/OverlayWidget.cpp-1876-            fence = nullptr;
+src/OverlayWidget.cpp-1877-        }
+src/OverlayWidget.cpp-1878-        // Issue the current frame's transfer into an available slot. A busy
+src/OverlayWidget.cpp-1879-        // slot is never overwritten, so pending GPU reads remain valid.
+src/OverlayWidget.cpp-1880-        for (size_t i = 0; i < m_maskPbos.size(); ++i) {
+src/OverlayWidget.cpp-1881-            if (m_maskPboFences[i]) continue;
+src/OverlayWidget.cpp-1882-            glBindBuffer(GL_PIXEL_PACK_BUFFER, m_maskPbos[i]);
+src/OverlayWidget.cpp-1883-            { PerformanceProbe::Sample submit(maskSubmitProbe, "maskSubmit", true);
+src/OverlayWidget.cpp-1884-              glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
+src/OverlayWidget.cpp-1885-                           GL_UNSIGNED_BYTE, nullptr); }
+src/OverlayWidget.cpp-1886-            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+src/OverlayWidget.cpp-1887-            m_maskPboFences[i] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+src/OverlayWidget.cpp-1888-            break;
+src/OverlayWidget.cpp-1889-        }
+src/OverlayWidget.cpp-1890-        if (!consumed && !m_hasMaskSample) {
+src/OverlayWidget.cpp-1891-            // The first frame must establish a real clickable/window region.
+src/OverlayWidget.cpp-1892-            // This is the only intentional synchronous bootstrap read.
+src/OverlayWidget.cpp-1893-            PerformanceProbe::Sample read(maskReadProbe, "maskReadBootstrap", true);
+src/OverlayWidget.cpp-1894-            glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
+src/OverlayWidget.cpp-1895-                         GL_UNSIGNED_BYTE, m_shapePixels.data());
+src/OverlayWidget.cpp-1896-            consumed = true;
+src/OverlayWidget.cpp-1897-        }
+src/OverlayWidget.cpp-1898-        if (!consumed) {
+src/OverlayWidget.cpp-1899-            // Preserve the previous valid mask until the GPU completes a read;
+src/OverlayWidget.cpp-1900-            // retry on the next frame rather than blocking the GUI thread.
+src/OverlayWidget.cpp-1901-            m_shapeDirty = true;
+src/OverlayWidget.cpp-1902-            return;
+src/OverlayWidget.cpp-1903-        }
+src/OverlayWidget.cpp-1904-    } else {
+src/OverlayWidget.cpp-1905-        PerformanceProbe::Sample read(maskReadProbe, "maskRead", true);
+src/OverlayWidget.cpp-1906-        glReadPixels(0, 0, pixels.width(), pixels.height(), GL_RGBA,
+src/OverlayWidget.cpp-1907-                     GL_UNSIGNED_BYTE, m_shapePixels.data());
+src/OverlayWidget.cpp-1908-    }
+src/OverlayWidget.cpp-1909-
+src/OverlayWidget.cpp-1910-    m_hasMaskSample = true;
+src/OverlayWidget.cpp-1911-    PerformanceProbe::Sample region(shapeRegionProbe, "shapeRegion", true);
+src/OverlayWidget.cpp-1912-    {
+src/OverlayWidget.cpp-1913-        static thread_local PerformanceProbe scanProbe;
+src/OverlayWidget.cpp-1914-        PerformanceProbe::Sample scan(scanProbe, "alphaScan", true);
+src/OverlayWidget.cpp-1915-        static const bool fastAlphaScan = qEnvironmentVariable("DSP_ALPHA_SCAN_FAST") != "0";
+src/OverlayWidget.cpp-1916-        dsp::alphaMaskBands(m_shapePixels.data(), pixels, size(), dpr, m_shapeBands, fastAlphaScan);
+src/OverlayWidget.cpp-1917-    }
+src/OverlayWidget.cpp-1918-#ifdef Q_OS_WIN
+src/OverlayWidget.cpp-1919-    // Keep image, hit region and canvas offset together during capture.
+src/OverlayWidget.cpp-1920-    // Outside a drag, transparent intro and removal frames are intentional.
+src/OverlayWidget.cpp-1921-    if (m_dragging && m_shapeBands.empty() && !m_sharedCompletedFrame.isNull()
+src/OverlayWidget.cpp-1922-        && property("_dspSharedProducer").toBool()) {
+src/OverlayWidget.cpp-1923-        m_shapeDirty=true;
+src/OverlayWidget.cpp-1924-        return;
+src/OverlayWidget.cpp-1925-    }
+src/OverlayWidget.cpp-1926-#endif
+src/OverlayWidget.cpp-1927-    {
+src/OverlayWidget.cpp-1928-        static thread_local PerformanceProbe buildProbe;
+src/OverlayWidget.cpp-1929-        PerformanceProbe::Sample build(buildProbe, "alphaRegionBuild", true);
+src/OverlayWidget.cpp-1930-        dsp::refreshAlphaRegion(m_shapeBands, m_cachedShapeBands, m_visibleShape);
+src/OverlayWidget.cpp-1931-    }
+src/OverlayWidget.cpp-1932-    QRegion visible = m_visibleShape;
+src/OverlayWidget.cpp-1933-    if (property("_dspSharedProducer").toBool()) {
+src/OverlayWidget.cpp-1934-        QImage raw(m_shapePixels.data(),pixels.width(),pixels.height(),pitch,QImage::Format_RGBA8888_Premultiplied);
+src/OverlayWidget.cpp-1935-        m_sharedCompletedFrame=raw.mirrored(false,true);
+src/OverlayWidget.cpp-1936-        m_sharedCompletedFrame.setDevicePixelRatio(dpr);
+src/OverlayWidget.cpp-1937-        m_sharedFrameCanvasOffset=canvasOriginOffset();
+src/OverlayWidget.cpp-1938-        m_sharedFrameVitalsPanel=m_vitalsPanelBounds;
+src/OverlayWidget.cpp:1939:        m_sharedFrameOrigin=completedFrameOrigin(m_desktopPosition.value_or(mapToGlobal(canvasOriginOffset())),m_sharedFrameCanvasOffset);
+src/OverlayWidget.cpp-1940-        m_shapeDirty=false;
+src/OverlayWidget.cpp-1941-        return;
+src/OverlayWidget.cpp-1942-    }
+src/OverlayWidget.cpp-1943-#ifdef Q_OS_LINUX
+src/OverlayWidget.cpp-1944-    // Coalesce input changes after the full GL callback returns. Window
+src/OverlayWidget.cpp-1945-    // geometry and native shapes must never mutate a framebuffer in use.
+src/OverlayWidget.cpp-1946-    m_nativeShapeSamplePixels=pixels;
+src/OverlayWidget.cpp-1947-    m_nativeShapeSampleDpr=dpr;
+src/OverlayWidget.cpp-1948-    if(m_linuxFrameActive)m_linuxShapeSamplePending=true;
+src/OverlayWidget.cpp-1949-    else queueLinuxShapeCommit();
+src/OverlayWidget.cpp-1950-    m_shapeDirty=false;
+src/OverlayWidget.cpp-1951-    return;
+src/OverlayWidget.cpp-1952-#endif
+src/OverlayWidget.cpp-1953-#ifdef Q_OS_WIN
+src/OverlayWidget.cpp-1954-    if (qEnvironmentVariableIntValue("DSP_WINDOWS_LAYERED") == 1 && !m_asyncMaskPbo) {
+src/OverlayWidget.cpp-1955-        static thread_local PerformanceProbe layeredProbe;
+src/OverlayWidget.cpp-1956-        PerformanceProbe::Sample present(layeredProbe, "layeredPresent", true);
+src/OverlayWidget.cpp-1957-        if (presentLayeredFrame(this, reinterpret_cast<const unsigned char *>(m_shapePixels.data()), pixels)) {
+src/OverlayWidget.cpp-1958-            if (!mask().isEmpty()) clearMask();
+src/OverlayWidget.cpp-1959-            m_shapeDirty = false;
+src/OverlayWidget.cpp-1960-            return;
+src/OverlayWidget.cpp-1961-        }
+src/OverlayWidget.cpp-1962-        static bool warned = false;
+src/OverlayWidget.cpp-1963-        if (!warned) { qWarning() << "DSP layered presentation failed; using native mask"; warned = true; }
+src/OverlayWidget.cpp-1964-    }
+src/OverlayWidget.cpp-1965-    // Use the native window region for actual click-through, including other
+src/OverlayWidget.cpp-1966-    // processes. Never substitute a rectangular diagnostic mask in this mode.
+src/OverlayWidget.cpp-1967-    if (qEnvironmentVariableIntValue("DSP_WINDOWS_NATIVE_SHAPE") == 1) {
+src/OverlayWidget.cpp-1968-        if (visible.isEmpty()) visible = QRegion(QRect(-1, -1, 1, 1));
+src/OverlayWidget.cpp-1969-        if (visible != mask()) {
+src/OverlayWidget.cpp-1970-            PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
+src/OverlayWidget.cpp-1971-            setMask(visible);
+src/OverlayWidget.cpp-1972-        }
+src/OverlayWidget.cpp-1973-        m_shapeDirty = false;
+src/OverlayWidget.cpp-1974-        return;
+src/OverlayWidget.cpp-1975-    }
+src/OverlayWidget.cpp-1976-#endif
+src/OverlayWidget.cpp-1977-    visible=qtPresentationMask(visible);
+src/OverlayWidget.cpp-1978-    if (visible != mask()) {
+src/OverlayWidget.cpp-1979-        PerformanceProbe::Sample apply(applyMaskProbe, "applyMask", true);
+src/OverlayWidget.cpp-1980-        setMask(visible);
+src/OverlayWidget.cpp-1981-    }
+src/OverlayWidget.cpp-1982-    m_shapeDirty = false;
+src/OverlayWidget.cpp-1983-}
+src/OverlayWidget.cpp-1984-
+src/OverlayWidget.cpp-1985-
+src/OverlayWidget.cpp-1986-QRegion OverlayWidget::qtPresentationMask(QRegion visible) const {
+src/OverlayWidget.cpp-1987-    const auto hit = dsp::visualHitbox(m_visual, m_inputBody.isValid() ? m_inputBody : QRectF(visible.boundingRect()));
+src/OverlayWidget.cpp-1988-    if (m_introFinished && m_action != "exorcise" && hit.isValid())
+src/OverlayWidget.cpp-1989-        visible += QRegion(hit.toAlignedRect().intersected(rect()));
+src/OverlayWidget.cpp-1990-    if (qEnvironmentVariableIntValue("DSP_DIAGNOSTIC_RECT_MASK") == 1)
+src/OverlayWidget.cpp-1991-        visible = QRegion(rect());
+src/OverlayWidget.cpp-1992-    // Diagnostic: retain a stable conservative envelope between shape updates.
+src/OverlayWidget.cpp-1993-    if (qEnvironmentVariableIntValue("DSP_DIAGNOSTIC_ENVELOPE_MASK") == 1) {
+src/OverlayWidget.cpp-1994-        visible = QRegion(visible.boundingRect().adjusted(-12, -12, 12, 12).intersected(rect()));
+src/OverlayWidget.cpp-1995-        if (!mask().isEmpty() && mask().boundingRect().contains(visible.boundingRect()))
+src/OverlayWidget.cpp-1996-            visible = mask();
+src/OverlayWidget.cpp-1997-        else
+src/OverlayWidget.cpp-1998-            visible |= mask();
+src/OverlayWidget.cpp-1999-    }
+src/OverlayWidget.cpp-2000-    return visible;
+src/OverlayWidget.cpp-2001-}
+src/OverlayWidget.cpp-2002-
+src/OverlayWidget.cpp-2003-#ifdef Q_OS_LINUX
+src/OverlayWidget.cpp-2004-void OverlayWidget::queueLinuxShapeCommit() {
+src/OverlayWidget.cpp-2005-    if(m_nativeShapeCommitQueued)return;
+src/OverlayWidget.cpp-2006-    m_nativeShapeCommitQueued=true;
+src/OverlayWidget.cpp-2007-    QTimer::singleShot(0,this,&OverlayWidget::commitLinuxShape);
+src/OverlayWidget.cpp-2008-}
+src/OverlayWidget.cpp-2009-void OverlayWidget::commitLinuxShape() {
+src/OverlayWidget.cpp-2010-    if (!isVisible()) {m_nativeShapeCommitQueued=false;return;}
+src/OverlayWidget.cpp-2011-    auto pixels=size()*devicePixelRatioF();
+src/OverlayWidget.cpp-2012-    auto dpr=devicePixelRatioF();
+src/OverlayWidget.cpp-2013-    if (m_nativeShapeSamplePixels!=pixels || m_nativeShapeSampleDpr!=dpr) {
+src/OverlayWidget.cpp-2014-        m_nativeShapeCommitQueued=false;
+src/OverlayWidget.cpp-2015-        updateInputMask();update();return;
+src/OverlayWidget.cpp-2016-    }
+src/OverlayWidget.cpp-2017-    const bool explicitInputShape=qEnvironmentVariableIntValue("DSP_X11_INPUT_SHAPE")==1;
+src/OverlayWidget.cpp-2018-    const bool autoInputShape=!qEnvironmentVariableIsSet("DSP_X11_INPUT_SHAPE");
+src/OverlayWidget.cpp-2019-    if ((explicitInputShape || autoInputShape) && isWindow() &&
+src/OverlayWidget.cpp-2020-        QGuiApplication::platformName()==QStringLiteral("xcb")) {
+src/OverlayWidget.cpp-2021-        struct NativeRect {short x,y;unsigned short width,height;};
+src/OverlayWidget.cpp-2022-        using Combine=void(*)(void*,unsigned long,int,int,int,NativeRect*,int,int,int);
+src/OverlayWidget.cpp-2023-        using CombineMask=void(*)(void*,unsigned long,int,int,int,unsigned long,int);
+src/OverlayWidget.cpp-2024-        using Query=int(*)(void*,int*,int*);
+src/OverlayWidget.cpp-2025-        using Flush=int(*)(void*);
+src/OverlayWidget.cpp-2026-        using Sync=int(*)(void*,int);
+src/OverlayWidget.cpp-2027-        using OpenDisplay=void*(*)(const char*);
+src/OverlayWidget.cpp-2028-        using CloseDisplay=int(*)(void*);
+src/OverlayWidget.cpp-2029-        using DefaultScreen=int(*)(void*);
+src/OverlayWidget.cpp-2030-        using InternAtom=unsigned long(*)(void*,const char*,int);
+src/OverlayWidget.cpp-2031-        using SelectionOwner=unsigned long(*)(void*,unsigned long);
+src/OverlayWidget.cpp-2032-        static QLibrary shapeLibrary(QStringLiteral("libXext.so.6"));
+src/OverlayWidget.cpp-2033-        static QLibrary xLibrary(QStringLiteral("libX11.so.6"));
+src/OverlayWidget.cpp-2034-        static const auto combine=reinterpret_cast<Combine>(shapeLibrary.resolve("XShapeCombineRectangles"));
+src/OverlayWidget.cpp-2035-        static const auto combineMask=reinterpret_cast<CombineMask>(shapeLibrary.resolve("XShapeCombineMask"));
+src/OverlayWidget.cpp-2036-        static const auto query=reinterpret_cast<Query>(shapeLibrary.resolve("XShapeQueryExtension"));
+src/OverlayWidget.cpp-2037-        static const auto flush=reinterpret_cast<Flush>(xLibrary.resolve("XFlush"));
+src/OverlayWidget.cpp:2038:        static const auto sync=reinterpret_cast<Sync>(xLibrary.resolve("XSync"));
+src/OverlayWidget.cpp-2039-        static const auto openDisplay=reinterpret_cast<OpenDisplay>(xLibrary.resolve("XOpenDisplay"));
+src/OverlayWidget.cpp-2040-        static const auto closeDisplay=reinterpret_cast<CloseDisplay>(xLibrary.resolve("XCloseDisplay"));
+src/OverlayWidget.cpp-2041-        static const auto defaultScreen=reinterpret_cast<DefaultScreen>(xLibrary.resolve("XDefaultScreen"));
+src/OverlayWidget.cpp-2042-        static const auto internAtom=reinterpret_cast<InternAtom>(xLibrary.resolve("XInternAtom"));
+src/OverlayWidget.cpp-2043-        static const auto selectionOwner=reinterpret_cast<SelectionOwner>(xLibrary.resolve("XGetSelectionOwner"));
+src/OverlayWidget.cpp-2044-        static std::unique_ptr<void,void(*)(void*)> connection(openDisplay?openDisplay(nullptr):nullptr,
+src/OverlayWidget.cpp-2045-            [](void *p){if(p&&closeDisplay)closeDisplay(p);});
+src/OverlayWidget.cpp-2046-        auto *display=connection.get();
+src/OverlayWidget.cpp-2047-        if(autoInputShape && !property("_dspCompositorAvailable").isValid()) {
+src/OverlayWidget.cpp-2048-            bool composited=false;
+src/OverlayWidget.cpp-2049-            if(display&&defaultScreen&&internAtom&&selectionOwner) {
+src/OverlayWidget.cpp-2050-                const auto name=QByteArray("_NET_WM_CM_S")+QByteArray::number(defaultScreen(display));
+src/OverlayWidget.cpp-2051-                const auto atom=internAtom(display,name.constData(),1);
+src/OverlayWidget.cpp-2052-                composited=atom&&selectionOwner(display,atom);
+src/OverlayWidget.cpp-2053-            }
+src/OverlayWidget.cpp-2054-            setProperty("_dspCompositorAvailable",composited);
+src/OverlayWidget.cpp-2055-            qInfo()<<"DSP X11 compositor:"<<composited<<m_modelPath;
+src/OverlayWidget.cpp-2056-        }
+src/OverlayWidget.cpp-2057-        static const bool shapeAvailable=[&] {
+src/OverlayWidget.cpp-2058-            int eventBase=0,errorBase=0;
+src/OverlayWidget.cpp-2059-            return display&&query&&query(display,&eventBase,&errorBase);
+src/OverlayWidget.cpp-2060-        }();
+src/OverlayWidget.cpp-2061-        if((explicitInputShape || property("_dspCompositorAvailable").toBool()) &&
+src/OverlayWidget.cpp-2062-            shapeAvailable && combine && combineMask && flush && sync) {
+src/OverlayWidget.cpp-2063-            auto window=winId();
+src/OverlayWidget.cpp-2064-            const bool reset=!mask().isEmpty() ||
+src/OverlayWidget.cpp-2065-                property("_dspInputWindow").toULongLong()!=qulonglong(window) ||
+src/OverlayWidget.cpp-2066-                property("_dspInputCanvas").toSize()!=pixels;
+src/OverlayWidget.cpp-2067-            if(reset) {
+src/OverlayWidget.cpp-2068-                QPointer<OverlayWidget> guard(this);
+src/OverlayWidget.cpp-2069-                if(!mask().isEmpty())clearMask();
+src/OverlayWidget.cpp-2070-                QGuiApplication::sync();
+src/OverlayWidget.cpp-2071-                if(!guard)return;
+src/OverlayWidget.cpp-2072-                if(!isVisible()) {m_nativeShapeCommitQueued=false;return;}
+src/OverlayWidget.cpp-2073-                window=winId();
+src/OverlayWidget.cpp-2074-                pixels=size()*devicePixelRatioF();
+src/OverlayWidget.cpp-2075-                dpr=devicePixelRatioF();
+src/OverlayWidget.cpp-2076-                if(m_nativeShapeSamplePixels!=pixels || m_nativeShapeSampleDpr!=dpr) {
+src/OverlayWidget.cpp-2077-                    m_nativeShapeCommitQueued=false;
+src/OverlayWidget.cpp-2078-                    updateInputMask();update();return;
+src/OverlayWidget.cpp-2079-                }
+src/OverlayWidget.cpp-2080-                // Visual and clip shapes are rectangular; only the input
+src/OverlayWidget.cpp-2081-                // region follows the alpha of the completed RGBA frame.
+src/OverlayWidget.cpp-2082-                combineMask(display,window,0,0,0,0,0);
+src/OverlayWidget.cpp-2083-                combineMask(display,window,1,0,0,0,0);
+src/OverlayWidget.cpp-2084-            }
+src/OverlayWidget.cpp-2085-            const QRegion visible=m_visibleShape;
+src/OverlayWidget.cpp-2086-            if(reset || property("_dspInputRegion").value<QRegion>()!=visible) {
+src/OverlayWidget.cpp-2087-                std::vector<NativeRect> rectangles;
+src/OverlayWidget.cpp-2088-                rectangles.reserve(visible.rectCount());
+src/OverlayWidget.cpp-2089-                for(const QRect &r:visible) {
+src/OverlayWidget.cpp-2090-                    const auto p=QRectF(r.x()*dpr,r.y()*dpr,r.width()*dpr,r.height()*dpr).toAlignedRect();
+src/OverlayWidget.cpp-2091-                    rectangles.push_back({short(p.x()),short(p.y()),
+src/OverlayWidget.cpp-2092-                        static_cast<unsigned short>(p.width()),static_cast<unsigned short>(p.height())});
+src/OverlayWidget.cpp-2093-                }
+src/OverlayWidget.cpp-2094-                combine(display,window,2,0,0,rectangles.data(),int(rectangles.size()),0,0);
+src/OverlayWidget.cpp-2095-                if(reset || property("previewTimeMs").isValid())sync(display,0);
+src/OverlayWidget.cpp-2096-                else flush(display);
+src/OverlayWidget.cpp-2097-                setProperty("_dspInputWindow",QVariant::fromValue(qulonglong(window)));
+src/OverlayWidget.cpp-2098-                setProperty("_dspInputCanvas",pixels);
+src/OverlayWidget.cpp-2099-                setProperty("_dspInputRegion",QVariant::fromValue(visible));
+src/OverlayWidget.cpp-2100-            }
+src/OverlayWidget.cpp-2101-            m_nativeShapeCommitQueued=false;
+src/OverlayWidget.cpp-2102-            return;
+src/OverlayWidget.cpp-2103-        }
+src/OverlayWidget.cpp-2104-    }
+src/OverlayWidget.cpp-2105-    // Non-composited desktops retain the legacy silhouette presentation.
+src/OverlayWidget.cpp-2106-    setProperty("_dspInputRegion",QVariant());
+src/OverlayWidget.cpp-2107-    setProperty("_dspInputCanvas",QVariant());
+src/OverlayWidget.cpp-2108-    setProperty("_dspInputWindow",QVariant());
+src/OverlayWidget.cpp-2109-    const auto visible=qtPresentationMask(m_visibleShape);
+src/OverlayWidget.cpp-2110-    if(visible!=mask()) {
+src/OverlayWidget.cpp-2111-        PerformanceProbe::Sample apply(applyMaskProbe,"applyMask",true);
+src/OverlayWidget.cpp-2112-        setMask(visible);
+src/OverlayWidget.cpp-2113-    }
+src/OverlayWidget.cpp-2114-    m_nativeShapeCommitQueued=false;
+src/OverlayWidget.cpp-2115-}
+src/OverlayWidget.cpp-2116-#endif
+--
+src/OverlayWidget.h-80-        }
+src/OverlayWidget.h-81-        updateInputMask(); update();
+src/OverlayWidget.h-82-    }
+src/OverlayWidget.h-83-    QString activeUnlockNotice() const {
+src/OverlayWidget.h-84-        return m_unlockNoticeClock.isValid() && dsp::unlockNoticeVisible(m_unlockNoticeClock.elapsed())
+src/OverlayWidget.h-85-            ? m_unlockNotice : QString{};
+src/OverlayWidget.h-86-    }
+src/OverlayWidget.h-87-    void setLevelEffect(float shade, bool text, bool blocked) {
+src/OverlayWidget.h-88-        m_levelShade = shade;
+src/OverlayWidget.h-89-        m_levelText = text;
+src/OverlayWidget.h-90-        m_levelBlocked = blocked;
+src/OverlayWidget.h-91-        update();
+src/OverlayWidget.h-92-    }
+src/OverlayWidget.h-93-    static QRect spawnBounds(float scale);
+src/OverlayWidget.h-94-    static QPoint constrainPosition(QPoint position, const QScreen *screen = nullptr,
+src/OverlayWidget.h-95-                                    float viewportScale = 1);
+src/OverlayWidget.h-96-    void setCombatStatus(const QString &status);
+src/OverlayWidget.h-97-    void setAnimation(const QString &name, double time) {
+src/OverlayWidget.h-98-        m_takingDamage = (name == "hurt" || name == "critical_hurt") && !heldHurt;
+src/OverlayWidget.h-99-        if (m_posePaused && name != "exorcise" && !heldHurt && !m_heldPose)
+src/OverlayWidget.h-100-            return;
+src/OverlayWidget.h-101-        m_heldPose = heldHurt;
+src/OverlayWidget.h-102-        const bool changed = m_action != name;
+src/OverlayWidget.h-103-        m_action = name;
+src/OverlayWidget.h-104-        m_actionTime = time;
+src/OverlayWidget.h-105-        if (changed) {
+src/OverlayWidget.h-106-            refreshRenderInterval();
+src/OverlayWidget.h-107-            updateInputMask();
+src/OverlayWidget.h-108-        }
+src/OverlayWidget.h-109-    }
+src/OverlayWidget.h-110-    int scheduledRenderIntervalMs() const { return m_renderTimer->interval(); }
+src/OverlayWidget.h-111-    void setWanderPose(QPointF velocity, bool floating, bool enabled, bool individual) {
+src/OverlayWidget.h-112-        m_wanderVelocity = velocity;
+src/OverlayWidget.h-113-        m_wanderFloat = floating;
+src/OverlayWidget.h-114-        m_wanderEnabled = enabled;
+src/OverlayWidget.h-115-        m_wanderIndividual = individual;
+src/OverlayWidget.h-116-        if (std::abs(velocity.x()) > 1.)
+src/OverlayWidget.h-117-            m_wanderRight = velocity.x() > 0.;
+src/OverlayWidget.h-118-    }
+src/OverlayWidget.h-119-    void setBattleFacing(bool faceRight, bool engaged) {
+src/OverlayWidget.h-120-        const float yaw = faceRight ? DefaultYaw : -DefaultYaw;
+src/OverlayWidget.h-121-        const bool changed = m_inBattle != engaged || m_facingYaw != yaw;
+src/OverlayWidget.h-122-        m_facingYaw = yaw;
+src/OverlayWidget.h-123-        m_inBattle = engaged;
+src/OverlayWidget.h-124-        if (changed) { updateInputMask(); update(); }
+src/OverlayWidget.h-125-    }
+src/OverlayWidget.h-126-    float renderedFacingYawForTest() const { return m_renderedFacingYaw; }
+src/OverlayWidget.h-127-    void setInteractionMode(const QString &mode) {
+src/OverlayWidget.h-128-        m_mode = mode;
+src/OverlayWidget.h-129-    }
+src/OverlayWidget.h-130-    void setModelPath(const QString &path, bool staticModel = false, float pitch = 0,
+src/OverlayWidget.h-131-                      float yaw = 0, const QString &clipPath = {}, float renderSize = 0,
+src/OverlayWidget.h-132-                      float viewportScale = 1, const QJsonObject &animationClips = {}, float size = 1, int targetHeightPx = 0,
+src/OverlayWidget.h-133-                      double desktopScale = 1.) {
+src/OverlayWidget.h-134-        if (m_modelPath != path) { m_sampledFeet.reset(); m_restHudHead.reset(); m_restHudCanvas={}; m_rawVitalsFoot=-1; m_groundFoot.reset(); m_presentedY.reset(); m_sharedHudFloor={}; }
+src/OverlayWidget.h-135-        m_modelPath = path;
+src/OverlayWidget.h-136-        m_clipPath = clipPath;
+src/OverlayWidget.h-137-        m_animationClips = animationClips;
+src/OverlayWidget.h-138-        if (m_characterSize != size) { m_groundFoot.reset(); m_presentedY.reset(); m_sharedHudFloor={}; }
+src/OverlayWidget.h-139-        m_characterSize = std::clamp(size,.25F,3.F);
+src/OverlayWidget.h-140-        m_targetHeightPx=targetHeightPx;
+src/OverlayWidget.h-141-        m_desktopScale=std::clamp(desktopScale,.8,1.2);
+src/OverlayWidget.h-142-        m_heightZoom=1.;
+src/OverlayWidget.h-143-        m_effectiveReferenceHeight=0.;
+src/OverlayWidget.h-144-        m_heightCalibrated=false;
+src/OverlayWidget.h-145-        m_renderSize = renderSize;
+src/OverlayWidget.h-146-        m_staticModel = staticModel && animationClips.isEmpty();
+src/OverlayWidget.h-147-        m_modelPitch = pitch;
+src/OverlayWidget.h-148-        m_modelYaw = yaw;
+src/OverlayWidget.h-149-        setViewportScale(viewportScale);
+src/OverlayWidget.h-150-        refreshRenderInterval();
+src/OverlayWidget.h-151-    }
+src/OverlayWidget.h-152-    QRectF anatomicalBoundsForTest() const { return m_anatomicalBody; }
+src/OverlayWidget.h-153-    QRegion itemCollisionRegion() const { return m_itemBodyRegion; }
+src/OverlayWidget.h-154-    QRect logicalAnatomicalBounds() const { return m_anatomicalBody.toAlignedRect().translated(-canvasOriginOffset()); }
+src/OverlayWidget.h-155-    std::optional<QPointF> logicalGrip() const { return m_gripScreen ? std::optional<QPointF>(*m_gripScreen-QPointF(canvasOriginOffset())) : std::nullopt; }
+src/OverlayWidget.h-156-    bool carryMotionOwned=false;
+src/OverlayWidget.h-157-    QPointer<OverlayWidget> carriedBy;
+src/OverlayWidget.h-158-    const QImage &carryRearFrame() const { return m_carryRearFrame; }
+src/OverlayWidget.h-159-    const QImage &carryFrontFrame() const { return m_carryFrontFrame; }
+src/OverlayWidget.h:160:    static QPoint completedFrameOrigin(QPoint logical,QPoint frameCanvasOffset) { return logical-frameCanvasOffset; }
+src/OverlayWidget.h:161:    QPoint sharedRawFrameOrigin() const { return m_desktopPosition ? completedFrameOrigin(*m_desktopPosition,m_sharedFrameCanvasOffset) : m_sharedFrameOrigin; }
+src/OverlayWidget.h-162-    QPoint capSharedOrigin(QPoint origin, QRect panel) const;
+src/OverlayWidget.h-163-    QPoint sharedFrameOrigin() const { return capSharedOrigin(sharedRawFrameOrigin(),m_sharedFrameVitalsPanel); }
+src/OverlayWidget.h-164-    QPoint sharedFrameLogicalOrigin() const { return sharedRawFrameOrigin()+m_sharedFrameCanvasOffset; }
+src/OverlayWidget.h-165-    QRect sharedFrameVitalsPanel() const { return m_sharedFrameVitalsPanel; }
+src/OverlayWidget.h-166-    const QImage &sharedCompletedFrame() const { return m_sharedCompletedFrame; }
+src/OverlayWidget.h-167-    static float actionFacingYaw(float wanderingYaw, float battleYaw, bool battle) { return battle ? battleYaw : wanderingYaw; }
+src/OverlayWidget.h-168-    QRegion visualShape() const { return m_visibleShape.isEmpty() ? mask() : m_visibleShape; }
+src/OverlayWidget.h-169-    void setVisualSettings(const QJsonObject &visual);
+src/OverlayWidget.h-170-    QPoint canvasOriginOffset() const { const int pad = m_targetHeightPx==0 && m_characterSize==1.F && m_animationClips.isEmpty() && !m_animationPadding ? dsp::animationCanvasPadding(m_visual) : m_visualPadding; return QPoint(pad,pad); }
+src/OverlayWidget.h-171-    QRect logicalVisualBounds() const {
+src/OverlayWidget.h-172-        // Presentation alpha includes HP/SP, labels and effects. Using it for
+src/OverlayWidget.h-173-        // landing feeds the HUD position back into the next simulation tick.
+src/OverlayWidget.h-174-        if (m_introFinished && m_action != "exorcise" && m_inputBody.isValid())
+src/OverlayWidget.h-175-            return m_inputBody.toAlignedRect().translated(-canvasOriginOffset());
+src/OverlayWidget.h-176-        return visualShape().boundingRect().translated(-canvasOriginOffset());
+src/OverlayWidget.h-177-    }
+src/OverlayWidget.h-178-    // Stable model-local floor reference, excluding HUD and transient effects.
+src/OverlayWidget.h-179-    QRectF summonGroundBounds() const { return summonGroundRect(); }
+src/OverlayWidget.h-180-    int sharedSummonEffectTime() const {
+src/OverlayWidget.h-181-        if (!m_effects || m_introFinished || m_action == "exorcise" || !m_clock.isValid()) return -1;
+src/OverlayWidget.h-182-        const auto preview = property("previewTimeMs");
+src/OverlayWidget.h-183-        const auto ms = preview.isValid() ? preview.toInt() : int(m_clock.elapsed());
+src/OverlayWidget.h-184-        return ms >= 0 && ms < 1600 ? ms : -1;
+src/OverlayWidget.h-185-    }
+src/OverlayWidget.h-186-    int sharedBoltEffectTime() const {
+src/OverlayWidget.h-187-        return m_effects && m_sharedBoltStrikes && m_battlePresentationClock.isValid() &&
+src/OverlayWidget.h-188-            m_battlePresentationClock.elapsed() < 360 + 150 * (m_sharedBoltStrikes - 1)
+src/OverlayWidget.h-189-            ? int(m_battlePresentationClock.elapsed()) : -1;
+src/OverlayWidget.h-190-    }
+src/OverlayWidget.h-191-    int sharedBoltStrikes() const { return m_sharedBoltStrikes; }
+src/OverlayWidget.h-192-    QRectF battleEffectBoundsForTest() const { return m_effectDrawBounds; }
+src/OverlayWidget.h-193-    std::optional<QPointF> anatomicalFeetForTest() const { return m_hudFeetScreen; }
+src/OverlayWidget.h-194-    int logicalVitalsFoot(bool manualPlacement=false) const {
+src/OverlayWidget.h-195-        // Physical ground does not depend on facing, individual animation
+src/OverlayWidget.h-196-        // frames, framebuffer recreation or transparent canvas padding.
+src/OverlayWidget.h-197-        return m_groundFoot ? std::max(0,*m_groundFoot-(manualPlacement?m_groundMotionReserve:0)) : -1;
+src/OverlayWidget.h-198-    }
+src/OverlayWidget.h-199-    // Read-only diagnostics used by the roster regression.
+src/OverlayWidget.h-200-    bool targetHeightReady() const { return m_targetHeightPx==0 || m_heightCalibrated; }
+src/OverlayWidget.h-201-    double referenceHeightScale() const {
+src/OverlayWidget.h-202-        return m_spriteFrames.isEmpty() ? m_heightZoom : m_spriteScale;
+src/OverlayWidget.h-203-    }
+src/OverlayWidget.h-204-    double effectiveReferenceHeight() const { return m_effectiveReferenceHeight; }
+src/OverlayWidget.h-205-    // Test-only pixel capture, taken from the same completed body pass
+src/OverlayWidget.h-206-    // that will receive the HUD, after any compositor compensation.
+src/OverlayWidget.h-207-    const QImage &bodyBeforeHudForTest() const { return m_testBodyBeforeHud; }
+src/OverlayWidget.h-208-    QPoint hudFrameOriginForTest() const { return m_testHudOrigin; }
+src/OverlayWidget.h-209-    void setDesktopPosition(QPoint logical);
+src/OverlayWidget.h-210-    int presentedLogicalY() const {
+src/OverlayWidget.h-211-        return m_renderedLogicalY.value_or(mapToGlobal(canvasOriginOffset()).y()-m_appliedVitalsLift);
+src/OverlayWidget.h-212-    }
+src/OverlayWidget.h-213-    void setSpriteDefinitions(const QJsonObject &actions, const QJsonObject &moves) {
+src/OverlayWidget.h-214-        m_customSpriteActions = actions; m_customMoveAnimations = moves;
+src/OverlayWidget.h-215-    }
+src/OverlayWidget.h-216-    void setVitals(int hp, int maxHp, int sp, int maxSp);
+src/OverlayWidget.h-217-    void clearVitals();
+src/OverlayWidget.h-218-    QRect vitalsPanelBounds() const { return m_vitalsPanelBounds; }
+src/OverlayWidget.h-219-    void showBattleEffect(const QString &effect, const QString &skill = {});
+src/OverlayWidget.h-220-    bool battleEffectInProgress() const {
+src/OverlayWidget.h-221-        return m_battlePresentationClock.isValid() &&
+src/OverlayWidget.h-222-            m_battlePresentationClock.elapsed() < m_battlePresentationDuration;
+src/OverlayWidget.h-223-    }
+src/OverlayWidget.h-224-    void showImpact(int damage, bool missed, const QString &indicator = {});
+src/OverlayWidget.h-225-    void showMoveName(const QString &name);
+src/OverlayWidget.h-226-    void setTeam(int team);
+src/OverlayWidget.h-227-    void setBattleMenu(QString tactic, bool inBattle, bool manual) {
+src/OverlayWidget.h-228-        m_tactic = std::move(tactic);
+src/OverlayWidget.h-229-        m_menuBattle = inBattle;
+src/OverlayWidget.h-230-        m_manualTurn = manual;
+src/OverlayWidget.h-231-    }
+src/OverlayWidget.h-232-    bool currentTurn = false;
+src/OverlayWidget.h-233-    float interactionScale = 1.F;
+src/OverlayWidget.h-234-    void setInteractionScale(float value) {
+src/OverlayWidget.h-235-        interactionScale = value;
+src/OverlayWidget.h-236-        updateInputMask();
+src/OverlayWidget.h-237-        update();
+src/OverlayWidget.h-238-    }
+src/OverlayWidget.h-239-    std::array<int, 3> combatModifiers{};
+src/OverlayWidget.h-240-    QString demonName;
+src/OverlayWidget.h-241-    QString battleReport;

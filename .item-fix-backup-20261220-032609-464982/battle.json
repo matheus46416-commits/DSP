@@ -1,0 +1,19 @@
+{
+  "id": "battle",
+  "name": "Instant Battle",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-placeholder-replacements.png",
+    "rect": [
+      24,
+      0,
+      24,
+      24
+    ],
+    "sizePx": 96
+  },
+  "effect": {
+    "kind": "encounter",
+    "trigger": "contact"
+  }
+}

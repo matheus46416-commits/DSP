@@ -1,0 +1,21 @@
+{
+  "id": "evasion-up",
+  "name": "Evasion Up",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-placeholder-replacements.png",
+    "rect": [
+      0,
+      24,
+      24,
+      24
+    ],
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "evasion",
+    "stages": 1
+  }
+}

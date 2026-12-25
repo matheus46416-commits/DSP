@@ -1,0 +1,19 @@
+{
+  "id": "madness-idol",
+  "name": "Madness Idol",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-v2/madness-idol.png",
+    "sizePx": 80,
+    "frameCount": 3,
+    "frameWidth": 58,
+    "frameHeight": 38
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "berserk",
+    "target": "everyone",
+    "turns": 3
+  }
+}

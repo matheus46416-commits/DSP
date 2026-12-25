@@ -1,0 +1,21 @@
+{
+  "id": "defense-down",
+  "name": "Defense Down",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-placeholder-replacements.png",
+    "rect": [
+      48,
+      0,
+      24,
+      24
+    ],
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "defense",
+    "stages": -2
+  }
+}

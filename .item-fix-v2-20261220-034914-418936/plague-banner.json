@@ -1,0 +1,25 @@
+{
+  "id": "plague-banner",
+  "name": "Plague Banner",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      110,
+      88,
+      30,
+      17
+    ],
+    "frameCount": 2,
+    "frameWidth": 15,
+    "frameHeight": 17,
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "poison",
+    "target": "everyone",
+    "turns": 3
+  }
+}

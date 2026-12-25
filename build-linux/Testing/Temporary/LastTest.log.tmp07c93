@@ -1,0 +1,1232 @@
+Start testing: Dec 23 21:15 -03
+----------------------------------------------------------
+1/78 Testing: core
+1/78 Test: core
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-core-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"core" start time: Dec 23 21:15 -03
+Output:
+----------------------------------------------------------
+1085 checks passed
+<end of output>
+Test time =  34.78 sec
+----------------------------------------------------------
+Test Passed.
+"core" end time: Dec 23 21:16 -03
+"core" time elapsed: 00:00:34
+----------------------------------------------------------
+
+2/78 Testing: animation-sampling
+2/78 Test: animation-sampling
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-animation-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"animation-sampling" start time: Dec 23 21:16 -03
+Output:
+----------------------------------------------------------
+484 animation samples finite and rigid; missing animation returns identity
+<end of output>
+Test time =   0.23 sec
+----------------------------------------------------------
+Test Passed.
+"animation-sampling" end time: Dec 23 21:16 -03
+"animation-sampling" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/78 Testing: controlled-start
+3/78 Test: controlled-start
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--controlled-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"controlled-start" start time: Dec 23 21:16 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:16:28.407: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:16:28.407: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.410: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.410: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.410: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.410: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.411: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.411: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.413: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.413: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.413: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.413: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.413: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.414: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.414: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.414: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.414: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.414: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.416: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.416: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.416: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:18886): Gtk-WARNING **: 21:16:28.416: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 68
+DSP_STARTUP catalog validated in ms: 17301
+DSP_BENCHMARK controlled startup, restored instances: 0
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP_STARTUP ready in ms: 17311
+DSP_SHUTDOWN quit accepted
+DSP_SHUTDOWN quit timer fired
+DSP_SHUTDOWN arena released
+DSP_SHUTDOWN aboutToQuit save begin
+DSP_SHUTDOWN aboutToQuit save complete
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Controlled startup regression passed
+<end of output>
+Test time =  17.51 sec
+----------------------------------------------------------
+Test Passed.
+"controlled-start" end time: Dec 23 21:16 -03
+"controlled-start" time elapsed: 00:00:17
+----------------------------------------------------------
+
+4/78 Testing: herobrine-audio-lifecycle
+4/78 Test: herobrine-audio-lifecycle
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-audio-lifecycle"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-audio-lifecycle" start time: Dec 23 21:16 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:16:45.945: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:16:45.945: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.948: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.948: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.948: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.948: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.949: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.949: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.950: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.950: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.950: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.951: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.951: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.951: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.951: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.951: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.952: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.952: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.953: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.953: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.953: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:2597): Gtk-WARNING **: 21:16:45.954: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+Herobrine audio: launching "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests"
+Herobrine audio: player exited during startup 3 "Unknown error"
+Herobrine audio: launching "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests"
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+Herobrine audio: restarting completed track
+Herobrine audio: launching "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests"
+Herobrine audio: restarting completed track
+Herobrine audio: launching "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests"
+Herobrine audio lifecycle passed
+<end of output>
+Test time =   3.62 sec
+----------------------------------------------------------
+Test Passed.
+"herobrine-audio-lifecycle" end time: Dec 23 21:16 -03
+"herobrine-audio-lifecycle" time elapsed: 00:00:03
+----------------------------------------------------------
+
+5/78 Testing: herobrine-scenario-1
+5/78 Test: herobrine-scenario-1
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "1" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-1" start time: Dec 23 21:16 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:16:49.569: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:16:49.569: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.571: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.571: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.571: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.571: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.572: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.572: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.574: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.574: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.574: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.574: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.574: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.575: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.575: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.575: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.575: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.575: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.577: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.577: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.577: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:5114): Gtk-WARNING **: 21:16:49.577: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 68
+DSP_STARTUP catalog validated in ms: 17339
+DSP_BENCHMARK controlled startup, restored instances: 0
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP_STARTUP ready in ms: 17349
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 22 meshes and 22 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Steve/gear-10/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Steve/gear-10/steve.dae"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Herobrine/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Herobrine/steve.dae"
+Steve level 10 HP 129 SP 51 manual
+Herobrine scenario 1 ready; boss level 90
+DSP_SHUTDOWN quit accepted
+DSP_SHUTDOWN quit timer fired
+DSP_SHUTDOWN arena released
+DSP_SHUTDOWN aboutToQuit save begin
+DSP_SHUTDOWN aboutToQuit save complete
+Herobrine scenario 1 shutdown exit code 0
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Herobrine scenario 1 regression passed
+<end of output>
+Test time =  24.45 sec
+----------------------------------------------------------
+Test Passed.
+"herobrine-scenario-1" end time: Dec 23 21:17 -03
+"herobrine-scenario-1" time elapsed: 00:00:24
+----------------------------------------------------------
+
+6/78 Testing: herobrine-scenario-2
+6/78 Test: herobrine-scenario-2
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "2" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-2" start time: Dec 23 21:17 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:17:14.010: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:17:14.010: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.012: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.012: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.012: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.012: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.013: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.014: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.015: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.015: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.015: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.015: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.016: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.016: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.016: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.016: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.017: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.017: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.018: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.018: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.018: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25585): Gtk-WARNING **: 21:17:14.018: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 68
+DSP_STARTUP catalog validated in ms: 17296
+DSP_BENCHMARK controlled startup, restored instances: 0
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP_STARTUP ready in ms: 17307
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Herobrine/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Herobrine/steve.dae"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 28 meshes and 28 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Steve/gear-30/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Steve/gear-30/steve.dae"
+Steve level 30 HP 237 SP 75 manual
+Herobrine scenario 2 ready; boss level 90
+DSP_SHUTDOWN quit accepted
+DSP_SHUTDOWN quit timer fired
+DSP_SHUTDOWN arena released
+DSP_SHUTDOWN aboutToQuit save begin
+DSP_SHUTDOWN aboutToQuit save complete
+Herobrine scenario 2 shutdown exit code 0
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Herobrine scenario 2 regression passed
+<end of output>
+Test time =  24.39 sec
+----------------------------------------------------------
+Test Passed.
+"herobrine-scenario-2" end time: Dec 23 21:17 -03
+"herobrine-scenario-2" time elapsed: 00:00:24
+----------------------------------------------------------
+
+7/78 Testing: herobrine-scenario-3
+7/78 Test: herobrine-scenario-3
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "3" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-3" start time: Dec 23 21:17 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:17:38.404: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:17:38.404: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.406: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.406: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.406: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.406: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.408: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.408: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.409: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.409: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.409: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.409: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.410: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.410: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.410: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.410: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.411: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.411: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.413: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.413: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.413: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:13326): Gtk-WARNING **: 21:17:38.413: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 68
+DSP_STARTUP catalog validated in ms: 17415
+DSP_BENCHMARK controlled startup, restored instances: 0
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP_STARTUP ready in ms: 17425
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Herobrine/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Herobrine/steve.dae"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 28 meshes and 28 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Steve/gear-70/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Steve/gear-70/steve.dae"
+Steve level 70 HP 544 SP 123 manual
+Herobrine scenario 3 ready; boss level 90
+DSP_SHUTDOWN quit accepted
+DSP_SHUTDOWN quit timer fired
+DSP_SHUTDOWN arena released
+DSP_SHUTDOWN aboutToQuit save begin
+DSP_SHUTDOWN aboutToQuit save complete
+Herobrine scenario 3 shutdown exit code 0
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Herobrine scenario 3 regression passed
+<end of output>
+Test time =  24.52 sec
+----------------------------------------------------------
+Test Passed.
+"herobrine-scenario-3" end time: Dec 23 21:18 -03
+"herobrine-scenario-3" time elapsed: 00:00:24
+----------------------------------------------------------
+
+8/78 Testing: herobrine-scenario-4
+8/78 Test: herobrine-scenario-4
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--herobrine-scenario" "4" "--verify-start"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"herobrine-scenario-4" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:18:02.921: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:18:02.921: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.924: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.924: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.924: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.924: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.925: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.925: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.926: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.927: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.927: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.927: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.927: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.927: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.928: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.928: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.928: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.928: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.930: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.930: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.930: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:1760): Gtk-WARNING **: 21:18:02.930: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 68
+DSP_STARTUP catalog validated in ms: 17348
+DSP_BENCHMARK controlled startup, restored instances: 0
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP_STARTUP ready in ms: 17359
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 19 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Herobrine/steve.dae"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Herobrine/steve.dae"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 7 meshes and 7 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Enderman/enderman.obj"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Enderman/enderman.obj"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 202 "models/Demi-Fiend.glb"
+Loaded 17 meshes and 47 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Demi-Fiend.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Demi-Fiend.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 6 meshes and 6 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Minecraft/Creeper/Creeper.obj"
+DSP GLB draw framebuffer depth: 24 bits "models/Minecraft/Creeper/Creeper.obj"
+DemiFiend level 70 HP 516 SP 258 manual
+Sonic level 70 HP 613 SP 244 manual
+Creeper level 70 HP 601 SP 282 manual
+Enderman level 70 HP 802 SP 384 manual
+Herobrine scenario 4 ready; boss level 90
+DSP_SHUTDOWN quit accepted
+DSP_SHUTDOWN quit timer fired
+DSP_SHUTDOWN arena released
+DSP_SHUTDOWN aboutToQuit save begin
+DSP_SHUTDOWN aboutToQuit save complete
+Herobrine scenario 4 shutdown exit code 0
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN deleting overlay
+DSP_SHUTDOWN overlay deleted
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+Herobrine scenario 4 regression passed
+<end of output>
+Test time =  25.17 sec
+----------------------------------------------------------
+Test Passed.
+"herobrine-scenario-4" end time: Dec 23 21:18 -03
+"herobrine-scenario-4" time elapsed: 00:00:25
+----------------------------------------------------------
+
+9/78 Testing: interactions
+9/78 Test: interactions
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-interaction-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"interactions" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+interactions: start; sizeof(InteractionManager)=125664
+interactions: manager
+interactions: manager
+interactions: migration
+interactions: reactions
+interactions: shots
+interactions: racing
+interactions: lightning
+interactions: choir
+interactions: wheels
+interactions: infection
+interactions: recovery
+interactions: haunting
+interactions: elements
+interactions: cleanup
+interactions: rush
+interactions: feud
+interactions: aliceManager
+interactions: shooting
+interactions: leftShot
+interactions: straightShots
+interactions: lifting
+interactions: sliding
+interactions: falcon
+interactions: platoon
+interactions: stealth
+interactions: mushroom
+interactions: mining
+interactions: rescue
+interactions: reflected
+interactions: splitting
+interactions: teleport
+interactions: snow
+interactions: pressure
+interactions: capacity
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"interactions" end time: Dec 23 21:18 -03
+"interactions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/78 Testing: progression
+10/78 Test: progression
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-progression-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"progression" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+Progression checks passed
+<end of output>
+Test time =  17.10 sec
+----------------------------------------------------------
+Test Passed.
+"progression" end time: Dec 23 21:18 -03
+"progression" time elapsed: 00:00:17
+----------------------------------------------------------
+
+11/78 Testing: rule-migration
+11/78 Test: rule-migration
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rule-migration-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rule-migration" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"rule-migration" end time: Dec 23 21:18 -03
+"rule-migration" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/78 Testing: effect-dispatch
+12/78 Test: effect-dispatch
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-effect-dispatch-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"effect-dispatch" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:18:45.192: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:18:45.192: Failed to load module "canberra-gtk-module"
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.194: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.194: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.194: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.194: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.195: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.196: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.197: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.197: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.197: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.197: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.198: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.198: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.198: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.198: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.199: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.199: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.200: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.200: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.200: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-effect-dispatch-tests:6125): Gtk-WARNING **: 21:18:45.200: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"effect-dispatch" end time: Dec 23 21:18 -03
+"effect-dispatch" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/78 Testing: critical-interactions
+13/78 Test: critical-interactions
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-critical-interaction-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"critical-interactions" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+critical interaction traces passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"critical-interactions" end time: Dec 23 21:18 -03
+"critical-interactions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/78 Testing: module-boundaries
+14/78 Test: module-boundaries
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-module-boundary-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"module-boundaries" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:18:45.380: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:18:45.380: Failed to load module "canberra-gtk-module"
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.382: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.382: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.382: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.382: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.384: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.384: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.385: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.385: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.385: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.385: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.386: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.386: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.386: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.386: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.387: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.387: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.388: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.388: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.388: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-module-boundary-tests:6298): Gtk-WARNING **: 21:18:45.388: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+<end of output>
+Test time =   0.20 sec
+----------------------------------------------------------
+Test Passed.
+"module-boundaries" end time: Dec 23 21:18 -03
+"module-boundaries" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/78 Testing: persistence-restore
+15/78 Test: persistence-restore
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-persistence-restore-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"persistence-restore" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:18:45.592: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:18:45.592: Failed to load module "canberra-gtk-module"
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.594: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.595: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.595: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.595: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.596: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.596: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.597: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.597: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.597: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.597: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.598: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.598: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.598: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.598: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.599: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.599: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.600: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.600: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.600: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-persistence-restore-tests:6501): Gtk-WARNING **: 21:18:45.600: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+<end of output>
+Test time =   0.18 sec
+----------------------------------------------------------
+Test Passed.
+"persistence-restore" end time: Dec 23 21:18 -03
+"persistence-restore" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/78 Testing: rendering-smoke
+16/78 Test: rendering-smoke
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rendering-smoke" start time: Dec 23 21:18 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:18:45.778: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:18:45.778: Failed to load module "canberra-gtk-module"
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.780: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.780: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.780: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.780: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.781: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.781: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.783: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.783: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.783: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.783: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.783: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.784: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.784: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.784: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.784: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.784: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.786: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.786: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.786: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:6687): Gtk-WARNING **: 21:18:45.786: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 13 meshes and 60 weighted joints from "/home/yohan/Projetos/DSP-shared/model.DAE"
+DSP GLB draw framebuffer depth: 24 bits "model.DAE"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 13 meshes and 60 weighted joints from "/home/yohan/Projetos/DSP-shared/model.DAE"
+DSP GLB draw framebuffer depth: 24 bits "model.DAE"
+9.3 per-animation cadence transitions verified
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Summon body center 140.00 bottom 293.00; lightning anchor 140.00 293.00
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP X11 compositor: false "models/Doom/Imp/idle.png"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP X11 compositor: false "models/Doom/Imp/idle.png"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP X11 compositor: false "models/Doom/Imp/idle.png"
+JSON size rendering verified models/Doom/Imp/idle.png: 62x83 -> 109x146
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 13 meshes and 60 weighted joints from "/home/yohan/Projetos/DSP-shared/model.DAE"
+DSP GLB draw framebuffer depth: 24 bits "model.DAE"
+DSP X11 compositor: false "model.DAE"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 13 meshes and 60 weighted joints from "/home/yohan/Projetos/DSP-shared/model.DAE"
+DSP GLB draw framebuffer depth: 24 bits "model.DAE"
+DSP X11 compositor: false "model.DAE"
+JSON size rendering verified model.DAE: 52x79 -> 91x140
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 220 "models/Thor.glb"
+Loaded 18 meshes and 49 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Thor.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Thor.glb"
+DSP X11 compositor: false "models/Thor.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 49 "models/Nocturne/HellBiker.glb"
+Loaded 16 meshes and 33 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/HellBiker.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/HellBiker.glb"
+DSP X11 compositor: false "models/Nocturne/HellBiker.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 133 "models/Nocturne/Decarabia.glb"
+Loaded 3 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Decarabia.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Decarabia.glb"
+DSP X11 compositor: false "models/Nocturne/Decarabia.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 133 "models/Nocturne/Decarabia.glb"
+Loaded 3 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Decarabia.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Decarabia.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 137 "models/Nocturne/Abaddon.glb"
+Loaded 12 meshes and 33 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Abaddon.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Abaddon.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 163 "models/Nocturne/Aciel.glb"
+Loaded 14 meshes and 34 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Aciel.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Aciel.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 202 "models/Demi-Fiend.glb"
+Loaded 17 meshes and 47 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Demi-Fiend.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Demi-Fiend.glb"
+DSP X11 compositor: false "models/Demi-Fiend.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 202 "models/Demi-Fiend.glb"
+Loaded 17 meshes and 47 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Demi-Fiend.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Demi-Fiend.glb"
+DSP X11 compositor: false "models/Demi-Fiend.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 32 "models/Nocturne/Principality.glb"
+Loaded 29 meshes and 75 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Principality.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Principality.glb"
+DSP X11 compositor: false "models/Nocturne/Principality.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 32 "models/Nocturne/Principality.glb"
+Loaded 29 meshes and 75 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Principality.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Principality.glb"
+DSP X11 compositor: false "models/Nocturne/Principality.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 53 "models/Nocturne/ProtagonistMosca.glb"
+Loaded 7 meshes and 17 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/ProtagonistMosca.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/ProtagonistMosca.glb"
+DSP X11 compositor: false "models/Nocturne/ProtagonistMosca.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 205 "models/Thor.glb"
+Loaded 18 meshes and 49 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Thor.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Thor.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 133 "models/Nocturne/Decarabia.glb"
+Loaded 3 meshes and 19 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Decarabia.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Decarabia.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 137 "models/Nocturne/Abaddon.glb"
+Loaded 12 meshes and 33 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Abaddon.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Abaddon.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 163 "models/Nocturne/Aciel.glb"
+Loaded 14 meshes and 34 weighted joints from "/home/yohan/Projetos/DSP-shared/models/Nocturne/Aciel.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/Nocturne/Aciel.glb"
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+Loaded 13 meshes and 60 weighted joints from "/home/yohan/Projetos/DSP-shared/model.DAE"
+DSP GLB draw framebuffer depth: 24 bits "model.DAE"
+<end of output>
+Test time =  21.07 sec
+----------------------------------------------------------
+Test Passed.
+"rendering-smoke" end time: Dec 23 21:19 -03
+"rendering-smoke" time elapsed: 00:00:21
+----------------------------------------------------------
+
+17/78 Testing: revive-no-summon
+17/78 Test: revive-no-summon
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--revive-no-summon"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"revive-no-summon" start time: Dec 23 21:19 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:19:06.846: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:19:06.846: Failed to load module "canberra-gtk-module"
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.848: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.848: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.848: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.848: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.849: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.849: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.851: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.851: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.851: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.851: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.851: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.852: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.852: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.852: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.852: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.852: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.854: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.854: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.854: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:24610): Gtk-WARNING **: 21:19:06.854: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP X11 compositor: false "models/Doom/Imp/idle.png"
+<end of output>
+Test time =   0.50 sec
+----------------------------------------------------------
+Test Passed.
+"revive-no-summon" end time: Dec 23 21:19 -03
+"revive-no-summon" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/78 Testing: rendering-material-policy
+18/78 Test: rendering-material-policy
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-rendering-smoke-tests" "--material-policy"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"rendering-material-policy" start time: Dec 23 21:19 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:19:07.345: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:19:07.345: Failed to load module "canberra-gtk-module"
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.347: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.347: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.347: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.347: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.348: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.348: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.350: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.350: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.350: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.350: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.350: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.350: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.350: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.351: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.351: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.351: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.352: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.353: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.353: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-rendering-smoke-tests:25069): Gtk-WARNING **: 21:19:07.353: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"rendering-material-policy" end time: Dec 23 21:19 -03
+"rendering-material-policy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/78 Testing: empty-catalog
+19/78 Test: empty-catalog
+Command: "/home/yohan/Projetos/DSP-shared/build-linux/dsp-desktop-tests" "--empty-catalog"
+Directory: /home/yohan/Projetos/DSP-shared/build-linux
+"empty-catalog" start time: Dec 23 21:19 -03
+Output:
+----------------------------------------------------------
+Gtk-Message: 21:19:07.458: Failed to load module "canberra-gtk-module"
+Gtk-Message: 21:19:07.458: Failed to load module "canberra-gtk-module"
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.460: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.460: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.460: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.460: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.461: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.461: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.462: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.462: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.463: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.463: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.463: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.463: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.463: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.463: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.464: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.464: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.465: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.465: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.466: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-desktop-tests:25192): Gtk-WARNING **: 21:19:07.466: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_STARTUP validating catalog "/tmp/DSP-desktop-tests-IcrJPJ/demons.json"
+DSP_STARTUP external arena definitions: 0
+DSP_STARTUP catalog validated in ms: 0
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP_STARTUP ready in ms: 12
+DSP_SHUTDOWN quit accepted
+DSP_SHUTDOWN quit timer fired
+DSP_SHUTDOWN arena released
+DSP_SHUTDOWN aboutToQuit save begin
+DSP_SHUTDOWN aboutToQuit save complete
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+<end of output>
+Test time =   0.23 sec
+----------------------------------------------------------
+Test Passed.
+"empty-catalog" end time: Dec 23 21:19 -03
+"empty-catalog" time elapsed: 00:00:00
+----------------------------------------------------------
+

@@ -1,0 +1,22 @@
+{
+  "id": "nightmare-banner",
+  "name": "Nightmare Banner",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-placeholder-replacements.png",
+    "rect": [
+      48,
+      24,
+      24,
+      24
+    ],
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "panic",
+    "target": "allies",
+    "turns": 2
+  }
+}

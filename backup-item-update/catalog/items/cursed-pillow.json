@@ -1,0 +1,16 @@
+{
+  "id": "cursed-pillow",
+  "name": "Cursed Pillow",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/kamidogu-final-v3/cursed-pillow.png",
+    "sizePx": 88
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "sleep",
+    "target": "self",
+    "turns": 3
+  }
+}

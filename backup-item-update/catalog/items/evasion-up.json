@@ -1,0 +1,15 @@
+{
+  "id": "evasion-up",
+  "name": "Evasion Up",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-originals/lightning.png",
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "evasion",
+    "stages": 1
+  }
+}

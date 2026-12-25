@@ -1,0 +1,18 @@
+{
+  "id": "accuracy-up",
+  "name": "Accuracy Up",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-v2/accuracy-up.png",
+    "sizePx": 80,
+    "frameCount": 4,
+    "frameWidth": 58,
+    "frameHeight": 38
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "accuracy",
+    "stages": 1
+  }
+}

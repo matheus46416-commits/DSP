@@ -1,0 +1,22 @@
+{
+  "id": "love-charm",
+  "name": "Love Charm",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-placeholder-replacements.png",
+    "rect": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "charm",
+    "target": "enemies",
+    "turns": 2
+  }
+}

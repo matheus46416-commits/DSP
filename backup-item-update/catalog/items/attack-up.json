@@ -1,0 +1,15 @@
+{
+  "id": "attack-up",
+  "name": "Attack Up",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-originals/sword.png",
+    "sizePx": 96
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "attack",
+    "stages": 2
+  }
+}

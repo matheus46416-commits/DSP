@@ -1,0 +1,21 @@
+{
+  "id": "grow",
+  "name": "Growth",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      40,
+      0,
+      32,
+      32
+    ],
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "scale",
+    "trigger": "contact",
+    "scale": 1.4,
+    "durationSeconds": 25
+  }
+}

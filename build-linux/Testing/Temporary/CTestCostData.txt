@@ -1,0 +1,130 @@
+shared-desktop-drag-stability 219 0
+core 176 0.300322
+animation-sampling 87 0.00264182
+controlled-start 71 0
+herobrine-audio-lifecycle 70 0
+herobrine-scenario-1 72 0
+herobrine-scenario-2 72 0
+herobrine-scenario-3 72 0
+herobrine-scenario-4 72 0
+interactions 90 0.000153015
+progression 124 0.140134
+rule-migration 90 0.000205253
+effect-dispatch 70 0
+critical-interactions 89 0.000108023
+module-boundaries 69 0
+persistence-restore 72 0
+rendering-smoke 70 0
+revive-no-summon 72 0
+rendering-material-policy 69 0
+empty-catalog 69 0
+roster-rendering 51 0
+summon-anatomy-regression 72 0
+summon-black-fade 70 0
+simulation-coordination 73 0
+simulation-policies 124 0.000592102
+stability-stress 87 0.00209563
+asset-integrity 90 0.00335805
+external-rules 87 0.000120565
+character-definitions 107 0.161756
+arena-catalog 90 0.000434017
+sprite-actions 87 0.000268785
+move-timing 90 0.000361188
+catalog-audit 102 0.02461
+nocturne-roster 102 0.000991339
+nocturne-visual-assets 88 0.00137854
+benchmark-report 87 0.00128555
+alpha-mask 82 0.0972338
+battle-presentation-level-center 77 0
+battle-presentation-facing 72 0
+battle-presentation-unlock-visible 72 0
+battle-presentation-unlock-layout 72 0
+battle-presentation-unlock-skip 72 0
+battle-formation-line 70 0
+battle-formation-crowded 71 0
+battle-boss-progression 79 0
+battle-boss-manual 70 0
+battle-boss-random 71 0
+battle-boss-next-locked 71 0
+battle-arena-fade 73 0
+battle-arena-fade-stop 73 0
+battle-report-timeout-sync 72 0
+battle-report-click-sync 72 0
+shared-desktop-hit-testing 89 0.000134059
+shared-desktop-frame-coherence 89 0.000138883
+shared-desktop-facing 89 0.000134191
+carry-attachment-regression 86 0.000840698
+item-catalog-and-pickup 95 0.000413901
+attack-effects 96 0.0621082
+status-vfx 88 0.00209964
+nocturne-routes 88 0.00918277
+encounter-vfx 87 0.00488796
+herobrine-visibility-recovery 87 0
+native-herobrine-vision 116 0
+native-vision-detector-self-test 81 0.0010545
+native-item-vision 71 0
+nocturne-phase6-policies 66 0.00305575
+nocturne-skill-contract 95 0.18275
+nocturne-boss-appearances 72 7.8222e-05
+nocturne-crossover-contract 62 0.277518
+nocturne-encounter-group-policy 54 0.00142279
+nocturne-compendium-revival-contract 64 0.272332
+nocturne-non-weight-policy 57 0.303394
+nocturne-boss-ai-fallback 63 0.275639
+nocturne-campaign-balance 50 0.355425
+battle-campaign-protagonist 47 0
+catalog-removals 44 0.391951
+nocturne-campaign-stages 45 0.386872
+nocturne-crossover-profiles 35 0.500297
+nocturne-boss-catalog 66 0.264621
+campaign-starter-headless 25 0.691209
+battle-lightning-contact 6 0
+common-enemy-compendium 3 0
+campaign-summon-contract 6 0
+campaign-route-to-kagutsuchi 0 0
+campaign-checkpoint-recovery 14 2.46281
+campaign-route-to-kagutsuchi-seed-2 0 0
+campaign-route-to-kagutsuchi-seed-3 0 0
+---
+controlled-start
+herobrine-audio-lifecycle
+herobrine-scenario-1
+herobrine-scenario-2
+herobrine-scenario-3
+herobrine-scenario-4
+effect-dispatch
+module-boundaries
+persistence-restore
+rendering-smoke
+battle-lightning-contact
+revive-no-summon
+rendering-material-policy
+empty-catalog
+summon-anatomy-regression
+summon-black-fade
+simulation-coordination
+battle-presentation-level-center
+battle-presentation-facing
+battle-presentation-unlock-visible
+battle-presentation-unlock-layout
+battle-presentation-unlock-skip
+battle-formation-line
+battle-formation-crowded
+battle-boss-progression
+battle-boss-manual
+battle-boss-random
+battle-boss-next-locked
+battle-arena-fade
+battle-arena-fade-stop
+battle-report-timeout-sync
+battle-report-click-sync
+battle-campaign-protagonist
+common-enemy-compendium
+campaign-summon-contract
+campaign-route-to-kagutsuchi
+campaign-route-to-kagutsuchi-seed-2
+campaign-route-to-kagutsuchi-seed-3
+herobrine-visibility-recovery
+native-herobrine-vision
+shared-desktop-drag-stability
+native-item-vision

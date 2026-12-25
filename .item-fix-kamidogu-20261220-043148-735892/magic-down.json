@@ -1,0 +1,15 @@
+{
+  "id": "magic-down",
+  "name": "Magic Down",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/kamidogu-native/magic-down.png",
+    "sizePx": 88
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "magic",
+    "stages": -1
+  }
+}

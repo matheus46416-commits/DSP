@@ -1,0 +1,217 @@
+=== JSON ===
+{
+  "id": "attack-up",
+  "name": "Attack Up",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-originals/sword.png",
+    "sizePx": 96
+  },
+  "effect": {
+    "kind": "stage",
+    "trigger": "nextBattle",
+    "stat": "attack",
+    "stages": 2
+  }
+}
+=== IMAGENS ===
+total 212K
+-rw-r--r-- 1 yohan yohan  48K 20 dez 03:26 heart.png
+-rw-r--r-- 1 yohan yohan  84K 20 dez 03:26 ice.png
+-rw-r--r-- 1 yohan yohan  25K 20 dez 03:26 lightning.png
+-rw-r--r-- 1 yohan yohan 4,9K 20 dez 03:26 soul-sphere.png
+-rw-r--r-- 1 yohan yohan  42K 20 dez 03:26 sword.png
+assets/pickups/restored-originals/heart.png:       PNG image data, 200 x 170, 8-bit/color RGBA, non-interlaced
+assets/pickups/restored-originals/ice.png:         PNG image data, 250 x 252, 8-bit/color RGBA, non-interlaced
+assets/pickups/restored-originals/lightning.png:   PNG image data, 150 x 207, 8-bit/color RGBA, non-interlaced
+assets/pickups/restored-originals/soul-sphere.png: PNG image data, 51 x 39, 8-bit/color RGBA, non-interlaced
+assets/pickups/restored-originals/sword.png:       PNG image data, 230 x 230, 8-bit/color RGBA, non-interlaced
+=== VALIDADOR ===
+tests/item_vision_tests.cpp-217-        require(runDirectory.isValid(),"Create isolated run directory");
+tests/item_vision_tests.cpp-218-        runDirectory.setAutoRemove(false);
+tests/item_vision_tests.cpp-219-        const QDir output(runDirectory.path());
+tests/item_vision_tests.cpp-220-        std::cout << "Native item audit artifacts: " << qPrintable(output.path()) << std::endl;
+tests/item_vision_tests.cpp-221-
+tests/item_vision_tests.cpp-222-        QTemporaryDir data;
+tests/item_vision_tests.cpp-223-        require(data.isValid(),"Create isolated DSP data directory");
+tests/item_vision_tests.cpp-224-        qputenv("DSP_DATA_DIR",data.path().toUtf8());
+tests/item_vision_tests.cpp-225-        qputenv("DSP_BENCHMARK_CONTROLLED","1");
+tests/item_vision_tests.cpp-226-        qputenv("DSP_ITEMS_DISABLED","1");
+tests/item_vision_tests.cpp-227-        Service service;
+tests/item_vision_tests.cpp-228-        QString error;
+tests/item_vision_tests.cpp-229-        const bool started = service.start(&error);
+tests/item_vision_tests.cpp-230-        require(started,"Start production DSP: "+error);
+tests/item_vision_tests.cpp-231-        for (auto *timer : service.findChildren<QTimer *>(QString(),Qt::FindDirectChildrenOnly)) timer->stop();
+tests/item_vision_tests.cpp-232-        require(service.manager.instances.isEmpty(),"Controlled session must start empty");
+tests/item_vision_tests.cpp-233-        service.config.values["allowDesktopActions"] = false;
+tests/item_vision_tests.cpp-234-        service.config.values["wander"] = false;
+tests/item_vision_tests.cpp-235-        const QString root = catalogRoot();
+tests/item_vision_tests.cpp-236-        const auto invalid = service.itemCatalog.load(root);
+tests/item_vision_tests.cpp:237:        require(invalid.isEmpty(),"Invalid item definitions: "+invalid.join(", "));
+tests/item_vision_tests.cpp-238-        const auto ids = service.itemCatalog.ids();
+tests/item_vision_tests.cpp-239-        require(!ids.isEmpty(),"Production item catalog is empty");
+tests/item_vision_tests.cpp-240-
+tests/item_vision_tests.cpp-241-        // A plain backdrop reveals the actual raster and alpha edges without
+tests/item_vision_tests.cpp-242-        // editing assets, hiding dock windows, or changing system settings.
+tests/item_vision_tests.cpp-243-        QWidget backdrop(nullptr,Qt::Window|Qt::FramelessWindowHint|Qt::WindowDoesNotAcceptFocus);
+tests/item_vision_tests.cpp-244-        backdrop.setAttribute(Qt::WA_ShowWithoutActivating);
+tests/item_vision_tests.cpp-245-        backdrop.setStyleSheet("background-color: #242424");
+tests/item_vision_tests.cpp-246-        backdrop.setGeometry(monitor);
+tests/item_vision_tests.cpp-247-        backdrop.show();
+tests/item_vision_tests.cpp-248-        backdrop.raise();
+tests/item_vision_tests.cpp-249-        waitForEvents(500);
+tests/item_vision_tests.cpp-250-        QImage baseline = nativeScreenshot(*screen);
+tests/item_vision_tests.cpp-251-        saveImage(baseline,output,"00-background.png");
+tests/item_vision_tests.cpp-252-        require(neutralBackdrop(baseline),"Native desktop is obstructed or asleep; see 00-background.png");
+tests/item_vision_tests.cpp-253-
+tests/item_vision_tests.cpp-254-        QJsonArray results, errors;
+tests/item_vision_tests.cpp-255-        QList<Preview> previews;
+tests/item_vision_tests.cpp-256-        int failures = 0;
+tests/item_vision_tests.cpp-257-        QMap<QString,QList<QImage>> references;
+=== ALTERAÇÕES ===
+diff --git a/catalog/items/attack-up.json b/catalog/items/attack-up.json
+index 8aa239a..9685311 100644
+--- a/catalog/items/attack-up.json
++++ b/catalog/items/attack-up.json
+@@ -3,13 +3,7 @@
+   "name": "Attack Up",
+   "visual": {
+     "type": "image",
+-    "path": "assets/pickups/item-sprites-atlas.png",
+-    "rect": [
+-      0,
+-      0,
+-      29,
+-      32
+-    ],
++    "path": "assets/pickups/restored-originals/sword.png",
+     "sizePx": 96
+   },
+   "effect": {
+diff --git a/catalog/items/battle.json b/catalog/items/battle.json
+index 1215d29..8ac9e5c 100644
+--- a/catalog/items/battle.json
++++ b/catalog/items/battle.json
+@@ -3,13 +3,7 @@
+   "name": "Instant Battle",
+   "visual": {
+     "type": "image",
+-    "path": "assets/pickups/item-placeholder-replacements.png",
+-    "rect": [
+-      24,
+-      0,
+-      24,
+-      24
+-    ],
++    "path": "assets/pickups/restored-originals/sword.png",
+     "sizePx": 96
+   },
+   "effect": {
+diff --git a/catalog/items/evasion-up.json b/catalog/items/evasion-up.json
+index ea4d089..dfdcc34 100644
+--- a/catalog/items/evasion-up.json
++++ b/catalog/items/evasion-up.json
+@@ -3,13 +3,7 @@
+   "name": "Evasion Up",
+   "visual": {
+     "type": "image",
+-    "path": "assets/pickups/item-placeholder-replacements.png",
+-    "rect": [
+-      0,
+-      24,
+-      24,
+-      24
+-    ],
++    "path": "assets/pickups/restored-originals/lightning.png",
+     "sizePx": 80
+   },
+   "effect": {
+diff --git a/catalog/items/frozen-clock.json b/catalog/items/frozen-clock.json
+index 0e990df..df1c11c 100644
+--- a/catalog/items/frozen-clock.json
++++ b/catalog/items/frozen-clock.json
+@@ -3,13 +3,7 @@
+   "name": "Frozen Clock",
+   "visual": {
+     "type": "image",
+-    "path": "assets/pickups/item-sprites-atlas.png",
+-    "rect": [
+-      80,
+-      0,
+-      31,
+-      32
+-    ],
++    "path": "assets/pickups/restored-originals/ice.png",
+     "sizePx": 80
+   },
+   "effect": {
+diff --git a/catalog/items/love-charm.json b/catalog/items/love-charm.json
+index 55b2b5a..01f44d5 100644
+--- a/catalog/items/love-charm.json
++++ b/catalog/items/love-charm.json
+@@ -3,13 +3,7 @@
+   "name": "Love Charm",
+   "visual": {
+     "type": "image",
+-    "path": "assets/pickups/item-placeholder-replacements.png",
+-    "rect": [
+-      24,
+-      24,
+-      24,
+-      24
+-    ],
++    "path": "assets/pickups/restored-originals/heart.png",
+     "sizePx": 80
+   },
+   "effect": {
+diff --git a/catalog/items/red-square.json b/catalog/items/red-square.json
+index 2147e74..f3c8c86 100644
+--- a/catalog/items/red-square.json
++++ b/catalog/items/red-square.json
+@@ -3,13 +3,7 @@
+   "name": "Heart Fragment",
+   "visual": {
+     "type": "image",
+-    "path": "assets/pickups/item-sprites-atlas.png",
+-    "rect": [
+-      160,
+-      0,
+-      32,
+-      28
+-    ],
++    "path": "assets/pickups/restored-originals/heart.png",
+     "sizePx": 80
+   },
+   "effect": {
+diff --git a/catalog/items/sp.json b/catalog/items/sp.json
+index 68d141c..6c80182 100644
+--- a/catalog/items/sp.json
++++ b/catalog/items/sp.json
+@@ -3,7 +3,7 @@
+   "name": "SP Recovery",
+   "visual": {
+     "type": "image",
+-    "path": "assets/pickups/doom2-soul-sphere.png",
++    "path": "assets/pickups/restored-originals/soul-sphere.png",
+     "sizePx": 80
+   },
+   "effect": {
+diff --git a/catalog/items/thunder-seal.json b/catalog/items/thunder-seal.json
+index 29c6d2c..9dc8ad1 100644
+--- a/catalog/items/thunder-seal.json
++++ b/catalog/items/thunder-seal.json
+@@ -3,13 +3,7 @@
+   "name": "Thunder Seal",
+   "visual": {
+     "type": "image",
+-    "path": "assets/pickups/item-sprites-atlas.png",
+-    "rect": [
+-      120,
+-      0,
+-      23,
+-      32
+-    ],
++    "path": "assets/pickups/restored-originals/lightning.png",
+     "sizePx": 96
+   },
+   "effect": {

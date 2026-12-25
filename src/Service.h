@@ -48,6 +48,10 @@ class Service : public QObject {
     ConfigurationManager config;
     DemonManager manager;
     TeamBattleController battle;
+    // Player-owned demons dismissed from the active desktop roster retain
+    // their session progress here. They are checkpointed separately and do
+    // not consume an active summon slot.
+    QMap<QString, DemonInstance> exorcisedPlayerInstances;
     QLocalServer server;
     QLockFile lock;
     QMap<QString, OverlayWidget *> windows;
@@ -84,7 +88,7 @@ class Service : public QObject {
     QString protagonistInstanceId() const;
     bool initializeCampaign(QString *error = nullptr);
     bool ensureStarterPixie(QString *error = nullptr);
-    void captureCampaignCheckpoint(const QString &boss);
+    bool captureCampaignCheckpoint(const QString &boss, QString *error = nullptr);
     bool restoreCampaignCheckpoint(QString *error = nullptr);
     bool protagonistWasDefeated() const;
     // A single encounter lifecycle is used by natural and test encounters.
@@ -190,7 +194,6 @@ class Service : public QObject {
     friend struct SimulationCoordinationTestAccess;
     friend struct HerobrineScenarioTestAccess;
     friend struct ItemVisionTestAccess;
-    void applyDesktopIllusion();
     void dispatchInteractionEffect(const EffectRequest &, const InteractionContext &, qint64,
                                    const std::function<void(const QString &)> &);
     void configureInteractions();

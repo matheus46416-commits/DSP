@@ -1,0 +1,16 @@
+{
+  "id": "panic-mask",
+  "name": "Panic Mask",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/kamidogu-final-v3/panic-mask.png",
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "panic",
+    "target": "enemies",
+    "turns": 2
+  }
+}

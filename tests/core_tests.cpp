@@ -1362,21 +1362,53 @@ int main(int argc, char **argv) {
     DemonManager lossManager(c);
     const auto fallenWinner = lossManager.summon("Slime", {});
     const auto enemyWinner = lossManager.summon("Slime", {});
+    lossManager.instances[enemyWinner].playerOwned = false;
     TeamBattleController lossBattle(lossManager, c, [](quint32) { return 0u; });
     check(lossBattle.start({fallenWinner}, {enemyWinner}, &e), "defeat XP fixture starts");
     // This fixture marks an existing combatant defeated directly, so the
     // controller has no recorded defeated enemy from which to derive a reward.
     const int expectedWinnerXp = simulation::battleExperienceReward(0, 0, 0, false);
-    auto expectedWinnerState = lossManager.instances.value(enemyWinner);
-    expectedWinnerState.gainExperience(*c.find("Slime"), expectedWinnerXp);
+    const auto enemyOriginal = lossManager.instances.value(enemyWinner);
     lossManager.instances[fallenWinner].stats.hp = 0;
     lossBattle.step();
     check(lossBattle.result() == "Time B venceu" && lossManager.instances[fallenWinner].experience == 0 &&
               lossManager.instances[fallenWinner].levelsGained == 0 &&
-              lossManager.instances[enemyWinner].experience == expectedWinnerState.experience &&
-              lossManager.instances[enemyWinner].levelsGained == expectedWinnerState.levelsGained &&
-              lossManager.instances[enemyWinner].stats.level == expectedWinnerState.stats.level,
-          "defeat awards only the winning survivors");
+              lossManager.instances[enemyWinner].experience == enemyOriginal.experience &&
+              lossManager.instances[enemyWinner].levelsGained == enemyOriginal.levelsGained &&
+              lossManager.instances[enemyWinner].stats.level == enemyOriginal.stats.level &&
+              lossManager.instances[enemyWinner].stats.attack == enemyOriginal.stats.attack &&
+              lossManager.instances[enemyWinner].stats.magic == enemyOriginal.stats.magic &&
+              lossManager.instances[enemyWinner].stats.defense == enemyOriginal.stats.defense &&
+              lossManager.instances[enemyWinner].stats.speed == enemyOriginal.stats.speed &&
+              lossManager.instances[enemyWinner].stats.luck == enemyOriginal.stats.luck,
+          "defeat does not grant the enemy team XP, levels, or permanent stat growth");
+    check(expectedWinnerXp > 0, "enemy-victory fixture exercises a nonzero hypothetical reward");
+    DemonManager enemyNoGrowthManager(c);
+    const auto playerWinner = enemyNoGrowthManager.summon("Slime", {});
+    const auto enemyLoser = enemyNoGrowthManager.summon("Slime", {});
+    enemyNoGrowthManager.instances[playerWinner].tactic = "manual";
+    enemyNoGrowthManager.instances[enemyLoser].playerOwned = false;
+    enemyNoGrowthManager.instances[enemyLoser].stats.hp = 1;
+    const auto enemyLoserBefore = enemyNoGrowthManager.instances.value(enemyLoser);
+    TeamBattleController enemyNoGrowthBattle(enemyNoGrowthManager, c, [](quint32) { return 0u; });
+    check(enemyNoGrowthBattle.start({playerWinner}, {enemyLoser}, &e),
+          "player-victory enemy-growth fixture starts");
+    enemyNoGrowthManager.instances[enemyLoser].stats.hp = 0;
+    enemyNoGrowthBattle.step();
+    const auto enemyLoserAfter = enemyNoGrowthManager.instances.value(enemyLoser);
+    check(enemyNoGrowthBattle.result() == "Time A venceu",
+          "player-victory fixture ends with the player team as winner");
+    check(enemyLoserAfter.experience == enemyLoserBefore.experience &&
+          enemyLoserAfter.levelsGained == enemyLoserBefore.levelsGained &&
+          enemyLoserAfter.stats.level == enemyLoserBefore.stats.level &&
+          enemyLoserAfter.stats.attack == enemyLoserBefore.stats.attack &&
+          enemyLoserAfter.stats.magic == enemyLoserBefore.stats.magic &&
+          enemyLoserAfter.stats.defense == enemyLoserBefore.stats.defense &&
+          enemyLoserAfter.stats.speed == enemyLoserBefore.stats.speed &&
+          enemyLoserAfter.stats.luck == enemyLoserBefore.stats.luck,
+          "a losing enemy also retains fixed level, XP, and permanent attributes");
+    check(enemyNoGrowthManager.instances.value(playerWinner).experience > 0,
+          "player-owned winner receives the actual battle XP reward");
     // Keep the 400-turn draw deterministic without using a removed character:
     // these inert units have no skills and cannot damage one another.
     QTemporaryDir drawFixtureDir;

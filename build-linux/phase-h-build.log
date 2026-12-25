@@ -1,0 +1,143 @@
+[1/131] Automatic MOC and UIC for target dsp-core
+[2/130] Building CXX object CMakeFiles/dsp-nocturne-boss-appearance-tests.dir/tests/nocturne_boss_appearance_tests.cpp.o
+[3/130] Linking CXX executable dsp-nocturne-boss-appearance-tests
+[4/130] Building CXX object CMakeFiles/dsp-core.dir/src/SimulationPolicies.cpp.o
+[5/130] Building CXX object CMakeFiles/dsp-core.dir/src/Core.cpp.o
+[6/130] Linking CXX static library libdsp-core.a
+[7/130] Automatic MOC and UIC for target dsp-effect-dispatch-tests
+[8/129] Automatic MOC and UIC for target dsp-module-boundary-tests
+[9/128] Automatic MOC and UIC for target jack-frost-shimeji
+[10/127] Automatic MOC and UIC for target dsp-persistence-restore-tests
+[11/126] Automatic MOC and UIC for target dsp-simulation-coordination-tests
+[12/125] Automatic MOC and UIC for target dsp-item-vision-tests
+[13/124] Automatic MOC and UIC for target dsp-nocturne-boss-catalog-tests
+[14/123] Automatic MOC and UIC for target dsp-desktop-tests
+[15/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/main.cpp.o
+[16/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/ServiceSimulation.cpp.o
+[17/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/ServiceCombat.cpp.o
+[18/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/ServiceMovement.cpp.o
+[19/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/ServiceItems.cpp.o
+[20/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/ServicePersistence.cpp.o
+[21/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/EffectDispatcher.cpp.o
+[22/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/ServiceBattlePresentation.cpp.o
+[23/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/src/ServiceCombat.cpp.o
+[24/122] Building CXX object CMakeFiles/jack-frost-shimeji.dir/src/Service.cpp.o
+[25/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/tests/desktop_tests.cpp.o
+[26/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/src/ServiceSimulation.cpp.o
+[27/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/src/ServiceMovement.cpp.o
+[28/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/src/ServiceItems.cpp.o
+[29/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/src/ServicePersistence.cpp.o
+[30/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/src/EffectDispatcher.cpp.o
+[31/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/tests/effect_dispatch_tests.cpp.o
+[32/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/src/ServiceBattlePresentation.cpp.o
+[33/122] Building CXX object CMakeFiles/dsp-desktop-tests.dir/src/Service.cpp.o
+[34/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/src/ServiceSimulation.cpp.o
+[35/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/src/ServiceCombat.cpp.o
+[36/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/src/ServiceMovement.cpp.o
+[37/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/src/ServiceItems.cpp.o
+[38/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/src/ServicePersistence.cpp.o
+[39/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/src/EffectDispatcher.cpp.o
+[40/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/src/ServiceBattlePresentation.cpp.o
+[41/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/tests/module_boundary_tests.cpp.o
+[42/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/src/ServiceSimulation.cpp.o
+[43/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/src/ServiceCombat.cpp.o
+[44/122] Building CXX object CMakeFiles/dsp-effect-dispatch-tests.dir/src/Service.cpp.o
+[45/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/src/ServiceItems.cpp.o
+[46/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/src/ServiceMovement.cpp.o
+[47/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/src/ServicePersistence.cpp.o
+[48/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/src/ServiceBattlePresentation.cpp.o
+[49/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/tests/persistence_restore_tests.cpp.o
+[50/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/src/EffectDispatcher.cpp.o
+[51/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/src/ServiceSimulation.cpp.o
+[52/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/src/ServiceCombat.cpp.o
+[53/122] Building CXX object CMakeFiles/dsp-module-boundary-tests.dir/src/Service.cpp.o
+[54/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/src/ServiceItems.cpp.o
+[55/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/src/ServiceMovement.cpp.o
+[56/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/src/ServicePersistence.cpp.o
+[57/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/src/EffectDispatcher.cpp.o
+[58/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/src/ServiceBattlePresentation.cpp.o
+[59/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/tests/simulation_coordination_tests.cpp.o
+[60/122] Building CXX object CMakeFiles/dsp-rendering-smoke-tests.dir/tests/rendering_smoke_tests.cpp.o
+[61/122] Building CXX object CMakeFiles/dsp-persistence-restore-tests.dir/src/Service.cpp.o
+[62/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/src/ServiceSimulation.cpp.o
+[63/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/src/ServiceCombat.cpp.o
+[64/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/src/ServiceMovement.cpp.o
+[65/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/src/ServiceItems.cpp.o
+[66/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/src/ServicePersistence.cpp.o
+[67/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/src/EffectDispatcher.cpp.o
+[68/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/src/ServiceBattlePresentation.cpp.o
+[69/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/tests/item_vision_tests.cpp.o
+[70/122] Building CXX object CMakeFiles/dsp-simulation-coordination-tests.dir/src/Service.cpp.o
+[71/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/src/ServiceSimulation.cpp.o
+[72/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/src/ServiceCombat.cpp.o
+[73/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/src/ServiceItems.cpp.o
+[74/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/src/ServiceMovement.cpp.o
+[75/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/src/ServicePersistence.cpp.o
+[76/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/src/EffectDispatcher.cpp.o
+[77/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/src/ServiceBattlePresentation.cpp.o
+[78/122] Building CXX object CMakeFiles/dsp-progression-tests.dir/tests/progression_tests.cpp.o
+[79/122] Building CXX object CMakeFiles/dsp-simulation-policy-tests.dir/tests/simulation_policy_tests.cpp.o
+[80/122] Building CXX object CMakeFiles/dsp-nocturne-campaign-stage-tests.dir/tests/nocturne_campaign_stage_tests.cpp.o
+[81/122] Building CXX object CMakeFiles/dsp-item-vision-tests.dir/src/Service.cpp.o
+[82/122] Building CXX object CMakeFiles/dsp-nocturne-crossover-profile-tests.dir/tests/nocturne_crossover_profile_tests.cpp.o
+[83/122] Building CXX object CMakeFiles/dsp-core-tests.dir/tests/core_tests.cpp.o
+/home/yohan/Projetos/DSP-shared/tests/core_tests.cpp: In function ‘int main(int, char**)’:
+/home/yohan/Projetos/DSP-shared/tests/core_tests.cpp:302:17: warning: ignoring return value of ‘virtual bool QFile::open(QIODeviceBase::OpenMode)’, declared with attribute ‘nodiscard’ [-Wunused-result]
+  302 |     corrupt.open(QIODevice::WriteOnly);
+      |     ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/qt6/QtCore/QFile:1,
+                 from /home/yohan/Projetos/DSP-shared/tests/core_tests.cpp:5:
+/usr/include/qt6/QtCore/qfile.h:271:32: note: declared here
+  271 |     QFILE_MAYBE_NODISCARD bool open(OpenMode flags) override;
+      |                                ^~~~
+/home/yohan/Projetos/DSP-shared/tests/core_tests.cpp:319:16: warning: ignoring return value of ‘virtual bool QFile::open(QIODeviceBase::OpenMode)’, declared with attribute ‘nodiscard’ [-Wunused-result]
+  319 |     legacy.open(QIODevice::WriteOnly);
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+/usr/include/qt6/QtCore/qfile.h:271:32: note: declared here
+  271 |     QFILE_MAYBE_NODISCARD bool open(OpenMode flags) override;
+      |                                ^~~~
+/home/yohan/Projetos/DSP-shared/tests/core_tests.cpp:328:16: warning: ignoring return value of ‘virtual bool QFile::open(QIODeviceBase::OpenMode)’, declared with attribute ‘nodiscard’ [-Wunused-result]
+  328 |     legacy.open(QIODevice::ReadOnly);
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/usr/include/qt6/QtCore/qfile.h:271:32: note: declared here
+  271 |     QFILE_MAYBE_NODISCARD bool open(OpenMode flags) override;
+      |                                ^~~~
+[84/122] Building CXX object CMakeFiles/dsp-nocturne-encounter-group-policy-tests.dir/tests/nocturne_encounter_group_policy_tests.cpp.o
+[85/122] Building CXX object CMakeFiles/dsp-nocturne-compendium-revival-tests.dir/tests/nocturne_compendium_revival_contract_tests.cpp.o
+[86/122] Building CXX object CMakeFiles/dsp-nocturne-non-weight-policy-tests.dir/tests/nocturne_non_weight_policy_tests.cpp.o
+[87/122] Building CXX object CMakeFiles/dsp-nocturne-boss-ai-fallback-tests.dir/tests/nocturne_boss_ai_fallback_tests.cpp.o
+[88/122] Building CXX object CMakeFiles/dsp-nocturne-campaign-balance-tests.dir/tests/nocturne_campaign_balance_tests.cpp.o
+[89/122] Building CXX object CMakeFiles/dsp-nocturne-phase6-policy-tests.dir/tests/nocturne_phase6_policy_tests.cpp.o
+[90/122] Building CXX object CMakeFiles/dsp-nocturne-crossover-contract-tests.dir/tests/nocturne_crossover_contract_tests.cpp.o
+[91/122] Building CXX object CMakeFiles/dsp-stability-stress-tests.dir/tests/stability_stress_tests.cpp.o
+[92/122] Building CXX object CMakeFiles/dsp-nocturne-skill-contract-tests.dir/tests/nocturne_skill_contract_tests.cpp.o
+[93/122] Building CXX object CMakeFiles/dsp-catalog-removal-tests.dir/tests/catalog_removal_tests.cpp.o
+[94/122] Building CXX object CMakeFiles/dsp-character-definition-tests.dir/tests/character_definition_tests.cpp.o
+[95/122] Linking CXX executable DSP
+[96/122] Linking CXX executable dsp-core-tests
+[97/122] Linking CXX executable dsp-progression-tests
+[98/122] Linking CXX executable dsp-desktop-tests
+[99/122] Linking CXX executable dsp-effect-dispatch-tests
+[100/122] Linking CXX executable dsp-module-boundary-tests
+[101/122] Linking CXX executable dsp-rendering-smoke-tests
+[102/122] Linking CXX executable dsp-persistence-restore-tests
+[103/122] Linking CXX executable dsp-simulation-policy-tests
+[104/122] Linking CXX executable dsp-nocturne-campaign-stage-tests
+[105/122] Linking CXX executable dsp-simulation-coordination-tests
+[106/122] Linking CXX executable dsp-nocturne-crossover-profile-tests
+[107/122] Linking CXX executable dsp-nocturne-encounter-group-policy-tests
+[108/122] Building CXX object CMakeFiles/dsp-move-timing-tests.dir/tests/move_timing_tests.cpp.o
+[109/122] Linking CXX executable dsp-nocturne-compendium-revival-tests
+[110/122] Linking CXX executable dsp-nocturne-non-weight-policy-tests
+[111/122] Linking CXX executable dsp-nocturne-boss-ai-fallback-tests
+[112/122] Linking CXX executable dsp-nocturne-campaign-balance-tests
+[113/122] Linking CXX executable dsp-nocturne-phase6-policy-tests
+[114/122] Linking CXX executable dsp-nocturne-skill-contract-tests
+[115/122] Linking CXX executable dsp-nocturne-crossover-contract-tests
+[116/122] Linking CXX executable dsp-stability-stress-tests
+[117/122] Linking CXX executable dsp-character-definition-tests
+[118/122] Linking CXX executable dsp-catalog-removal-tests
+[119/122] Linking CXX executable dsp-move-timing-tests
+[120/122] Linking CXX executable dsp-item-vision-tests
+[121/122] Building CXX object CMakeFiles/dsp-nocturne-boss-catalog-tests.dir/tests/nocturne_boss_catalog_tests.cpp.o
+[122/122] Linking CXX executable dsp-nocturne-boss-catalog-tests

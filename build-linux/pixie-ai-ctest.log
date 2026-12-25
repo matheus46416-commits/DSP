@@ -1,0 +1,575 @@
+Test project /home/yohan/Projetos/DSP-shared/build-linux
+      Start  1: core
+ 1/79 Test  #1: core ...................................   Passed   52.41 sec
+      Start  2: animation-sampling
+ 2/79 Test  #2: animation-sampling .....................   Passed    0.23 sec
+      Start  3: controlled-start
+ 3/79 Test  #3: controlled-start .......................   Passed   17.77 sec
+      Start  4: herobrine-audio-lifecycle
+ 4/79 Test  #4: herobrine-audio-lifecycle ..............   Passed    3.16 sec
+      Start  5: herobrine-scenario-1
+ 5/79 Test  #5: herobrine-scenario-1 ...................   Passed   24.66 sec
+      Start  6: herobrine-scenario-2
+ 6/79 Test  #6: herobrine-scenario-2 ...................   Passed   24.65 sec
+      Start  7: herobrine-scenario-3
+ 7/79 Test  #7: herobrine-scenario-3 ...................   Passed   24.56 sec
+      Start  8: herobrine-scenario-4
+ 8/79 Test  #8: herobrine-scenario-4 ...................   Passed   25.29 sec
+      Start  9: interactions
+ 9/79 Test  #9: interactions ...........................   Passed    0.01 sec
+      Start 10: progression
+10/79 Test #10: progression ............................   Passed   17.39 sec
+      Start 11: rule-migration
+11/79 Test #11: rule-migration .........................   Passed    0.02 sec
+      Start 12: effect-dispatch
+12/79 Test #12: effect-dispatch ........................   Passed    0.17 sec
+      Start 13: critical-interactions
+13/79 Test #13: critical-interactions ..................   Passed    0.01 sec
+      Start 14: module-boundaries
+14/79 Test #14: module-boundaries ......................   Passed    0.19 sec
+      Start 15: persistence-restore
+15/79 Test #15: persistence-restore ....................   Passed    0.19 sec
+      Start 16: rendering-smoke
+16/79 Test #16: rendering-smoke ........................   Passed   21.50 sec
+      Start 17: revive-no-summon
+17/79 Test #17: revive-no-summon .......................   Passed    0.29 sec
+      Start 18: rendering-material-policy
+18/79 Test #18: rendering-material-policy ..............   Passed    0.11 sec
+      Start 19: empty-catalog
+19/79 Test #19: empty-catalog ..........................   Passed    0.23 sec
+      Start 20: summon-anatomy-regression
+20/79 Test #20: summon-anatomy-regression ..............   Passed   19.11 sec
+      Start 21: summon-black-fade
+21/79 Test #21: summon-black-fade ......................   Passed    0.42 sec
+      Start 22: simulation-coordination
+22/79 Test #22: simulation-coordination ................   Passed    0.19 sec
+      Start 23: simulation-policies
+23/79 Test #23: simulation-policies ....................   Passed    0.07 sec
+      Start 24: nocturne-campaign-stages
+24/79 Test #24: nocturne-campaign-stages ...............   Passed   17.30 sec
+      Start 25: nocturne-crossover-profiles
+25/79 Test #25: nocturne-crossover-profiles ............   Passed   17.30 sec
+      Start 26: nocturne-encounter-group-policy
+26/79 Test #26: nocturne-encounter-group-policy ........   Passed    0.07 sec
+      Start 27: nocturne-compendium-revival-contract
+27/79 Test #27: nocturne-compendium-revival-contract ...   Passed   17.35 sec
+      Start 28: nocturne-non-weight-policy
+28/79 Test #28: nocturne-non-weight-policy .............   Passed   17.38 sec
+      Start 29: nocturne-boss-ai-fallback
+29/79 Test #29: nocturne-boss-ai-fallback ..............   Passed   17.30 sec
+      Start 30: nocturne-campaign-balance
+30/79 Test #30: nocturne-campaign-balance ..............   Passed   17.83 sec
+      Start 31: nocturne-phase6-policies
+31/79 Test #31: nocturne-phase6-policies ...............   Passed    0.20 sec
+      Start 32: nocturne-skill-contract
+32/79 Test #32: nocturne-skill-contract ................   Passed   17.38 sec
+      Start 33: nocturne-boss-appearances
+33/79 Test #33: nocturne-boss-appearances ..............   Passed    0.01 sec
+      Start 34: nocturne-boss-catalog
+34/79 Test #34: nocturne-boss-catalog ..................   Passed   17.35 sec
+      Start 35: nocturne-crossover-contract
+35/79 Test #35: nocturne-crossover-contract ............   Passed   17.25 sec
+      Start 36: stability-stress
+36/79 Test #36: stability-stress .......................   Passed    0.18 sec
+      Start 37: asset-integrity
+37/79 Test #37: asset-integrity ........................   Passed    0.24 sec
+      Start 38: external-rules
+38/79 Test #38: external-rules .........................   Passed    0.01 sec
+      Start 39: character-definitions
+39/79 Test #39: character-definitions ..................   Passed   17.26 sec
+      Start 40: catalog-removals
+40/79 Test #40: catalog-removals .......................   Passed   17.23 sec
+      Start 41: arena-catalog
+41/79 Test #41: arena-catalog ..........................   Passed    0.04 sec
+      Start 42: sprite-actions
+42/79 Test #42: sprite-actions .........................   Passed    0.02 sec
+      Start 43: move-timing
+43/79 Test #43: move-timing ............................   Passed    0.03 sec
+      Start 44: catalog-audit
+44/79 Test #44: catalog-audit ..........................   Passed    2.48 sec
+      Start 45: nocturne-roster
+45/79 Test #45: nocturne-roster ........................   Passed    0.09 sec
+      Start 46: nocturne-visual-assets
+46/79 Test #46: nocturne-visual-assets .................   Passed    0.12 sec
+      Start 47: benchmark-report
+47/79 Test #47: benchmark-report .......................   Passed    0.10 sec
+      Start 48: alpha-mask
+48/79 Test #48: alpha-mask .............................   Passed    7.89 sec
+      Start 49: battle-presentation-level-center
+49/79 Test #49: battle-presentation-level-center .......   Passed    2.03 sec
+      Start 50: battle-presentation-facing
+50/79 Test #50: battle-presentation-facing .............   Passed   13.31 sec
+      Start 51: battle-presentation-unlock-visible
+51/79 Test #51: battle-presentation-unlock-visible .....   Passed    1.78 sec
+      Start 52: battle-presentation-unlock-layout
+52/79 Test #52: battle-presentation-unlock-layout ......   Passed    1.80 sec
+      Start 53: battle-presentation-unlock-skip
+53/79 Test #53: battle-presentation-unlock-skip ........   Passed    1.76 sec
+      Start 54: battle-formation-line
+54/79 Test #54: battle-formation-line ..................   Passed   18.57 sec
+      Start 55: battle-formation-crowded
+55/79 Test #55: battle-formation-crowded ...............   Passed   19.59 sec
+      Start 56: battle-boss-progression
+56/79 Test #56: battle-boss-progression ................   Passed   17.67 sec
+      Start 57: battle-boss-manual
+57/79 Test #57: battle-boss-manual .....................   Passed   17.71 sec
+      Start 58: battle-boss-random
+58/79 Test #58: battle-boss-random .....................   Passed   17.66 sec
+      Start 59: battle-boss-next-locked
+59/79 Test #59: battle-boss-next-locked ................   Passed   17.62 sec
+      Start 60: battle-arena-fade
+60/79 Test #60: battle-arena-fade ......................   Passed    2.71 sec
+      Start 61: battle-arena-fade-stop
+61/79 Test #61: battle-arena-fade-stop .................   Passed    1.40 sec
+      Start 62: battle-report-timeout-sync
+62/79 Test #62: battle-report-timeout-sync .............   Passed    1.72 sec
+      Start 63: battle-report-click-sync
+63/79 Test #63: battle-report-click-sync ...............   Passed    1.74 sec
+      Start 64: battle-campaign-protagonist
+64/79 Test #64: battle-campaign-protagonist ............   Passed   18.57 sec
+      Start 65: campaign-starter-headless
+65/79 Test #65: campaign-starter-headless ..............   Passed   17.31 sec
+      Start 66: herobrine-visibility-recovery
+66/79 Test #66: herobrine-visibility-recovery ..........   Passed   29.71 sec
+      Start 67: native-herobrine-vision
+67/79 Test #67: native-herobrine-vision ................***Failed   44.94 sec
+PASS 00-before
+PASS 01-intro-recovered
+PASS 01-battle-visible
+PASS 01-battle-recovered
+PASS 01-after-battle
+PASS 01-new-summon
+PASS 02-intro-recovered
+PASS 02-battle-visible
+PASS 02-battle-recovered
+PASS 02-after-battle
+PASS 90-unhidden
+PASS 91-floor-hud
+FAIL: 92-floor-item: floor item: body/sprite not visible (0 matching pixels); floor item: visible sprite does not reach physical floor; artifacts: /home/yohan/Projetos/DSP-shared/build-linux/native-herobrine-vision
+
+      Start 68: native-vision-detector-self-test
+68/79 Test #68: native-vision-detector-self-test .......   Passed    0.09 sec
+      Start 69: shared-desktop-hit-testing
+69/79 Test #69: shared-desktop-hit-testing .............   Passed    0.01 sec
+      Start 70: shared-desktop-frame-coherence
+70/79 Test #70: shared-desktop-frame-coherence .........   Passed    0.01 sec
+      Start 71: shared-desktop-facing
+71/79 Test #71: shared-desktop-facing ..................   Passed    0.01 sec
+      Start 72: shared-desktop-drag-stability
+72/79 Test #72: shared-desktop-drag-stability ..........   Passed    0.79 sec
+      Start 73: carry-attachment-regression
+73/79 Test #73: carry-attachment-regression ............   Passed    0.07 sec
+      Start 74: item-catalog-and-pickup
+74/79 Test #74: item-catalog-and-pickup ................   Passed    0.04 sec
+      Start 75: attack-effects
+75/79 Test #75: attack-effects .........................   Passed    5.90 sec
+      Start 76: status-vfx
+76/79 Test #76: status-vfx .............................   Passed    0.18 sec
+      Start 77: nocturne-routes
+77/79 Test #77: nocturne-routes ........................   Passed    0.80 sec
+      Start 78: encounter-vfx
+78/79 Test #78: encounter-vfx ..........................   Passed    0.42 sec
+      Start 79: native-item-vision
+79/79 Test #79: native-item-vision .....................***Failed  114.55 sec
+Gtk-Message: 08:01:21.463: Failed to load module "canberra-gtk-module"
+Gtk-Message: 08:01:21.463: Failed to load module "canberra-gtk-module"
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.465: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.465: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.465: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.465: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.467: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.467: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.468: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.468: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.468: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.468: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.469: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.469: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.469: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.469: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.470: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.470: Unable to locate theme engine in module_path: "adwaita",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.471: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.471: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.471: Unable to locate theme engine in module_path: "murrine",
+
+(dsp-item-vision-tests:25030): Gtk-WARNING **: 08:01:21.471: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+Native item audit artifacts: /home/yohan/Projetos/DSP-shared/build-linux/native-item-vision/run-glYzhe
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 68
+DSP_STARTUP catalog validated in ms: 17598
+DSP_BENCHMARK controlled startup, restored instances: 0
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+DSP_STARTUP ready in ms: 17611
+PASS item-001-fall-0 accuracy-up pixels=3925 size=68x68 reference=-1 background=1
+PASS item-001-fall-1 accuracy-up pixels=3835 size=68x68 reference=-1 background=1
+PASS item-001-fall-2 accuracy-up pixels=3671 size=68x68 reference=-1 background=1
+PASS item-001-land-0 accuracy-up pixels=3835 size=68x68 reference=0.735593 background=1
+PASS item-001-land-1 accuracy-up pixels=3671 size=68x68 reference=0.716971 background=1
+PASS item-001-land-2 accuracy-up pixels=3846 size=68x68 reference=0.73895 background=1
+PASS item-001-land-3 accuracy-up pixels=3835 size=68x68 reference=0.735593 background=1
+PASS item-001-land-4 accuracy-up pixels=3671 size=68x68 reference=0.716971 background=1
+PASS item-001-land-5 accuracy-up pixels=3898 size=68x68 reference=0.746793 background=1
+PASS item-001-land-6 accuracy-up pixels=3846 size=68x68 reference=0.73895 background=1
+PASS item-001-land-7 accuracy-up pixels=3835 size=68x68 reference=0.735593 background=1
+PASS item-002-fall-0 attack-up pixels=4583 size=68x68 reference=-1 background=1
+PASS item-002-fall-1 attack-up pixels=4583 size=68x68 reference=-1 background=1
+PASS item-002-fall-2 attack-up pixels=4583 size=68x68 reference=-1 background=1
+FAIL item-002-land-0 attack-up pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-002-land-1 attack-up pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-002-land-2 attack-up pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-002-land-3 attack-up pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-002-land-4 attack-up pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-002-land-5 attack-up pixels=4583 size=68x68 reference=0.117609 background=1
+PASS item-003-fall-0 battle pixels=4583 size=68x68 reference=-1 background=1
+PASS item-003-fall-1 battle pixels=4583 size=68x68 reference=-1 background=1
+PASS item-003-fall-2 battle pixels=4583 size=68x68 reference=-1 background=1
+FAIL item-003-land-0 battle pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-003-land-1 battle pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-003-land-2 battle pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-003-land-3 battle pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-003-land-4 battle pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL item-003-land-5 battle pixels=4583 size=68x68 reference=0.117609 background=1
+PASS item-004-fall-0 broken-heart pixels=5503 size=75x75 reference=-1 background=1
+PASS item-004-fall-1 broken-heart pixels=5503 size=75x75 reference=-1 background=1
+PASS item-004-fall-2 broken-heart pixels=5503 size=75x75 reference=-1 background=1
+FAIL item-004-land-0 broken-heart pixels=5503 size=75x75 reference=0.216791 background=1
+FAIL item-004-land-1 broken-heart pixels=5503 size=75x75 reference=0.216791 background=1
+FAIL item-004-land-2 broken-heart pixels=5503 size=75x75 reference=0.216791 background=1
+FAIL item-004-land-3 broken-heart pixels=5503 size=75x75 reference=0.216791 background=1
+FAIL item-004-land-4 broken-heart pixels=5503 size=75x75 reference=0.216791 background=1
+FAIL item-004-land-5 broken-heart pixels=5503 size=75x75 reference=0.216791 background=1
+PASS item-005-fall-0 cursed-chain pixels=5176 size=75x75 reference=-1 background=1
+PASS item-005-fall-1 cursed-chain pixels=5176 size=75x75 reference=-1 background=1
+PASS item-005-fall-2 cursed-chain pixels=5176 size=75x75 reference=-1 background=1
+FAIL item-005-land-0 cursed-chain pixels=5176 size=75x75 reference=0.484737 background=1
+FAIL item-005-land-1 cursed-chain pixels=5176 size=75x75 reference=0.484737 background=1
+FAIL item-005-land-2 cursed-chain pixels=5176 size=75x75 reference=0.484737 background=1
+FAIL item-005-land-3 cursed-chain pixels=5176 size=75x75 reference=0.484737 background=1
+FAIL item-005-land-4 cursed-chain pixels=5176 size=75x75 reference=0.484737 background=1
+FAIL item-005-land-5 cursed-chain pixels=5176 size=75x75 reference=0.484737 background=1
+PASS item-006-fall-0 cursed-pillow pixels=5310 size=75x75 reference=-1 background=1
+PASS item-006-fall-1 cursed-pillow pixels=5310 size=75x75 reference=-1 background=1
+PASS item-006-fall-2 cursed-pillow pixels=5310 size=75x75 reference=-1 background=1
+PASS item-006-land-0 cursed-pillow pixels=5310 size=75x75 reference=0.693032 background=1
+PASS item-006-land-1 cursed-pillow pixels=5310 size=75x75 reference=0.693032 background=1
+PASS item-006-land-2 cursed-pillow pixels=5310 size=75x75 reference=0.693032 background=1
+PASS item-006-land-3 cursed-pillow pixels=5310 size=75x75 reference=0.693032 background=1
+PASS item-006-land-4 cursed-pillow pixels=5310 size=75x75 reference=0.693032 background=1
+PASS item-006-land-5 cursed-pillow pixels=5310 size=75x75 reference=0.693032 background=1
+PASS item-007-fall-0 defense-down pixels=4624 size=68x68 reference=-1 background=1
+PASS item-007-fall-1 defense-down pixels=4620 size=68x68 reference=-1 background=1
+PASS item-007-fall-2 defense-down pixels=4623 size=68x68 reference=-1 background=1
+FAIL item-007-land-0 defense-down pixels=4620 size=68x68 reference=0.676407 background=1
+PASS item-007-land-1 defense-down pixels=4624 size=68x68 reference=0.68058 background=1
+FAIL item-007-land-2 defense-down pixels=4623 size=68x68 reference=0.677482 background=1
+FAIL item-007-land-3 defense-down pixels=4620 size=68x68 reference=0.676407 background=1
+PASS item-007-land-4 defense-down pixels=4624 size=68x68 reference=0.68058 background=1
+FAIL item-007-land-5 defense-down pixels=4623 size=68x68 reference=0.677482 background=1
+FAIL item-007-land-6 defense-down pixels=4623 size=68x68 reference=0.678347 background=1
+FAIL item-007-land-7 defense-down pixels=4623 size=68x68 reference=0.677482 background=1
+PASS item-008-fall-0 doom-blue-armor pixels=4624 size=68x68 reference=-1 background=1
+PASS item-008-fall-1 doom-blue-armor pixels=4624 size=68x68 reference=-1 background=1
+PASS item-008-fall-2 doom-blue-armor pixels=4624 size=68x68 reference=-1 background=1
+FAIL item-008-land-0 doom-blue-armor pixels=4624 size=68x68 reference=0.334991 background=1
+FAIL item-008-land-1 doom-blue-armor pixels=4624 size=68x68 reference=0.334991 background=1
+FAIL item-008-land-2 doom-blue-armor pixels=4624 size=68x68 reference=0.334991 background=1
+FAIL item-008-land-3 doom-blue-armor pixels=4624 size=68x68 reference=0.334991 background=1
+FAIL item-008-land-4 doom-blue-armor pixels=4624 size=68x68 reference=0.334991 background=1
+FAIL item-008-land-5 doom-blue-armor pixels=4624 size=68x68 reference=0.334991 background=1
+PASS item-009-fall-0 doom-green-armor pixels=4558 size=68x68 reference=-1 background=1
+PASS item-009-fall-1 doom-green-armor pixels=4558 size=68x68 reference=-1 background=1
+PASS item-009-fall-2 doom-green-armor pixels=4558 size=68x68 reference=-1 background=1
+FAIL item-009-land-0 doom-green-armor pixels=4558 size=68x68 reference=0.32229 background=1
+FAIL item-009-land-1 doom-green-armor pixels=4558 size=68x68 reference=0.32229 background=1
+FAIL item-009-land-2 doom-green-armor pixels=4558 size=68x68 reference=0.32229 background=1
+FAIL item-009-land-3 doom-green-armor pixels=4558 size=68x68 reference=0.32229 background=1
+FAIL item-009-land-4 doom-green-armor pixels=4558 size=68x68 reference=0.32229 background=1
+FAIL item-009-land-5 doom-green-armor pixels=4558 size=68x68 reference=0.32229 background=1
+PASS item-010-fall-0 doom-helmet pixels=3740 size=68x68 reference=-1 background=1
+PASS item-010-fall-1 doom-helmet pixels=3740 size=68x68 reference=-1 background=1
+PASS item-010-fall-2 doom-helmet pixels=3740 size=68x68 reference=-1 background=1
+FAIL item-010-land-0 doom-helmet pixels=3740 size=68x68 reference=0.567914 background=1
+FAIL item-010-land-1 doom-helmet pixels=3740 size=68x68 reference=0.567914 background=1
+FAIL item-010-land-2 doom-helmet pixels=3740 size=68x68 reference=0.567914 background=1
+FAIL item-010-land-3 doom-helmet pixels=3740 size=68x68 reference=0.567914 background=1
+FAIL item-010-land-4 doom-helmet pixels=3740 size=68x68 reference=0.567914 background=1
+FAIL item-010-land-5 doom-helmet pixels=3740 size=68x68 reference=0.567914 background=1
+PASS item-011-fall-0 doom-medikit pixels=4462 size=68x68 reference=-1 background=1
+PASS item-011-fall-1 doom-medikit pixels=4462 size=68x68 reference=-1 background=1
+PASS item-011-fall-2 doom-medikit pixels=4462 size=68x68 reference=-1 background=1
+FAIL item-011-land-0 doom-medikit pixels=4462 size=68x68 reference=0.555356 background=1
+FAIL item-011-land-1 doom-medikit pixels=4462 size=68x68 reference=0.555356 background=1
+FAIL item-011-land-2 doom-medikit pixels=4462 size=68x68 reference=0.555356 background=1
+FAIL item-011-land-3 doom-medikit pixels=4462 size=68x68 reference=0.555356 background=1
+FAIL item-011-land-4 doom-medikit pixels=4462 size=68x68 reference=0.555356 background=1
+FAIL item-011-land-5 doom-medikit pixels=4462 size=68x68 reference=0.555356 background=1
+PASS item-012-fall-0 doom-stimpack pixels=4616 size=68x68 reference=-1 background=1
+PASS item-012-fall-1 doom-stimpack pixels=4616 size=68x68 reference=-1 background=1
+PASS item-012-fall-2 doom-stimpack pixels=4616 size=68x68 reference=-1 background=1
+PASS item-012-land-0 doom-stimpack pixels=4616 size=68x68 reference=0.803726 background=1
+PASS item-012-land-1 doom-stimpack pixels=4616 size=68x68 reference=0.803726 background=1
+PASS item-012-land-2 doom-stimpack pixels=4616 size=68x68 reference=0.803726 background=1
+PASS item-012-land-3 doom-stimpack pixels=4616 size=68x68 reference=0.803726 background=1
+PASS item-012-land-4 doom-stimpack pixels=4616 size=68x68 reference=0.803726 background=1
+PASS item-012-land-5 doom-stimpack pixels=4616 size=68x68 reference=0.803726 background=1
+PASS item-013-fall-0 evasion-up pixels=4624 size=68x68 reference=-1 background=1
+PASS item-013-fall-1 evasion-up pixels=4624 size=68x68 reference=-1 background=1
+PASS item-013-fall-2 evasion-up pixels=4624 size=68x68 reference=-1 background=1
+FAIL item-013-land-0 evasion-up pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-013-land-1 evasion-up pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-013-land-2 evasion-up pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-013-land-3 evasion-up pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-013-land-4 evasion-up pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-013-land-5 evasion-up pixels=4624 size=68x68 reference=0.220804 background=1
+PASS item-014-fall-0 frozen-clock pixels=4618 size=68x68 reference=-1 background=1
+PASS item-014-fall-1 frozen-clock pixels=4618 size=68x68 reference=-1 background=1
+PASS item-014-fall-2 frozen-clock pixels=4618 size=68x68 reference=-1 background=1
+FAIL item-014-land-0 frozen-clock pixels=4618 size=68x68 reference=0.642486 background=1
+FAIL item-014-land-1 frozen-clock pixels=4618 size=68x68 reference=0.642486 background=1
+FAIL item-014-land-2 frozen-clock pixels=4618 size=68x68 reference=0.642486 background=1
+FAIL item-014-land-3 frozen-clock pixels=4618 size=68x68 reference=0.642486 background=1
+FAIL item-014-land-4 frozen-clock pixels=4618 size=68x68 reference=0.642486 background=1
+FAIL item-014-land-5 frozen-clock pixels=4618 size=68x68 reference=0.642486 background=1
+PASS item-015-fall-0 grow pixels=4600 size=68x68 reference=-1 background=1
+PASS item-015-fall-1 grow pixels=4600 size=68x68 reference=-1 background=1
+PASS item-015-fall-2 grow pixels=4600 size=68x68 reference=-1 background=1
+FAIL item-015-land-0 grow pixels=4600 size=68x68 reference=0.671087 background=1
+FAIL item-015-land-1 grow pixels=4600 size=68x68 reference=0.671087 background=1
+FAIL item-015-land-2 grow pixels=4600 size=68x68 reference=0.671087 background=1
+FAIL item-015-land-3 grow pixels=4600 size=68x68 reference=0.671087 background=1
+FAIL item-015-land-4 grow pixels=4600 size=68x68 reference=0.671087 background=1
+FAIL item-015-land-5 grow pixels=4600 size=68x68 reference=0.671087 background=1
+PASS item-016-fall-0 love-charm pixels=4603 size=68x68 reference=-1 background=1
+PASS item-016-fall-1 love-charm pixels=4603 size=68x68 reference=-1 background=1
+PASS item-016-fall-2 love-charm pixels=4603 size=68x68 reference=-1 background=1
+FAIL item-016-land-0 love-charm pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-016-land-1 love-charm pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-016-land-2 love-charm pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-016-land-3 love-charm pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-016-land-4 love-charm pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-016-land-5 love-charm pixels=4603 size=68x68 reference=0.53552 background=1
+PASS item-017-fall-0 madness-idol pixels=2575 size=68x68 reference=-1 background=1
+PASS item-017-fall-1 madness-idol pixels=2575 size=68x68 reference=-1 background=1
+PASS item-017-fall-2 madness-idol pixels=2575 size=68x68 reference=-1 background=1
+FAIL item-017-land-0 madness-idol pixels=2575 size=68x68 reference=0.250097 background=1
+FAIL item-017-land-1 madness-idol pixels=2575 size=68x68 reference=0.250097 background=1
+FAIL item-017-land-2 madness-idol pixels=2575 size=68x68 reference=0.250097 background=1
+FAIL item-017-land-3 madness-idol pixels=2575 size=68x68 reference=0.250097 background=1
+FAIL item-017-land-4 madness-idol pixels=2575 size=68x68 reference=0.250097 background=1
+FAIL item-017-land-5 madness-idol pixels=2575 size=68x68 reference=0.250097 background=1
+PASS item-018-fall-0 magic-down pixels=4904 size=75x75 reference=-1 background=1
+PASS item-018-fall-1 magic-down pixels=4904 size=75x75 reference=-1 background=1
+PASS item-018-fall-2 magic-down pixels=4904 size=75x75 reference=-1 background=1
+FAIL item-018-land-0 magic-down pixels=4904 size=75x75 reference=0.534666 background=1
+FAIL item-018-land-1 magic-down pixels=4904 size=75x75 reference=0.534666 background=1
+FAIL item-018-land-2 magic-down pixels=4904 size=75x75 reference=0.534666 background=1
+FAIL item-018-land-3 magic-down pixels=4904 size=75x75 reference=0.534666 background=1
+FAIL item-018-land-4 magic-down pixels=4904 size=75x75 reference=0.534666 background=1
+FAIL item-018-land-5 magic-down pixels=4904 size=75x75 reference=0.534666 background=1
+PASS item-019-fall-0 night-powder pixels=4846 size=75x75 reference=-1 background=1
+PASS item-019-fall-1 night-powder pixels=4846 size=75x75 reference=-1 background=1
+PASS item-019-fall-2 night-powder pixels=4846 size=75x75 reference=-1 background=1
+FAIL item-019-land-0 night-powder pixels=4846 size=75x75 reference=0.47338 background=1
+FAIL item-019-land-1 night-powder pixels=4846 size=75x75 reference=0.47338 background=1
+FAIL item-019-land-2 night-powder pixels=4846 size=75x75 reference=0.47338 background=1
+FAIL item-019-land-3 night-powder pixels=4846 size=75x75 reference=0.47338 background=1
+FAIL item-019-land-4 night-powder pixels=4846 size=75x75 reference=0.47338 background=1
+FAIL item-019-land-5 night-powder pixels=4846 size=75x75 reference=0.47338 background=1
+PASS item-020-fall-0 nightmare-banner pixels=4618 size=68x68 reference=-1 background=1
+PASS item-020-fall-1 nightmare-banner pixels=4613 size=68x68 reference=-1 background=1
+PASS item-020-fall-2 nightmare-banner pixels=4617 size=68x68 reference=-1 background=1
+FAIL item-020-land-0 nightmare-banner pixels=4613 size=68x68 reference=0.663126 background=1
+FAIL item-020-land-1 nightmare-banner pixels=4618 size=68x68 reference=0.668038 background=1
+FAIL item-020-land-2 nightmare-banner pixels=4621 size=68x68 reference=0.669119 background=1
+FAIL item-020-land-3 nightmare-banner pixels=4617 size=68x68 reference=0.660602 background=1
+FAIL item-020-land-4 nightmare-banner pixels=4621 size=68x68 reference=0.669119 background=1
+FAIL item-020-land-5 nightmare-banner pixels=4613 size=68x68 reference=0.663126 background=1
+FAIL item-020-land-6 nightmare-banner pixels=4618 size=68x68 reference=0.668038 background=1
+FAIL item-020-land-7 nightmare-banner pixels=4613 size=68x68 reference=0.663126 background=1
+PASS item-021-fall-0 panic-mask pixels=4624 size=68x68 reference=-1 background=1
+PASS item-021-fall-1 panic-mask pixels=4624 size=68x68 reference=-1 background=1
+PASS item-021-fall-2 panic-mask pixels=4624 size=68x68 reference=-1 background=1
+FAIL item-021-land-0 panic-mask pixels=4624 size=68x68 reference=0.626081 background=1
+FAIL item-021-land-1 panic-mask pixels=4624 size=68x68 reference=0.626081 background=1
+FAIL item-021-land-2 panic-mask pixels=4624 size=68x68 reference=0.626081 background=1
+FAIL item-021-land-3 panic-mask pixels=4624 size=68x68 reference=0.626081 background=1
+FAIL item-021-land-4 panic-mask pixels=4624 size=68x68 reference=0.626081 background=1
+FAIL item-021-land-5 panic-mask pixels=4624 size=68x68 reference=0.626081 background=1
+PASS item-022-fall-0 plague-banner pixels=4624 size=68x68 reference=-1 background=1
+PASS item-022-fall-1 plague-banner pixels=4624 size=68x68 reference=-1 background=1
+PASS item-022-fall-2 plague-banner pixels=4624 size=68x68 reference=-1 background=1
+FAIL item-022-land-0 plague-banner pixels=4624 size=68x68 reference=0.618512 background=1
+FAIL item-022-land-1 plague-banner pixels=4624 size=68x68 reference=0.629109 background=1
+FAIL item-022-land-2 plague-banner pixels=4624 size=68x68 reference=0.629109 background=1
+FAIL item-022-land-3 plague-banner pixels=4624 size=68x68 reference=0.629109 background=1
+FAIL item-022-land-4 plague-banner pixels=4624 size=68x68 reference=0.618512 background=1
+FAIL item-022-land-5 plague-banner pixels=4624 size=68x68 reference=0.618512 background=1
+PASS item-023-fall-0 red-square pixels=4603 size=68x68 reference=-1 background=1
+PASS item-023-fall-1 red-square pixels=4603 size=68x68 reference=-1 background=1
+PASS item-023-fall-2 red-square pixels=4603 size=68x68 reference=-1 background=1
+FAIL item-023-land-0 red-square pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-023-land-1 red-square pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-023-land-2 red-square pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-023-land-3 red-square pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-023-land-4 red-square pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL item-023-land-5 red-square pixels=4603 size=68x68 reference=0.53552 background=1
+PASS item-024-fall-0 red-square-next pixels=4615 size=68x68 reference=-1 background=1
+PASS item-024-fall-1 red-square-next pixels=4601 size=68x68 reference=-1 background=1
+PASS item-024-fall-2 red-square-next pixels=4620 size=68x68 reference=-1 background=1
+FAIL item-024-land-0 red-square-next pixels=4601 size=68x68 reference=0.420995 background=1
+FAIL item-024-land-1 red-square-next pixels=4615 size=68x68 reference=0.417551 background=1
+FAIL item-024-land-2 red-square-next pixels=4623 size=68x68 reference=0.419641 background=1
+FAIL item-024-land-3 red-square-next pixels=4620 size=68x68 reference=0.42013 background=1
+FAIL item-024-land-4 red-square-next pixels=4615 size=68x68 reference=0.417551 background=1
+FAIL item-024-land-5 red-square-next pixels=4601 size=68x68 reference=0.420995 background=1
+FAIL item-024-land-6 red-square-next pixels=4615 size=68x68 reference=0.417551 background=1
+FAIL item-024-land-7 red-square-next pixels=4601 size=68x68 reference=0.420995 background=1
+PASS item-025-fall-0 silent-bell pixels=5254 size=75x75 reference=-1 background=1
+PASS item-025-fall-1 silent-bell pixels=5254 size=75x75 reference=-1 background=1
+PASS item-025-fall-2 silent-bell pixels=5254 size=75x75 reference=-1 background=1
+FAIL item-025-land-0 silent-bell pixels=5254 size=75x75 reference=0.237533 background=1
+FAIL item-025-land-1 silent-bell pixels=5254 size=75x75 reference=0.237533 background=1
+FAIL item-025-land-2 silent-bell pixels=5254 size=75x75 reference=0.237533 background=1
+FAIL item-025-land-3 silent-bell pixels=5254 size=75x75 reference=0.237533 background=1
+FAIL item-025-land-4 silent-bell pixels=5254 size=75x75 reference=0.237533 background=1
+FAIL item-025-land-5 silent-bell pixels=5254 size=75x75 reference=0.237533 background=1
+PASS item-026-fall-0 sp pixels=4624 size=68x68 reference=-1 background=1
+PASS item-026-fall-1 sp pixels=4624 size=68x68 reference=-1 background=1
+PASS item-026-fall-2 sp pixels=4624 size=68x68 reference=-1 background=1
+FAIL item-026-land-0 sp pixels=4624 size=68x68 reference=0.676038 background=1
+FAIL item-026-land-1 sp pixels=4624 size=68x68 reference=0.679498 background=1
+FAIL item-026-land-2 sp pixels=4624 size=68x68 reference=0.678849 background=1
+FAIL item-026-land-3 sp pixels=4624 size=68x68 reference=0.674524 background=1
+FAIL item-026-land-4 sp pixels=4624 size=68x68 reference=0.678849 background=1
+FAIL item-026-land-5 sp pixels=4624 size=68x68 reference=0.676038 background=1
+FAIL item-026-land-6 sp pixels=4624 size=68x68 reference=0.679498 background=1
+FAIL item-026-land-7 sp pixels=4624 size=68x68 reference=0.676038 background=1
+PASS item-027-fall-0 tainted-potion pixels=4596 size=68x68 reference=-1 background=1
+PASS item-027-fall-1 tainted-potion pixels=4596 size=68x68 reference=-1 background=1
+PASS item-027-fall-2 tainted-potion pixels=4596 size=68x68 reference=-1 background=1
+FAIL item-027-land-0 tainted-potion pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-027-land-1 tainted-potion pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-027-land-2 tainted-potion pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-027-land-3 tainted-potion pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-027-land-4 tainted-potion pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-027-land-5 tainted-potion pixels=4596 size=68x68 reference=0.671671 background=1
+PASS item-028-fall-0 thunder-seal pixels=4624 size=68x68 reference=-1 background=1
+PASS item-028-fall-1 thunder-seal pixels=4624 size=68x68 reference=-1 background=1
+PASS item-028-fall-2 thunder-seal pixels=4624 size=68x68 reference=-1 background=1
+FAIL item-028-land-0 thunder-seal pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-028-land-1 thunder-seal pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-028-land-2 thunder-seal pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-028-land-3 thunder-seal pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-028-land-4 thunder-seal pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL item-028-land-5 thunder-seal pixels=4624 size=68x68 reference=0.220804 background=1
+PASS item-029-fall-0 venom-orb pixels=4596 size=68x68 reference=-1 background=1
+PASS item-029-fall-1 venom-orb pixels=4596 size=68x68 reference=-1 background=1
+PASS item-029-fall-2 venom-orb pixels=4596 size=68x68 reference=-1 background=1
+FAIL item-029-land-0 venom-orb pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-029-land-1 venom-orb pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-029-land-2 venom-orb pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-029-land-3 venom-orb pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-029-land-4 venom-orb pixels=4596 size=68x68 reference=0.671671 background=1
+FAIL item-029-land-5 venom-orb pixels=4596 size=68x68 reference=0.671671 background=1
+PASS group-001-fall-item-1 accuracy-up pixels=3846 size=68x68 reference=-1 background=1
+PASS group-001-fall-item-2 attack-up pixels=4583 size=68x68 reference=-1 background=1
+PASS group-001-fall-item-3 battle pixels=4583 size=68x68 reference=-1 background=1
+PASS group-001-land-item-1 accuracy-up pixels=3671 size=68x68 reference=0.716971 background=1
+FAIL group-001-land-item-2 attack-up pixels=4583 size=68x68 reference=0.117609 background=1
+FAIL group-001-land-item-3 battle pixels=4583 size=68x68 reference=0.117609 background=1
+PASS group-002-fall-item-1 broken-heart pixels=5503 size=75x75 reference=-1 background=1
+PASS group-002-fall-item-2 cursed-chain pixels=5176 size=75x75 reference=-1 background=1
+PASS group-002-fall-item-3 cursed-pillow pixels=5310 size=75x75 reference=-1 background=1
+FAIL group-002-land-item-1 broken-heart pixels=5503 size=75x75 reference=0.216791 background=1
+FAIL group-002-land-item-2 cursed-chain pixels=5176 size=75x75 reference=0.484737 background=1
+PASS group-002-land-item-3 cursed-pillow pixels=5310 size=75x75 reference=0.693032 background=1
+PASS group-003-fall-item-1 defense-down pixels=4624 size=68x68 reference=-1 background=1
+PASS group-003-fall-item-2 doom-blue-armor pixels=4624 size=68x68 reference=-1 background=1
+PASS group-003-fall-item-3 doom-green-armor pixels=4558 size=68x68 reference=-1 background=1
+FAIL group-003-land-item-1 defense-down pixels=4623 size=68x68 reference=0.678347 background=1
+FAIL group-003-land-item-2 doom-blue-armor pixels=4624 size=68x68 reference=0.334991 background=1
+FAIL group-003-land-item-3 doom-green-armor pixels=4558 size=68x68 reference=0.32229 background=1
+PASS group-004-fall-item-1 doom-helmet pixels=3740 size=68x68 reference=-1 background=1
+PASS group-004-fall-item-2 doom-medikit pixels=4462 size=68x68 reference=-1 background=1
+PASS group-004-fall-item-3 doom-stimpack pixels=4616 size=68x68 reference=-1 background=1
+FAIL group-004-land-item-1 doom-helmet pixels=3740 size=68x68 reference=0.567914 background=1
+FAIL group-004-land-item-2 doom-medikit pixels=4462 size=68x68 reference=0.555356 background=1
+PASS group-004-land-item-3 doom-stimpack pixels=4616 size=68x68 reference=0.803726 background=1
+PASS group-005-fall-item-1 evasion-up pixels=4624 size=68x68 reference=-1 background=1
+PASS group-005-fall-item-2 frozen-clock pixels=4618 size=68x68 reference=-1 background=1
+PASS group-005-fall-item-3 grow pixels=4600 size=68x68 reference=-1 background=1
+FAIL group-005-land-item-1 evasion-up pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL group-005-land-item-2 frozen-clock pixels=4618 size=68x68 reference=0.642486 background=1
+FAIL group-005-land-item-3 grow pixels=4600 size=68x68 reference=0.671087 background=1
+PASS group-006-fall-item-1 love-charm pixels=4603 size=68x68 reference=-1 background=1
+PASS group-006-fall-item-2 madness-idol pixels=2575 size=68x68 reference=-1 background=1
+PASS group-006-fall-item-3 magic-down pixels=4904 size=75x75 reference=-1 background=1
+FAIL group-006-land-item-1 love-charm pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL group-006-land-item-2 madness-idol pixels=2575 size=68x68 reference=0.250097 background=1
+FAIL group-006-land-item-3 magic-down pixels=4904 size=75x75 reference=0.534666 background=1
+PASS group-007-fall-item-1 night-powder pixels=4846 size=75x75 reference=-1 background=1
+PASS group-007-fall-item-2 nightmare-banner pixels=4618 size=68x68 reference=-1 background=1
+PASS group-007-fall-item-3 panic-mask pixels=4624 size=68x68 reference=-1 background=1
+FAIL group-007-land-item-1 night-powder pixels=4846 size=75x75 reference=0.47338 background=1
+FAIL group-007-land-item-2 nightmare-banner pixels=4617 size=68x68 reference=0.660602 background=1
+FAIL group-007-land-item-3 panic-mask pixels=4624 size=68x68 reference=0.626081 background=1
+PASS group-008-fall-item-1 plague-banner pixels=4624 size=68x68 reference=-1 background=1
+PASS group-008-fall-item-2 red-square pixels=4603 size=68x68 reference=-1 background=1
+PASS group-008-fall-item-3 red-square-next pixels=4615 size=68x68 reference=-1 background=1
+FAIL group-008-land-item-1 plague-banner pixels=4624 size=68x68 reference=0.629109 background=1
+FAIL group-008-land-item-2 red-square pixels=4603 size=68x68 reference=0.53552 background=1
+FAIL group-008-land-item-3 red-square-next pixels=4620 size=68x68 reference=0.42013 background=1
+PASS group-009-fall-item-1 silent-bell pixels=5254 size=75x75 reference=-1 background=1
+PASS group-009-fall-item-2 sp pixels=4624 size=68x68 reference=-1 background=1
+PASS group-009-fall-item-3 tainted-potion pixels=4596 size=68x68 reference=-1 background=1
+FAIL group-009-land-item-1 silent-bell pixels=5254 size=75x75 reference=0.237533 background=1
+FAIL group-009-land-item-2 sp pixels=4624 size=68x68 reference=0.674524 background=1
+FAIL group-009-land-item-3 tainted-potion pixels=4596 size=68x68 reference=0.671671 background=1
+PASS group-010-fall-item-1 thunder-seal pixels=4624 size=68x68 reference=-1 background=1
+PASS group-010-fall-item-2 venom-orb pixels=4596 size=68x68 reference=-1 background=1
+FAIL group-010-land-item-1 thunder-seal pixels=4624 size=68x68 reference=0.220804 background=1
+FAIL group-010-land-item-2 venom-orb pixels=4596 size=68x68 reference=0.671671 background=1
+Item audit: 29 catalog items, 329 visual samples, 188 failures. Artifacts: /home/yohan/Projetos/DSP-shared/build-linux/native-item-vision/run-glYzhe
+DSP_SHUTDOWN destructor begin
+DSP_SHUTDOWN interactions cancelled
+DSP_SHUTDOWN retired overlays released
+DSP_SHUTDOWN destructor body complete
+
+
+97% tests passed, 2 tests failed out of 79
+
+Label Time Summary:
+campaign        =  17.31 sec*proc (1 test)
+desktop         = 363.95 sec*proc (20 tests)
+nocturne        =  17.31 sec*proc (1 test)
+presentation    = 204.45 sec*proc (18 tests)
+vision          = 159.58 sec*proc (3 tests)
+
+Total Test time (real) = 805.56 sec
+
+The following tests FAILED:
+	 67 - native-herobrine-vision (Failed)                  desktop vision
+	 79 - native-item-vision (Failed)                       desktop vision
+Errors while running CTest

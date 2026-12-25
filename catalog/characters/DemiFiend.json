@@ -23,6 +23,10 @@
       "unlockLevel": 1
     },
     {
+      "name": "lunge",
+      "unlockLevel": 3
+    },
+    {
       "name": "focus",
       "unlockLevel": 23
     },
@@ -31,11 +35,47 @@
       "unlockLevel": 24
     },
     {
+      "name": "wild dance",
+      "unlockLevel": 30
+    },
+    {
+      "name": "divine shot",
+      "unlockLevel": 41
+    },
+    {
+      "name": "xeros beat",
+      "unlockLevel": 56
+    },
+    {
+      "name": "oni kagura",
+      "unlockLevel": 64
+    },
+    {
       "name": "deadly fury",
       "unlockLevel": 65
     },
     {
+      "name": "magma axis",
+      "unlockLevel": 65
+    },
+    {
+      "name": "javelin rain",
+      "unlockLevel": 68
+    },
+    {
+      "name": "spiral viper",
+      "unlockLevel": 72
+    },
+    {
+      "name": "gaea rage",
+      "unlockLevel": 74
+    },
+    {
       "name": "freikugel",
+      "unlockLevel": 80
+    },
+    {
+      "name": "pierce",
       "unlockLevel": 80
     }
   ],
@@ -43,6 +83,14 @@
     "physical": {
       "element": "physical",
       "power": 1,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "lunge": {
+      "element": "physical",
+      "power": 1.2,
+      "hpPercent": 10,
       "cost": 0,
       "target": "enemy",
       "physical": true
@@ -59,6 +107,38 @@
       "cost": 40,
       "target": "enemies"
     },
+    "wild dance": {
+      "effect": "stage",
+      "stage": "attack",
+      "delta": -1,
+      "cost": 10,
+      "target": "enemies"
+    },
+    "divine shot": {
+      "element": "physical",
+      "power": 1.5,
+      "hpPercent": 13,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "baseCritical": 30
+    },
+    "xeros beat": {
+      "element": "physical",
+      "power": 1.1,
+      "hpPercent": 40,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true
+    },
+    "oni kagura": {
+      "element": "physical",
+      "power": 1.35,
+      "hpPercent": 30,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true
+    },
     "deadly fury": {
       "element": "physical",
       "power": 1.5,
@@ -68,6 +148,39 @@
       "physical": true,
       "baseCritical": 35
     },
+    "magma axis": {
+      "element": "fire",
+      "power": 1.7,
+      "hpPercent": 15,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true
+    },
+    "javelin rain": {
+      "element": "physical",
+      "power": 1.5,
+      "hpPercent": 40,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true
+    },
+    "spiral viper": {
+      "element": "physical",
+      "power": 1.85,
+      "hpPercent": 16,
+      "cost": 0,
+      "target": "enemy",
+      "physical": true,
+      "baseCritical": 35
+    },
+    "gaea rage": {
+      "element": "physical",
+      "power": 1.75,
+      "hpPercent": 35,
+      "cost": 0,
+      "target": "enemies",
+      "physical": true
+    },
     "freikugel": {
       "element": "almighty",
       "power": 2,
@@ -76,6 +189,10 @@
       "target": "enemy",
       "physical": true,
       "ignoreResistance": true
+    },
+    "pierce": {
+      "effect": "passive",
+      "cost": 0
     }
   },
   "model": "models/Demi-Fiend.glb",
@@ -86,7 +203,17 @@
     "victory",
     "exorcise",
     "idle_low_hp",
-    "special_attack"
+    "special_attack",
+    "deadly_fury",
+    "divine_shot",
+    "gaea_rage",
+    "javelin_rain",
+    "oni_kagura",
+    "spiral_viper",
+    "xeros_beat",
+    "magma_axis",
+    "freikugel",
+    "lunge"
   ],
   "animationClips": {
     "idle": "b00",
@@ -94,31 +221,41 @@
     "idle_low_hp": "b02",
     "attack": "b03",
     "special_attack": "b04",
-    "victory": "b0f"
+    "victory": "b0f",
+    "exorcise": "b17",
+    "deadly_fury": "b0e",
+    "divine_shot": "b10",
+    "gaea_rage": "b06",
+    "javelin_rain": "b11",
+    "oni_kagura": "b12",
+    "spiral_viper": "b14",
+    "xeros_beat": "b0f",
+    "magma_axis": "b15",
+    "freikugel": "b13",
+    "lunge": "b08"
   },
   "skillAnimations": {
     "physical": "attack",
+    "lunge": "lunge",
     "focus": "special_attack",
     "war cry": "special_attack",
-    "deadly fury": "special_attack",
-    "freikugel": "special_attack"
+    "wild dance": "special_attack",
+    "divine shot": "divine_shot",
+    "xeros beat": "xeros_beat",
+    "oni kagura": "oni_kagura",
+    "deadly fury": "deadly_fury",
+    "magma axis": "magma_axis",
+    "javelin rain": "javelin_rain",
+    "spiral viper": "spiral_viper",
+    "gaea rage": "gaea_rage",
+    "freikugel": "freikugel"
   },
   "reservedAnimationClips": [
-    "b06",
     "b07",
-    "b08",
     "b0a",
     "b0c",
     "b0d",
-    "b0e",
-    "b10",
-    "b11",
-    "b12",
-    "b13",
-    "b14",
-    "b15",
     "b16",
-    "b17",
     "b18"
   ],
   "unassignedAnimationClips": [

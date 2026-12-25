@@ -1,0 +1,17 @@
+{
+  "id": "red-square-next",
+  "name": "SP Reserve (Next Battle)",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/restored-v2/red-square-next.png",
+    "sizePx": 80,
+    "frameCount": 4,
+    "frameWidth": 31,
+    "frameHeight": 27
+  },
+  "effect": {
+    "trigger": "nextBattle",
+    "resource": "sp",
+    "percent": 20
+  }
+}

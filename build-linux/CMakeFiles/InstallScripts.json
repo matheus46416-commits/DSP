@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/yohan/Projetos/DSP-shared/build-linux/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

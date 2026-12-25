@@ -1,0 +1,55 @@
+Gtk-Message: 02:59:43.429: Failed to load module "canberra-gtk-module"
+Gtk-Message: 02:59:43.429: Failed to load module "canberra-gtk-module"
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.432: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.432: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.433: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.433: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.434: Unable to locate theme engine in module_path: "adwaita",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.434: Unable to locate theme engine in module_path: "adwaita",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.435: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.435: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.435: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.436: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.436: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.436: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.436: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.436: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.437: Unable to locate theme engine in module_path: "adwaita",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.437: Unable to locate theme engine in module_path: "adwaita",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.438: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.438: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.438: Unable to locate theme engine in module_path: "murrine",
+
+(DSP:2894): Gtk-WARNING **: 02:59:43.438: Unable to locate theme engine in module_path: "murrine",
+QApplication: invalid style override 'gtk' passed, ignoring it.
+	Available styles: qt5gtk2, qt6gtk2, gtk2, Windows, Fusion
+DSP_STARTUP validating catalog "/home/yohan/Projetos/DSP-shared/catalog/demons.json"
+DSP_STARTUP external arena definitions: 69
+DSP_STARTUP catalog validated in ms: 17647
+qt.qpa.theme.gnome: dbus reply error: [ "org.freedesktop.DBus.Error.UnknownMethod" ] "No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop"
+qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'dsp'")
+DSP_STARTUP ready in ms: 17663
+DSP OpenGL depth buffer: 0 bits
+DSP 3D rendering has insufficient depth precision.
+DSP animation canvas padding: 57 "models/JackFrost.glb"
+Loaded 12 meshes and 66 weighted joints from "/home/yohan/Projetos/DSP-shared/models/JackFrost.glb"
+DSP GLB draw framebuffer depth: 24 bits "models/JackFrost.glb"

@@ -1,0 +1,22 @@
+{
+  "id": "frozen-clock",
+  "name": "Frozen Clock",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/item-sprites-atlas.png",
+    "rect": [
+      80,
+      0,
+      31,
+      32
+    ],
+    "sizePx": 80
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "freeze",
+    "target": "enemies",
+    "turns": 1
+  }
+}

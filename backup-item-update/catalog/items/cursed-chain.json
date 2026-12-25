@@ -1,0 +1,16 @@
+{
+  "id": "cursed-chain",
+  "name": "Cursed Chain",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/kamidogu-final-v3/cursed-chain.png",
+    "sizePx": 88
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "shock",
+    "target": "self",
+    "turns": 2
+  }
+}

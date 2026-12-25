@@ -1,0 +1,16 @@
+{
+  "id": "silent-bell",
+  "name": "Silent Bell",
+  "visual": {
+    "type": "image",
+    "path": "assets/pickups/kamidogu-final-v3/silent-bell.png",
+    "sizePx": 88
+  },
+  "effect": {
+    "kind": "condition",
+    "trigger": "nextBattle",
+    "condition": "mute",
+    "target": "enemies",
+    "turns": 3
+  }
+}

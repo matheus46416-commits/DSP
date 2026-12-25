@@ -1,0 +1,317 @@
+#pragma once
+#include <algorithm>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QMap>
+#include <QPointF>
+#include <QRect>
+#include <QRandomGenerator>
+#include <QSet>
+#include <QStringList>
+#include <array>
+#include <functional>
+#include <optional>
+namespace dsp {
+struct Stats {
+    int hp = 100, mp = 30, attack = 18, defense = 10, speed = 12, level = 1;
+    int magic = 0, luck = 0;
+};
+struct DemonSpecies {
+    QString id, name, description, model, lore, portrait;
+    QJsonObject spriteActions, moveAnimations, externalInteraction, visual, animationClips, skillAnimations;
+    QStringList animations, skills;
+    QMap<QString, double> affinities, clipDurations;
+    Stats stats;
+    float pitch = 0, yaw = 0;
+    QString race, clipPath, alignment, progressionModel;
+    QString sex = QStringLiteral("object");
+    float renderSize = 0, viewportScale = 1, size = 1;
+    int targetHeightPx = 0; // zero: legacy sizing for unconverted definitions
+    QJsonObject skillDetails;
+    QMap<QString, int> unlockLevels;
+    QMap<int, QJsonObject> gearProgression;
+    bool progressionCatalog = false;
+    bool skillUnlocked(const QString &name, int level) const;
+    QStringList unlockedSkills(int level) const;
+    int gainLimit() const;
+    QJsonObject gearVisual(int level) const;
+    QJsonObject elementalRules;
+    QJsonObject interaction;
+    bool airborne = false;
+    bool isStatic() const { return animations.size() == 1 && animations.first() == "idle"; }
+    QJsonObject json() const;
+};
+class DemonCatalog {
+    QMap<QString, DemonSpecies> entries;
+
+  public:
+    bool load(const QString &file, QString *error = nullptr);
+    const DemonSpecies *find(const QString &id) const;
+    QJsonArray json() const;
+    QStringList ids() const {
+        return entries.keys();
+    }
+};
+class AnimationController {
+    QString state_ = "idle";
+    double time_ = 0, duration_ = 2, speed_ = 1;
+    bool loop_ = true;
+    quint64 revision_ = 0;
+
+  public:
+    bool play(const QString &name, const QStringList &available, bool interrupt = true,
+              double speed = 1, bool loop = false, double clipDuration = 0);
+    void advance(double dt);
+    QString state() const {
+        return state_;
+    }
+    quint64 revision() const { return revision_; }
+    double time() const {
+        return time_;
+    }
+    double progress() const {
+        return time_ / duration_;
+    }
+    bool finished() const {
+        return !loop_ && time_ >= duration_;
+    }
+};
+struct WanderState {
+    enum Phase { Resting, Walking, Falling, Paused };
+    Phase phase = Resting;
+    double remaining = 2, cooldown = 0, fallSpeed = 0;
+    QPointF position, destination, velocity;
+    bool initialized = false;
+    static double speedFor(int agility);
+    void advance(QPoint &current, const QRect &bounds, bool airborne, bool enabled,
+                 bool blocked, double speed, double dt, QRandomGenerator &rng,
+                 const std::function<bool(QPoint)> &occupied = {});
+};
+struct BattleReport {
+    int damage = 0, received = 0, healing = 0, revives = 0, gained = 0, spent = 0;
+};
+struct DemonInstance {
+    QString tactic = "free";
+    bool wander = true;
+    bool manuallyPlaced = false;
+    WanderState pet;
+    double recoveryElapsed = 0.;
+    bool recoverOutsideBattle(double dt, bool inBattle, const DemonSpecies &definition);
+    QString wanderClip;
+    QString id, species;
+    QPoint position;
+    Stats stats;
+    AnimationController animation;
+    bool removing = false, automatic = false;
+    bool exorciseAfterHurt = false;
+    bool revivalPending = false;
+    double age = 0, nextAction = 10;
+    int levelsGained = 0;
+    bool chargedCreeper = false;
+    bool chargeFromLightning(const DemonSpecies &definition);
+    Stats effectiveStats(const DemonSpecies &definition) const;
+    void recalculate(const DemonSpecies &definition);
+    bool gainLevel(const DemonSpecies &definition);
+    int maxMp(const DemonSpecies &definition) const;
+    int maxHp(const DemonSpecies &definition) const;
+    QJsonObject json() const;
+};
+class ConfigurationManager {
+    QString file_;
+
+  public:
+    QJsonObject values;
+    explicit ConfigurationManager(QString file);
+    bool load(QString *error = nullptr);
+    bool save(QString *error = nullptr) const;
+    bool set(const QString &key, const QJsonValue &value, QString *error = nullptr);
+};
+class DemonManager {
+    DemonCatalog &catalog;
+
+  public:
+    QMap<QString, DemonInstance> instances;
+    static constexpr int MaxActive = 8;
+    int limit = MaxActive;
+    int effectiveLimit() const { return std::clamp(limit, 1, MaxActive); }
+    std::function<std::optional<QPoint>(const DemonSpecies &, QPoint)> findSpawnPosition;
+    explicit DemonManager(DemonCatalog &c) : catalog(c) {}
+    QString summon(const QString &species, QPoint position, QString *error = nullptr);
+    bool play(const QString &id, const QString &animation, QString *error = nullptr);
+    bool playDamage(const QString &id, const QString &animation = QStringLiteral("hurt"));
+    void advance(double dt);
+    QJsonArray json(bool includeDefeated = true) const;
+    bool restore(const QJsonArray &data, QString *error = nullptr);
+};
+class RandomEncounterSchedule {
+    qint64 due = 2 * 60 * 1000LL;
+  public:
+    void start(qint64 now);
+    bool takeDue(qint64 now, QRandomGenerator &random, bool blocked = false);
+    qint64 nextAt() const { return due; }
+};
+
+enum class PressOutcome { Normal, Pass, Bonus, Penalty, EndPhase };
+struct PressTurnSystem {
+    int full = 0, half = 0;
+    bool empty() const { return full + half == 0; }
+    void begin(int members) { full = members; half = 0; }
+    void consume(PressOutcome outcome);
+};
+struct CombatChoice {
+    QString skill, target;
+};
+struct CombatImpact {
+    QString target, animation, visual;
+    int damage = 0;
+    bool missed = false;
+    QString indicator;
+    QString skill;
+};
+struct BattleEvent {
+    QString actor, target, message, skill;
+};
+class TeamBattleController;
+class CombatAI {
+  public:
+    CombatChoice choose(const TeamBattleController &battle, const QString &actor) const;
+};
+
+class TeamBattleController {
+    friend class CombatAI;
+    struct Condition { QString name; int turns = 0; QString source; };
+    struct Team {
+        QStringList members;
+        QMap<QString, DemonInstance> fallen;
+        QMap<QString, int> stages;
+        QMap<QString, QMap<QString, QString>> known;
+        int cursor = 0, unstableTerrainTurns = 0;
+        QSet<QString> physicalBarrier, magicBarrier;
+    };
+    DemonManager &manager;
+    DemonCatalog &catalog;
+    std::array<Team, 2> teams;
+    PressTurnSystem icons;
+    CombatAI ai;
+    int side = 0, phase_ = 0, turn_ = 0;
+    bool active_ = false;
+    quint64 encounterSerial_ = 0;
+    bool bossEncounter_ = false;
+    QSet<QString> defeated_;
+    QString actor, target, playing;
+    QStringList celebrating;
+    QSet<QString> levelUps, postBattle, drawDefeats;
+    QMap<QString,QPoint> lastPositions;
+    std::optional<QPoint> drawPosition;
+    QString result_;
+    std::optional<CombatChoice> pending;
+    std::optional<double> pendingEffectTime;
+    QString timedAttacker;
+    quint64 timedRevision = 0;
+    QList<CombatImpact> feedback;
+    // The combat calculation runs once (including multi-hit and reflection);
+    // actual damage stats are committed only when their presentation is ready.
+    struct DamageStats { Stats stats; int levelsGained; };
+    QMap<QString, DamageStats> deferredDamage;
+    bool waitingEffects = false;
+    void applyDeferredDamage(const QString &id);
+    QMap<QString, Condition> conditions;
+    QSet<QString> focused, magicFocused, lightWard;
+    QMap<QString, CombatChoice> charging;
+    QMap<QString, QJsonObject> copiedSkills;
+    QMap<QString, int> physicalResistance, temporaryMagicBarrier, personalEvasion, extraTurnPhase;
+    bool repeatActor = false;
+    bool snowWard[2] = {};
+    QJsonObject skillFor(const QString &id, const QString &name) const;
+    std::function<quint32(quint32)> random;
+
+    bool canTargetStatus(const QString &id, const QJsonObject &skill) const;
+    int teamOf(const QString &id) const;
+    bool animating(const QString &id) const;
+    QStringList living(int team) const;
+    const DemonSpecies &species(const QString &id) const;
+    int hpCost(const QString &id, const QJsonObject &skill) const;
+    QString affinity(const QString &id, const QString &element) const;
+    void resolve(CombatChoice choice, bool deferDamage);
+    void prepareNext();
+    void finish();
+  public:
+    TeamBattleController(DemonManager &m, DemonCatalog &c, std::function<quint32(quint32)> rng = {});
+    bool start(QStringList a, QStringList b, QString *error = nullptr, bool protectFromIce = false, bool bossEncounter = false);
+    BattleEvent step(std::optional<CombatChoice> manual = {});
+    bool awaitingManual() const;
+    QMap<QString, QStringList> manualMoves() const;
+    bool hasSnowWard(int team) const { return active_ && team >= 0 && team < 2 && snowWard[team]; }
+    bool participated(const QString &id) const { return teamOf(id) >= 0; }
+    // Opening item conditions deliberately bypass affinity rolls: the item
+    // defines the initial state of the encounter, not a castable skill.
+    QStringList applyItemCondition(const QString &collector,const QString &condition,const QString &scope,int turns) {
+        const int team=active_?teamOf(collector):-1;
+        if(team<0 || turns<1 || turns>10 ||
+           !QStringList{"charm","sleep","poison","shock","freeze","panic","mute","fear","burn","curse","berserk"}.contains(condition)) return {};
+        QStringList targets;
+        if(scope=="self") targets={collector};
+        else if(scope=="allies") targets=living(team);
+        else if(scope=="enemies") targets=living(1-team);
+        else if(scope=="everyone") targets=living(team)+living(1-team);
+        QStringList applied;
+        for(const auto &id:targets) {
+            const auto unit=manager.instances.constFind(id);
+            if(unit==manager.instances.cend()||unit->removing||unit->stats.hp<=0) continue;
+            const QString source=teamOf(id)==team?QString():collector;
+            // Repeated pickup refreshes the condition. Different conditions
+            // follow the existing engine's single-condition, last-wins rule.
+            conditions[id]={condition,turns,source};
+            applied.append(id);
+        }
+        return applied;
+    }
+    bool applyItemStage(const QString &id,const QString &stat,int delta) {
+        const int team=active_?teamOf(id):-1;
+        if(team<0) return false;
+        if(stat=="evasion") personalEvasion[id]=std::clamp(personalEvasion.value(id)+delta,-4,4);
+        else teams[team].stages[stat]=std::clamp(teams[team].stages.value(stat)+delta,-4,4);
+        return true;
+    }
+    QMap<QString, BattleReport> reports;
+    // No callbacks: logic-only simulations have no visual effect to await.
+    std::optional<CombatImpact> advance(
+        const std::function<void(const CombatImpact &)> &startEffect = {},
+        const std::function<bool(const QString &)> &effectPlaying = {});
+    bool busy() const;
+    const QSet<QString> &levelUpPending() const { return levelUps; }
+    const QSet<QString> &postBattlePending() const { return postBattle; }
+    QMap<QString, QStringList> learnedSkills;
+    void completeLevelUp(const QString &id) { levelUps.remove(id); postBattle.remove(id); learnedSkills.remove(id); }
+    bool victoryFinished(const QString &id) const { return !animating(id); }
+    std::optional<QPoint> drawReady() const {
+        return drawDefeats.isEmpty() ? drawPosition : std::nullopt;
+    }
+    bool drawPresentationPending() const { return drawPosition.has_value(); }
+    void completeDraw() { drawPosition.reset(); }
+    bool active() const { return active_; }
+    quint64 encounterSerial() const { return encounterSerial_; }
+    int encounterTeam(const QString &id) const { return teamOf(id) + 1; }
+    bool wasDefeated(const QString &id) const { return defeated_.contains(id); }
+    QString currentActor() const { return actor; }
+    QString opponent(const QString &id) const;
+    QString status(const QString &id) const { return active_ ? conditions.value(id).name : QString(); }
+    std::array<int, 3> combatModifiers(const QString &id) const {
+        const int team = active_ ? teamOf(id) : -1;
+        if (team < 0)
+            return {};
+        const auto &stages = teams[team].stages;
+        return {stages.value("attack"), stages.value("accuracy") + personalEvasion.value(id),
+                stages.value("defense")};
+    }
+    int displayTeam(const QString &id) const { return active_ ? teamOf(id) + 1 : 0; }
+    bool isFirst(const QString &id) const { return teamOf(id) == 0; }
+    int activeTeam() const { return side; }
+    int fullIcons() const { return icons.full; }
+    int halfIcons() const { return icons.half; }
+    int turn() const { return turn_; }
+    QString result() const { return result_; }
+    void cancel();
+};
+QStringList tokenize(const QString &line, QString *error = nullptr);
+} // namespace dsp
