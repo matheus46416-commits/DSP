@@ -73,7 +73,7 @@ class Service : public QObject {
     quint64 facingEncounter = 0;
     bool facingDragChanged = false;
     QMap<QString, bool> encounterFacing;
-    static constexpr int BossThreshold = 7;
+    static constexpr int BossThreshold = 10;
     static const QList<QStringList> bossEncounters;
     static const QStringList bossSpecies;
     QStringList nextBossTeam() const;
