@@ -218,6 +218,18 @@ int criticalChance(int base, bool baseSpecified, int luck, int skillBonus) {
         qint64(5) + qint64(luck) / 3 + skillBonus;
     return int(std::clamp<qint64>(chance, 0, 100));
 }
+int lightningShockChance(int baseChance, bool weakToLightning, const QString &ailmentRule,
+                         int attackerLuck, int defenderLuck) {
+    qint64 chance = baseChance;
+    if (weakToLightning) chance += 40;
+    if (ailmentRule == "weak") chance += 25;
+    else if (ailmentRule == "resist") chance -= 25;
+    chance += (qint64(attackerLuck) - defenderLuck) / 2;
+    return int(std::clamp<qint64>(chance, 0, 100));
+}
+bool guaranteedPhysicalCritical(bool physicalAttack, bool frozen, bool lightningShock) {
+    return physicalAttack && (frozen || lightningShock);
+}
 int mightCriticalBonus(bool basicPhysicalAttack, bool hasMight) {
     // The guide confirms the direction and scope, but gives no numeric bonus.
     // Five percentage points is an explicit, conservative DSP approximation.
