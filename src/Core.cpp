@@ -2422,7 +2422,6 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                     const QString boostSkill = element + " boost";
                     const double elementalBoost = simulation::passiveElementBoostMultiplier(
                         boostSkill, element, species(actor).skillUnlocked(boostSkill, attacker.stats.level));
-                    const bool physicalAttack = physical || skill["physicalPower"].toBool();
                     const bool sonsOath = !fixedBossKits.contains(actor) &&
                         species(actor).skillUnlocked("son's oath", attacker.stats.level);
                     const double power = ((physicalAttack ? attacker.stats.attack : attacker.stats.magic) *
