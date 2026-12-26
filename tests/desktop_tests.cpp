@@ -1151,7 +1151,6 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             hero.tactic = "manual";
             hero.stats.hp = 9999;
             hero.stats.attack = 999;
-            hero.stats.strength = 999;
             hero.stats.speed = 999;
             auto &enemy = s.manager.instances[enemyId];
             enemy.playerOwned = false;
