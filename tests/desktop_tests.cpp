@@ -1145,7 +1145,36 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         const auto steve = s.manager.summon("Steve", QPoint(400, 120));
         check(!steve.isEmpty(), "test creates a common enemy instance");
         s.manager.instances[steve].playerOwned = false;
-        s.manager.instances[steve].stats.hp = 0;
+        const auto defeatCommonEnemy = [&](const QString &enemyId) {
+            const auto heroId = s.protagonistInstanceId();
+            auto &hero = s.manager.instances[heroId];
+            hero.tactic = "manual";
+            hero.stats.speed = 999;
+            auto &enemy = s.manager.instances[enemyId];
+            enemy.playerOwned = false;
+            enemy.stats.hp = 1;
+            enemy.stats.speed = 1;
+            check(s.battle.start({heroId}, {enemyId}, &startupError), qPrintable(startupError));
+            for (int tick = 0; tick < 300 &&
+                 (s.battle.active() || s.battle.busy()); ++tick) {
+                if (s.battle.active() && !s.battle.busy()) {
+                    if (s.battle.awaitingManual()) {
+                        const auto moves = s.battle.manualMoves();
+                        check(moves.value("physical").contains(enemyId),
+                              "Demi-Fiend can target the common enemy with physical");
+                        s.battle.step(dsp::CombatChoice{"physical", enemyId});
+                    } else {
+                        s.battle.step();
+                    }
+                }
+                s.manager.advance(.35);
+                s.battle.advance();
+            }
+            check(!s.battle.active() && s.battle.wasDefeated(enemyId) &&
+                      s.battle.result() == "Time A venceu",
+                  "common enemy is defeated in a real campaign battle");
+        };
+        defeatCommonEnemy(steve);
         s.recordCommonEnemyDefeats({steve}, false);
         check(!s.config.values["commonEnemyUnlocks"].toArray().contains("Steve"),
               "a loss or draw does not register the common enemy");
@@ -1167,8 +1196,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "restoring the previous checkpoint rolls back later common unlocks");
         const auto persistedSteve = s.manager.summon("Steve", QPoint(400, 120));
         check(!persistedSteve.isEmpty(), "test recreates a common enemy for a later checkpoint");
-        s.manager.instances[persistedSteve].playerOwned = false;
-        s.manager.instances[persistedSteve].stats.hp = 0;
+        defeatCommonEnemy(persistedSteve);
         s.recordCommonEnemyDefeats({persistedSteve}, true);
         s.captureCampaignCheckpoint("Thor");
         s.config.values["commonEnemyUnlocks"] = QJsonArray{};
