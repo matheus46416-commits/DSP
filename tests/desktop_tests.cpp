@@ -1239,6 +1239,11 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         check(!s.execute({"summon", "DemiFiend"}).ok, "the protagonist cannot be duplicated");
         check(!s.execute({"exorcise", hero}).ok, "the protagonist cannot be exorcised manually");
 
+        check(!s.availableSpecies().contains("Steve"),
+              "a crossover demon stays locked until a common-enemy victory is recorded");
+        // The isolated fixture represents a Steve already defeated by the
+        // player before this boss checkpoint was saved.
+        s.config.values["commonEnemyUnlocks"] = QJsonArray{QStringLiteral("Steve")};
         s.config.values["bossWins"] = QJsonObject{{"Thor", 1}};
         s.config.values["bossUnlocks"] = QJsonArray{QStringLiteral("Thor")};
         s.captureCampaignCheckpoint("Thor");
@@ -1249,7 +1254,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         legacyCheckpoint.remove("campaignStage");
         s.config.values["checkpoint"] = legacyCheckpoint;
         const QPoint checkpointPosition = s.manager.instances.value(hero).position;
-        check(s.availableSpecies().contains("Steve"), "a low-level crossover can unlock after a boss checkpoint");
+        check(s.availableSpecies().contains("Steve"), "a defeated low-level crossover unlocks after a boss checkpoint");
         check(!s.availableSpecies().contains("Dionysus"), "checkpoint does not unlock a level-44 character early");
         const QString ally = s.summonAtDefaultPosition("Steve");
         check(!ally.isEmpty(), "a level-1 ally is summonable after the first checkpoint");
