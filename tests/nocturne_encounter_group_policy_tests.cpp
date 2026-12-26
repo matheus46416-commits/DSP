@@ -22,15 +22,23 @@ static dsp::simulation::BoundedRoll seededRoll(quint32 seed) {
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     using dsp::simulation::encounterGroupSize;
-    check(encounterGroupSize(1, 4, 0) == 1 && encounterGroupSize(25, 4, 99) == 1,
-          "levels 1 through 25 allow one opponent independent of party size");
-    check(encounterGroupSize(26, 4, 1) == 2, "level band 26 through 50 permits two opponents");
-    check(encounterGroupSize(51, 4, 2) == 3, "level band 51 through 75 permits three opponents");
-    check(encounterGroupSize(76, 4, 99) == 4, "late level band and extreme roll clamp to four");
-    check(encounterGroupSize(99, 2, 99) == 2 && encounterGroupSize(99, 0, 99) == 0,
-          "global capacity caps or suppresses opponent count");
+    for (const int level : {1, 25, 26, 51, 76, 99}) {
+        for (quint32 roll = 0; roll < 4; ++roll) {
+            check(encounterGroupSize(level, 4, roll) == int(roll) + 1,
+                  "all four encounter sizes are available at every Demi-Fiend level");
+        }
+    }
+    for (int capacity = 1; capacity <= 4; ++capacity) {
+        for (quint32 roll = 0; roll < 4; ++roll) {
+            check(encounterGroupSize(1, capacity, roll) ==
+                      std::min(int(roll) + 1, capacity),
+                  "opponent count is bounded by free encounter capacity");
+        }
+    }
+    check(encounterGroupSize(99, 0, 99) == 0,
+          "no available opponent capacity suppresses an encounter");
     check(encounterGroupSize(-50, 3, 0) == 1 && encounterGroupSize(1000, 4, 3) == 4,
-          "out-of-range levels clamp to supported campaign bounds");
+          "out-of-range levels do not change the supported encounter-size range");
 
     QRandomGenerator rng(0x5eedu);
     int counts[4]{};
