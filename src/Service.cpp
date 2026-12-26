@@ -109,6 +109,27 @@ QString Service::endpoint() {
 }
 
 
+int Service::unlockedDemonSpeciesCount() const {
+    const auto common = config.values["commonEnemyUnlocks"].toArray();
+    const auto bosses = config.values["bossUnlocks"].toArray();
+    const bool legacy = config.values["legacyCommonEnemyUnlocks"].toBool() &&
+        !config.values["checkpointBoss"].toString().isEmpty();
+    const int level = protagonistLevel();
+    QSet<QString> eligible;
+    for (const auto &id : catalog.ids()) {
+        const auto *definition = catalog.find(id);
+        if (!definition || !definition->combatEligible || id == "DemiFiend") continue;
+        if (id == "Pixie" && (config.values["starterPixieGranted"].toBool() ||
+                              config.values["campaignStage"].toInt() == 0)) {
+            eligible.insert(id);
+        } else if (bossSpecies.contains(id) ? bosses.contains(id) :
+                   (definition->stats.level <= level && (common.contains(id) || legacy))) {
+            eligible.insert(id);
+        }
+    }
+    return int(eligible.size());
+}
+
 QStringList Service::availableSpecies() const {
     QStringList living, defeated, locked;
     const auto unlocked = config.values["bossUnlocks"].toArray();
@@ -1682,8 +1703,10 @@ void Service::randomEncounter(qint64 now) {
     if (simulation::encounterSpecies(catalog, available, demiFiendLevel, campaignStage).isEmpty() ||
         !(itemEncounterRequested || randomSchedule.takeDue(now, random)))
         return;
-    const int count = simulation::encounterGroupSize(demiFiendLevel, opponentCapacity,
-        random.bounded(std::min(opponentCapacity, 4)));
+    const int unlockedSpecies = unlockedDemonSpeciesCount();
+    const int maximum = simulation::encounterGroupMaximum(unlockedSpecies, opponentCapacity);
+    const int count = simulation::encounterGroupSize(unlockedSpecies, opponentCapacity,
+        random.bounded(maximum));
     const auto selected = simulation::encounterParty(catalog, available, demiFiendLevel,
         count, [&random](quint32 upper) { return random.bounded(upper); }, campaignStage);
     if (selected.isEmpty()) return;

@@ -22,23 +22,19 @@ static dsp::simulation::BoundedRoll seededRoll(quint32 seed) {
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     using dsp::simulation::encounterGroupSize;
-    for (const int level : {1, 25, 26, 51, 76, 99}) {
-        for (quint32 roll = 0; roll < 4; ++roll) {
-            check(encounterGroupSize(level, 4, roll) == int(roll) + 1,
-                  "all four encounter sizes are available at every Demi-Fiend level");
-        }
-    }
-    for (int capacity = 1; capacity <= 4; ++capacity) {
-        for (quint32 roll = 0; roll < 4; ++roll) {
-            check(encounterGroupSize(1, capacity, roll) ==
-                      std::min(int(roll) + 1, capacity),
-                  "opponent count is bounded by free encounter capacity");
+    for (int unlocked = 0; unlocked <= 5; ++unlocked) {
+        for (int capacity = 1; capacity <= 4; ++capacity) {
+            const int maximum = std::min(capacity, std::min(4, unlocked + 1));
+            for (quint32 roll = 0; roll < 4; ++roll)
+                check(encounterGroupSize(unlocked, capacity, roll) ==
+                          std::min(int(roll) + 1, maximum),
+                      "encounter size follows distinct unlocked allies and free capacity");
         }
     }
     check(encounterGroupSize(99, 0, 99) == 0,
           "no available opponent capacity suppresses an encounter");
     check(encounterGroupSize(-50, 3, 0) == 1 && encounterGroupSize(1000, 4, 3) == 4,
-          "out-of-range levels do not change the supported encounter-size range");
+          "out-of-range unlock counts are clamped");
 
     QRandomGenerator rng(0x5eedu);
     int counts[4]{};

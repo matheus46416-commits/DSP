@@ -77,10 +77,14 @@ QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &ava
     }
     return candidates;
 }
-int encounterGroupSize(int demiFiendLevel, int capacity, quint32 boundedRoll) {
-    if (capacity <= 0) return 0;
-    (void)demiFiendLevel;
-    const int maximum = std::min(capacity, 4);
+int encounterGroupMaximum(int unlockedDemonSpecies, int capacity) {
+    // The protagonist is not a summonable ally. Increase the possible
+    // opposition as the player earns distinct, level-eligible allies.
+    return std::clamp(capacity, 0, 1 + std::clamp(unlockedDemonSpecies, 0, 3));
+}
+int encounterGroupSize(int unlockedDemonSpecies, int capacity, quint32 boundedRoll) {
+    const int maximum = encounterGroupMaximum(unlockedDemonSpecies, capacity);
+    if (maximum == 0) return 0;
     return 1 + int(std::min<quint32>(boundedRoll, quint32(maximum - 1)));
 }
 QStringList encounterParty(const DemonCatalog &catalog, const QStringList &available,

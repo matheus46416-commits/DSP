@@ -28,6 +28,7 @@
 #include <limits>
 #include <stdexcept>
 #include <iostream>
+#include <source_location>
 
 class UrlRecorder final : public QObject {
     Q_OBJECT
@@ -39,12 +40,20 @@ class UrlRecorder final : public QObject {
     }
 };
 static int checks = 0;
-static void check(bool value, const char *message) {
+static void check(bool value, const char *message,
+                  const std::source_location location = std::source_location::current()) {
     ++checks;
     if (!value) {
-        std::cerr << "FAIL: " << message << '\n';
-        throw std::runtime_error(message);
+        const std::string diagnostic = std::string(location.file_name()) + ":" +
+            std::to_string(location.line()) + " check #" + std::to_string(checks) + ": " +
+            (message && *message ? message : "(no error message supplied)");
+        std::cerr << "FAIL: " << diagnostic << '\n';
+        throw std::runtime_error(diagnostic);
     }
+}
+static void check(bool value, const QString &message,
+                  const std::source_location location = std::source_location::current()) {
+    check(value, message.toUtf8().constData(), location);
 }
 // Test-only access to the actual Service encounter entry point. Production
 // startup, the Herobrine trigger, stats, skills, AI and rewards stay untouched.
@@ -256,16 +265,15 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     if (test == "campaign-summon-contract") {
         qputenv("DSP_BENCHMARK_ALLOW_LOCKED_SUMMONS", "1");
         QString error;
-        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error),
-              qPrintable(error));
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error), error);
         s.manager.limit = 8;
         s.config.values["desktopArena"] = false;
-        check(s.initializeCampaign(&error), qPrintable(error));
+        check(s.initializeCampaign(&error), error);
         const auto hero = s.protagonistInstanceId();
         QStringList allies;
         for (const auto &species : {QStringLiteral("Steve"), QStringLiteral("Mario")}) {
             const auto id = s.summonAtDefaultPosition(species, &error);
-            check(!id.isEmpty(), qPrintable(error));
+            check(!id.isEmpty(), error);
             allies.append(id);
         }
         check(s.summonAtDefaultPosition("Luigi", &error).isEmpty(),
@@ -273,15 +281,15 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         check(s.execute({"exorcise", allies.first()}).ok,
               "exorcising an ally releases one summon slot");
         const auto replacement = s.summonAtDefaultPosition("Kodama", &error);
-        check(!replacement.isEmpty(), qPrintable(error));
+        check(!replacement.isEmpty(), error);
         const auto opponent = s.manager.summon("Kodama", {}, &error);
-        check(!opponent.isEmpty(), qPrintable(error));
+        check(!opponent.isEmpty(), error);
         s.manager.instances[opponent].playerOwned = false;
         QString pixie;
         for (auto it = s.manager.instances.cbegin(); it != s.manager.instances.cend(); ++it)
             if (it->species == "Pixie") pixie = it.key();
         const QStringList requestedAllies{allies.at(1), replacement, pixie};
-        check(s.startBattle({hero}, requestedAllies + QStringList{opponent}, &error), qPrintable(error));
+        check(s.startBattle({hero}, requestedAllies + QStringList{opponent}, &error), error);
         for (const auto &id : requestedAllies)
             check(s.battle.encounterTeam(id) == 1,
                   "an allied player instance remains on Demi-Fiend's side");
@@ -298,18 +306,17 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     }
     if (test == "campaign-checkpoint-recovery") {
         QString error;
-        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error),
-              qPrintable(error));
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error), error);
         s.manager.limit = 8;
-        check(s.config.load(&error), qPrintable(error));
-        check(s.restoreSnapshots(&error), qPrintable(error));
+        check(s.config.load(&error), error);
+        check(s.restoreSnapshots(&error), error);
         check(QFileInfo::exists(dir.filePath("config.json")), "legacy source file remains present during migration");
         const auto backups = QDir(dir.path()).entryList({"config.json.pre-checkpoint-v2-*.bak"}, QDir::Files);
         check(backups.size() == 1, "legacy campaign has one backup before the new checkpoint is written");
         QFile backup(dir.filePath(backups.first()));
         check(backup.open(QIODevice::ReadOnly) && backup.readAll() == legacySaveBytes,
               "legacy backup preserves the old save byte-for-byte");
-        check(s.initializeCampaign(&error), qPrintable(error));
+        check(s.initializeCampaign(&error), error);
         check(s.config.values["desktopScale"].toDouble() == 0.9 &&
               s.config.values["volume"].toInt() == 37 &&
               s.config.values["shortcuts"].toObject()["normal"].toString() == "Ctrl+1",
@@ -335,7 +342,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         pixieUnit.stats.mp = std::max(0, pixieUnit.stats.mp - 3);
         s.config.values["commonEnemyUnlocks"] = QJsonArray{"JackFrost"};
         const auto jack = s.summonAtDefaultPosition("JackFrost", &error);
-        check(!jack.isEmpty(), qPrintable(error));
+        check(!jack.isEmpty(), error);
         auto *jackDefinition = s.catalog.find("JackFrost");
         auto &jackUnit = s.manager.instances[jack];
         jackUnit.gainExperience(*jackDefinition, jackUnit.experienceForNextLevel(*jackDefinition) * 2);
@@ -365,7 +372,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         const auto checkpointJack = s.exorcisedPlayerInstances.value(jack);
         s.manager.instances[hero].stats.hp = 1;
         s.manager.instances[hero].stats.mp = 0;
-        check(s.captureCampaignCheckpoint("Forneus", &error), qPrintable(error));
+        check(s.captureCampaignCheckpoint("Forneus", &error), error);
         const auto checkpoint = s.config.values["checkpoint"].toObject();
         check(checkpoint["version"].toInt() == 2 && checkpoint.contains("instances") &&
               checkpoint.contains("assignedTeams") && checkpoint.contains("exorcisedInstances") &&
@@ -392,7 +399,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         changedUnlocks.append("Kodama");
         s.config.values["commonEnemyUnlocks"] = changedUnlocks;
         const auto kodama = s.summonAtDefaultPosition("Kodama", &error);
-        check(!kodama.isEmpty(), qPrintable(error));
+        check(!kodama.isEmpty(), error);
         auto *kodamaDefinition = s.catalog.find("Kodama");
         s.manager.instances[kodama].gainExperience(*kodamaDefinition, 1000000);
         s.config.values["bossWins"] = QJsonObject{{"Forneus", 3}, {"Matador", 1}};
@@ -413,7 +420,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         postCheckpointEffect.nextBattle = true;
         s.pendingItems[kodama].append({"Unsaved Fear", postCheckpointEffect});
 
-        check(s.save(&error), qPrintable(error));
+        check(s.save(&error), error);
         QFile persistedFile(dir.filePath("config.json"));
         check(persistedFile.open(QIODevice::ReadOnly), "campaign persistence fixture can inspect the disk file");
         const auto persisted = QJsonDocument::fromJson(persistedFile.readAll()).object();
@@ -426,7 +433,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
 
         s.manager.instances[hero].stats.hp = 0;
         s.manager.instances[hero].experience += 500;
-        check(s.restoreCampaignCheckpoint(&error), qPrintable(error));
+        check(s.restoreCampaignCheckpoint(&error), error);
         const auto restoredHero = s.manager.instances.value(hero);
         const auto restoredPixie = s.manager.instances.value(pixie);
         check(restoredHero.stats.hp == 1 && restoredHero.stats.mp == 0 &&
@@ -503,7 +510,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "a version-2 checkpoint with an invalid assigned team is rejected atomically");
         Service reloaded;
         check(reloaded.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error) &&
-              reloaded.config.load(&error) && reloaded.restoreSnapshots(&error), qPrintable(error));
+              reloaded.config.load(&error) && reloaded.restoreSnapshots(&error), error);
         check(reloaded.manager.instances.value(hero).stats.level == checkpointHeroLevel &&
               reloaded.manager.instances.value(hero).stats.hp == 1 &&
               reloaded.manager.instances.value(hero).stats.mp == 0 &&
@@ -520,11 +527,10 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     }
     if (test.startsWith("campaign-route-to-kagutsuchi")) {
         QString error;
-        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error),
-              qPrintable(error));
+        check(s.catalog.load(QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json", &error), error);
         s.manager.limit = 8;
         s.config.values["desktopArena"] = false;
-        check(s.initializeCampaign(&error), qPrintable(error));
+        check(s.initializeCampaign(&error), error);
         check(s.manager.instances.size() == 2 && !s.protagonistInstanceId().isEmpty(),
               "full route starts from the real fresh-campaign roster");
         const auto initialHero = s.manager.instances.value(s.protagonistInstanceId());
@@ -542,7 +548,11 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             QStringList ids;
             for (auto it = s.manager.instances.cbegin(); it != s.manager.instances.cend(); ++it)
                 if (it->playerOwned && !it->removing && it->stats.hp > 0) ids.append(it.key());
-            ids.sort();
+            std::sort(ids.begin(), ids.end(), [&](const auto &a, const auto &b) {
+                const auto &left = s.manager.instances.value(a);
+                const auto &right = s.manager.instances.value(b);
+                return left.species == right.species ? a < b : left.species < right.species;
+            });
             return ids;
         };
         QSet<QString> battleSetupActors;
@@ -688,19 +698,30 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             QStringList party = playerParty();
             const auto hero = s.protagonistInstanceId();
             if (hero.isEmpty()) { failure = "Demi-Fiend absent after checkpoint restore"; break; }
+            // Revisit the full unlocked compendium after every battle, not just
+            // species defeated in the immediately preceding encounter.
+            for (const auto &species : s.availableSpecies()) {
+                if (species == "DemiFiend" || party.size() >= 4) continue;
+                bool present = false;
+                for (const auto &id : party)
+                    present = present || s.manager.instances.value(id).species == species;
+                if (present) continue;
+                const auto ally = s.summonAtDefaultPosition(species, &error);
+                if (!ally.isEmpty()) {
+                    party.append(ally);
+                    ++recruits;
+                    std::cout << "campaign-recruit seed=" << campaignSeed << " species="
+                              << species.toStdString() << " id=" << ally.toStdString() << '\n';
+                }
+            }
             if (!party.contains(hero)) party.prepend(hero);
             for (const auto &id : party) s.manager.instances[id].tactic = "manual";
             const auto upcomingBoss = s.nextBossTeam();
             const bool bossStreakReady = std::any_of(party.cbegin(), party.cend(), [&](const auto &id) {
-                return s.config.values["bossStreaks"].toObject().value(id).toInt() >= 7;
+                return s.config.values["bossStreaks"].toObject().value(id).toInt() >= s.BossThreshold;
             }) && !upcomingBoss.isEmpty();
-            // The local Hard solo guide reports training to level 9 before
-            // Forneus. This is a player-bot preparation choice, not a runtime
-            // boss gate; let the bot use its diagnostic budget to reach that
-            // documented reference before attempting the fight.
-            const int documentedPreparation = upcomingBoss.contains("Forneus") ? 9 : 0;
-            const bool bossReady = bossStreakReady &&
-                s.manager.instances.value(hero).stats.level >= documentedPreparation;
+            // Match the production boss gate exactly; no extra test-only level gate.
+            const bool bossReady = bossStreakReady;
             if (bossReady) {
                 QStringList prepParty;
                 for (const auto &id : party) {
@@ -726,7 +747,6 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                 }
                 auto candidates = s.availableSpecies();
                 candidates.removeAll("DemiFiend");
-                candidates.removeIf([&](const auto &id) { return s.bossSpecies.contains(id); });
                 bool bossUsesStageBuff = false;
                 for (const auto &bossId : bossTeam) {
                     const auto *bossDefinition = s.catalog.find(bossId);
@@ -884,7 +904,12 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                         available.append(id);
                 const int stage = s.config.values.value("campaignStage").toInt(0);
                 const int level = s.manager.instances.value(hero).stats.level;
-                const int count = dsp::simulation::encounterGroupSize(level, std::min(4, capacity), roll(4));
+                const int unlockedSpecies = s.unlockedDemonSpeciesCount();
+                const int maximum = dsp::simulation::encounterGroupMaximum(unlockedSpecies, capacity);
+                const int count = dsp::simulation::encounterGroupSize(unlockedSpecies, capacity, roll(maximum));
+                std::cout << "campaign-encounter seed=" << campaignSeed << " encounter=" << encounters
+                          << " stage=" << stage << " unlocked=" << unlockedSpecies
+                          << " opponents=" << count << '\n';
                 encounterNames = dsp::simulation::encounterParty(s.catalog, available, level, count, roll, stage);
                 if (encounterNames.isEmpty()) { failure = QString("empty encounter pool at stage %1").arg(stage); break; }
                 for (const auto &species : encounterNames) {
@@ -1082,7 +1107,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                 const int stageAfterVictory = dsp::simulation::campaignStageAfterBoss(
                     stageBeforeVictory, lastBoss);
                 if (stageAfterVictory > stageBeforeVictory)
-                    check(s.captureCampaignCheckpoint(lastBoss, &error), qPrintable(error));
+                    check(s.captureCampaignCheckpoint(lastBoss, &error), error);
                 const int levelEnd = s.manager.instances.value(s.protagonistInstanceId()).stats.level;
                 std::cout << "campaign-interval seed=" << campaignSeed << " boss=" << lastBoss.toStdString()
                           << " level=" << intervalStartLevel << "->" << levelEnd
@@ -1137,14 +1162,15 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     if (test == "common-enemy-compendium") {
         QString startupError;
         const auto catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
-        check(s.catalog.load(catalogPath, &startupError), qPrintable(startupError));
+        check(s.catalog.load(catalogPath, &startupError), startupError);
         s.manager.limit = s.config.values.value("limit").toInt(8);
-        check(s.initializeCampaign(&startupError), qPrintable(startupError));
+        check(s.initializeCampaign(&startupError), startupError);
         check(!s.availableSpecies().contains("Steve"),
               "ordinary enemies remain locked before a common-enemy victory");
         const auto steve = s.manager.summon("Steve", QPoint(400, 120));
         check(!steve.isEmpty(), "test creates a common enemy instance");
         s.manager.instances[steve].playerOwned = false;
+        s.config.values["desktopArena"] = false;
         const auto defeatCommonEnemy = [&](const QString &enemyId) {
             const auto heroId = s.protagonistInstanceId();
             auto &hero = s.manager.instances[heroId];
@@ -1158,7 +1184,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             enemy.stats.attack = 1;
             enemy.stats.magic = 1;
             enemy.stats.speed = 1;
-            check(s.battle.start({heroId}, {enemyId}, &startupError), qPrintable(startupError));
+            check(s.startBattle({heroId}, {enemyId}, &startupError), startupError);
             for (int tick = 0; tick < 300 &&
                  (s.battle.active() || s.battle.busy()); ++tick) {
                 if (s.battle.active() && !s.battle.busy()) {
@@ -1173,6 +1199,10 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
                 }
                 s.manager.advance(.35);
                 s.battle.advance();
+                if (!s.battle.active()) {
+                    for (const auto &id : s.battle.levelUpPending().values()) s.battle.completeLevelUp(id);
+                    for (const auto &id : s.battle.postBattlePending().values()) s.battle.completeLevelUp(id);
+                }
             }
             check(!s.battle.active() && s.battle.wasDefeated(enemyId) &&
                       s.battle.result() == "Time A venceu",
@@ -1195,16 +1225,16 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "repeat victories do not duplicate a compendium entry");
         check(!s.availableSpecies().contains("Dionysus"),
               "a common victory does not bypass the protagonist level gate");
-        check(s.restoreCampaignCheckpoint(&startupError), qPrintable(startupError));
+        check(s.restoreCampaignCheckpoint(&startupError), startupError);
         check(!s.availableSpecies().contains("Steve"),
               "restoring the previous checkpoint rolls back later common unlocks");
         const auto persistedSteve = s.manager.summon("Steve", QPoint(400, 120));
         check(!persistedSteve.isEmpty(), "test recreates a common enemy for a later checkpoint");
         defeatCommonEnemy(persistedSteve);
         s.recordCommonEnemyDefeats({persistedSteve}, true);
-        s.captureCampaignCheckpoint("Thor");
+        check(s.captureCampaignCheckpoint("Thor", &startupError), startupError);
         s.config.values["commonEnemyUnlocks"] = QJsonArray{};
-        check(s.restoreCampaignCheckpoint(&startupError), qPrintable(startupError));
+        check(s.restoreCampaignCheckpoint(&startupError), startupError);
         check(s.availableSpecies().contains("Steve"),
               "a later boss checkpoint preserves previously registered common species");
         std::cout << "Common enemy compendium regression passed\n";
@@ -1213,9 +1243,9 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     if (test == "campaign-starter-headless") {
         QString startupError;
         const auto catalogPath = QStringLiteral(JACKFROST_SOURCE_DIR) + "/catalog/demons.json";
-        check(s.catalog.load(catalogPath, &startupError), qPrintable(startupError));
+        check(s.catalog.load(catalogPath, &startupError), startupError);
         s.manager.limit = s.config.values.value("limit").toInt(8);
-        check(s.initializeCampaign(&startupError), qPrintable(startupError));
+        check(s.initializeCampaign(&startupError), startupError);
         check(s.manager.instances.size() == 2, "fresh headless campaign has Demi-Fiend and Pixie");
         const auto hero = s.protagonistInstanceId();
         check(!hero.isEmpty() && s.manager.instances.value(hero).stats.level == 1 &&
@@ -1247,7 +1277,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         qunsetenv("DSP_BENCHMARK_CONTROLLED");
         QString startupError;
         const bool started = s.start(&startupError);
-        check(started, qPrintable(startupError));
+        check(started, startupError);
         for (auto *timer : s.findChildren<QTimer *>(QString(), Qt::FindDirectChildrenOnly)) timer->stop();
         check(s.manager.instances.size() == 2, "fresh campaign starts with Demi-Fiend and Pixie");
         const QString hero = s.protagonistInstanceId();
@@ -1261,6 +1291,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "starter Pixie is alive and assigned to the player team");
         check(s.availableSpecies() == QStringList{"DemiFiend", "Pixie"},
               "the fresh summon list contains the protagonist and starter Pixie");
+        check(s.unlockedDemonSpeciesCount() == 1, "starter Pixie counts, Demi-Fiend does not");
         bool checkpointHasPixie = false;
         for (const auto &snapshot : s.config.values["checkpoint"].toObject()["instances"].toArray())
             checkpointHasPixie = checkpointHasPixie || snapshot.toObject()["species"].toString() == "Pixie";
@@ -1278,13 +1309,13 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         s.config.values["commonEnemyUnlocks"] = QJsonArray{QStringLiteral("Steve")};
         s.config.values["bossWins"] = QJsonObject{{"Thor", 1}};
         s.config.values["bossUnlocks"] = QJsonArray{QStringLiteral("Thor")};
-        s.captureCampaignCheckpoint("Thor");
+        check(s.unlockedDemonSpeciesCount() == 3, "three distinct unlocked allies permit four enemies");
+        check(s.captureCampaignCheckpoint("Thor", &startupError), startupError);
         check(s.config.values.value("campaignStage").toInt(-1) == 3 &&
               s.config.values["checkpoint"].toObject().value("campaignStage").toInt(-1) == 3,
               "original boss checkpoint persists the unlocked regional stage");
-        auto legacyCheckpoint = s.config.values["checkpoint"].toObject();
-        legacyCheckpoint.remove("campaignStage");
-        s.config.values["checkpoint"] = legacyCheckpoint;
+        // Checkpoint v2 requires campaignStage. Legacy migration is covered
+        // separately by campaign-checkpoint-recovery.
         const QPoint checkpointPosition = s.manager.instances.value(hero).position;
         check(s.availableSpecies().contains("Steve"), "a defeated low-level crossover unlocks after a boss checkpoint");
         check(!s.availableSpecies().contains("Dionysus"), "checkpoint does not unlock a level-44 character early");
@@ -1294,8 +1325,9 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
               "the team editor cannot assign Demi-Fiend to team 2");
         const QString enemy = s.manager.summon("Dionysus", QPoint(450, 150));
         check(!enemy.isEmpty(), "test can create a level-44 opposing encounter directly");
+        s.manager.instances[enemy].playerOwned = false;
         s.config.values["desktopArena"] = false;
-        check(s.startBattle({ally}, {hero, enemy}, &startupError), qPrintable(startupError));
+        check(s.startBattle({ally}, {hero, enemy}, &startupError), startupError);
         check(s.battle.encounterTeam(hero) == 1 && s.battle.encounterTeam(enemy) == 2,
               "Demi-Fiend is moved to the player side and never fights on team 2");
 
@@ -1312,7 +1344,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         s.advanceBattle();
         check(!s.battle.active(), "protagonist defeat ends the encounter");
         check(s.config.values.value("campaignStage").toInt(-1) == 3,
-              "legacy checkpoint derives its stage from the recognized boss");
+              "valid checkpoint restores the saved campaign stage");
         check(s.protagonistInstanceId() == hero && s.manager.instances.value(hero).stats.hp > 0,
               "protagonist is restored from the last boss checkpoint");
         check(s.manager.instances.value(hero).experience == checkpointXp,
@@ -1346,13 +1378,11 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     }
     if (formation || boss || visibility) {
         QString startupError;
-        check(s.start(&startupError),qPrintable(startupError));
+        check(s.start(&startupError), startupError);
         for(auto *timer:s.findChildren<QTimer *>(QString(),Qt::FindDirectChildrenOnly))timer->stop();
         check(s.manager.instances.isEmpty(),"controlled startup has no unrelated characters");
         if (test == "boss-progression") {
-            // This synthetic roster has no Demi-Fiend definition, so declare
-            // the checkpoint explicitly to exercise the campaign level gate.
-            s.config.values["checkpointBoss"] = QStringLiteral("TestCheckpoint");
+            // Validate the production boss roster before loading the small fixture.
             QHash<QString, int> appearances;
             int appearanceCount = 0;
             for (const auto &team : s.bossEncounters) {
@@ -1439,6 +1469,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
     if(test=="level-center" || test=="facing") definition("TestModel",0,true);
     if (boss) {
         if (test == "boss-progression") {
+            definition("DemiFiend", 48, false);
             definition("Michael", 48, false, .75F, 90);
             for (const auto &name : QStringList{"Uriel", "Gabriel", "Raphael", "Albion", "Luvah",
                                                 "Urizen", "Tharmus", "Urthona"})
@@ -1630,7 +1661,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         const int rounds=requested>0?qBound(1,requested,10):2;
         for(int round=0;round<rounds;++round) {
             const QString prefix=QString("%1-").arg(round+1,2,10,QChar('0'));
-            check(s.beginHerobrineIntro(party,true,false,&error),qPrintable(error));
+            check(s.beginHerobrineIntro(party,true,false,&error), error);
             s.herobrineIntroMinimize=true; // real reveal path, without touching foreign applications
             const auto protectedWindows=s.herobrineProtectedWindows();
             check(protectedWindows.contains(quintptr(s.sharedSurface->winId())),"real compositor protected");
@@ -1754,7 +1785,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             b<<summon(species,screen.width()/2,screen.height()/2);
         }
         s.manager.findSpawnPosition=placement;
-        check(s.startBattle(a,b,&error),qPrintable(error));
+        check(s.startBattle(a,b,&error), error);
         check(s.battle.active(),"real battle started");
         const auto box=OverlayWidget::spawnBounds(s.catalog.find(species)->viewportScale);
         QList<QRect> occupied;
@@ -1790,12 +1821,13 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         return 0;
     }
     if (boss) {
-        const QString hero=summon("TestShort",100,150);
+        const QString hero=summon(test == "boss-progression" ? "DemiFiend" : "TestShort",100,150);
         s.config.values["bossUnlocks"]=QJsonArray{};
         if (test == "boss-progression") {
             const QString other = summon("TestTall",450,150);
+            check(s.captureCampaignCheckpoint("TestCheckpoint", &error), error);
             s.config.values["bossStreaks"]=QJsonObject{{hero,9}};
-            check(s.startBattle({hero},{other},&error),qPrintable(error));
+            check(s.startBattle({hero},{other},&error), error);
             check(s.encounterBossId.isEmpty(),"nine consecutive wins do not qualify");
             s.battle.cancel();
             s.config.values["bossStreaks"]=QJsonObject{{hero,10}};
@@ -1804,14 +1836,19 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             check(!s.availableSpecies().contains("Thor"),"first win keeps Thor locked");
             const QStringList zoa{"Albion","Luvah","Urizen","Tharmus","Urthona"};
             check(s.nextBossTeam()==zoa,"all five required together");
-            check(s.startBattle({hero},{other},&error),qPrintable(error));
+            check(s.startBattle({hero},{other},&error), error);
             check(s.encounterSecond.size()==5,"five bosses deployed");
-            check(s.save(&error),qPrintable(error));
-            check(s.config.values["instances"].toArray().size()==2,"temporary bosses excluded from save");
+            check(s.save(&error), error);
+            QFile savedConfig(dir.filePath("config.json"));
+            check(savedConfig.open(QIODevice::ReadOnly), "read saved campaign checkpoint");
+            const auto savedRoster = QJsonDocument::fromJson(savedConfig.readAll()).object()["instances"].toArray();
+            check(savedRoster.size()==2,"temporary bosses excluded from save");
+            for (const auto &entry : savedRoster)
+                check(!s.encounterSecond.contains(entry.toObject()["id"].toString()), "no temporary boss ID in persisted roster");
             s.battle.cancel();
             for (const auto &id : s.encounterSecond) s.manager.instances.remove(id);
             for (const auto &name : zoa) s.recordBossWin(name);
-            check(s.startBattle({hero},{other},&error),qPrintable(error));
+            check(s.startBattle({hero},{other},&error), error);
             const QStringList trio{"Uriel","Gabriel","Raphael"};
             check(!s.availableSpecies().contains("Michael"),
                   "level-90 Michael stays locked until campaign progression reaches his level");
@@ -1840,7 +1877,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             const QString ordinary=summon("TestTall",450,150);
             const auto before=s.manager.instances.keys();
             // Qualified fighter deliberately supplied in the second team.
-            check(s.startBattle({ordinary},{hero},&error),qPrintable(error));
+            check(s.startBattle({ordinary},{hero},&error), error);
             check(s.encounterFirst==QStringList{hero},"qualified party takes priority");
             check(s.encounterBossSpecies=="Thor" && s.encounterSecond.size()==1,"next battle is the first locked boss");
             check(s.encounterSecond.first()==s.encounterBossId,"boss is the only enemy");
@@ -2087,7 +2124,7 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         // This regression isolates arena presentation using a synthetic party;
         // protagonist enforcement is covered by campaign-protagonist.
         qputenv("DSP_BENCHMARK_CONTROLLED", "1");
-        check(s.startBattle(winners,{enemy},&error),qPrintable(error));
+        check(s.startBattle(winners,{enemy},&error), error);
         check(s.desktopArena && s.desktopArena->isVisible(),"arena actually attached at battle start");
     } else {
         check(s.battle.start(winners,{enemy}),"real progression battle");

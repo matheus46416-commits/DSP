@@ -39,6 +39,7 @@ int main(int argc, char **argv) {
         const auto &speedSide = sample % 2 == 0 ? a : b;
         for (const auto &id : speedSide) manager.instances[id].stats.speed += 10;
                 auto rng = rollFor(seed);
+        std::cout << "symmetric sample=" << sample << " seed=" << seed << '\n';
         dsp::TeamBattleController battle(manager, catalog, [rng](quint32 upper) mutable { return rng(upper); });
         check(battle.start(a, b, &error), "seeded battle sample starts");
         int actions = 0;
@@ -130,7 +131,7 @@ int main(int argc, char **argv) {
               manager.instances.value(party[1]).species == "Pixie",
               "campaign sample uses only the protagonist and the requested starter Pixie");
         for (const auto &id : party) manager.instances[id].tactic = "manual";
-        QStringList defeatedSpecies;
+        QStringList defeatedSpecies{"Pixie"};
         const quint32 campaignSeed = 0xc001u + quint32(run) * 0x101u;
         auto rng = rollFor(campaignSeed);
         bool survivesCampaign = true;
@@ -142,7 +143,16 @@ int main(int argc, char **argv) {
             const auto candidateSpecies = dsp::simulation::encounterSpecies(
                 catalog, catalog.ids(), demiFiendLevel, 0);
             check(!candidateSpecies.isEmpty(), "actual opening stage has eligible encounter species");
-            const int count = dsp::simulation::encounterGroupSize(demiFiendLevel, 4, rng(4));
+            int unlockedSpecies = 0;
+            for (const auto &name : defeatedSpecies) {
+                const auto *definition = catalog.find(name);
+                if (name == "Pixie" || (definition && definition->stats.level <= demiFiendLevel))
+                    ++unlockedSpecies;
+            }
+            const int maximum = dsp::simulation::encounterGroupMaximum(unlockedSpecies, 4);
+            const int count = dsp::simulation::encounterGroupSize(unlockedSpecies, 4, rng(maximum));
+            std::cout << "opening seed=" << campaignSeed << " wave=" << wave
+                      << " unlocked=" << unlockedSpecies << " opponents=" << count << '\n';
             const auto encounterNames = dsp::simulation::encounterParty(catalog, catalog.ids(),
                 demiFiendLevel, count, [&rng](quint32 upper) { return rng(upper); }, 0);
             check(!encounterNames.isEmpty() && std::all_of(encounterNames.begin(), encounterNames.end(),
@@ -202,7 +212,7 @@ int main(int argc, char **argv) {
             // unlocked species into the player's real four-member formation.
             for (const auto &enemyId : enemies) {
                 if (battle.wasDefeated(enemyId)) {
-                    const auto name = manager.instances.value(enemyId).species;
+                    const auto name = encounterNames.at(enemies.indexOf(enemyId));
                     if (!defeatedSpecies.contains(name))
                         defeatedSpecies.append(name);
                 }
@@ -233,6 +243,8 @@ int main(int argc, char **argv) {
                 if (!definition || definition->stats.level > protagonistLevel) continue;
                 const auto id = manager.summon(name, {});
                 if (id.isEmpty()) continue;
+                std::cout << "opening recruit seed=" << campaignSeed << " wave=" << wave
+                          << " species=" << name.toStdString() << " id=" << id.toStdString() << '\n';
                 auto &unit = manager.instances[id];
                 unit.playerOwned = true;
                 unit.tactic = "manual";
@@ -246,7 +258,8 @@ int main(int argc, char **argv) {
     std::cout << "micro-campaign runs=8 encounters=" << campaignEncounters
               << " completed=" << completedCampaigns
               << " mean_actions=" << (campaignEncounters ? campaignActions / campaignEncounters : 0)
-              << " accumulated_xp_observed=" << campaignXp << '\n';
+              << " accumulated_xp_observed=" << campaignXp
+              << " largest_party=" << largestPlayerParty << '\n';
     check(campaignEncounters >= 8 && campaignEncounters <= sampleCount * openingEncountersPerRun,
           "campaign samples terminate rather than softlock");
     check(hpRemainingPercent > 0 && mpRemainingPercent > 0 &&

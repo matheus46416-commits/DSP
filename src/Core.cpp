@@ -7,6 +7,7 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <QDir>
+#include <QDebug>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -1412,7 +1413,39 @@ bool TeamBattleController::start(QStringList a, QStringList b, QString *error, b
     icons.begin(simulation::pressTurnIconsForTeam(
         int(teams[side].members.size()), bossEncounter_, side == 1));
     prepareNext();
+    traceBattle(bossEncounter_ ? QStringLiteral("START boss") : QStringLiteral("START ordinary"));
     return true;
+}
+
+void TeamBattleController::traceBattle(const QString &event) const {
+    if (qEnvironmentVariableIntValue("DSP_TRACE_BATTLES") != 1) return;
+    qInfo().noquote() << QString("BATTLE %1 phase=%2 turn=%3 side=%4 press=%5+%6 %7")
+        .arg(encounterSerial_).arg(phase_).arg(turn_).arg(side == 0 ? "A" : "B")
+        .arg(icons.full).arg(icons.half).arg(event);
+    for (int team = 0; team < 2; ++team) {
+        QStringList units;
+        for (const auto &id : teams[team].members) {
+            const auto unit = manager.instances.constFind(id);
+            const auto fallen = teams[team].fallen.constFind(id);
+            const auto *entry = unit != manager.instances.cend() ? &unit.value() :
+                fallen != teams[team].fallen.cend() ? &fallen.value() : nullptr;
+            if (!entry) {
+                units.append(id + ":removed");
+                continue;
+            }
+            const auto stats = deferredDamage.contains(id) ? deferredDamage.value(id).stats : entry->stats;
+            const auto condition = conditions.value(id);
+            units.append(QString("%1[%2] Lv%3 HP=%4 SP=%5 XP=%6 status=%7:%8%9")
+                .arg(entry->species, id).arg(stats.level).arg(stats.hp).arg(stats.mp)
+                .arg(entry->experience).arg(condition.name.isEmpty() ? QStringLiteral("none") : condition.name)
+                .arg(condition.turns).arg(defeated_.contains(id) ? QStringLiteral(" KO") : QString{}));
+        }
+        QStringList stages;
+        for (auto it = teams[team].stages.cbegin(); it != teams[team].stages.cend(); ++it)
+            stages.append(it.key() + "=" + QString::number(it.value()));
+        qInfo().noquote() << QString("  team=%1 %2 stages=[%3]")
+            .arg(team == 0 ? "A" : "B").arg(units.join(" | "), stages.join(","));
+    }
 }
 
 void TeamBattleController::prepareNext() {
@@ -1473,6 +1506,7 @@ void TeamBattleController::cancel() {
     actor.clear();
     target.clear();
     result_ = "Interrompida";
+    traceBattle("END " + result_);
 }
 
 bool TeamBattleController::canTargetStatus(const QString &id, const QJsonObject &skill) const {
@@ -1927,6 +1961,11 @@ BattleEvent TeamBattleController::step(std::optional<CombatChoice> manual) {
     const QString label = skillFor(actor, choice.skill)["displayName"].toString(choice.skill);
     const auto message = windingUp ? QString("%1 começa a carregar %2").arg(actor, choice.skill)
                                   : QString("%1 usa %2 em %3").arg(actor, label, target);
+    if (qEnvironmentVariableIntValue("DSP_TRACE_BATTLES") == 1)
+        traceBattle(QString("ACTION %1[%2] -> %3[%4] skill=%5 control=%6")
+            .arg(manager.instances.value(actor).species, actor,
+                 manager.instances.value(target).species, target, choice.skill,
+                 manual ? QStringLiteral("manual") : QStringLiteral("AI")));
     return {actor, target, message, choice.skill};
 }
 
@@ -2628,6 +2667,13 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
     if (own.unstableTerrainTurns > 0)
         --own.unstableTerrainTurns;
     ++turn_;
+    if (qEnvironmentVariableIntValue("DSP_TRACE_BATTLES") == 1) {
+        for (const auto &impact : feedback)
+            qInfo().noquote() << QString("  IMPACT target=%1 skill=%2 damage=%3 missed=%4 indicator=%5 animation=%6")
+                .arg(impact.target, impact.skill).arg(impact.damage).arg(impact.missed)
+                .arg(impact.indicator, impact.animation);
+        traceBattle(QString("RESOLVED skill=%1 pressOutcome=%2").arg(choice.skill).arg(int(outcome)));
+    }
 }
 
 void TeamBattleController::finish() {
@@ -2658,6 +2704,7 @@ void TeamBattleController::finish() {
             }
         drawPosition = count ? total / count : QPoint{};
         result_ = "Empate";
+        traceBattle("END " + result_);
         return;
     }
     result_ = a ? "Time A venceu" : "Time B venceu";
@@ -2728,6 +2775,8 @@ void TeamBattleController::finish() {
                 unit.gainExperience(definition, reserveXp);
         }
     }
+    if (qEnvironmentVariableIntValue("DSP_TRACE_BATTLES") == 1)
+        traceBattle(QString("END %1 rewardXP=%2 defeated=%3").arg(result_).arg(battleXp).arg(defeatedCount));
 }
 
 std::optional<CombatImpact> TeamBattleController::advance(

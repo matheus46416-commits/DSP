@@ -239,6 +239,7 @@ class TeamBattleController {
     QMap<QString, DamageStats> deferredDamage;
     bool waitingEffects = false;
     void applyDeferredDamage(const QString &id);
+    void traceBattle(const QString &event) const;
     QMap<QString, Condition> conditions;
     QSet<QString> focused, magicFocused, lightWard;
     QMap<QString, CombatChoice> charging;

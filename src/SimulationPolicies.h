@@ -26,7 +26,8 @@ QStringList summonableSpecies(const QStringList &catalogIds,
 QStringList encounterSpecies(const DemonCatalog &catalog, const QStringList &available,
                              int demiFiendLevel, int campaignStage = -1);
 // DSP encounter quantity is anchored only to protagonist level and capacity.
-int encounterGroupSize(int demiFiendLevel, int capacity, quint32 boundedRoll);
+int encounterGroupMaximum(int unlockedDemonSpecies, int capacity);
+int encounterGroupSize(int unlockedDemonSpecies, int capacity, quint32 boundedRoll);
 using BoundedRoll = std::function<quint32(quint32)>;
 // Select opponents with a collective level budget anchored to Demi-Fiend.
 QStringList encounterParty(const DemonCatalog &catalog, const QStringList &available,

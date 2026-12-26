@@ -81,6 +81,7 @@ class Service : public QObject {
     void recordBossWin(const QString &id);
     void recordCommonEnemyDefeats(const QStringList &enemyIds, bool playerVictory);
     QStringList availableSpecies() const;
+    int unlockedDemonSpeciesCount() const;
     QStringList unlockedArenaBosses() const;
     void finishBossProgress();
     void cleanupEncounterOpponents();
