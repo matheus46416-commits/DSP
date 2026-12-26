@@ -2051,12 +2051,21 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
         const QString receiver = rule == "repel" ? source : id;
         if (rule == "repel") worsen(PressOutcome::EndPhase);
         const auto &receiving = manager.instances[receiver].stats;
-        if (!receiving.hp || statusRule(receiver) == "null" || statusRule(receiver) == "drain" ||
-            !roll(chance + (statusRule(receiver) == "weak" ? 25 : statusRule(receiver) == "resist" ? -25 : 0) + (manager.instances[source].stats.luck - receiving.luck) / 2))
+        const QString receiverRule = statusRule(receiver);
+        if (!receiving.hp || receiverRule == "null" || receiverRule == "drain")
+            return false;
+        const int adjustedChance = status == "shock" && element == "elec"
+            ? simulation::lightningShockChance(chance, affinity(receiver, "elec") == "weak",
+                                                receiverRule, manager.instances[source].stats.luck,
+                                                receiving.luck)
+            : chance + (receiverRule == "weak" ? 25 : receiverRule == "resist" ? -25 : 0) +
+                (manager.instances[source].stats.luck - receiving.luck) / 2;
+        if (!roll(adjustedChance))
             return false;
         conditions[receiver] = {status, simulation::conditionDuration(status,
                                   status == "poison" || status == "sleep" ? random(7) : 0),
-                                  rule == "repel" ? id : source};
+                                  rule == "repel" ? id : source,
+                                  status == "shock" && element == "elec"};
         return true;
     };
     const auto setStage = [](Team &team, const QString &name, int delta) {
@@ -2390,10 +2399,14 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                             reportMiss();
                         continue;
                     }
+                    const bool physicalAttack = physical || skill["physicalPower"].toBool();
+                    const bool lightningShock = state == "shock" && conditions.value(id).lightningShock;
                     const int mightBonus = simulation::mightCriticalBonus(
                         physical && choice.skill == "physical",
                         species(actor).skillUnlocked("might", attacker.stats.level));
-                    const bool critical = physical && (state == "freeze" ||
+                    const bool forcedCritical = simulation::guaranteedPhysicalCritical(
+                        physicalAttack, state == "freeze", lightningShock);
+                    const bool critical = physicalAttack && (forcedCritical ||
                         roll(std::min(100, simulation::criticalChance(
                             skill["baseCritical"].toInt(), skill.contains("baseCritical"),
                             attacker.stats.luck, skill["critical"].toInt()) + mightBonus)));
@@ -2466,6 +2479,8 @@ void TeamBattleController::resolve(CombatChoice choice, bool deferDamage) {
                                              roll(deathChance + luck / 2));
                         const int dealt = std::min(receiving.hp, shatter || instant ? receiving.hp : damage);
                         hitPoints(receiver, dealt, critical);
+                        if (effect == "damage" && element == "elec" && dealt > 0)
+                            applyStatus(receiver, actor, "shock", 55);
                         if (dealt > 0 && mirrorOwners.contains(receiver))
                             worsen(PressOutcome::Penalty);
                         if (choice.skill == "physical" && !reflected && dealt > 0 &&
