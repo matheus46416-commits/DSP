@@ -201,7 +201,7 @@ class CombatAI {
 
 class TeamBattleController {
     friend class CombatAI;
-    struct Condition { QString name; int turns = 0; QString source; };
+    struct Condition { QString name; int turns = 0; QString source; bool lightningShock = false; };
     struct Team {
         QStringList members;
         QMap<QString, DemonInstance> fallen;
