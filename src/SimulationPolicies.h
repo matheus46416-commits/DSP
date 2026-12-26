@@ -57,6 +57,9 @@ int healingAmount(int maximumHp, int casterMagic, double rate);
 int hitCount(int minimum, int maximum, quint32 boundedRoll);
 double randomPowerMultiplier(int maximum, quint32 boundedRoll);
 int criticalChance(int base, bool baseSpecified, int luck, int skillBonus);
+int lightningShockChance(int baseChance, bool weakToLightning, const QString &ailmentRule,
+                         int attackerLuck, int defenderLuck);
+bool guaranteedPhysicalCritical(bool physicalAttack, bool frozen, bool lightningShock);
 int mightCriticalBonus(bool basicPhysicalAttack, bool hasMight);
 double passiveElementBoostMultiplier(const QString &passive, const QString &element, bool unlocked);
 double passivePhysicalMultiplier(bool physicalAttack, bool unlocked);
