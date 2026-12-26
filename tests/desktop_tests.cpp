@@ -1149,10 +1149,15 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
             const auto heroId = s.protagonistInstanceId();
             auto &hero = s.manager.instances[heroId];
             hero.tactic = "manual";
+            hero.stats.hp = 9999;
+            hero.stats.attack = 999;
+            hero.stats.strength = 999;
             hero.stats.speed = 999;
             auto &enemy = s.manager.instances[enemyId];
             enemy.playerOwned = false;
             enemy.stats.hp = 1;
+            enemy.stats.attack = 1;
+            enemy.stats.magic = 1;
             enemy.stats.speed = 1;
             check(s.battle.start({heroId}, {enemyId}, &startupError), qPrintable(startupError));
             for (int tick = 0; tick < 300 &&
