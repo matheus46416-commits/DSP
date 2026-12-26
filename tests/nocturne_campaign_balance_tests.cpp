@@ -76,7 +76,7 @@ int main(int argc, char **argv) {
     // Use the actual fresh-campaign party. Jack Frost is not available before
     // a boss checkpoint, and the opening opponents must come from Hospital A05.
     constexpr int openingEncountersPerRun = 4;
-    int completedCampaigns = 0, campaignEncounters = 0;
+    int completedCampaigns = 0, campaignEncounters = 0, largestPlayerParty = 0;
     qint64 campaignActions = 0, campaignXp = 0;
     const auto competentOpeningChoice = [&](const dsp::TeamBattleController &battle,
                                              const dsp::DemonManager &manager) {
@@ -130,6 +130,7 @@ int main(int argc, char **argv) {
               manager.instances.value(party[1]).species == "Pixie",
               "campaign sample uses only the protagonist and the requested starter Pixie");
         for (const auto &id : party) manager.instances[id].tactic = "manual";
+        QStringList defeatedSpecies;
         const quint32 campaignSeed = 0xc001u + quint32(run) * 0x101u;
         auto rng = rollFor(campaignSeed);
         bool survivesCampaign = true;
@@ -148,7 +149,13 @@ int main(int argc, char **argv) {
                   [&](const auto &name) { return catalog.encounterStage(name) == 0; }),
                   "opening campaign uses the production regional encounter policy");
             QStringList enemies;
-            for (const auto &name : encounterNames) enemies << manager.summon(name, {});
+            for (const auto &name : encounterNames) {
+                const auto enemyId = manager.summon(name, {});
+                if (!enemyId.isEmpty()) {
+                    manager.instances[enemyId].playerOwned = false;
+                    enemies.append(enemyId);
+                }
+            }
             dsp::TeamBattleController battle(manager, catalog,
                 [rng](quint32 upper) mutable { return rng(upper); });
             check(enemies.size() == encounterNames.size() && enemies.size() <= count,
@@ -171,10 +178,15 @@ int main(int argc, char **argv) {
                 const auto unit = manager.instances.constFind(id);
                 if (unit != manager.instances.cend()) campaignXp += unit->experience;
             }
-            if (!battle.result().startsWith("Time A")) {
+            const QString protagonistId = party.first();
+            const bool protagonistAlive = manager.instances.contains(protagonistId) &&
+                manager.instances.value(protagonistId).stats.hp > 0 &&
+                !battle.wasDefeated(protagonistId);
+            if (!battle.result().startsWith("Time A") || !protagonistAlive) {
                 std::cerr << "campaign defeat seed=" << campaignSeed << " wave=" << wave
                           << " encounter=" << encounterNames.join(',').toStdString()
-                          << " result=" << battle.result().toStdString();
+                          << " result=" << battle.result().toStdString()
+                          << " protagonist=" << (protagonistAlive ? "alive" : "KO");
                 for (const auto &id : party)
                     if (manager.instances.contains(id)) {
                         const auto &unit = manager.instances.value(id);
@@ -184,6 +196,17 @@ int main(int argc, char **argv) {
                 std::cerr << '\n';
                 survivesCampaign = false;
                 break;
+            }
+            // Winning common encounters registers defeated species. Recreate
+            // each temporary enemy after recording it, then summon eligible
+            // unlocked species into the player's real four-member formation.
+            for (const auto &enemyId : enemies) {
+                if (battle.wasDefeated(enemyId)) {
+                    const auto name = manager.instances.value(enemyId).species;
+                    if (!defeatedSpecies.contains(name))
+                        defeatedSpecies.append(name);
+                }
+                manager.instances.remove(enemyId);
             }
             // The production simulation schedules ordinary random encounters
             // no sooner than two minutes apart. Apply the real outside-battle
@@ -197,6 +220,26 @@ int main(int argc, char **argv) {
                 survivesCampaign = false;
                 break;
             }
+            int protagonistLevel = 1;
+            for (const auto &id : party)
+                if (manager.instances.value(id).species == "DemiFiend")
+                    protagonistLevel = manager.instances.value(id).stats.level;
+            QStringList activeSpecies;
+            for (const auto &id : party)
+                activeSpecies.append(manager.instances.value(id).species);
+            for (const auto &name : defeatedSpecies) {
+                if (party.size() >= 4 || activeSpecies.contains(name)) continue;
+                const auto *definition = catalog.find(name);
+                if (!definition || definition->stats.level > protagonistLevel) continue;
+                const auto id = manager.summon(name, {});
+                if (id.isEmpty()) continue;
+                auto &unit = manager.instances[id];
+                unit.playerOwned = true;
+                unit.tactic = "manual";
+                party.append(id);
+                activeSpecies.append(name);
+            }
+            largestPlayerParty = std::max(largestPlayerParty, int(party.size()));
         }
         completedCampaigns += survivesCampaign;
     }
@@ -209,6 +252,8 @@ int main(int argc, char **argv) {
     check(hpRemainingPercent > 0 && mpRemainingPercent > 0 &&
               hpRemainingPercent <= sampleCount * 800 && mpRemainingPercent <= sampleCount * 800,
           "battle sample records bounded surviving HP and MP resources");
+    check(largestPlayerParty > 2,
+          "campaign simulation recruits defeated, level-eligible demons into the available party");
     check(completedCampaigns > 0,
           "at least one fixed-seed progression path reaches the end of the sample campaign");
     return 0;
