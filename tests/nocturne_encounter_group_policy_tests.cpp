@@ -66,7 +66,8 @@ int main(int argc, char **argv) {
     }
     check(totalLevel <= 60, "collective opponent level respects the Demi-Fiend budget");
     const auto sparse = dsp::simulation::encounterParty(catalog, {"Thor"}, 1, 4, seededRoll(1));
-    check(sparse == QStringList{"Thor"}, "nearest valid fallback avoids an impossible empty encounter");
+    check(sparse == QStringList{"Thor", "Thor", "Thor", "Thor"},
+          "nearest valid fallback can repeat an enemy species to fill the requested group");
     check(dsp::simulation::encounterParty(catalog, {"missing"}, 20, 3, seededRoll(1)).isEmpty(),
           "unknown-only candidates remain empty");
     check(dsp::simulation::encounterParty(catalog, available, 20, 0, seededRoll(1)).isEmpty(),
