@@ -144,6 +144,16 @@ int main(int argc, char **argv) {
                                      std::numeric_limits<int>::max()) == 100 &&
           simulation::criticalChance(std::numeric_limits<int>::min(), true, 0, 0) == 0,
           "critical chance uses integer truncation and clamps extremes");
+    check(simulation::lightningShockChance(55, false, "normal", 20, 20) == 55 &&
+          simulation::lightningShockChance(55, true, "normal", 20, 20) == 95 &&
+          simulation::lightningShockChance(55, true, "resist", 20, 20) == 70 &&
+          simulation::lightningShockChance(55, true, "weak", 100, 0) == 100,
+          "lightning paralysis starts frequent, rises sharply for electric weakness, and clamps");
+    check(simulation::guaranteedPhysicalCritical(true, false, true) &&
+          !simulation::guaranteedPhysicalCritical(false, false, true) &&
+          !simulation::guaranteedPhysicalCritical(true, false, false) &&
+          simulation::guaranteedPhysicalCritical(true, true, false),
+          "physical attacks critically hit lightning-paralyzed or frozen targets only");
     check(simulation::mightCriticalBonus(true, true) == 5 &&
           simulation::mightCriticalBonus(false, true) == 0 &&
           simulation::mightCriticalBonus(true, false) == 0,
