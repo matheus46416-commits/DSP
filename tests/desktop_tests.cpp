@@ -1757,11 +1757,11 @@ int HerobrineScenarioTestAccess::presentationRegression(const QString &test) {
         s.config.values["bossUnlocks"]=QJsonArray{};
         if (test == "boss-progression") {
             const QString other = summon("TestTall",450,150);
-            s.config.values["bossStreaks"]=QJsonObject{{hero,6}};
+            s.config.values["bossStreaks"]=QJsonObject{{hero,9}};
             check(s.startBattle({hero},{other},&error),qPrintable(error));
-            check(s.encounterBossId.isEmpty(),"six consecutive wins do not qualify");
+            check(s.encounterBossId.isEmpty(),"nine consecutive wins do not qualify");
             s.battle.cancel();
-            s.config.values["bossStreaks"]=QJsonObject{{hero,7}};
+            s.config.values["bossStreaks"]=QJsonObject{{hero,10}};
             check(s.nextBossTeam()==QStringList{"Thor"},"first Thor appearance");
             s.recordBossWin("Thor");
             check(!s.availableSpecies().contains("Thor"),"first win keeps Thor locked");
